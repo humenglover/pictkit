@@ -1,31 +1,54 @@
 export default {
+  rotate: "旋转",
+  flip: "翻转",
+  crop: "裁剪",
+  desc: "旋转 {{rotate}}°",
   tabCrop: "裁剪",
   tabRotate: "旋转",
   tabFlip: "翻转",
   tabCanvas: "画布",
-  
+
   cropRatio: "裁剪比例",
   cropFree: "自由",
-  
+
   quickRotate: "快捷旋转",
   rotateLeft90: "↺ 左 90°",
   rotateRight90: "↻ 右 90°",
   rotate180: "↻ 180°",
   clearRotation: "清空旋转",
   customAngle: "自定义角度",
-  
+
   flipHorizontal: "水平翻转",
   flipVertical: "垂直翻转",
-  
+
   canvasSize: "画布尺寸",
   widthPx: "宽度 (px)",
   heightPx: "高度 (px)",
   originalSizePlaceholder: "原尺寸",
-  
+
   backgroundColor: "背景颜色",
   bgTransparent: "透明",
   bgWhite: "白",
   bgBlack: "黑",
-  
+
+  original: "原图",
+  transformed: "变换后",
+  undo: "撤销",
+  redo: "重做",
+  autoExpand: "自动扩展画布",
+  transpose: "横纵交换",
+  canvas: "画布",
+  canvasColor: "背景",
+  anchorCenter: "中",
+  anchorTL: "左上",
+  anchorTR: "右上",
+  anchorBL: "左下",
+  anchorBR: "右下",
+  anchorTop: "上",
+  anchorBottom: "下",
+  anchorLeft: "左",
+  anchorRight: "右",
+  reset: "重置",
+
   imagePosition: "图片对齐位置",
 }

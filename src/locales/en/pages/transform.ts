@@ -1,31 +1,60 @@
 export default {
+  rotate: "Rotate",
+  flip: "Flip",
+  crop: "Crop",
+  desc: "Rotate {{rotate}}°",
   tabCrop: "Crop",
   tabRotate: "Rotate",
   tabFlip: "Flip",
   tabCanvas: "Canvas",
-  
+
   cropRatio: "Crop Ratio",
-  cropFree: "Free",
-  
+  cropFree: "Free Crop",
+  crop1x1: "1:1",
+  crop4x3: "4:3",
+  crop16x9: "16:9",
+  crop3x2: "3:2",
+  crop2x3: "2:3",
+  crop9x16: "9:16",
+
   quickRotate: "Quick Rotate",
   rotateLeft90: "↺ Left 90°",
   rotateRight90: "↻ Right 90°",
   rotate180: "↻ 180°",
   clearRotation: "Clear",
   customAngle: "Custom Angle",
-  
+
   flipHorizontal: "Horizontal Flip",
   flipVertical: "Vertical Flip",
-  
+
   canvasSize: "Canvas Size",
   widthPx: "Width (px)",
   heightPx: "Height (px)",
   originalSizePlaceholder: "Original",
-  
+
   backgroundColor: "Background Color",
   bgTransparent: "Transparent",
   bgWhite: "White",
   bgBlack: "Black",
-  
+
+  original: "Original",
+  transformed: "Transformed",
+  undo: "Undo",
+  redo: "Redo",
+  autoExpand: "Auto Expand Canvas",
+  transpose: "Transpose",
+  canvas: "Canvas",
+  canvasColor: "Background",
+  anchorCenter: "Center",
+  anchorTL: "Top Left",
+  anchorTR: "Top Right",
+  anchorBL: "Bottom Left",
+  anchorBR: "Bottom Right",
+  anchorTop: "Top",
+  anchorBottom: "Bottom",
+  anchorLeft: "Left",
+  anchorRight: "Right",
+  reset: "Reset",
+
   imagePosition: "Image Position",
 }
