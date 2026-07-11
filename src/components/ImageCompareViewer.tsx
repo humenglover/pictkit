@@ -19,6 +19,8 @@ interface ImageCompareViewerProps {
   fileSize?: string
   isSelected?: boolean
   className?: string
+  onReplace?: () => void
+  onDownload?: () => void
 }
 
 const ZOOM_STEP = 0.2
@@ -38,6 +40,8 @@ export function ImageCompareViewer({
   fileSize,
   isSelected,
   className,
+  onReplace: _onReplace,
+  onDownload: _onDownload,
 }: ImageCompareViewerProps) {
   const { t } = useTranslation()
   // ── 分隔线位置 (0~1)
