@@ -25,13 +25,12 @@ const fm = (b: number) => b > 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b > 1e3 ? `${
 
 const w = new Worker(new URL('@/workers/recolor.worker.ts', import.meta.url), { type: 'module' })
 
-function clamp(v: number) { return Math.max(0, Math.min(255, v)) }
 
 export default function ColorAdjustPage() {
   const { t } = useTranslation()
   const fr = useRef<HTMLInputElement>(null)
+  const [_adj, setAdj] = useState<AdjustState>(D)
   const [imgs, setImgs] = useState<ImageFile[]>([]); const [ai, setAi] = useState(0)
-  const [adj, setAdj] = useState<AdjustState>(D)
   const [fmt, setFmt] = useState<OutputFormat>('auto')
   const [res, setRes] = useState<{ blob: Blob; url: string; size: number } | null>(null)
   const [proc, setProc] = useState(false)
@@ -58,9 +57,32 @@ export default function ColorAdjustPage() {
     img.onload = () => { c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0); const id = ctx.getImageData(0, 0, img.width, img.height); const t = setTimeout(() => { w.postMessage({ imageData: id, params: cs }); w.onmessage = (e) => { ctx.putImageData(e.data, 0, 0); const of = fmt === 'auto' ? active.type : fmt; c.toBlob(b => { if (b) { const u = URL.createObjectURL(b); if (res) URL.revokeObjectURL(res.url); setRes({ blob: b, url: u, size: b.size }); setProc(false) } }, of, 0.92) } }, 80); return () => clearTimeout(t) }
   }, [active?.id, cs, fmt])
 
-  const ca = async () => { const rs: { img: ImageFile; blob: Blob }[] = []; for (const img of imgs) { const c = document.createElement('canvas'); const ctx = c.getContext('2d')!; const i = new Image(); i.src = img.url; await new Promise<void>(r => { i.onload = () => { c.width = i.width; c.height = i.height; ctx.drawImage(i, 0, 0); const id = ctx.getImageData(0, 0, i.width, i.height); w.postMessage({ imageData: id, params: cs }); w.onmessage = (e) => { ctx.putImageData(e.data, 0, 0); const tf = fmt === 'auto' ? img.type : fmt; c.toBlob(b => { if (b) rs.push({ img, blob: b }); r() }, tf, 0.92) } } } }) } return rs }
-  const d1 = () => { if (!res || !active) return; saveAs(res.blob, `${active.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, active.type)}`) }
-  const da = async () => { if (imgs.length === 1) { d1(); return }; const zip = new JSZip(); const all = await ca(); all.forEach(r => zip.file(`${r.img.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, r.img.type)}`, r.blob)); saveAs(await zip.generateAsync({ type: 'blob' }), 'adjusted_images.zip') }
+  const compressAll = async () => {
+    const rs: { img: ImageFile; blob: Blob }[] = []
+    for (const img of imgs) {
+      const c = document.createElement('canvas'); const ctx = c.getContext('2d')!; const i = new Image(); i.src = img.url
+      await new Promise<void>(resolve => {
+        i.onload = () => {
+          c.width = i.width; c.height = i.height; ctx.drawImage(i, 0, 0)
+          const imageData = ctx.getImageData(0, 0, i.width, i.height)
+          w.postMessage({ imageData, params: cs })
+          w.onmessage = (ev) => {
+            ctx.putImageData(ev.data, 0, 0)
+            const targetFormat = fmt === 'auto' ? img.type : fmt
+            c.toBlob(b => { if (b) { rs.push({ img, blob: b }); resolve() } }, targetFormat, 0.92)
+          }
+        }
+      })
+    }
+    return rs
+  }
+  const downloadOne = () => { if (!res || !active) return; saveAs(res.blob, `${active.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, active.type)}`) }
+  const downloadAll = async () => {
+    if (imgs.length === 1) { downloadOne(); return }
+    const zip = new JSZip(); const all = await compressAll()
+    all.forEach(r => zip.file(`${r.img.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, r.img.type)}`, r.blob))
+    saveAs(await zip.generateAsync({ type: 'blob' }), 'adjusted_images.zip')
+  }
   const cl = () => { imgs.forEach(i => URL.revokeObjectURL(i.url)); if (res) URL.revokeObjectURL(res.url); setImgs([]); setRes(null); setAi(0) }
   const rm = (id: string) => { const idx = imgs.findIndex(i => i.id === id); const img = imgs[idx]; if (img) URL.revokeObjectURL(img.url); setImgs(p => p.filter(i => i.id !== id)); if (active?.id === id) setAi(Math.min(idx, imgs.length - 2)) }
 
@@ -77,7 +99,7 @@ export default function ColorAdjustPage() {
       {sec('light', <Sun size={13} className="text-blue" />, t('pages.colorAdjust.light'), <>{sl(t('pages.colorAdjust.brightness'),'brightness',-100,100,1,'%')}{sl(t('pages.colorAdjust.contrast'),'contrast',-100,100,1,'%')}{sl(t('pages.colorAdjust.exposure'),'exposure',-100,100,1,'%')}{sl(t('pages.colorAdjust.shadows'),'shadows',-100,100,1,'%')}{sl(t('pages.colorAdjust.highlights'),'highlights',-100,100,1,'%')}{sl(t('pages.colorAdjust.gamma'),'gamma',-100,100,1,'%')}</>)}
       {sec('color', <Palette size={13} className="text-blue" />, t('pages.colorAdjust.color'), <>{sl(t('pages.colorAdjust.saturation'),'saturation',-100,100,1,'%')}{sl(t('pages.colorAdjust.vibrance'),'vibrance',-100,100,1,'%')}{sl(t('pages.colorAdjust.temperature'),'temperature',-100,100,1)}{sl(t('pages.colorAdjust.tint'),'tint',-100,100,1)}{sl(t('pages.colorAdjust.hue'),'hue',-180,180,1,'°')}</>)}
       <div><label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label><div className="grid grid-cols-4 gap-1">{FORMATS.map(f => <button key={f.key} onClick={() => setFmt(f.key)} className={cn("py-1.5 text-[10px] font-semibold rounded-lg border transition-colors", fmt===f.key?"bg-blue-muted border-blue text-blue":"bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.lk)}</button>)}</div></div>
-      <div className="flex gap-2 pt-1"><button onClick={d1} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>{imgs.length>1&&<button onClick={da} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> All</button>}<button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button></div>
+      <div className="flex gap-2 pt-1"><button onClick={downloadOne} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>{imgs.length>1&&<button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> All</button>}<button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button></div>
     </div>
   )
 
@@ -87,7 +109,7 @@ export default function ColorAdjustPage() {
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10"><div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between"><h2 className="text-sm font-bold text-primary flex items-center gap-2"><Palette size={16} className="text-blue" /> {t('tools.colorAdjust')}</h2><span className="text-[10px] text-tertiary">{imgs.length} {t('pages.compress.images', 'files')}</span></div>{imgs.length>1&&<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img,i)=><div key={img.id} onClick={()=>setAi(i)} className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer",i===ai?"border-blue ring-1 ring-blue":"border-transparent opacity-60 hover:opacity-100")}><img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />{proc&&i===ai&&<div className="absolute inset-0 bg-black/30 rounded-lg flex items-center justify-center">...</div>}<button onClick={e=>{e.stopPropagation();rm(img.id)}} className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={8}/></button></div>)}</div></div>}{sb}</div>
       <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
         {dr&&<div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue"/><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
-        {active?(<div className="flex-1 flex flex-col min-h-[300px]">{proc&&<div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2">… {t('pages.compress.compressing')}…</div>}<div className="flex-1 min-h-0 w-full h-full">{res?<BeforeAfterSlider originalUrl={active.url} processedUrl={res.url} originalLabel={t('pages.colorAdjust.original')} processedLabel={t('pages.colorAdjust.adjusted')} fileName={active.name} dimensions={`${active.w} × ${active.h}`} fileSize={fm(active.size)} className="h-full w-full"/>:<div className="flex-1 flex items-center justify-center bg-white"><img src={active.url} className="max-w-full max-h-full object-contain p-4" alt=""/></div>}</div>{imgs.length>1&&<div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary"><span>{imgs.length} {t('pages.compress.images', 'files')}</span><button onClick={da} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button></div>}</div>):(<div className="flex-1 flex items-center justify-center p-8"><div onClick={()=>fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md"><Upload size={28} className="text-blue mb-4"/><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>)}
+        {active?(<div className="flex-1 flex flex-col min-h-[300px]">{proc&&<div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2">… {t('pages.compress.compressing')}…</div>}<div className="flex-1 min-h-0 w-full h-full">{res?<BeforeAfterSlider originalUrl={active.url} processedUrl={res.url} originalLabel={t('pages.colorAdjust.original')} processedLabel={t('pages.colorAdjust.adjusted')} fileName={active.name} dimensions={`${active.w} × ${active.h}`} fileSize={fm(active.size)} className="h-full w-full"/>:<div className="flex-1 flex items-center justify-center bg-white"><img src={active.url} className="max-w-full max-h-full object-contain p-4" alt=""/></div>}</div>{imgs.length>1&&<div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary"><span>{imgs.length} {t('pages.compress.images', 'files')}</span><button onClick={downloadAll} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button></div>}</div>):(<div className="flex-1 flex items-center justify-center p-8"><div onClick={()=>fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md"><Upload size={28} className="text-blue mb-4"/><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>)}
       </div>
       <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">{imgs.length>1&&<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img,i)=><div key={img.id} onClick={()=>setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 cursor-pointer",i===ai?"border-blue":"border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt=""/></div>)}</div></div>}{sb}</div>
     </div>
