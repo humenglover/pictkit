@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <!-- ═══════════════════════════════════════════
+         PRIMARY META — fallback before React mounts.
+         Runtime SEO is handled by PageSEO component
+         via react-helmet-async (see src/components/PageSEO.tsx).
+         ═══════════════════════════════════════════ -->
+
+    <title>图片工具箱 - 免费在线图片处理工具</title>
+    <meta name="description" content="免费在线图片处理工具箱，支持图片压缩、格式转换、裁剪、滤镜、水印、二维码生成、SVG 转换等几十种工具。浏览器本地处理，无需上传，保护隐私安全。" lang="zh" />
+    <meta name="keywords" content="图片工具箱, 图片处理工具, 在线图片编辑, 图片压缩, 图片格式转换, 免费修图, image tools, online image editor, image compressor" />
+
+    <!-- ═══════════════════════════════════════════
+         CANONICAL & HREFLANG — static fallback for /
+         ═══════════════════════════════════════════ -->
+
+    <link rel="canonical" href="https://your-domain.com/zh/" />
+
+    <!-- Hreflang alternates for homepage (SPA runtime will override per-page) -->
+    <link rel="alternate" hrefLang="zh" href="https://your-domain.com/zh/" />
+    <link rel="alternate" hrefLang="en" href="https://your-domain.com/en/" />
+    <link rel="alternate" hrefLang="x-default" href="https://your-domain.com/zh/" />
+
+    <!-- ═══════════════════════════════════════════
+         OPEN GRAPH — static fallback for social crawlers
+         ═══════════════════════════════════════════ -->
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="图片工具箱" />
+    <meta property="og:title" content="图片工具箱 - 免费在线图片处理工具" />
+    <meta property="og:description" content="免费在线图片处理工具箱。压缩、转换、裁剪、滤镜、水印、二维码生成，全部在浏览器本地完成。" />
+    <meta property="og:url" content="https://your-domain.com/zh/" />
+    <meta property="og:image" content="https://your-domain.com/seo/zh/home.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/svg+xml" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+
+    <!-- ═══════════════════════════════════════════
+         TWITTER CARD
+         ═══════════════════════════════════════════ -->
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="图片工具箱 - 免费在线图片处理工具" />
+    <meta name="twitter:description" content="浏览器本地处理，无需上传，保护隐私的在线图片工具箱。" />
+    <meta name="twitter:image" content="https://your-domain.com/seo/zh/home.svg" />
+
+    <!-- ═══════════════════════════════════════════
+         SEARCH ENGINES
+         ═══════════════════════════════════════════ -->
+
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow" />
+    <meta name="baiduspider" content="index, follow" />
+    <meta name="slurp" content="index, follow" />
+    <meta name="bingbot" content="index, follow" />
+
+    <!-- ═══════════════════════════════════════════
+         PWA / MOBILE
+         ═══════════════════════════════════════════ -->
+
+    <meta name="theme-color" content="#3b82f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="图片工具箱" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- ═══════════════════════════════════════════
+         FAVICON & ICONS
+         ═══════════════════════════════════════════ -->
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="/src/assets/logo.ico" />
+
+    <!-- ═══════════════════════════════════════════
+         PERFORMANCE
+         ═══════════════════════════════════════════ -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <!-- ═══════════════════════════════════════════
+         STRUCTURED DATA — static fallback (JSON-LD)
+         ═══════════════════════════════════════════ -->
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "图片工具箱",
+        "alternateName": "Image Tools",
+        "url": "https://your-domain.com/zh/",
+        "description": "免费在线图片处理工具箱。压缩、转换、裁剪、编辑图片，全部在浏览器本地完成。",
+        "applicationCategory": "Multimedia",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a modern browser with JavaScript enabled",
+        "inLanguage": ["zh", "en"],
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Image Compression",
+          "Image Resize",
+          "Format Conversion",
+          "Image Filters",
+          "QR Code Generator",
+          "SVG Converter",
+          "Favicon Generator",
+          "Color Picker",
+          "EXIF Viewer",
+          "Privacy Protection"
+        ]
+      }
+    </script>
+  </head>
+
+  <body>
+    <noscript>
+      <div style="text-align:center;padding:40px;font-family:system-ui,sans-serif">
+        <h1>图片工具箱 / Image Tools</h1>
+        <p>请启用 JavaScript 以使用此工具 / Please enable JavaScript to use this tool.</p>
+      </div>
+    </noscript>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
