@@ -1,4 +1,7 @@
 import about from "./about"
+import blur from "./blur"
+import colorAdjust from "./colorAdjust"
+import convert from "./convert"
 import compress from "./compress"
 import resize from "./resize"
 import transform from "./transform"
@@ -19,6 +22,9 @@ import photoFrame from "./photoFrame"
 
 export default {
   about,
+  blur,
+  colorAdjust,
+  convert,
   compress,
   resize,
   transform,
