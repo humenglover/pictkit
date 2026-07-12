@@ -30,18 +30,35 @@ export function CropOverlay({ containerRef, aspectRatio, initial, onChange, onCo
     if (w < 5) w = 5
     if (h < 5) h = 5
     if (ratio && ratio > 0) {
-      const containerW = containerRef.current?.clientWidth || 1
-      const containerH = containerRef.current?.clientHeight || 1
+      const containerW = containerRef.current?.clientWidth
+      const containerH = containerRef.current?.clientHeight
+      // Bail if container hasn't been laid out yet
+      if (!containerW || !containerH) return { x, y, w, h }
       const pxW = (w / 100) * containerW
       const pxH = (h / 100) * containerH
       const targetRatio = ratio
+      const cx = x + w / 2
+      const cy = y + h / 2
       if (pxW / pxH > targetRatio) { w = (pxH * targetRatio / containerW) * 100 }
       else { h = (pxW / targetRatio / containerH) * 100 }
+      x = cx - w / 2
+      y = cy - h / 2
+      if (x < 0) x = 0
+      if (y < 0) y = 0
       if (x + w > 100) x = 100 - w
       if (y + h > 100) y = 100 - h
     }
     return { x, y, w, h }
   }, [containerRef])
+
+  // Snap crop box to new aspect ratio — deferred to ensure container has been laid out
+  useEffect(() => {
+    if (!aspectRatio || aspectRatio <= 0) return
+    const raf = requestAnimationFrame(() => {
+      setRect(prev => clamp(prev, aspectRatio))
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [aspectRatio, clamp])
 
   const startDrag = useCallback((mode: DragMode, e: React.MouseEvent | React.TouchEvent) => {
     e.preventDefault(); e.stopPropagation()

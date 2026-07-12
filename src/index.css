@@ -6,25 +6,25 @@
 
 /* ── LIGHT MODE（默认）────────────────────────────────────── */
 :root {
-  /* 背景层 */
+  /* Background layer */
   --color-bg-base: #ffffff;
   --color-bg-surface: #ffffff;
   --color-bg-raised: #ffffff;
   --color-bg-subtle: #f2f2f7;
   --color-bg-muted: #e5e5ea;
 
-  /* 文字 */
+  /* Text */
   --color-text-primary: #000000;
   --color-text-secondary: rgba(60, 60, 67, .60);
   --color-text-tertiary: rgba(60, 60, 67, .30);
   --color-text-quaternary: rgba(60, 60, 67, .18);
   --color-text-on-accent: #ffffff;
 
-  /* 边框 */
+  /* Border */
   --color-border: rgba(60, 60, 67, .18);
   --color-border-strong: rgba(60, 60, 67, .36);
 
-  /* 填充 */
+  /* Fill */
   --color-fill-primary: rgba(120, 120, 128, .20);
   --color-fill-secondary: rgba(120, 120, 128, .16);
   --color-fill-tertiary: rgba(120, 120, 128, .12);
@@ -131,24 +131,24 @@
 
 /* ── DARK MODE ─────────────────────────────────────────────── */
 html.dark {
-  /* 背景层 */
+  /* Background layer */
   --color-bg-base: #000000;
   --color-bg-surface: #1c1c1e;
   --color-bg-raised: #2c2c2e;
   --color-bg-subtle: #1c1c1e;
   --color-bg-muted: #3a3a3c;
 
-  /* 文字 */
+  /* Text */
   --color-text-primary: #ffffff;
   --color-text-secondary: rgba(235, 235, 245, .60);
   --color-text-tertiary: rgba(235, 235, 245, .30);
   --color-text-quaternary: rgba(235, 235, 245, .18);
 
-  /* 边框 */
+  /* Border */
   --color-border: rgba(84, 84, 88, .55);
   --color-border-strong: rgba(84, 84, 88, .80);
 
-  /* 填充 */
+  /* Fill */
   --color-fill-primary: rgba(120, 120, 128, .36);
   --color-fill-secondary: rgba(120, 120, 128, .32);
   --color-fill-tertiary: rgba(120, 120, 128, .24);
@@ -255,7 +255,7 @@ html.dark {
     border-radius: 9999px;
   }
 
-  /* 文字选中 */
+  /* Text选中 */
   ::selection {
     background: var(--color-blue-muted);
     color: var(--color-blue);

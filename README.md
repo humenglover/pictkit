@@ -1,171 +1,116 @@
-# 图片工具箱 (Image Tools)
+<p align="center">
+  <img src="src/assets/logo.png" alt="PixKit" width="100" />
+</p>
 
-在线图片处理工具箱，支持 30+ 种图片处理功能。浏览器本地处理，无需上传服务器，保护隐私安全。
+<h1 align="center">PixKit</h1>
 
-## 技术栈
+<p align="center">
+  <strong>Free Online Image Processing Toolbox</strong><br>
+  免费在线图片处理工具箱
+</p>
 
-- **前端**: React 19 + TypeScript + Vite
-- **样式**: Tailwind CSS 3 + 自定义 Design Token
-- **路由**: React Router v7
-- **国际化**: i18next (中/英双语)
-- **Canvas**: Fabric.js (标注/表情包/照片边框)
-- **Markdown**: react-markdown + remark-gfm (资源中心)
-- **状态管理**: Zustand (工作流管道)
-- **包管理**: pnpm
+<p align="center">
+  <a href="https://pixkit.cc"><strong>🌐 pixkit.cc</strong></a> ·
+  <a href="#english">English</a> ·
+  <a href="#中文">中文</a>
+</p>
 
-## 快速开始
+---
 
-```bash
-# 安装依赖
-pnpm install
+# English
 
-# 开发模式 (http://localhost:5173)
-pnpm dev
+## ✨ Live Demo
 
-# 生产构建
-pnpm build
+**[pixkit.cc](https://pixkit.cc)** — Try it now, free and no sign-up required.
 
-# 预览构建结果
-pnpm preview
-```
+## 🔒 Privacy First
 
-## 生产部署
+All processing happens **locally in your browser**. Your images never leave your device — no uploads, no servers, 100% private.
 
-### 1. 配置域名
+## 🧰 Features
 
-复制 `.env.example` 为 `.env`，设置你的生产域名：
+| Category | Tools |
+|----------|-------|
+| **Core** | Image Compression, Resize, Transform, Format Conversion, Rounded Corners & Borders |
+| **Filters** | 10 Filter Types, 6 Blur Modes, Color Adjustment (11 parameters) |
+| **Mark** | Text & Logo Watermark, Image Annotation, Meme Generator, Image Compare |
+| **Generate** | QR Code Generator & Decoder, SVG Editor, Favicon Generator |
+| **Create** | Collage Maker, Photo Frame (37+ templates), Split & Merge Images |
+| **Tools** | Color Picker, Palette Generator, EXIF Viewer, Metadata Removal |
 
-```bash
-cp .env.example .env
-```
+## 🛠 Tech Stack
 
-编辑 `.env`：
+React 18 · TypeScript · Vite · Tailwind CSS · Fabric.js · Lucide React · React Router · Framer Motion · Zustand · i18next
 
-```env
-VITE_SITE_URL=https://your-domain.com
-```
-
-### 2. 构建
+## 🚀 Quick Start
 
 ```bash
-pnpm build
+git clone https://github.com/humenglover/pixkit.git
+cd pixkit
+npm install
+npm run dev       # Start dev server at localhost:5173
+npm run build     # Production build to dist/
 ```
 
-构建产物在 `dist/` 目录。
+## 📦 Deployment
 
-### 3. 部署
+Static SPA, deploy anywhere:
 
-将 `dist/` 目录部署到任意静态服务器。
+| Platform | Setup |
+|----------|-------|
+| **Cloudflare Pages** | Build: `npm run build` · Output: `dist` |
+| **Vercel** | Auto-detected |
+| **Netlify** | Build: `npm run build` · Publish: `dist` |
+| **Any Server** | Serve the `dist/` folder |
 
-**Nginx 配置示例**：
+---
 
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-    root /path/to/dist;
-    index index.html;
+# 中文
 
-    # SPA 路由支持
-    location / {
-        try_files $uri $uri/ /index.html;
-    }
+## ✨ 在线体验
 
-    # 静态资源缓存
-    location /assets/ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
+**[pixkit.cc](https://pixkit.cc)** — 免费使用，无需注册。
 
-    # SEO 文件
-    location = /sitemap.xml {
-        add_header Content-Type application/xml;
-    }
-    location /seo/ {
-        expires 1w;
-    }
-    location /content/ {
-        expires 1w;
-    }
-}
-```
+## 🔒 隐私优先
 
-### 4. SSL (推荐)
+所有处理**完全在浏览器本地完成**，您的图片不会上传到任何服务器，100% 保护隐私。
+
+## 🧰 功能一览
+
+| 分类 | 工具 |
+|------|------|
+| **基础** | 图片压缩、缩放、变换、格式转换、圆角边框 |
+| **滤镜** | 10 种滤镜、6 种模糊、11 项调色参数 |
+| **标记** | 文字/图片水印、图片标注、表情包、图片对比 |
+| **生成** | 二维码生成与解析、SVG 编辑、Favicon 生成 |
+| **创作** | 照片拼图、相框（37+ 模板）、图片切割与合并 |
+| **其他** | 取色器、调色板、EXIF 查看、元数据移除 |
+
+## 🛠 技术栈
+
+React 18 · TypeScript · Vite · Tailwind CSS · Fabric.js · Lucide React · React Router · Framer Motion · Zustand · i18next
+
+## 🚀 本地运行
 
 ```bash
-# 使用 certbot 获取免费 SSL 证书
-certbot --nginx -d your-domain.com
+git clone https://github.com/humenglover/pixkit.git
+cd pixkit
+npm install
+npm run dev       # 启动开发服务器 http://localhost:5173
+npm run build     # 生产打包到 dist/
 ```
 
-### 5. SEO 验证
+## 📦 部署
 
-部署后访问以下地址确认 SEO 正常：
+纯静态 SPA，可部署到任意平台：
 
-- `https://your-domain.com/sitemap.xml` — 站点地图
-- `https://your-domain.com/zh/resources` — 资源中心
-- 浏览器开发者工具 → 查看 `<head>` 中的 OG/Twitter 标签
+| 平台 | 配置 |
+|------|------|
+| **Cloudflare Pages** | 构建：`npm run build` · 输出：`dist` |
+| **Vercel** | 自动识别 |
+| **Netlify** | 构建：`npm run build` · 发布：`dist` |
+| **任意服务器** | 托管 `dist/` 目录 |
 
-## 环境变量
+## 📄 License
 
-| 变量 | 说明 | 示例 |
-|---|---|---|
-| `VITE_SITE_URL` | 生产域名（影响 sitemap/OG/seo） | `https://imagetools.yuemutuku.com` |
-
-构建时脚本会自动读取 `.env` 文件。部署到新域名只需修改 `.env` 重新构建。
-
-## 项目结构
-
-```
-src/
-├── components/     # 可复用组件
-├── config/         # SEO 路由映射
-├── contexts/       # React Context (主题)
-├── data/           # 数据文件 (模板、文章、贴纸)
-├── hooks/          # 自定义 Hooks
-├── layouts/        # 布局组件
-├── locales/        # 国际化文件 (zh/en)
-│   └── {lang}/
-│       ├── pages/  # 页面文案
-│       ├── tools/  # 工具名称/描述/SEO
-│       ├── nav.ts  # 导航
-│       └── home.ts # 首页
-├── pages/          # 页面组件
-├── router/         # 路由配置
-├── store/          # Zustand Store
-├── styles/         # Design Token
-├── utils/          # 工具函数
-└── workers/        # Web Workers
-public/
-├── content/        # 资源中心 MD 文章 (*.md + *.zh.md)
-├── seo/            # 生成的 OG 图片
-└── sitemap.xml     # 生成的站点地图
-scripts/
-├── generate-sitemap.cjs  # 生成 sitemap.xml
-└── generate-og-images.cjs # 生成 OG 社交图片
-```
-
-## 添加新文章
-
-1. 在 `src/data/articles.ts` 中添加文章元数据
-2. 创建 `public/content/{slug}.md` (英文)
-3. 创建 `public/content/{slug}.zh.md` (中文)
-4. 重新构建 `pnpm build`
-
-## 添加新工具页面
-
-1. 创建 `src/pages/NewTool.tsx`
-2. 在 `src/router/index.tsx` 添加路由
-3. 在 `src/locales/{zh,en}/tools/` 添加翻译
-4. 在 `src/config/seoRoutes.ts` 添加 SEO 映射
-5. 在 `src/pages/Home.tsx` 的 `ALL_TOOLS` 数组中注册
-6. 在 `src/layouts/AppLayout.tsx` 添加导航
-
-## 国际化
-
-支持中文 (zh) 和英文 (en)。URL 格式：
-
-- 中文: `https://domain.com/zh/compress-image`
-- 英文: `https://domain.com/en/compress-image`
-- 默认: `https://domain.com/` → 自动检测浏览器语言
-
-翻译文件位于 `src/locales/{zh,en}/`。新增文案需同时添加中英两个版本。
+MIT

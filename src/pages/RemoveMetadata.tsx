@@ -417,7 +417,7 @@ export default function RemoveMetadata() {
       <button
         onClick={() => setShowArticle(true)}
         className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
-        title={t('pages.removeMetadata.article.introTitle', '工具说明')}
+        title={t('pages.removeMetadata.article.introTitle', 'Tool Instructions')}
       >
         <HelpCircle size={20} />
       </button>

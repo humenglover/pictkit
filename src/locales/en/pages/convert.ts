@@ -1,4 +1,5 @@
 export default {
+  title: "Format Conversion",
   outputFormat: "Output Format",
   quality: "Quality",
   sourceInfo: "Source",
@@ -26,4 +27,28 @@ export default {
   qualityHigh: "Best",
   uploadDrag: "Drop images here",
   uploadHint: "Click to upload · JPG/PNG/WebP/AVIF · Max 100MB",
+  help: "Help",
+  article: {
+    introTitle: "Image Format Conversion Guide",
+    introDesc: "Online image format converter supporting JPEG, PNG, WebP, and AVIF formats with simultaneous resize and quality adjustment — all processing done locally in your browser.",
+    principle: "Format conversion works through Canvas decode-then-re-encode. The source image is first decoded into raw pixel data, then re-compressed using the target format's encoder. JPEG uses lossy compression (DCT transform + quantization), ideal for photos but without transparency. PNG uses lossless compression (DEFLATE algorithm), preserving transparency at the cost of larger file sizes. WebP supports both lossy and lossless modes with 25-35% better compression than JPEG. AVIF is based on AV1 encoding with the best compression ratio but slower encoding. Transparent areas are auto-filled with white when converting PNG to JPEG. Output dimensions can be adjusted simultaneously (with aspect ratio lock and upscale prevention). AVIF encoding falls back to WebP on older browsers.",
+    howToUse: "How to Use",
+    whatIs: "Choosing Output Format",
+    whatIsDesc1: "JPEG is ideal for photos with small file size and great compatibility. PNG supports transparency for icons and screenshots. WebP balances size and quality. AVIF offers the best compression but has limited browser support.",
+    whatIsDesc2: "You can resize and adjust quality during conversion. JPEG does not support transparency — transparent areas from PNG will be filled with white background automatically.",
+    badges: ["Format Conversion", "Adjustable Quality", "Batch Processing", "Local & Safe"],
+    steps: [
+      { title: "1. Upload Image", desc: "Drag images or click to upload. Supports JPG, PNG, WebP and more, up to 20 images." },
+      { title: "2. Choose Format", desc: "Select JPEG (photos), PNG (lossless/transparent), WebP (best compression), or AVIF (smallest). Auto mode keeps the original format." },
+      { title: "3. Adjust Quality & Size", desc: "Use the quality slider to balance fidelity and file size. Optionally resize output with aspect ratio lock and upscale prevention." },
+      { title: "4. Preview", desc: "Use the comparison slider to see before and after differences. The conversion preserves visual quality while changing the encoding format." },
+      { title: "5. Download", desc: "Download single images or batch export as ZIP. All processing happens locally in your browser." },
+    ],
+    features: [
+      { title: "Four Format Support", desc: "Supports JPEG, PNG, WebP, and AVIF — covering photos, icons, web graphics and all common use cases." },
+      { title: "Smart Transparency", desc: "Auto-fills white background when converting PNG to JPEG. Other formats preserve transparency channels." },
+      { title: "Built-in Resize", desc: "Resize images during format conversion with aspect ratio lock and upscale prevention — one step for both tasks." },
+      { title: "Browser Fallback", desc: "AVIF encoding automatically falls back to WebP on older browsers that don't support it, ensuring conversion always succeeds." },
+    ],
+  },
 }

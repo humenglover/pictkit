@@ -12,6 +12,7 @@ export default {
   errorHint: 'Please make sure the image contains a clear and complete QR code. Complex images with multiple codes may fail.',
   history: 'Decoding History',
   clearHistory: 'Clear',
+  clearTasks: 'Clear All',
   article: {
     introTitle: 'Tool Intro',
     introDesc: 'A fully local QR code decoding tool that recognizes QR codes from images without any network requests, keeping your privacy safe.',

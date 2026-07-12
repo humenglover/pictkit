@@ -10,32 +10,27 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-bg-base transition-colors duration-300 selection:bg-blue/30">
-      
+
       {/* ------------------------------
-          PHASE 1: HERO SECTION 
+          PHASE 1: HERO — Fullscreen — title & subtitle only
       ------------------------------ */}
-      <section className="relative w-full min-h-[70vh] flex flex-col items-center justify-center pt-20 pb-16 overflow-hidden">
+      <section className="relative w-full min-h-screen flex flex-col items-center justify-center overflow-hidden">
         <ParticleBackground />
-
-        {/* Ambient Glow */}
-        <div className="absolute inset-0 z-0 flex items-center justify-center pointer-events-none opacity-40 dark:opacity-20 mix-blend-screen">
-          <div className="w-[600px] h-[600px] bg-blue/30 rounded-full blur-[120px]" />
-        </div>
-
-        <div className="relative z-10 text-center space-y-6 px-4 w-full max-w-4xl mx-auto mt-12 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.1] tracking-tight">
-            {t("pages.about.title", "关于 图片工具箱")}
+        <div className="relative z-10 text-center space-y-5 px-4 w-full max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight">
+            {t("pages.about.title", "About Image Tools")}
           </h1>
-          <p className="text-lg md:text-xl text-secondary max-w-2xl mx-auto font-medium leading-relaxed">
-            {t("pages.about.subtitle", "探索、构筑、并重新定义浏览器端的图像处理体验。无缝、安全、极速。")}
+          <p className="text-lg md:text-xl text-secondary max-w-xl mx-auto font-medium leading-relaxed">
+            {t("pages.about.subtitle", "Explore, build, and redefine browser-based image processing. Seamless, secure, and blazingly fast.")}
           </p>
         </div>
+
       </section>
 
       {/* ------------------------------
           PHASE 2: STORY & PROCESS
       ------------------------------ */}
-      <section className="relative z-10 max-w-6xl mx-auto px-4 pb-24 -mt-12">
+      <section className="relative z-10 max-w-6xl mx-auto px-4 pt-12 pb-16 md:pb-24">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
           
           {/* Intent Bento Card */}
@@ -44,10 +39,10 @@ export default function About() {
               <div className="w-12 h-12 rounded-xl bg-primary text-bg-surface flex items-center justify-center shrink-0 shadow-sm">
                 <ServerOff size={24} strokeWidth={2} />
               </div>
-              {t("pages.about.intent.title", "项目初衷")}
+              {t("pages.about.intent.title", "Our Intention")}
             </h2>
             <p className="text-secondary text-[16px] leading-relaxed font-medium">
-              {t("pages.about.intent.desc", "在数字内容爆炸的今天，处理图片往往意味着忍受臃肿的客户端、缓慢的上传下载、或是充满广告的免费网站。我们希望打破这一现状，构建一个完全在浏览器本地运行的现代工具箱。")}
+              {t("pages.about.intent.desc", "In an era of exploding digital content, processing images often means enduring bloated clients, slow uploads, or ad-filled free sites. We wanted to break this status quo by building a modern toolkit that runs entirely locally in your browser.")}
             </p>
           </RevealSection>
 
@@ -57,10 +52,10 @@ export default function About() {
               <div className="w-12 h-12 rounded-xl bg-blue/10 text-blue flex items-center justify-center shrink-0 shadow-sm">
                 <Code2 size={24} strokeWidth={2} />
               </div>
-              {t("pages.about.process.title", "如何打造")}
+              {t("pages.about.process.title", "How It Was Made")}
             </h2>
             <p className="text-secondary text-[16px] leading-relaxed font-medium">
-              {t("pages.about.process.desc", "从零开始重构，我们抛弃了陈旧的架构，全面拥抱最新的前端工程化标准。每一个工具组件都被精心雕琢，不仅追求算法上的极致优化，更在 UI/UX 上引入了现代产品官网级别的设计美学。")}
+              {t("pages.about.process.desc", "Built from the ground up, we abandoned legacy architectures to embrace the latest frontend engineering standards. Every tool component is meticulously crafted, pursuing both algorithmic optimization and modern product website-level design aesthetics.")}
             </p>
           </RevealSection>
 
@@ -70,17 +65,17 @@ export default function About() {
       {/* ------------------------------
           PHASE 3: CORE FEATURES
       ------------------------------ */}
-      <section className="relative max-w-6xl mx-auto px-4 py-24 border-t border-border-default">
-        <div className="text-center mb-16">
+      <section className="relative max-w-6xl mx-auto px-4 pt-16 pb-12 border-t border-border-default">
+        <RevealSection className="text-center mb-10">
           <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
-            {t("pages.about.tech.title", "核心技术栈")}
+            {t("pages.about.tech.title", "Core Technology")}
           </h2>
-          <p className="mt-4 text-xl text-secondary font-medium">
-            {t("pages.about.tech.desc", "我们以最现代的 Web 技术作为支撑引擎，只为提供丝滑且强大的体验：")}
+          <p className="mt-3 text-base md:text-lg text-secondary font-medium max-w-2xl mx-auto">
+            {t("pages.about.tech.desc", "Powered by modern Web technologies for a silky-smooth experience:")}
           </p>
-        </div>
+        </RevealSection>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           {[
             {
               key: "privacy",
@@ -101,18 +96,18 @@ export default function About() {
               bg: "bg-purple-500/10"
             }
           ].map((feat, idx) => (
-            <RevealSection key={feat.key} delay={idx * 150} className="bg-bg-base group p-8 md:p-10 rounded-[32px] border border-border-default hover:border-border-strong transition-all duration-300 hover:shadow-[0_20px_40px_rgb(0,0,0,0.05)] dark:hover:shadow-none relative overflow-hidden h-full">
-              <div className="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500 -translate-y-4 translate-x-4">
-                <feat.icon size={120} className={feat.color} />
+            <RevealSection key={feat.key} delay={idx * 150} className="bg-bg-base group p-6 md:p-8 rounded-[24px] border border-border-default hover:border-border-strong transition-all duration-300 hover:shadow-[0_20px_40px_rgb(0,0,0,0.05)] dark:hover:shadow-none relative overflow-hidden h-full">
+              <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity transform group-hover:scale-110 duration-500 -translate-y-2 translate-x-2">
+                <feat.icon size={80} className={feat.color} />
               </div>
-              
-              <div className={cn("w-16 h-16 rounded-2xl flex items-center justify-center mb-8 relative z-10 transition-transform group-hover:scale-110 duration-500", feat.bg, feat.color)}>
-                <feat.icon size={28} strokeWidth={2} />
+
+              <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-5 relative z-10 transition-transform group-hover:scale-110 duration-500", feat.bg, feat.color)}>
+                <feat.icon size={22} strokeWidth={2} />
               </div>
-              <h3 className="text-2xl font-bold text-primary mb-3 tracking-tight relative z-10">
+              <h3 className="text-lg font-bold text-primary mb-2 tracking-tight relative z-10">
                 {t(`pages.about.features.${feat.key}`)}
               </h3>
-              <p className="text-secondary font-medium leading-relaxed relative z-10">
+              <p className="text-secondary text-sm font-medium leading-relaxed relative z-10">
                 {t(`pages.about.features.${feat.key}Desc`)}
               </p>
             </RevealSection>

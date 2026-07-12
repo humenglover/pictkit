@@ -331,7 +331,7 @@ export default function PaletteGenerator() {
                   {/* Hover Overlay Hint */}
                   <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white pointer-events-none">
                     <Upload size={24} className="mb-2" />
-                    <span className="text-sm font-medium">{t('pages.paletteGenerator.clickToReselect', '点击或拖拽重新上传')}</span>
+                    <span className="text-sm font-medium">{t('pages.paletteGenerator.clickToReselect', 'Click or drag to re-upload')}</span>
                   </div>
                 </div>
 

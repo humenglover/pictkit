@@ -232,7 +232,7 @@ export default function ExifViewer() {
         {files.length === 0 ? (
           <div className="bg-bg-muted rounded-2xl border border-border-default border-dashed p-8 flex flex-col items-center justify-center text-tertiary">
             <ImageIcon size={32} className="mb-3 opacity-50" />
-            <span className="text-sm font-bold opacity-80">{t('pages.exif.noImage', '暂无图片')}</span>
+            <span className="text-sm font-bold opacity-80">{t('pages.exif.noImage', 'No image loaded')}</span>
           </div>
         ) : (
           <>
@@ -405,7 +405,7 @@ export default function ExifViewer() {
         <button
           onClick={() => setShowArticle(true)}
           className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-teal-600 rounded-full border border-border-default shadow-md transition-all"
-          title={t('pages.exif.article.introTitle', '工具说明')}
+          title={t('pages.exif.article.introTitle', 'Tool Instructions')}
         >
           <HelpCircle size={20} />
         </button>

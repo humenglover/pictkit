@@ -12,11 +12,11 @@ import CompressPage from "@/pages/CompressPage"
 import ResizePage from "@/pages/ResizePage"
 import TransformPage from "@/pages/TransformPage"
 import ColorAdjustPage from "@/pages/ColorAdjustPage"
+import ImageFilters from "@/pages/ImageFilters"
 import ConvertImage from "@/pages/ConvertImage"
 import BlurPage from "@/pages/BlurPage"
 import WatermarkPage from "@/pages/WatermarkPage"
-import RoundedPage from "@/pages/RoundedPage"
-import BorderPage from "@/pages/BorderPage"
+import RoundedBorderPage from "@/pages/RoundedBorderPage"
 import RemoveMetadata from "@/pages/RemoveMetadata"
 import ExifViewer from "@/pages/ExifViewer"
 import ColorPicker from "@/pages/ColorPicker"
@@ -31,7 +31,7 @@ import FaviconGenerator from "@/pages/FaviconGenerator"
 import PhotoFrame from "@/pages/PhotoFrame"
 import CollageMaker from "@/pages/CollageMaker"
 import SplitImage from "@/pages/SplitImage"
-import MergeImages from "@/pages/MergeImages"
+
 
 import WithSEO, { NavigateToSavedLang } from "./WithSEO"
 
@@ -64,11 +64,14 @@ export const router = createBrowserRouter([
         { path: "resize-image", element: <ResizePage /> },
         { path: "transform-image", element: <TransformPage /> },
         { path: "color-adjust", element: <ColorAdjustPage /> },
+        { path: "adjust-image", element: <Navigate to="../color-adjust" replace /> },
+        { path: "image-filters", element: <ImageFilters /> },
         { path: "convert-image", element: <ConvertImage /> },
         { path: "blur-image", element: <BlurPage /> },
         { path: "watermark", element: <WatermarkPage /> },
-        { path: "rounded-image", element: <RoundedPage /> },
-        { path: "add-border", element: <BorderPage /> },
+        { path: "rounded-border", element: <RoundedBorderPage /> },
+        { path: "rounded-image", element: <Navigate to="../rounded-border" replace /> },
+        { path: "add-border", element: <Navigate to="../rounded-border" replace /> },
         { path: "remove-metadata", element: <RemoveMetadata /> },
         { path: "exif-viewer", element: <ExifViewer /> },
         { path: "color-picker", element: <ColorPicker /> },
@@ -83,7 +86,6 @@ export const router = createBrowserRouter([
         { path: "photo-frame", element: <PhotoFrame /> },
         { path: "collage-maker", element: <CollageMaker /> },
         { path: "split-image", element: <SplitImage /> },
-        { path: "merge-images", element: <MergeImages /> },
       ],
     }],
   },

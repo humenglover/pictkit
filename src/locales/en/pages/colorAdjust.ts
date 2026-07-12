@@ -36,4 +36,28 @@ export default {
   presetCinema: "Cinema",
   highlights: "Highlights",
   shadows: "Shadows",
+  adjusted: "Adjusted",
+  original: "Original",
+  article: {
+    introTitle: 'Tool Instructions',
+    introDesc: 'Online image color adjustment tool with 11 parameters including brightness, contrast, saturation, temperature, exposure, highlights, shadows, gamma, and more. Built-in presets included.',
+    principle: 'The color engine operates through per-pixel color space transformations. Brightness and contrast are applied linearly on RGB channels. Saturation enhances colors relative to grayscale values. Vibrance boosts low-saturation areas while protecting skin tones. Hue uses a rotation matrix for tonal shifts. Highlights and shadows target bright and dark regions independently. Gamma correction applies power-law transformation to midtones. All computation runs on Canvas pixels with full undo/redo history support.',
+    howToUse: 'How to Use',
+    whatIs: 'Light & Color Adjustment',
+    whatIsDesc1: 'The left panel is divided into "Light & Shadow" and "Color" sections. Light controls include brightness, contrast, exposure, highlights, shadows, and gamma. Color controls include saturation, vibrance, temperature, tint, and hue.',
+    whatIsDesc2: '6 built-in presets — Natural, Warm, Cool, Bold, Soft, Cinema. Full undo/redo history lets you experiment freely and revert at any time.',
+    badges: ['Light & Shadow', 'Color Control', 'Undo/Redo', 'Batch Processing'],
+    steps: [
+      { title: '1. Upload Image', desc: 'Click or drag an image into the upload area. Supports PNG, JPG, WebP. You can also paste a screenshot.' },
+      { title: '2. Preset or Manual', desc: 'Start quickly from a preset (Natural, Warm, Cool, Bold, Soft, Cinema) or manually expand the light/color panels to adjust individually.' },
+      { title: '3. Fine-tune', desc: 'Control each parameter precisely with sliders. Full undo/redo history lets you step back and compare adjustments at any time.' },
+      { title: '4. Export', desc: 'Choose output format and quality, then download in one click. Batch export all images as a ZIP archive.' },
+    ],
+    features: [
+      { title: '11 Parameters', desc: 'Brightness, contrast, saturation, exposure, gamma, vibrance, temperature, tint, hue, highlights, and shadows — full control over image tone.' },
+      { title: 'Light/Color Sections', desc: 'Parameters organized into Light & Shadow and Color control groups for intuitive navigation and quick access.' },
+      { title: 'Undo/Redo History', desc: 'Every adjustment is tracked in history with unlimited undo/redo steps, so you can experiment with confidence.' },
+      { title: 'Batch Processing', desc: 'Upload up to 20 images, apply the same color adjustments, and export all as a ZIP archive in one go.' },
+    ],
+  }
 }

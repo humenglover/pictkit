@@ -12,11 +12,11 @@ export interface DownloadItem {
 }
 
 interface DownloadBarProps {
-  /** 所有可下载项（已经是处理后的 File） */
+  /** All downloadable items (already processed Files) */
   items: DownloadItem[]
-  /** 当前选中的 id 集合 */
+  /** Current selected ID set */
   selectedIds: Set<string>
-  /** 下载文件名前缀，默认 "processed" */
+  /** Download filename prefix, default "processed" */
   prefix?: string
   className?: string
 }
@@ -33,7 +33,7 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
   const isSingle = selected.length === 1
   const count = selected.length
 
-  // 点击外部关闭菜单
+  // Click outside to close menu
   useEffect(() => {
     const onClickOutside = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
@@ -76,7 +76,7 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
     )
   }
 
-  // 单张：直接下载，不显示菜单
+  // Single file: download directly, no menu
   if (isSingle) {
     return (
       <button
@@ -89,11 +89,11 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
     )
   }
 
-  // 多张：主按钮直接下载 + 右侧箭头展开 ZIP 选项
+  // Multiple: main button downloads directly + arrow expands ZIP option
   return (
     <div ref={menuRef} className={cn("relative w-full", className)}>
       <div className="flex w-full rounded-lg overflow-hidden shadow-sm">
-        {/* 主按钮：逐个下载 */}
+        {/* Main button: download individually */}
         <button
           onClick={handleDownloadSingle}
           className="flex-1 py-2.5 bg-blue hover:bg-blue-600 text-white text-xs font-semibold transition-all flex justify-center items-center gap-2"
@@ -101,7 +101,7 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
           <Download size={14} />
           {t('pages.compress.downloadSelected', { count })}
         </button>
-        {/* 展开按钮 */}
+        {/* Expand button */}
         <button
           onClick={() => setMenuOpen(v => !v)}
           className="px-2.5 bg-blue hover:bg-blue-700 text-white border-l border-blue-600 transition-all flex items-center"
@@ -110,7 +110,7 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
         </button>
       </div>
 
-      {/* 下拉菜单 */}
+      {/* Dropdown menu */}
       {menuOpen && (
         <div className="absolute bottom-full mb-1.5 left-0 right-0 bg-white dark:bg-bg-surface border border-border-default rounded-lg shadow-lg overflow-hidden z-50">
           <button
@@ -118,7 +118,7 @@ export function DownloadBar({ items, selectedIds, prefix = "processed", classNam
             className="w-full px-3 py-2.5 flex items-center gap-2.5 text-xs text-primary hover:bg-bg-subtle transition-colors text-left"
           >
             <Download size={13} className="text-blue shrink-0" />
-            <span>{t('pages.compress.downloadEach', '逐个下载 ({{count}}张)', { count })}</span>
+            <span>{t('pages.compress.downloadEach', 'Download individually ({{count}} files)', { count })}</span>
           </button>
           <div className="border-t border-border-default" />
           <button

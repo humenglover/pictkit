@@ -32,11 +32,11 @@ export const photoCardTemplates: PhotoCardTemplate[] = [
     { type: 'text', slot: 'title', x: 540, y: 1300, width: 800, height: 50, default: 'PORTRAIT MAGAZINE', style: { fontSize: 32, fontFamily: 'Georgia', color: '#2a2a2a', align: 'center' }, editable: true },
     { type: 'text', slot: 'sub', x: 540, y: 1370, width: 600, height: 30, default: 'Issue 01 · 2024', style: { fontSize: 16, fontFamily: 'Inter', color: '#888', align: 'center' }, editable: true },
   ], frame: { color: '#fafaf5', width: 40, radius: 0, shadow: true, shadowBlur: 28 } },
-  { id: 'min-04', name: '细白边框', category: 'minimal', width: 1080, height: 1440, previewBg: '#e8e8e8', blurBackground: false, elements: [
+  { id: 'min-04', name: '细白Border', category: 'minimal', width: 1080, height: 1440, previewBg: '#e8e8e8', blurBackground: false, elements: [
     { type: 'image', slot: 'main', x: 120, y: 160, width: 840, height: 1000 },
     { type: 'text', slot: 'title', x: 540, y: 1300, width: 800, height: 40, default: 'A MOMENT OF PEACE', style: { fontSize: 24, fontFamily: 'Inter', color: '#444', align: 'center' }, editable: true },
   ], frame: { color: '#ffffff', width: 36, radius: 0, shadow: true, shadowBlur: 16 } },
-  { id: 'min-05', name: '宽幅黑边框', category: 'minimal', width: 1080, height: 1440, previewBg: '#d0d0d0', blurBackground: false, elements: [
+  { id: 'min-05', name: '宽幅黑Border', category: 'minimal', width: 1080, height: 1440, previewBg: '#d0d0d0', blurBackground: false, elements: [
     { type: 'image', slot: 'main', x: 160, y: 200, width: 760, height: 900 },
     { type: 'text', slot: 'title', x: 540, y: 1280, width: 700, height: 40, default: 'DARKROOM', style: { fontSize: 26, fontFamily: 'Courier New', color: '#eee', align: 'center' }, editable: true },
   ], frame: { color: '#1a1a1a', width: 48, radius: 0, shadow: true, shadowBlur: 22 } },

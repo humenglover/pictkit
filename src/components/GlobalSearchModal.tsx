@@ -81,7 +81,7 @@ export default function GlobalSearchModal() {
             autoFocus
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={t("home.searchPlaceholder", "搜索你想用的工具...")}
+            placeholder={t("home.searchPlaceholder", "Search for a tool...")}
             className="flex-1 h-full bg-transparent px-4 text-[16px] font-medium text-primary placeholder:text-secondary/60 focus:outline-none"
           />
           <div className="flex items-center gap-2">
@@ -118,7 +118,7 @@ export default function GlobalSearchModal() {
               </div>
             ) : (
               <div className="py-12 text-center text-secondary text-sm font-medium">
-                {t('home.noResults', '没有找到相关工具')}
+                {t('home.noResults', 'No matching tools found')}
               </div>
             )}
           </div>

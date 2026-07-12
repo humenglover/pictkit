@@ -96,7 +96,26 @@ export default {
     loadSuccess: 'SVG loaded successfully'
   },
   article: {
-    introTitle: 'Tool Instructions'
+    introTitle: 'Tool Instructions',
+    introDesc: 'Online SVG editor with code editing, visual preview, transform, optimize and export capabilities.',
+    principle: 'The tool leverages the browser\'s built-in SVG parsing engine to render SVG code into visual graphics in real time. The left code editor and right preview canvas stay bidirectionally synced — code changes reflect instantly in the preview, and transform operations (rotate, flip, scale) update the code accordingly. The optimization feature reduces file size by removing redundant attributes, merging paths, and simplifying precision. All processing happens entirely in your browser with no server uploads required.',
+    howToUse: 'How to Use',
+    whatIs: 'SVG Editing & Export',
+    whatIsDesc1: 'The left panel is an SVG code editor with syntax highlighting and live preview. Edit code directly or use visual tools for transforms (rotate, flip, scale) and optimization (compress, simplify paths).',
+    whatIsDesc2: 'Export as PNG or SVG format. Choose from icon library templates, load remote SVG files. All processing is done locally in your browser.',
+    badges: ['Code Editor', 'Live Preview', 'Transform', 'SVG/PNG Export'],
+    steps: [
+      { title: '1. Create or Import', desc: 'Pick a template from the icon library, write SVG code directly, or load a remote SVG via URL.' },
+      { title: '2. Edit & Preview', desc: 'Modify SVG in the code editor with instant live preview. Syntax highlighting included.' },
+      { title: '3. Transform & Optimize', desc: 'Use visual tools to rotate, flip, and scale. One-click optimization to compress SVG code.' },
+      { title: '4. Export', desc: 'Export as editable SVG vector format or PNG bitmap (with customizable size and background color). Click the download button to save locally.' },
+    ],
+    features: [
+      { title: 'Dual Mode', desc: 'Direct code editing with syntax highlighting plus visual transform tools for all skill levels.' },
+      { title: 'Icon Library', desc: 'Rich built-in icon library to jumpstart your editing without starting from scratch.' },
+      { title: 'SVG Optimization', desc: 'One-click optimization removes redundant attributes and simplifies paths for smaller file sizes.' },
+      { title: 'Multi-format Export', desc: 'Export as PNG (adjustable size/background) and SVG vector format for different use cases.' },
+    ],
   },
   mobile: {
     canvas: 'Canvas',

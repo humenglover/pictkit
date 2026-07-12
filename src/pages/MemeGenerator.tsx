@@ -147,8 +147,8 @@ export default function MemeGenerator() {
     const objs = fc.getObjects()
     setLayers(objs.map((o: any, i: number) => {
       const objType = o instanceof IText ? ((o as any).isSticker ? "sticker" : "text") : "image"
-      const label = objType === "text" ? (o.text?.slice(0, 12) || "文字")
-        : objType === "sticker" ? (o.text?.slice(0, 8) || "贴纸") : "图片"
+      const label = objType === "text" ? (o.text?.slice(0, 12) || "Text")
+        : objType === "sticker" ? (o.text?.slice(0, 8) || "Sticker") : "Image"
       return { id: o.id || `${i}`, type: objType, label }
     }).reverse())
   }, [])

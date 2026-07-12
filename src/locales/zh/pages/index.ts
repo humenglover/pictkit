@@ -18,7 +18,10 @@ import svgConverter from "./svgConverter"
 import imageCompare from "./imageCompare"
 import annotateImage from "./annotateImage"
 import memeGenerator from "./memeGenerator"
+import filters from "./filters"
 import photoFrame from "./photoFrame"
+import roundedBorder from "./roundedBorder"
+import watermark from "./watermark"
 
 export default {
   about,
@@ -41,5 +44,8 @@ export default {
   imageCompare,
   annotateImage,
   memeGenerator,
+  filters,
   photoFrame,
+  roundedBorder,
+  watermark,
 }

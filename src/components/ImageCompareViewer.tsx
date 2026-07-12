@@ -4,17 +4,18 @@ import { Maximize, Minimize, ArrowRight, Settings2, X, ZoomIn, ZoomOut } from "l
 import { cn } from "@/utils"
 
 interface ImageCompareViewerProps {
-  /** 左侧图片 URL（原始） */
   originalUrl?: string
-  /** 右侧图片 URL（处理后） */
   processedUrl?: string
-  /** 左侧标签，默认 "Original" */
   originalLabel?: string
   originalSize?: string
   processedLabel?: string
   processedSize?: string
   fileName?: string
   fileExtension?: string
+  /** Output format suffix (e.g. "webp"), displayed next to the processing label */
+  processedExtension?: string
+  /** Output parameter info (e.g. "Quality 70% · 450 KB"), shown in the top info bar */
+  processedInfo?: string
   dimensions?: string
   fileSize?: string
   isSelected?: boolean
@@ -30,41 +31,46 @@ const ZOOM_MAX = 5
 export function ImageCompareViewer({
   originalUrl,
   processedUrl,
-  originalLabel = "Original",
+  originalLabel,
   originalSize,
-  processedLabel = "Processed",
+  processedLabel,
   processedSize,
   fileName,
   fileExtension,
+  processedExtension,
+  processedInfo,
   dimensions,
   fileSize,
-  isSelected,
+  isSelected: _isSelected,
   className,
   onReplace: _onReplace,
   onDownload: _onDownload,
 }: ImageCompareViewerProps) {
   const { t } = useTranslation()
-  // ── 分隔线位置 (0~1)
+  // i18n-aware fallbacks
+  const _originalLabel = originalLabel || t('pages.compress.original', 'Original')
+  const _processedLabel = processedLabel || t('pages.compress.compressed', 'Processed')
+  // ── Divider position (0~1)
   const [sliderPos, setSliderPos] = useState(0.5)
   const isDragging = useRef(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  // ── 缩放 & 平移
+  // ── Zoom & Pan
   const [scale, setScale] = useState(1)
   const [offset, setOffset] = useState({ x: 0, y: 0 })
   const isPanning = useRef(false)
   const panStart = useRef({ x: 0, y: 0, ox: 0, oy: 0 })
 
-  // ── 全屏
+  // ── Fullscreen
   const [isFullscreen, setIsFullscreen] = useState(false)
   const wrapperRef = useRef<HTMLDivElement>(null)
 
-  // ── 模式与详情
+  // ── Mode & Details
   const [viewMode, setViewMode] = useState<'compare' | 'original'>('compare')
   const [showInfo, setShowInfo] = useState(false)
 
   // ────────────────────────────────────────────────
-  // 分隔线拖拽
+  // Divider drag
   // ────────────────────────────────────────────────
   const onSliderMouseDown = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if ('touches' in e) {
@@ -115,13 +121,13 @@ export function ImageCompareViewer({
   }, [onMouseMove, onMouseUp])
 
   // ────────────────────────────────────────────────
-  // 缩放
+  // Zoom
   // ────────────────────────────────────────────────
   const zoomIn = () => setScale(s => Math.min(ZOOM_MAX, parseFloat((s + ZOOM_STEP).toFixed(2))))
   const zoomOut = () => setScale(s => Math.max(ZOOM_MIN, parseFloat((s - ZOOM_STEP).toFixed(2))))
   const fitView = () => { setScale(1); setOffset({ x: 0, y: 0 }) }
 
-  // 滚轮缩放（native listener，passive:false 才能 preventDefault 阻止页面滚动）
+  // Scroll zoom (native listener, passive:false needed to preventDefault on scroll)
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
@@ -138,7 +144,7 @@ export function ImageCompareViewer({
     return () => el.removeEventListener("wheel", handler)
   }, [])
 
-  // 平移（中键/Space+拖拽，这里用右键）
+  // Pan (middle-click/Space+drag, using right-click here)
   const onImgMouseDown = (e: React.MouseEvent) => {
     if (e.button === 1 || e.button === 2) {
       e.preventDefault()
@@ -148,7 +154,7 @@ export function ImageCompareViewer({
   }
 
   // ────────────────────────────────────────────────
-  // 全屏
+  // Fullscreen
   // ────────────────────────────────────────────────
   const toggleFullscreen = async () => {
     if (!document.fullscreenElement && wrapperRef.current) {
@@ -167,79 +173,87 @@ export function ImageCompareViewer({
   }, [])
 
   // ────────────────────────────────────────────────
-  // 渲染
+  // Render
   // ────────────────────────────────────────────────
   return (
     <div
       ref={wrapperRef}
       className={cn("flex flex-col bg-white dark:bg-bg-surface min-h-0 relative", className, isFullscreen && "fixed inset-0 z-[9999]")}
     >
-      {/* 顶部文件信息栏 */}
+      {/* Top file info bar */}
       {(fileName || dimensions) && (
-        <div className="px-3 md:px-4 py-2.5 border-b border-border-default flex flex-wrap items-center justify-between shrink-0 bg-white dark:bg-bg-surface gap-3">
-          <div className="flex flex-col min-w-0 shrink-0 max-w-[60%]">
-            <div className="flex items-center gap-1.5 md:gap-2 min-w-0">
-              <span className="text-sm font-semibold text-primary truncate">{fileName}</span>
+        <div className="px-2 md:px-4 py-1.5 md:py-2.5 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface gap-1 md:gap-3">
+          <div className="flex flex-col min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs md:text-sm font-semibold text-primary truncate">{fileName}</span>
               {fileExtension && (
-                <span className="px-1.5 py-0.5 bg-bg-muted rounded text-[10px] font-bold uppercase text-secondary shrink-0">
-                  {fileExtension}
-                </span>
+                <span className="px-1 md:px-1.5 py-0.5 bg-bg-muted rounded text-[9px] md:text-[10px] font-bold uppercase text-secondary shrink-0">{fileExtension}</span>
               )}
-              {isSelected && <span className="hidden sm:inline-flex px-1.5 py-0.5 bg-blue-muted rounded text-[10px] font-semibold text-blue shrink-0">Selected</span>}
             </div>
-            <div className="flex items-center gap-2 mt-0.5 min-w-0 text-xs text-secondary">
+            <div className="flex items-center gap-1.5 text-[9px] md:text-[10px] text-tertiary">
               {dimensions && <span className="shrink-0">{dimensions}</span>}
-              {dimensions && fileSize && <span className="text-border-strong shrink-0">|</span>}
+              {dimensions && fileSize && <span>·</span>}
               {fileSize && <span className="shrink-0">{fileSize}</span>}
-              {isSelected && <span className="sm:hidden px-1.5 py-0 bg-blue-muted rounded text-[10px] font-semibold text-blue shrink-0 ml-1">Selected</span>}
+              {processedInfo && (
+                <>
+                  <span className="text-border-strong">→</span>
+                  <span className="text-green font-medium shrink-0">{processedInfo}</span>
+                </>
+              )}
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            <button 
+          <div className="flex items-center gap-1 md:gap-2 shrink-0">
+            <button
               onClick={() => setViewMode(m => m === 'compare' ? 'original' : 'compare')}
               className={cn(
-                "flex justify-center items-center gap-1.5 px-2.5 py-1.5 border rounded-md text-xs font-medium transition-colors",
+                "flex justify-center items-center gap-1 px-1.5 md:px-2.5 py-1 md:py-1.5 border rounded-md text-[10px] md:text-xs font-medium transition-colors",
                 viewMode === 'compare' ? "border-border-default text-secondary hover:text-primary hover:bg-bg-muted" : "border-blue text-blue bg-blue-muted/30"
               )}
             >
-              <ArrowRight size={13} className={viewMode === 'compare' ? "rotate-90" : ""} /> 
-              {viewMode === 'compare' ? t('pages.compress.compare') : t('pages.compress.original')}
+              <ArrowRight size={12} className={viewMode === 'compare' ? "rotate-90" : ""} />
+              <span className="hidden sm:inline">{viewMode === 'compare' ? t('pages.compress.compare') : t('pages.compress.original')}</span>
             </button>
-            <button 
+            <button
               onClick={() => setShowInfo(true)}
-              className="flex justify-center items-center gap-1.5 px-2.5 py-1.5 border border-border-default rounded-md text-xs font-medium text-secondary hover:text-primary hover:bg-bg-muted transition-colors"
+              className="flex justify-center items-center gap-1 px-1.5 md:px-2.5 py-1 md:py-1.5 border border-border-default rounded-md text-[10px] md:text-xs font-medium text-secondary hover:text-primary hover:bg-bg-muted transition-colors"
             >
-              <Settings2 size={13} /> {t('pages.compress.imageDetails')}
+              <Settings2 size={12} /> <span className="hidden sm:inline">{t('pages.compress.imageDetails')}</span>
             </button>
           </div>
         </div>
       )}
 
-      {/* 标签行 */}
-      <div className="flex justify-between items-center px-4 py-1.5 bg-bg-subtle/60 border-b border-border-default shrink-0 select-none">
-        <span className="text-xs font-medium text-secondary">
-          {originalLabel}
-          {originalSize && <span className="text-blue font-semibold ml-1.5">{originalSize}</span>}
+      {/* Label row */}
+      <div className="flex justify-between items-center px-2 md:px-4 py-1.5 bg-bg-subtle/60 border-b border-border-default shrink-0 select-none gap-2">
+        <span className="text-[10px] md:text-xs font-medium text-secondary flex items-center gap-1 md:gap-1.5 min-w-0">
+          <span className="shrink-0">{_originalLabel}</span>
+          {fileExtension && (
+            <span className="px-1 md:px-1.5 py-0.5 bg-bg-muted rounded text-[9px] md:text-[10px] font-bold uppercase text-secondary shrink-0">{fileExtension}</span>
+          )}
+          {originalSize && <span className="text-blue font-semibold truncate hidden sm:inline">{originalSize}</span>}
         </span>
-        <span className="text-xs font-medium text-secondary">
-          {processedLabel}
-          {processedSize && <span className="text-green font-semibold ml-1.5">{processedSize}</span>}
+        <span className="text-[10px] md:text-xs font-medium text-secondary flex items-center gap-1 md:gap-1.5 min-w-0">
+          <span className="shrink-0">{_processedLabel}</span>
+          {processedExtension && (
+            <span className="px-1 md:px-1.5 py-0.5 bg-green-muted/40 text-green rounded text-[9px] md:text-[10px] font-bold uppercase shrink-0">{processedExtension}</span>
+          )}
+          {processedSize && <span className="text-green font-semibold truncate hidden sm:inline">{processedSize}</span>}
         </span>
       </div>
 
-      {/* 对比区 */}
+      {/* Comparison area */}
       <div
         ref={containerRef}
         className="flex-1 relative bg-[#E5E7EB] dark:bg-black/20 overflow-hidden select-none"
         onContextMenu={e => e.preventDefault()}
       >
-        {/* 图片层（缩放 & 平移） */}
+        {/* Image layer (Zoom & Pan) */}
         <div
           className={cn("absolute inset-0", !originalUrl && "opacity-50 pointer-events-none grayscale")}
           style={{ transform: `translate(${offset.x}px, ${offset.y}px) scale(${scale})`, transformOrigin: "center center", transition: isDragging.current ? "none" : "transform 0.05s" }}
           onMouseDown={originalUrl ? onImgMouseDown : undefined}
         >
-          {/* 左侧（原始） */}
+          {/* Left (original) */}
           <div
             className="absolute inset-0 overflow-hidden bg-bg-muted"
             style={{ clipPath: viewMode === 'compare' ? `inset(0 ${(1 - sliderPos) * 100}% 0 0)` : 'none' }}
@@ -247,7 +261,7 @@ export function ImageCompareViewer({
             {originalUrl && <img src={originalUrl} className="absolute inset-0 w-full h-full object-contain" draggable={false} />}
           </div>
 
-          {/* 右侧（处理后） */}
+          {/* Right (processed) */}
           {viewMode === 'compare' && (
             <div
               className="absolute inset-0 overflow-hidden bg-bg-subtle"
@@ -258,7 +272,7 @@ export function ImageCompareViewer({
           )}
         </div>
 
-        {/* 缺省提示文本 */}
+        {/* Placeholder text */}
         {!originalUrl && (
           <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
              <span className="text-primary text-sm font-medium px-5 py-2.5 bg-bg-surface rounded-full shadow-sm border border-border-default">
@@ -267,7 +281,7 @@ export function ImageCompareViewer({
           </div>
         )}
 
-        {/* 分隔线 */}
+        {/* Divider */}
         {originalUrl && viewMode === 'compare' && (
         <div
           className="absolute top-0 bottom-0 z-10 flex items-center justify-center group touch-none"
@@ -275,9 +289,9 @@ export function ImageCompareViewer({
           onMouseDown={onSliderMouseDown}
           onTouchStart={onSliderMouseDown}
         >
-          {/* 竖线 */}
+          {/* Vertical line */}
           <div className="absolute inset-y-0 w-0.5 bg-white shadow-md" style={{ left: "50%", transform: "translateX(-50%)" }} />
-          {/* 拖拽圆钮 */}
+          {/* Drag handle */}
           <div className="relative w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center z-10 transition-transform group-hover:scale-110 active:scale-95">
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <path d="M4 7H1M10 7H13M4 7L6 5M4 7L6 9M10 7L8 5M10 7L8 9" stroke="#9ca3af" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -287,39 +301,36 @@ export function ImageCompareViewer({
         )}
       </div>
 
-      {/* 工具栏 */}
-      <div className="px-4 py-2.5 border-t border-border-default flex items-center justify-between shrink-0 bg-bg-base">
-        {/* 缩放控件 */}
-        <div className="flex items-center gap-1 bg-white dark:bg-bg-surface border border-border-default rounded-lg overflow-hidden px-1 py-1 shadow-sm">
-          <button onClick={zoomOut} className="p-1 text-secondary hover:text-primary rounded transition-colors" title={t('pages.compress.zoomOut')}>
-            <ZoomOut size={15} />
+      {/* Toolbar */}
+      <div className="px-2 md:px-4 py-2 border-t border-border-default flex items-center justify-between shrink-0 bg-bg-base gap-2">
+        <div className="flex items-center gap-0.5 md:gap-1 bg-white dark:bg-bg-surface border border-border-default rounded-lg overflow-hidden px-0.5 md:px-1 py-0.5 md:py-1 shadow-sm">
+          <button onClick={zoomOut} className="p-0.5 md:p-1 text-secondary hover:text-primary rounded transition-colors" title={t('pages.compress.zoomOut')}>
+            <ZoomOut size={14} />
           </button>
-          <span className="px-2 text-xs font-mono font-semibold text-blue min-w-[3rem] text-center">
+          <span className="px-1 md:px-2 text-[10px] md:text-xs font-mono font-semibold text-blue min-w-[2.5rem] md:min-w-[3rem] text-center">
             {Math.round(scale * 100)}%
           </span>
-          <button onClick={zoomIn} className="p-1 text-secondary hover:text-primary rounded transition-colors" title={t('pages.compress.zoomIn')}>
-            <ZoomIn size={15} />
+          <button onClick={zoomIn} className="p-0.5 md:p-1 text-secondary hover:text-primary rounded transition-colors" title={t('pages.compress.zoomIn')}>
+            <ZoomIn size={14} />
           </button>
-          <div className="w-px h-4 bg-border-default mx-0.5" />
-          <button onClick={fitView} className="px-2 text-xs font-medium text-secondary hover:text-primary rounded transition-colors">
+          <div className="w-px h-3 md:h-4 bg-border-default mx-0.5" />
+          <button onClick={fitView} className="px-1 md:px-2 text-[10px] md:text-xs font-medium text-secondary hover:text-primary rounded transition-colors">
             {t('pages.compress.fit')}
           </button>
-          <button onClick={() => setScale(1)} className="p-1 text-secondary hover:text-primary border-l border-border-default ml-0.5 pl-1.5 rounded transition-colors" title={t('pages.compress.reset')}>
-            <Maximize size={13} />
+          <button onClick={() => setScale(1)} className="p-0.5 md:p-1 text-secondary hover:text-primary border-l border-border-default ml-0.5 pl-1 md:pl-1.5 rounded transition-colors" title={t('pages.compress.reset')}>
+            <Maximize size={12} />
           </button>
         </div>
-
-        {/* 全屏按钮 */}
         <button
           onClick={toggleFullscreen}
-          className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-bg-surface border border-border-default rounded-lg shadow-sm text-xs font-medium text-secondary hover:text-primary transition-colors"
+          className="flex items-center gap-1 md:gap-2 px-2 md:px-3 py-1 md:py-1.5 bg-white dark:bg-bg-surface border border-border-default rounded-lg shadow-sm text-[10px] md:text-xs font-medium text-secondary hover:text-primary transition-colors"
         >
-          {isFullscreen ? <Minimize size={13} /> : <Maximize size={13} />}
-          {isFullscreen ? t('pages.compress.exitFullscreen') : t('pages.compress.fullscreen')}
+          {isFullscreen ? <Minimize size={12} /> : <Maximize size={12} />}
+          <span className="hidden sm:inline">{isFullscreen ? t('pages.compress.exitFullscreen') : t('pages.compress.fullscreen')}</span>
         </button>
       </div>
 
-      {/* 信息弹窗 (Info) */}
+      {/* Info popup */}
       {showInfo && (
         <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white dark:bg-bg-surface w-full max-w-sm rounded-xl shadow-xl flex flex-col overflow-hidden border border-border-default">

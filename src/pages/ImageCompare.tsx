@@ -84,7 +84,7 @@ export default function ImageCompare() {
   // ---- Image loading (with EXIF fix via createImageBitmap) ----
   const loadImage = useCallback(async (file: File, side: "A" | "B") => {
     // Size guard
-    if (file.size > MAX_FILE_SIZE) { alert(t("pages.imageCompare.fileTooBig", "文件过大，请选择 50 MB 以内的图片")); return }
+    if (file.size > MAX_FILE_SIZE) { alert(t("pages.imageCompare.fileTooBig", "File too large. Please select an image under 50MB")); return }
     const previewUrl = URL.createObjectURL(file)
     const img = new Image()
     try {
@@ -93,7 +93,7 @@ export default function ImageCompare() {
       // Also load the blob URL for preview display
       await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = reject; img.src = previewUrl })
       // Pixel guard
-      if (bitmap.width * bitmap.height > MAX_PIXELS) { alert(t("pages.imageCompare.imageTooBig", "图片分辨率过高，请使用 80 MP 以内的图片")); bitmap.close(); URL.revokeObjectURL(previewUrl); return }
+      if (bitmap.width * bitmap.height > MAX_PIXELS) { alert(t("pages.imageCompare.imageTooBig", "Image resolution too high. Please use an image under 80 MP")); bitmap.close(); URL.revokeObjectURL(previewUrl); return }
       bitmap.close()
       const newSlot: ImageSlot = {
         info: { file, width: img.width, height: img.height, size: file.size, format: file.type.replace("image/", "").toUpperCase() || "PNG" },
@@ -394,7 +394,7 @@ export default function ImageCompare() {
 
   const ModeButtons = () => (
     <div>
-      <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSideBySide", "对比模式")}</label>
+      <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSideBySide", "Compare Mode")}</label>
       <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {[
           { id: "side-by-side" as CompareMode, icon: Columns2, label: t("pages.imageCompare.modeSideBySide") },
@@ -410,13 +410,13 @@ export default function ImageCompare() {
   const SettingsContent = () => (
     <div className="space-y-4">
       {slotA && slotB && (
-        <button onClick={swap} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-bg-subtle border border-border-default text-secondary hover:text-primary hover:border-border-strong font-bold text-xs transition-all"><ArrowLeftRight size={14} /> {t("pages.imageCompare.swapImages", "交换图片")}</button>
+        <button onClick={swap} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-bg-subtle border border-border-default text-secondary hover:text-primary hover:border-border-strong font-bold text-xs transition-all"><ArrowLeftRight size={14} /> {t("pages.imageCompare.swapImages", "Swap Images")}</button>
       )}
       <ModeButtons />
       <div>
-        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSlider", "对齐")}</label>
+        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSlider", "Align")}</label>
         <div className="flex gap-1.5">
-          {[{ k: "fit" as AlignMode, l: "适配" }, { k: "original" as AlignMode, l: "1:1" }, { k: "synced" as AlignMode, l: "同步" }].map(m => (
+          {[{ k: "fit" as AlignMode, l: "Fit" }, { k: "original" as AlignMode, l: "1:1" }, { k: "synced" as AlignMode, l: "Sync" }].map(m => (
             <button key={m.k} onClick={() => setAlignMode(m.k)} className={cn("flex-1 py-1.5 rounded-lg text-[10px] font-bold transition-all border", alignMode === m.k ? "bg-white dark:bg-bg-surface text-primary border-primary" : "bg-bg-subtle text-secondary border-transparent hover:border-border-strong")}>{m.l}</button>
           ))}
         </div>
@@ -432,7 +432,7 @@ export default function ImageCompare() {
         </div>
       )}
       <div>
-        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.zoomIn", "缩放")}</label>
+        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.zoomIn", "Zoom")}</label>
         <div className="flex gap-1.5 sm:gap-2">
           <button onClick={() => setZoom(z => Math.max(0.1, z - 0.25))} className="flex-1 py-1.5 sm:py-2 bg-bg-subtle text-secondary hover:text-primary rounded-lg font-bold text-xs border border-border-default flex items-center justify-center gap-1"><ZoomOut size={13} /></button>
           <span className="px-2 py-1.5 sm:py-2 bg-white dark:bg-bg-surface border border-border-default rounded-lg text-xs font-mono font-bold text-primary min-w-[44px] text-center">{Math.round(zoom * 100)}%</span>
@@ -472,15 +472,15 @@ export default function ImageCompare() {
           </div>
         )}
       </div>
-    ) : <div className="p-6 text-center text-xs text-secondary">{t("pages.imageCompare.selectBoth", "请上传两张图片")}</div>
+    ) : <div className="p-6 text-center text-xs text-secondary">{t("pages.imageCompare.selectBoth", "Please upload two images")}</div>
   )
 
   // Regular function component — NOT memoized, always reflects latest state
   const renderMobileTabs = () => {
     const tabs = [
-      { k: "upload" as const, l: t("pages.imageCompare.tabUpload", "上传") },
-      { k: "settings" as const, l: t("pages.imageCompare.tabSettings", "设置") },
-      { k: "info" as const, l: t("pages.imageCompare.tabInfo", "信息") },
+      { k: "upload" as const, l: t("pages.imageCompare.tabUpload", "Upload") },
+      { k: "settings" as const, l: t("pages.imageCompare.tabSettings", "Settings") },
+      { k: "info" as const, l: t("pages.imageCompare.tabInfo", "Info") },
     ]
     return (
       <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[40vh]">
@@ -520,7 +520,7 @@ export default function ImageCompare() {
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
             <canvas ref={canvasRef} className="absolute inset-0" />
             {zoom !== 1 && <div className="absolute bottom-3 left-3 bg-black/60 text-white px-2.5 py-1 rounded-full text-[11px] font-mono font-bold backdrop-blur-sm">{Math.round(zoom * 100)}%</div>}
-            <div className="absolute top-3 left-3 bg-black/50 text-white px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">{mode === "slider" ? "◀ A | B ▶" : mode === "flicker" ? "⚡ Flicker" : "|| 左右"}</div>
+            <div className="absolute top-3 left-3 bg-black/50 text-white px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">{mode === "slider" ? "◀ A | B ▶" : mode === "flicker" ? "⚡ Flicker" : "|| Side/Side"}</div>
           </div>
         ) : (
           <div className="flex-1 flex items-center justify-center p-3 sm:p-6 min-h-0 overflow-y-auto">

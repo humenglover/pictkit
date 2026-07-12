@@ -13,7 +13,7 @@ export default function ParticleBackground() {
     let width = window.innerWidth;
     let height = window.innerHeight;
 
-    // Handle High-DPI screens
+    // Handle high-DPI screens
     const dpr = window.devicePixelRatio || 1;
 
     const setCanvasSize = () => {
@@ -25,7 +25,7 @@ export default function ParticleBackground() {
     };
     setCanvasSize();
 
-    // 预渲染多种颜色的光晕粒子到 OffscreenCanvas，极大提升性能
+    // Pre-render glow particles in multiple colors to OffscreenCanvas for huge performance gains
     const createGlowCanvas = (r: number, g: number, b: number) => {
       const canvas = document.createElement('canvas');
       const size = 32;
@@ -34,9 +34,9 @@ export default function ParticleBackground() {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.8)`); // 核心色
-        grad.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, 0.3)`); // 柔和过渡
-        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`); // 边缘透明
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.8)`); // Core color
+        grad.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, 0.3)`); // Soft transition
+        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`); // Edge transparency
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
@@ -45,34 +45,34 @@ export default function ParticleBackground() {
       return canvas;
     };
 
-    // 调色板：80% 主蓝，10% 天蓝，10% 紫色（保持克制的主题色中加入一丝灵动）
+    // Color palette: 80% primary blue, 10% sky blue, 10% purple (balanced theme with a touch of vibrancy)
     const palettes = [
       { canvas: createGlowCanvas(37, 99, 235), color: '#2563EB', weight: 80 }, // Primary Blue
       { canvas: createGlowCanvas(56, 189, 248), color: '#38BDF8', weight: 10 }, // Sky Blue
       { canvas: createGlowCanvas(139, 92, 246), color: '#8B5CF6', weight: 10 }, // Soft Purple
     ];
 
-    // 高密度粒子配置
+    // High-density particle configuration
     const particleCount = width < 768 ? 400 : 1500;
 
     class Particle {
       x: number;
       y: number;
-      z: number; // 深度 0-100
+      z: number; // Depth 0-100
       vx: number;
       vy: number;
       baseSize: number;
-      colorIdx: number; // 颜色索引
+      colorIdx: number; // Color index
 
       constructor() {
         this.x = Math.random() * width;
         this.y = Math.random() * height;
-        this.z = Math.random() * 100; // 0最远，100最近
+        this.z = Math.random() * 100; // 0 = farthest, 100 = nearest
         this.vx = 0;
         this.vy = 0;
-        this.baseSize = Math.random() * 1.5 + 0.5; // 基础大小
+        this.baseSize = Math.random() * 1.5 + 0.5; // Base size
         
-        // 按照权重随机分配颜色
+        // Assign color randomly by weight
         const rand = Math.random() * 100;
         if (rand < palettes[0].weight) {
           this.colorIdx = 0;
@@ -84,8 +84,8 @@ export default function ParticleBackground() {
       }
 
       update(time: number, mouseX: number, mouseY: number, mouseVx: number, mouseVy: number, mouseSpeed: number) {
-        // 1. Fluid Space Flow (基于三角函数叠加的伪 Perlin Noise)
-        // 使用 Z 轴改变波动频率，产生景深错觉
+        // 1. Fluid Space Flow (pseudo Perlin noise via trigonometric layering)
+        // Vary wave frequency by Z-axis to create depth illusion
         const zFactor = (100 - this.z) * 0.01;
         const noiseAngle = (
           Math.sin(this.x * 0.001 + time * 0.2) +
@@ -93,35 +93,35 @@ export default function ParticleBackground() {
           Math.sin((this.x + this.y) * 0.001 + time * 0.1)
         ) * Math.PI * 2;
 
-        // 远处的粒子受流场影响小，近处的受影响大
+        // Far particles are less affected by flow field, near ones more
         const flowForce = 0.015 + (1 - zFactor) * 0.02;
         this.vx += Math.cos(noiseAngle) * flowForce;
         this.vy += Math.sin(noiseAngle) * flowForce;
 
-        // 2. 鼠标引力场 (Gravity Well) & 尾流 (Wake)
+        // 2. Mouse gravity well & wake effect
         if (mouseX !== -1000 && mouseY !== -1000) {
           const dx = mouseX - this.x;
           const dy = mouseY - this.y;
           const distSq = dx * dx + dy * dy;
 
-          if (distSq < 90000) { // 半径 300px
+          if (distSq < 90000) { // Radius 300px
             const dist = Math.sqrt(distSq);
-            // 距离越近，引力越强
+            // The closer the distance, the stronger the gravity
             const gravity = 200 / (distSq + 1000);
 
-            // 牵引力
+            // Pull force
             this.vx += (dx / dist) * gravity;
             this.vy += (dy / dist) * gravity;
 
-            // 磁力轨道 (Orbit Spring Force)
-            // 使粒子绕着鼠标旋转而不是直接撞击中心
+            // Magnetic orbit (spring force)
+            // Make particles orbit around cursor instead of colliding with center
             const tangentX = -dy / dist;
             const tangentY = dx / dist;
             this.vx += tangentX * gravity * 1.5;
             this.vy += tangentY * gravity * 1.5;
 
-            // 尾流效应 (Wake Effect)
-            // 鼠标快速移动时，拖拽附近粒子
+            // Wake effect
+            // Drag nearby particles when cursor moves fast
             if (mouseSpeed > 3) {
               const wakeForce = Math.min(mouseSpeed * 0.01, 0.5);
               this.vx += mouseVx * wakeForce * gravity;
@@ -130,14 +130,14 @@ export default function ParticleBackground() {
           }
         }
 
-        // 惯性阻尼，保持液态感
+        // Inertial damping for fluid-like feel
         this.vx *= 0.94;
         this.vy *= 0.94;
 
         this.x += this.vx;
         this.y += this.vy;
 
-        // 边界无限环绕
+        // Infinite wrap-around at edges
         if (this.x < -50) this.x = width + 50;
         if (this.x > width + 50) this.x = -50;
         if (this.y < -50) this.y = height + 50;
@@ -172,7 +172,7 @@ export default function ParticleBackground() {
     };
 
     const handleClick = (e: MouseEvent) => {
-      // 空间震荡 (Gravity Explosion)
+      // Spatial shockwave (gravity explosion)
       const ex = e.clientX;
       const ey = e.clientY;
       const explosionRadius = 400;
@@ -184,7 +184,7 @@ export default function ParticleBackground() {
         if (distSq < explosionRadius * explosionRadius) {
           const dist = Math.sqrt(distSq);
           const force = (explosionRadius - dist) / explosionRadius;
-          // 极速向外推开
+          // Rapid outward push
           p.vx += (dx / dist) * force * 15;
           p.vy += (dy / dist) * force * 15;
         }
@@ -198,13 +198,13 @@ export default function ParticleBackground() {
     const render = (timestamp: number) => {
       animationFrameId = requestAnimationFrame(render);
 
-      // 性能优化：页面不可见时暂停渲染
+      // Performance: pause rendering when page is hidden
       if (document.hidden) return;
 
-      // 清除画布
+      // Clear canvas
       ctx.clearRect(0, 0, width, height);
 
-      // 衰减鼠标速度
+      // Decay mouse velocity
       mouseSpeed *= 0.9;
       mouseVx *= 0.9;
       mouseVy *= 0.9;
@@ -216,17 +216,17 @@ export default function ParticleBackground() {
 
         const speedSq = p.vx * p.vx + p.vy * p.vy;
 
-        // Z 轴景深计算
-        const depthFactor = p.z / 100; // 0最远，1最近
+        // Z-axis depth of field
+        const depthFactor = p.z / 100; // 0 = farthest, 1 = nearest
         const renderOpacity = 0.1 + depthFactor * 0.6;
         const renderSize = p.baseSize * (0.5 + depthFactor * 1.5);
 
         ctx.globalAlpha = renderOpacity;
 
-        // 如果粒子正在高速移动（如被鼠标排斥或发生空间震荡），渲染为尾迹短线
+        // If particle is moving fast (e.g. repelled by cursor or in shockwave), render as motion trail
         if (speedSq > 2.0) {
           ctx.beginPath();
-          // 根据速度拉伸尾迹，最高限制以防过长
+          // Stretch trail by velocity, clamped to prevent excessive length
           const trailLength = Math.min(Math.sqrt(speedSq) * 1.5, 15);
           const nx = p.vx / Math.sqrt(speedSq);
           const ny = p.vy / Math.sqrt(speedSq);
@@ -238,8 +238,8 @@ export default function ParticleBackground() {
           ctx.lineCap = 'round';
           ctx.stroke();
         } else {
-          // 常规状态下，渲染柔和光晕
-          const drawSize = renderSize * 4; // 光晕范围比核心大
+          // In normal state, render soft glow
+          const drawSize = renderSize * 4; // Glow area larger than core
           ctx.drawImage(palettes[p.colorIdx].canvas, p.x - drawSize / 2, p.y - drawSize / 2, drawSize, drawSize);
         }
       });

@@ -22,5 +22,19 @@ export default {
     designDesc: "Meticulously crafted UI, turning tedious image processing into enjoyment."
   },
   techStack: "Built With",
+  techItems: {
+    react: { name: "React 18", category: "Frontend Core", desc: "High-performance UI rendering engine" },
+    ts: { name: "TypeScript", category: "Language", desc: "Static type system" },
+    vite: { name: "Vite", category: "Build Tool", desc: "Lightning-fast build tooling" },
+    tailwind: { name: "Tailwind CSS", category: "Styling", desc: "Utility-first CSS framework" },
+    wasm: { name: "WebAssembly", category: "Core Engine", desc: "Low-level image algorithm acceleration" },
+    fabric: { name: "Fabric.js", category: "Canvas Engine", desc: "HTML5 interactive canvas rendering" },
+    router: { name: "React Router", category: "Routing", desc: "Application-level routing" },
+    framer: { name: "Framer Motion", category: "Animation", desc: "Declarative physics-based animations" },
+    zustand: { name: "Zustand", category: "State", desc: "Minimalist state management" },
+    i18next: { name: "i18next", category: "Localization", desc: "Global i18n engine" },
+    radix: { name: "Radix UI", category: "Component", desc: "Accessible primitive components" },
+    lucide: { name: "Lucide React", category: "Iconography", desc: "Modern vector icon set" },
+  },
   contact: "Contact Us"
 }

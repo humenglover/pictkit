@@ -12,6 +12,7 @@ export default {
   errorHint: '请确保图片中包含清晰完整的二维码。如果是包含多个二维码的复杂图片，可能无法正确识别。',
   history: '解析记录',
   clearHistory: '清空记录',
+  clearTasks: '清除任务',
   article: {
     introTitle: '工具简介',
     introDesc: '一个纯本地运行的二维码解析工具，支持识别图片中的二维码内容，无任何网络请求，全面保护您的隐私数据。',

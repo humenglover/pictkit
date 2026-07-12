@@ -119,6 +119,20 @@ export default {
       "online watermark",
     ],
   },
+  roundedBorder: {
+    title: "Rounded Corners & Border - Online Image Border Tool",
+    description: "Free online tool to add rounded corners and colored borders to images. Adjust corner radius, border width and color. Real-time preview, download as PNG. Local processing, privacy protected.",
+    keywords: [
+      "rounded corners",
+      "image border",
+      "add border to image",
+      "round image corners",
+      "image frame tool",
+      "圆角",
+      "边框",
+      "image rounding",
+    ],
+  },
   roundedImage: {
     title: "Round Corners - Free Online Rounded Image Tool",
     description:

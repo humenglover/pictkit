@@ -115,6 +115,20 @@ export default {
       "在线加水印",
     ],
   },
+  roundedBorder: {
+    title: "圆角边框 - 在线图片圆角裁剪与添加边框工具",
+    description: "免费在线图片圆角边框工具，支持调整圆角半径和边框宽度颜色，实时预览，一键下载 PNG 格式。无需上传至服务器，本地处理保护隐私。",
+    keywords: [
+      "圆角边框",
+      "图片圆角",
+      "添加边框",
+      "在线调整圆角",
+      "图片边框工具",
+      "round corners",
+      "image border",
+      "圆角裁剪",
+    ],
+  },
   roundedImage: {
     title: "圆角图片 - 在线制作圆角头像图标工具",
     description:

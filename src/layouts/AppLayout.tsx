@@ -8,54 +8,69 @@ import { useTheme } from "@/contexts/ThemeContext"
 import i18n from "@/locales/i18n"
 import GlobalSearchModal, { openGlobalSearch } from "@/components/GlobalSearchModal"
 
-const MEGA_MENU_CATEGORIES = [
+// 5 semantic categories, distributed across 2 mega-menu columns
+const NAV_CATEGORIES = [
   {
-    titleKey: "nav.pipelineTools",
-    descKey: "nav.pipelineToolsDesc",
-    label: "图像流水线 (Workflow)",
+    column: 1,
+    titleKey: "nav.basicOps",
+    descKey: "nav.basicOpsDesc",
     tools: [
       { toolKey: "compressImage", path: "/compress-image" },
       { toolKey: "resizeImage", path: "/resize-image" },
       { toolKey: "transformImage", path: "/transform-image" },
       { toolKey: "convertImage", path: "/convert-image" },
-      { toolKey: "imageFilters", path: "/image-filters" },
-      { toolKey: "blurImage", path: "/blur-image" },
-      { toolKey: "adjustImage", path: "/adjust-image" },
-      { toolKey: "addWatermark", path: "/watermark" },
-      { toolKey: "roundedImage", path: "/rounded-image" },
-      { toolKey: "addBorder", path: "/add-border" },
+      { toolKey: "roundedBorder", path: "/rounded-border" },
     ]
   },
   {
-    titleKey: "nav.utilityTools",
-    descKey: "nav.utilityToolsDesc",
-    label: "一次性工具 (Utility)",
+    column: 2,
+    titleKey: "nav.filterAdjust",
+    descKey: "nav.filterAdjustDesc",
     tools: [
-      { toolKey: "collageMaker", path: "/collage-maker" },
-      { toolKey: "splitImage", path: "/split-image" },
-      { toolKey: "exifViewer", path: "/exif-viewer" },
-      { toolKey: "removeMetadata", path: "/remove-metadata" },
+      { toolKey: "imageFilters", path: "/image-filters" },
+      { toolKey: "blurImage", path: "/blur-image" },
+      { toolKey: "adjustImage", path: "/color-adjust" },
       { toolKey: "colorPicker", path: "/color-picker" },
       { toolKey: "paletteGenerator", path: "/palette-generator" },
-      { toolKey: "imageCompare", path: "/image-compare" },
-      { toolKey: "memeGenerator", path: "/meme-generator" },
+    ]
+  },
+  {
+    column: 2,
+    titleKey: "nav.markInfo",
+    descKey: "nav.markInfoDesc",
+    tools: [
+      { toolKey: "addWatermark", path: "/watermark" },
       { toolKey: "annotateImage", path: "/annotate-image" },
+      { toolKey: "memeGenerator", path: "/meme-generator" },
+      { toolKey: "imageCompare", path: "/image-compare" },
+      { toolKey: "exifViewer", path: "/exif-viewer" },
+      { toolKey: "removeMetadata", path: "/remove-metadata" },
+    ]
+  },
+  {
+    column: 1,
+    titleKey: "nav.combineConvert",
+    descKey: "nav.combineConvertDesc",
+    tools: [
+      { toolKey: "photoFrame", path: "/photo-frame" },
+      { toolKey: "collageMaker", path: "/collage-maker" },
+      { toolKey: "splitImage", path: "/split-image" },
       { toolKey: "qrGenerator", path: "/qr-generator" },
       { toolKey: "qrDecoder", path: "/qr-decoder" },
       { toolKey: "svgConverter", path: "/svg-converter" },
       { toolKey: "faviconGenerator", path: "/favicon-generator" },
-      { toolKey: "photoFrame", path: "/photo-frame" },
     ]
-  }
+  },
 ];
 
 const MOBILE_QUICK_START = [
   { toolKey: "compressImage", path: "/compress-image" },
-  { toolKey: "convertImage", path: "/convert-image" },
-  { toolKey: "collageMaker", path: "/collage-maker" },
+  { toolKey: "imageFilters", path: "/image-filters" },
+  { toolKey: "addWatermark", path: "/watermark" },
+  { toolKey: "qrGenerator", path: "/qr-generator" },
 ]
 
-// ── Mega Menu (桌面端巨型菜单) ──────────────────────────────────────────────────
+// ── Mega Menu (desktop mega menu) ──────────────────────────────────────────────────
 function MegaMenu() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -64,10 +79,10 @@ function MegaMenu() {
   const localizePath = (path: string) => `/${currentLang}${path}`
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // 路由切换时自动关闭菜单
+  // Auto-close menu on route change
   useEffect(() => setOpen(false), [location.pathname])
 
-  const isToolActive = MEGA_MENU_CATEGORIES.some(cat => cat.tools.some(t => location.pathname === localizePath(t.path)));
+  const isToolActive = NAV_CATEGORIES.some(cat => cat.tools.some(t => location.pathname === localizePath(t.path)));
 
   const handleEnter = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current)
@@ -76,6 +91,9 @@ function MegaMenu() {
   const handleLeave = () => {
     closeTimer.current = setTimeout(() => setOpen(false), 200)
   }
+
+  const leftCategories = NAV_CATEGORIES.filter(c => c.column === 1)
+  const rightCategories = NAV_CATEGORIES.filter(c => c.column === 2)
 
   return (
     <div
@@ -87,7 +105,7 @@ function MegaMenu() {
         "flex items-center gap-1.5 px-4 py-2 text-[15px] font-semibold transition-colors rounded-full",
         (open || isToolActive) ? "text-primary bg-bg-subtle" : "text-secondary hover:text-primary hover:bg-bg-subtle"
       )}>
-        {t('nav.tools', '工具')}
+        {t('nav.tools', 'Tools')}
         <ChevronDown size={14} className={cn("transition-transform duration-300", open && "rotate-180")} />
       </button>
 
@@ -96,54 +114,94 @@ function MegaMenu() {
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
         className={cn(
-          "absolute top-[calc(100%+4px)] left-0 w-[640px] bg-bg-raised rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.08)] dark:shadow-[0_24px_50px_rgba(0,0,0,0.3)] border border-border-default overflow-hidden z-50",
+          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-bg-raised rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.08)] dark:shadow-[0_24px_50px_rgba(0,0,0,0.3)] border border-border-default overflow-hidden z-50",
           "transition-all duration-200 transform origin-top-left",
           open ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 -translate-y-1 pointer-events-none"
         )}
       >
-        <div className="grid grid-cols-2">
-          {MEGA_MENU_CATEGORIES.map((category, idx) => (
-            <div key={category.label} className={cn("p-5", idx === 0 ? "border-r border-border-default/50" : "")}>
-              <h4 className="text-[13px] font-black text-primary tracking-wide mb-1 px-2">
-                {t(category.titleKey, category.label)}
-              </h4>
-              <p className="text-[11px] text-secondary mb-3 px-2">{t(category.descKey)}</p>
-
-              <div className="grid grid-cols-2 gap-0.5">
-                {category.tools.map(tool => {
-                  const isActive = location.pathname === localizePath(tool.path);
-                  return (
-                    <Link
-                      key={tool.path}
-                      to={localizePath(tool.path)}
-                      className={cn(
-                        "flex items-center justify-between gap-1 px-2.5 py-2 rounded-[10px] transition-colors group/item",
-                        isActive ? "bg-blue/10" : "hover:bg-bg-subtle"
-                      )}
-                    >
-                      <span className={cn(
-                        "text-[13px] font-bold transition-colors truncate",
-                        isActive ? "text-blue" : "text-primary group-hover/item:text-blue"
-                      )}>
-                        {t(`tools.${tool.toolKey}`)}
-                      </span>
-                      <ChevronRight size={12} className={cn(
-                        "shrink-0 transition-all ml-1",
-                        isActive ? "text-blue translate-x-0.5" : "text-secondary/20 group-hover/item:text-blue group-hover/item:translate-x-0.5"
-                      )} />
-                    </Link>
-                  );
-                })}
+        <div className="grid grid-cols-[1fr_1fr]">
+          {/* Left Column */}
+          <div className="p-4 border-r border-border-default/50 flex flex-col gap-3">
+            {leftCategories.map(category => (
+              <div key={category.titleKey}>
+                <h4 className="text-[12px] font-black text-primary tracking-wide mb-0.5 px-1.5">
+                  {t(category.titleKey)}
+                </h4>
+                <p className="text-[10px] text-secondary mb-1.5 px-1.5">{t(category.descKey)}</p>
+                <div className="grid grid-cols-2 gap-0.5">
+                  {category.tools.map(tool => {
+                    const isActive = location.pathname === localizePath(tool.path);
+                    return (
+                      <Link
+                        key={tool.path}
+                        to={localizePath(tool.path)}
+                        className={cn(
+                          "flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-[8px] transition-colors group/item",
+                          isActive ? "bg-blue/10" : "hover:bg-bg-subtle"
+                        )}
+                      >
+                        <span className={cn(
+                          "text-[12px] font-semibold transition-colors truncate",
+                          isActive ? "text-blue" : "text-primary group-hover/item:text-blue"
+                        )}>
+                          {t(`tools.${tool.toolKey}`)}
+                        </span>
+                        <ChevronRight size={11} className={cn(
+                          "shrink-0 transition-all ml-0.5",
+                          isActive ? "text-blue translate-x-0.5" : "text-secondary/20 group-hover/item:text-blue group-hover/item:translate-x-0.5"
+                        )} />
+                      </Link>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          {/* Right Column */}
+          <div className="p-4 flex flex-col gap-3">
+            {rightCategories.map(category => (
+              <div key={category.titleKey}>
+                <h4 className="text-[12px] font-black text-primary tracking-wide mb-0.5 px-1.5">
+                  {t(category.titleKey)}
+                </h4>
+                <p className="text-[10px] text-secondary mb-1.5 px-1.5">{t(category.descKey)}</p>
+                <div className="grid grid-cols-2 gap-0.5">
+                  {category.tools.map(tool => {
+                    const isActive = location.pathname === localizePath(tool.path);
+                    return (
+                      <Link
+                        key={tool.path}
+                        to={localizePath(tool.path)}
+                        className={cn(
+                          "flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-[8px] transition-colors group/item",
+                          isActive ? "bg-blue/10" : "hover:bg-bg-subtle"
+                        )}
+                      >
+                        <span className={cn(
+                          "text-[12px] font-semibold transition-colors truncate",
+                          isActive ? "text-blue" : "text-primary group-hover/item:text-blue"
+                        )}>
+                          {t(`tools.${tool.toolKey}`)}
+                        </span>
+                        <ChevronRight size={11} className={cn(
+                          "shrink-0 transition-all ml-0.5",
+                          isActive ? "text-blue translate-x-0.5" : "text-secondary/20 group-hover/item:text-blue group-hover/item:translate-x-0.5"
+                        )} />
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>
   )
 }
 
-// ── Mobile Drawer (移动端侧边抽屉) ────────────────────────────────────────────────
+// ── Mobile Drawer (mobile slide-out drawer) ────────────────────────────────────────────────
 function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
   const { theme, toggle } = useTheme()
@@ -151,7 +209,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   const location = useLocation()
   const navigate = useNavigate()
   const localizePath = (path: string) => `/${currentLang}${path}`
-  const activeCategory = MEGA_MENU_CATEGORIES.find(c => c.tools.some(t => location.pathname === localizePath(t.path)))?.label || null;
+  const activeCategory = NAV_CATEGORIES.find(c => c.tools.some(t => location.pathname === localizePath(t.path)))?.titleKey || null;
   const [expanded, setExpanded] = useState<string | null>(activeCategory)
 
   useEffect(() => { onClose() }, [location.pathname])
@@ -173,7 +231,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         )}
         onClick={onClose}
       />
-      
+
       {/* Drawer */}
       <aside className={cn(
         "fixed top-0 left-0 h-[100dvh] w-[300px] bg-bg-surface z-50 shadow-2xl flex flex-col",
@@ -184,7 +242,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
           <Link to={localizePath("/")} onClick={onClose} className="flex items-center gap-2">
             <img src={logoUrl} alt="Logo" className="w-[20px] h-[20px] object-contain dark:invert" />
-            <span className="font-bold text-[15px] tracking-tight text-primary">{t('nav.appName') || '图片工具箱'}</span>
+            <span className="font-bold text-[15px] tracking-tight text-primary">{t('nav.appName') || 'Image Tools'}</span>
           </Link>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors">
             <X size={18} />
@@ -192,11 +250,11 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-8 custom-scrollbar">
-          
+        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-6 custom-scrollbar">
+
           {/* Quick Start */}
-          <div className="space-y-2">
-            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-2">{t('nav.quickStart', '快速开始')}</h4>
+          <div className="space-y-1.5">
+            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-1">{t('nav.quickStart', 'Quick Start')}</h4>
             {MOBILE_QUICK_START.map(tool => {
               const isActive = location.pathname === localizePath(tool.path);
               return (
@@ -204,7 +262,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                   key={tool.path}
                   to={localizePath(tool.path)}
                   className={cn(
-                    "flex items-center px-4 py-3 rounded-[16px] transition-colors font-bold text-[14px]",
+                    "flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]",
                     isActive ? "bg-blue/10 text-blue" : "hover:bg-bg-subtle text-primary"
                   )}
                 >
@@ -217,36 +275,36 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <div className="w-full h-px bg-border-default" />
 
           {/* All Tools Accordion */}
-          <div className="space-y-2">
-            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-2">{t('nav.allTools', '全部工具')}</h4>
-            {MEGA_MENU_CATEGORIES.map(category => {
-              const isExpanded = expanded === category.label
+          <div className="space-y-1.5">
+            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-1">{t('nav.allTools', 'All Tools')}</h4>
+            {NAV_CATEGORIES.map(category => {
+              const isExpanded = expanded === category.titleKey
               const hasActiveTool = category.tools.some(t => location.pathname === localizePath(t.path));
               return (
-                <div key={category.label} className="flex flex-col">
+                <div key={category.titleKey} className="flex flex-col">
                   <button
-                    onClick={() => setExpanded(isExpanded ? null : category.label)}
+                    onClick={() => setExpanded(isExpanded ? null : category.titleKey)}
                     className={cn(
-                      "flex items-center justify-between px-4 py-3 rounded-[16px] hover:bg-bg-subtle transition-colors w-full text-left",
+                      "flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors w-full text-left",
                       (hasActiveTool && !isExpanded) ? "bg-blue/5" : ""
                     )}
                   >
                     <div className="flex flex-col">
                       <span className={cn(
-                        "font-bold text-[14px]",
+                        "font-semibold text-[13px]",
                         (hasActiveTool && !isExpanded) ? "text-blue" : "text-primary"
                       )}>
-                        {t(category.titleKey, category.label)}
+                        {t(category.titleKey)}
                       </span>
-                      <span className="text-[11px] text-secondary font-medium mt-0.5 line-clamp-1 pr-4">{t(category.descKey)}</span>
+                      <span className="text-[10px] text-secondary font-medium mt-0.5 line-clamp-1 pr-4">{t(category.descKey)}</span>
                     </div>
-                    <ChevronRight size={16} className={cn("text-secondary transition-transform duration-300 shrink-0", isExpanded && "rotate-90")} />
+                    <ChevronRight size={15} className={cn("text-secondary transition-transform duration-300 shrink-0", isExpanded && "rotate-90")} />
                   </button>
                   <div className={cn(
                     "overflow-hidden transition-all duration-300",
-                    isExpanded ? "max-h-[800px] opacity-100 mt-1" : "max-h-0 opacity-0"
+                    isExpanded ? "max-h-[600px] opacity-100 mt-1" : "max-h-0 opacity-0"
                   )}>
-                    <div className="flex flex-col gap-1 pl-4 border-l-2 border-border-default ml-6 py-2">
+                    <div className="flex flex-col gap-0.5 pl-4 border-l-2 border-border-default ml-5 py-1.5">
                       {category.tools.map(tool => {
                         const isActive = location.pathname === localizePath(tool.path);
                         return (
@@ -254,7 +312,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                             key={tool.path}
                             to={localizePath(tool.path)}
                             className={cn(
-                              "px-4 py-2.5 rounded-xl transition-colors font-semibold text-[13px]",
+                              "px-3 py-2 rounded-xl transition-colors font-semibold text-[12px]",
                               isActive ? "bg-blue/10 text-blue" : "hover:bg-bg-subtle text-secondary hover:text-primary"
                             )}
                           >
@@ -273,21 +331,21 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
 
           {/* Settings & Links */}
           <div className="space-y-1">
-             <button onClick={toggleLang} className="w-full flex items-center justify-between px-4 py-3 rounded-[16px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[14px]">
-                {t('common.language', '语言')}
-                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[12px]">{currentLang === "zh" ? "EN" : "中文"}</span>
+             <button onClick={toggleLang} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
+                {t('common.language', 'Language')}
+                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{currentLang === "zh" ? "EN" : "CN"}</span>
              </button>
-             <button onClick={toggle} className="w-full flex items-center justify-between px-4 py-3 rounded-[16px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[14px]">
-                {t('nav.theme', '主题')}
-                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[12px]">{theme === "dark" ? "Dark" : "Light"}</span>
+             <button onClick={toggle} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
+                {t('nav.theme', 'Theme')}
+                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{theme === "dark" ? "Dark" : "Light"}</span>
              </button>
              {[
-               { path: "/resources", key: "nav.resources", label: "资源" },
-               { path: "/about", key: "nav.about", label: "关于" },
+               { path: "/resources", key: "nav.resources", label: "Resources" },
+               { path: "/about", key: "nav.about", label: "About" },
              ].map(item => {
                const isActive = location.pathname.startsWith(`/${i18n.language}${item.path}`)
                return (
-                 <Link key={item.path} to={localizePath(item.path)} className={cn("w-full flex items-center px-4 py-3 rounded-[16px] transition-colors font-semibold text-[14px]", isActive ? "text-blue bg-blue/10" : "text-secondary hover:bg-bg-subtle")}>
+                 <Link key={item.path} to={localizePath(item.path)} className={cn("w-full flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]", isActive ? "text-blue bg-blue/10" : "text-secondary hover:bg-bg-subtle")}>
                    {t(item.key, item.label)}
                  </Link>
                )
@@ -340,8 +398,8 @@ export default function AppLayout() {
       
       {/* 
         Sticky Navbar
-        默认透明，无边框，极简大留白。
-        滚动后增加毛玻璃和极简底边。
+        Default: transparent, no border, clean with generous whitespace.
+        After scroll: adds glassmorphism and a subtle bottom border.
       */}
       <header className={cn(
         "sticky top-0 z-40 transition-all duration-300 shrink-0",
@@ -351,11 +409,11 @@ export default function AppLayout() {
           : "bg-transparent border-b-0"
       )}>
         
-        {/* ================= 移动端导航布局 ================= */}
+        {/* ================= Mobile navigation layout ================= */}
         <div className="md:hidden flex items-center justify-between w-full">
           <Link to={localizePath("/")} className="flex items-center gap-2 shrink-0">
             <img src={logoUrl} alt="Logo" className="w-[24px] h-[24px] object-contain dark:invert" />
-            <span className="font-bold text-[16px] tracking-tight dark:text-white">{t('nav.appName') || '图片工具箱'}</span>
+            <span className="font-bold text-[16px] tracking-tight dark:text-white">{t('nav.appName') || 'Image Tools'}</span>
           </Link>
           <div className="flex items-center gap-2">
             <button 
@@ -373,7 +431,7 @@ export default function AppLayout() {
           </div>
         </div>
 
-        {/* ================= PC 端导航布局 ================= */}
+        {/* ================= Desktop navigation layout ================= */}
         <div className="hidden md:flex items-center justify-between w-full max-w-7xl mx-auto">
           
           <div className="flex items-center gap-10">
@@ -381,7 +439,7 @@ export default function AppLayout() {
             <Link to={localizePath("/")} className="flex items-center gap-2.5 shrink-0 group">
               <img src={logoUrl} alt="Logo" className="w-[28px] h-[28px] object-contain group-hover:scale-105 transition-transform dark:invert" />
               <span className="font-semibold text-[18px] tracking-tight group-hover:text-blue transition-colors dark:text-white">
-                {t('nav.appName') || '图片工具箱'}
+                {t('nav.appName') || 'Image Tools'}
               </span>
             </Link>
 
@@ -389,8 +447,8 @@ export default function AppLayout() {
             <nav className="flex items-center gap-2">
               <MegaMenu />
               {[
-                { path: "/resources", key: "nav.resources", label: "资源" },
-                { path: "/about", key: "nav.about", label: "关于" },
+                { path: "/resources", key: "nav.resources", label: "Resources" },
+                { path: "/about", key: "nav.about", label: "About" },
               ].map(item => {
                 const isActive = location.pathname.startsWith(`/${i18n.language}${item.path}`)
                 return (
@@ -406,7 +464,7 @@ export default function AppLayout() {
           <div className="flex items-center gap-2">
              <button 
                onClick={openGlobalSearch}
-               className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors" title="搜索工具"
+               className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors" title="Search tools"
              >
                <Search size={18} />
              </button>
@@ -417,7 +475,7 @@ export default function AppLayout() {
                className="px-3 py-1.5 rounded-full text-[13px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle transition-colors flex items-center gap-1.5"
              >
                <Languages size={15} />
-               {currentLang === "zh" ? "EN" : "中"}
+               {currentLang === "zh" ? "EN" : "CN"}
              </button>
              <button
                onClick={toggle}
@@ -431,13 +489,13 @@ export default function AppLayout() {
         </div>
       </header>
 
-      {/* 独立抽屉组件 */}
+      {/* Standalone drawer component */}
       <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
       
-      {/* 全局搜索组件 */}
+      {/* Global search component */}
       <GlobalSearchModal />
 
-      {/* 主视图渲染区 */}
+      {/* Main content area */}
       <main 
         ref={mainRef} 
         onScroll={handleScroll}

@@ -1,117 +1,259 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { Upload, Download, X, Trash2, Info, Archive, ChevronDown, ChevronRight, Undo, Redo, RefreshCw, Palette, Sun } from "lucide-react"
-import { BeforeAfterSlider } from "@/components/BeforeAfterSlider"
+import { Upload, Download, X, Trash2, Archive, ChevronDown, ChevronRight, Undo, Redo, RefreshCw, Palette, Sun, Zap, AlertTriangle, HelpCircle } from "lucide-react"
 import { cn } from "@/utils"
+import { ToolArticleDialog } from "@/components/ToolArticleDialog"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 
 interface ImageFile { id: string; file: File; url: string; name: string; w: number; h: number; size: number; type: string }
-type OutputFormat = 'auto' | 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif'
+interface AdjustState { brightness: number; contrast: number; saturation: number; exposure: number; gamma: number; vibrance: number; temperature: number; tint: number; hue: number; highlights: number; shadows: number }
+type OutputFormat = 'auto' | 'image/jpeg' | 'image/png' | 'image/webp'
 
-interface AdjustState { brightness: number; contrast: number; saturation: number; exposure: number; gamma: number; vibrance: number; temperature: number; tint: number; hue: number; red: number; green: number; blue: number; highlights: number; shadows: number }
-const D: AdjustState = { brightness: 0, contrast: 0, saturation: 0, exposure: 0, gamma: 0, vibrance: 0, temperature: 0, tint: 0, hue: 0, red: 0, green: 0, blue: 0, highlights: 0, shadows: 0 }
+const D: AdjustState = { brightness: 0, contrast: 0, saturation: 0, exposure: 0, gamma: 0, vibrance: 0, temperature: 0, tint: 0, hue: 0, highlights: 0, shadows: 0 }
 
 const PRESETS: { nk: string; v: Partial<AdjustState> }[] = [
-  { nk: 'pages.colorAdjust.presetNatural', v: { contrast: 10, saturation: 5, vibrance: 10 } }, { nk: 'pages.colorAdjust.presetWarm', v: { temperature: 30, vibrance: 15 } }, { nk: 'pages.colorAdjust.presetCool', v: { temperature: -30, saturation: -5 } },
-  { nk: 'pages.colorAdjust.presetBold', v: { contrast: 40, saturation: 30, vibrance: 20 } }, { nk: 'pages.colorAdjust.presetSoft', v: { contrast: -20, saturation: -15, brightness: 10 } }, { nk: 'pages.colorAdjust.presetCinema', v: { contrast: 25, saturation: -10, temperature: -5, vibrance: 15 } },
+  { nk: 'pages.colorAdjust.presetNatural', v: { contrast: 10, saturation: 5, vibrance: 10 } },
+  { nk: 'pages.colorAdjust.presetWarm', v: { temperature: 30, vibrance: 15 } },
+  { nk: 'pages.colorAdjust.presetCool', v: { temperature: -30, saturation: -5 } },
+  { nk: 'pages.colorAdjust.presetBold', v: { contrast: 40, saturation: 30, vibrance: 20 } },
+  { nk: 'pages.colorAdjust.presetSoft', v: { contrast: -20, saturation: -15, brightness: 10 } },
+  { nk: 'pages.colorAdjust.presetCinema', v: { contrast: 25, saturation: -10, temperature: -5, vibrance: 15 } },
 ]
+
 const FORMATS: { key: OutputFormat; lk: string; ext: string }[] = [
-  { key: 'auto', lk: 'pages.compress.formatAuto', ext: '' }, { key: 'image/webp', lk: 'pages.compress.formatWebP', ext: 'webp' }, { key: 'image/jpeg', lk: 'pages.compress.formatJPEG', ext: 'jpg' }, { key: 'image/png', lk: 'pages.compress.formatPNG', ext: 'png' },
+  { key: 'auto', lk: 'pages.compress.formatAuto', ext: '' },
+  { key: 'image/webp', lk: 'pages.compress.formatWebP', ext: 'webp' },
+  { key: 'image/jpeg', lk: 'pages.compress.formatJPEG', ext: 'jpg' },
+  { key: 'image/png', lk: 'pages.compress.formatPNG', ext: 'png' },
 ]
-const ME: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/avif': 'avif' }
+const ME: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 const ge = (f: OutputFormat, t: string) => f === 'auto' ? (ME[t] || 'png') : (FORMATS.find(x => x.key === f)?.ext || 'img')
 const fm = (b: number) => b > 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b > 1e3 ? `${(b / 1e3).toFixed(1)} KB` : `${b} B`
+const stripExt = (n: string) => { const i = n.lastIndexOf('.'); return i > 0 ? n.substring(0, i) : n }
 
-const w = new Worker(new URL('@/workers/recolor.worker.ts', import.meta.url), { type: 'module' })
+function adjustImageData(src: ImageData, s: AdjustState): ImageData {
+  const w = src.width, h = src.height, dst = new Uint8ClampedArray(src.data)
+  for (let i = 0; i < dst.length; i += 4) {
+    let r = dst[i], g = dst[i + 1], b = dst[i + 2]
+    r += s.brightness * 2.55; g += s.brightness * 2.55; b += s.brightness * 2.55
+    const cf = (s.contrast + 100) / 100; r = (r - 128) * cf + 128; g = (g - 128) * cf + 128; b = (b - 128) * cf + 128
+    const ev = Math.pow(2, s.exposure / 100); r *= ev; g *= ev; b *= ev
+    const gray = 0.299 * r + 0.587 * g + 0.114 * b; const sv = 1 + s.saturation / 100
+    r = gray + (r - gray) * sv; g = gray + (g - gray) * sv; b = gray + (b - gray) * sv
+    const maxC = Math.max(r, g, b); const avg = (r + g + b) / 3; const va = 1 + s.vibrance / 100 * ((maxC - avg) / 255)
+    r = avg + (r - avg) * va; g = avg + (g - avg) * va; b = avg + (b - avg) * va
+    r += s.temperature * 0.3; b -= s.temperature * 0.3; g += s.tint * 0.3
+    if (s.hue !== 0) {
+      const ha = (s.hue * Math.PI) / 180; const cosH = Math.cos(ha), sinH = Math.sin(ha)
+      const rr = r * (0.299 + 0.701 * cosH + 0.168 * sinH) + g * (0.587 - 0.587 * cosH + 0.330 * sinH) + b * (0.114 - 0.114 * cosH - 0.497 * sinH)
+      const gg = r * (0.299 - 0.299 * cosH - 0.328 * sinH) + g * (0.587 + 0.413 * cosH + 0.035 * sinH) + b * (0.114 - 0.114 * cosH + 0.292 * sinH)
+      const bb = r * (0.299 - 0.300 * cosH + 1.250 * sinH) + g * (0.587 - 0.588 * cosH - 1.050 * sinH) + b * (0.114 + 0.886 * cosH - 0.203 * sinH)
+      r = rr; g = gg; b = bb
+    }
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b
+    if (s.highlights !== 0) { const hf = 1 + s.highlights / 100 * (lum > 128 ? 1 : 0); r *= hf; g *= hf; b *= hf }
+    if (s.shadows !== 0) { const sf = 1 + s.shadows / 100 * (lum < 128 ? 1 : 0); r *= sf; g *= sf; b *= sf }
+    if (s.gamma !== 0) { const gv = 1 / (1 + s.gamma / 100); r = Math.pow(r / 255, gv) * 255; g = Math.pow(g / 255, gv) * 255; b = Math.pow(b / 255, gv) * 255 }
+    dst[i] = Math.max(0, Math.min(255, r)); dst[i + 1] = Math.max(0, Math.min(255, g)); dst[i + 2] = Math.max(0, Math.min(255, b))
+  }
+  return new ImageData(dst, w, h)
+}
 
+const hasOffscreen = typeof OffscreenCanvas !== 'undefined'
+async function renderAdjusted(img: ImageFile, s: AdjustState, fmtStr: string, quality: number): Promise<{ blob: Blob; url: string }> {
+  const bmp = await createImageBitmap(img.file); const w = bmp.width, h = bmp.height
+  const c: any = hasOffscreen ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h })
+  const ctx = c.getContext('2d')!; ctx.drawImage(bmp, 0, 0); bmp.close()
+  const src = ctx.getImageData(0, 0, w, h); const result = adjustImageData(src, s); ctx.putImageData(result, 0, 0)
+  const q = fmtStr === 'image/png' ? undefined : quality / 100
+  const blob: Blob = await (hasOffscreen ? c.convertToBlob({ type: fmtStr, quality: q }) : new Promise(r => (c as HTMLCanvasElement).toBlob(b => r(b!), fmtStr, q)))
+  return { blob: blob || new Blob(), url: URL.createObjectURL(blob) }
+}
 
 export default function ColorAdjustPage() {
   const { t } = useTranslation()
   const fr = useRef<HTMLInputElement>(null)
-  const [_adj, setAdj] = useState<AdjustState>(D)
   const [imgs, setImgs] = useState<ImageFile[]>([]); const [ai, setAi] = useState(0)
   const [fmt, setFmt] = useState<OutputFormat>('auto')
   const [res, setRes] = useState<{ blob: Blob; url: string; size: number } | null>(null)
-  const [proc, setProc] = useState(false)
+  const [proc, setProc] = useState(false); const [err, setErr] = useState(false)
+  const [quality, setQuality] = useState(92)
   const [hist, setHist] = useState<AdjustState[]>([D]); const [hi, setHi] = useState(0)
-  const [dr, setDr] = useState(false)
-  const [open, setOpen] = useState<Set<string>>(new Set(['light', 'color']))
+  const [dr, setDr] = useState(false); const dragging = useRef(false)
+  const [open, setOpen] = useState<Set<string>>(new Set(['light']))
+  const [showArticle, setShowArticle] = useState(false)
+  const genRef = useRef(0); const lastKey = useRef('')
 
   const active = imgs[ai]; const cs = hist[hi] || D
-  const ps = (s: AdjustState) => { setHist(p => [...p.slice(0, hi + 1), s]); setHi(p => p + 1); setAdj(s) }
-  const un = () => { if (hi > 0) { setHi(hi - 1); setAdj(hist[hi - 1]) } }
-  const re = () => { if (hi < hist.length - 1) { setHi(hi + 1); setAdj(hist[hi + 1]) } }
+  // Merge rapid slider changes: replace last entry during drag, push new entry on release
+  const ps = (s: AdjustState) => {
+    if (dragging.current) setHist(p => { const a = [...p]; a[a.length - 1] = s; return a })
+    else setHist(p => [...p.slice(0, hi + 1), s])
+    setHi(p => dragging.current ? p : p + 1)
+  }
+  const un = () => { if (hi > 0) setHi(hi - 1) }
+  const re = () => { if (hi < hist.length - 1) setHi(hi + 1) }
   const rst = () => ps(D)
   const tg = (k: string) => setOpen(p => { const s = new Set(p); s.has(k) ? s.delete(k) : s.add(k); return s })
 
+  const imagesRef = useRef(imgs); imagesRef.current = imgs
+
   const af = useCallback(async (files: FileList | File[]) => {
-    const arr = Array.from(files).filter(f => f.type.startsWith('image/')).slice(0, 50)
-    const ni = await Promise.all(arr.map(async f => { const u = URL.createObjectURL(f); const b = await createImageBitmap(f); const img: ImageFile = { id: crypto.randomUUID(), file: f, url: u, name: f.name, w: b.width, h: b.height, size: f.size, type: f.type }; b.close(); return img }))
-    setImgs(p => { const a = [...p, ...ni].slice(0, 50); return a }); if (!imgs.length) setAi(0)
+    const arr = Array.from(files).filter(f => f.type.startsWith('image/')).slice(0, 20)
+    const ni = (await Promise.all(arr.map(async f => { let u = ''; try { u = URL.createObjectURL(f); const b = await createImageBitmap(f); const img: ImageFile = { id: crypto.randomUUID(), file: f, url: u, name: f.name, w: b.width, h: b.height, size: f.size, type: f.type }; b.close(); return img } catch { if (u) URL.revokeObjectURL(u); return null } }))).filter((x): x is ImageFile => x !== null)
+    setImgs(p => { const a = [...p, ...ni].slice(0, 20); [...p, ...ni].slice(20).forEach(i => URL.revokeObjectURL(i.url)); return a })
+    if (!imagesRef.current.length) setAi(0)
   }, [])
+
+  useEffect(() => { return () => { imgs.forEach(i => URL.revokeObjectURL(i.url)); if (res) URL.revokeObjectURL(res.url) } }, [])
   useEffect(() => { const h = (e: ClipboardEvent) => { const it = e.clipboardData?.items; if (!it) return; const fs: File[] = []; for (const i of Array.from(it)) if (i.type.startsWith('image/')) { const f = i.getAsFile(); if (f) fs.push(f) }; if (fs.length) { e.preventDefault(); af(fs) } }; window.addEventListener('paste', h); return () => window.removeEventListener('paste', h) }, [af])
 
   useEffect(() => {
-    if (!active) return; setProc(true); const c = document.createElement('canvas'); const ctx = c.getContext('2d')!; const img = new Image(); img.src = active.url
-    img.onload = () => { c.width = img.width; c.height = img.height; ctx.drawImage(img, 0, 0); const id = ctx.getImageData(0, 0, img.width, img.height); const t = setTimeout(() => { w.postMessage({ imageData: id, params: cs }); w.onmessage = (e) => { ctx.putImageData(e.data, 0, 0); const of = fmt === 'auto' ? active.type : fmt; c.toBlob(b => { if (b) { const u = URL.createObjectURL(b); if (res) URL.revokeObjectURL(res.url); setRes({ blob: b, url: u, size: b.size }); setProc(false) } }, of, 0.92) } }, 80); return () => clearTimeout(t) }
-  }, [active?.id, cs, fmt])
+    if (!active) return
+    const tf = fmt === 'auto' ? active.type : fmt
+    const key = active.id + '|' + JSON.stringify(cs) + '|' + tf + '|' + quality
+    if (key === lastKey.current) return; lastKey.current = key
+    setProc(true); setErr(false); const gen = ++genRef.current; let cancelled = false
+    const t = setTimeout(async () => {
+      try { const r = await renderAdjusted(active, cs, tf, quality); if (cancelled || gen !== genRef.current) return; if (res) URL.revokeObjectURL(res.url); setRes({ ...r, size: r.blob.size }); setErr(false) } catch { if (!cancelled && gen === genRef.current) setErr(true) }
+      if (!cancelled && gen === genRef.current) setProc(false)
+    }, 250)
+    return () => { cancelled = true; clearTimeout(t) }
+  }, [active?.id, cs, fmt, quality])
 
-  const compressAll = async () => {
-    const rs: { img: ImageFile; blob: Blob }[] = []
-    for (const img of imgs) {
-      const c = document.createElement('canvas'); const ctx = c.getContext('2d')!; const i = new Image(); i.src = img.url
-      await new Promise<void>(resolve => {
-        i.onload = () => {
-          c.width = i.width; c.height = i.height; ctx.drawImage(i, 0, 0)
-          const imageData = ctx.getImageData(0, 0, i.width, i.height)
-          w.postMessage({ imageData, params: cs })
-          w.onmessage = (ev) => {
-            ctx.putImageData(ev.data, 0, 0)
-            const targetFormat = fmt === 'auto' ? img.type : fmt
-            c.toBlob(b => { if (b) { rs.push({ img, blob: b }); resolve() } }, targetFormat, 0.92)
-          }
-        }
-      })
-    }
-    return rs
-  }
-  const downloadOne = () => { if (!res || !active) return; saveAs(res.blob, `${active.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, active.type)}`) }
+  const downloadOne = () => { if (!res || !active) return; saveAs(res.blob, stripExt(active.name) + '_adjusted.' + ge(fmt, active.type)) }
   const downloadAll = async () => {
-    if (imgs.length === 1) { downloadOne(); return }
-    const zip = new JSZip(); const all = await compressAll()
-    all.forEach(r => zip.file(`${r.img.name.replace(/\.[^.]+$/, '')}_adjusted.${ge(fmt, r.img.type)}`, r.blob))
-    saveAs(await zip.generateAsync({ type: 'blob' }), 'adjusted_images.zip')
+    if (imgs.length === 1) return downloadOne()
+    setProc(true); const zip = new JSZip(); let done = 0; const total = imgs.length
+    const workers: Promise<void>[] = []; let cursor = 0
+    const q = async (img: ImageFile) => { const tf = fmt === 'auto' ? img.type : fmt; try { const r = await renderAdjusted(img, cs, tf, quality); zip.file(stripExt(img.name) + '_adjusted.' + ge(fmt, img.type), r.blob) } catch {}; done++ }
+    for (let i = 0; i < Math.min(2, total); i++) { const w = async () => { while (cursor < total) await q(imgs[cursor++]) }; workers.push(w()) }
+    await Promise.all(workers); saveAs(await zip.generateAsync({ type: 'blob' }), 'adjusted_images.zip'); setProc(false)
   }
-  const cl = () => { imgs.forEach(i => URL.revokeObjectURL(i.url)); if (res) URL.revokeObjectURL(res.url); setImgs([]); setRes(null); setAi(0) }
-  const rm = (id: string) => { const idx = imgs.findIndex(i => i.id === id); const img = imgs[idx]; if (img) URL.revokeObjectURL(img.url); setImgs(p => p.filter(i => i.id !== id)); if (active?.id === id) setAi(Math.min(idx, imgs.length - 2)) }
+  const cl = () => { genRef.current++; imgs.forEach(i => URL.revokeObjectURL(i.url)); if (res) URL.revokeObjectURL(res.url); setImgs([]); setRes(null); setAi(0); setHist([D]); setHi(0) }
+  const rm = (id: string) => { const idx = imgs.findIndex(i => i.id === id); const img = imgs[idx]; if (img) URL.revokeObjectURL(img.url); setImgs(p => p.filter(i => i.id !== id)); if (active?.id === id) setAi(Math.max(0, Math.min(idx, imgs.length - 2))) }
 
-  const sl = (l: string, k: keyof AdjustState, min: number, max: number, st = 1, u = '') => (
-    <div className="mb-2.5"><div className="flex justify-between text-[11px] mb-1"><span className="text-secondary">{l}</span><span className="font-bold text-blue">{cs[k]}{u}</span></div><input type="range" min={min} max={max} step={st} value={cs[k]} onChange={e => ps({ ...cs, [k]: +e.target.value })} className="w-full accent-blue h-1 bg-bg-muted rounded-full" /></div>
+  const Sl = ({ label, k, min, max, step = 1, unit = '' }: { label: string; k: keyof AdjustState; min: number; max: number; step?: number; unit?: string }) => (
+    <div className="mb-1.5">
+      <div className="flex justify-between text-[10px] mb-0.5"><span className="text-tertiary">{label}</span><span className="font-bold text-blue">{cs[k]}{unit}</span></div>
+      <input type="range" min={min} max={max} step={step} value={cs[k]}
+        onMouseDown={() => { dragging.current = true }}
+        onMouseUp={() => { dragging.current = false }}
+        onTouchStart={() => { dragging.current = true }}
+        onTouchEnd={() => { dragging.current = false }}
+        onChange={e => ps({ ...cs, [k]: +e.target.value })} className="w-full accent-blue h-1" />
+    </div>
   )
-  const sec = (k: string, icon: any, label: string, ch: any) => { const o = open.has(k); return <div className="border border-border-default rounded-xl overflow-hidden"><button onClick={() => tg(k)} className="w-full flex items-center justify-between px-3 py-2.5 bg-bg-subtle/50 hover:bg-bg-subtle transition-colors"><span className="flex items-center gap-2 text-[12px] font-bold text-primary">{icon} {label}</span>{o ? <ChevronDown size={14} className="text-tertiary" /> : <ChevronRight size={14} className="text-tertiary" />}</button>{o && <div className="p-3 pt-2">{ch}</div>}</div> }
+
+  const Sec = ({ k, icon, label, children }: { k: string; icon: React.ReactNode; label: string; children: React.ReactNode }) => (
+    <div>
+      <button onClick={() => tg(k)} className="w-full flex items-center justify-between py-1.5 text-[11px] font-bold text-secondary uppercase tracking-wider">
+        <span className="flex items-center gap-1.5">{icon} {label}</span>
+        {open.has(k) ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+      </button>
+      {open.has(k) && <div className="pb-2">{children}</div>}
+    </div>
+  )
 
   const sb = (
     <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-2.5 p-4">
-      {active && <div className="bg-bg-subtle dark:bg-bg-raised rounded-xl p-3 space-y-1.5"><h4 className="text-[11px] font-bold text-primary mb-1 flex items-center gap-1.5"><Info size={12} /> {t('pages.compress.info')}</h4><div className="flex justify-between text-[11px]"><span className="text-secondary">{t('pages.convert.labelFormat')}</span><span className="font-semibold text-primary">{active.type.split('/')[1]?.toUpperCase()}</span></div><div className="flex justify-between text-[11px]"><span className="text-secondary">{t('pages.convert.labelSize')}</span><span className="font-semibold text-primary">{fm(active.size)}</span></div><div className="flex justify-between text-[11px]"><span className="text-secondary">{t('pages.convert.labelResolution')}</span><span className="font-semibold text-primary">{active.w} × {active.h}</span></div></div>}
-      <div className="flex gap-1"><button onClick={un} disabled={hi===0} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg disabled:opacity-30 flex items-center justify-center gap-1"><Undo size={10} /> {t('pages.transform.undo')}</button><button onClick={re} disabled={hi>=hist.length-1} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg disabled:opacity-30 flex items-center justify-center gap-1"><Redo size={10} /> {t('pages.transform.redo')}</button><button onClick={rst} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg text-secondary hover:text-primary flex items-center justify-center gap-1"><RefreshCw size={10} /> {t('pages.compress.reset')}</button></div>
-      <div className="flex flex-wrap gap-1">{PRESETS.map(p => <button key={p.nk} onClick={() => ps({ ...D, ...p.v })} className="px-2 py-1 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg text-secondary hover:text-primary hover:border-blue/50 transition-colors">{t(p.nk)}</button>)}</div>
-      {sec('light', <Sun size={13} className="text-blue" />, t('pages.colorAdjust.light'), <>{sl(t('pages.colorAdjust.brightness'),'brightness',-100,100,1,'%')}{sl(t('pages.colorAdjust.contrast'),'contrast',-100,100,1,'%')}{sl(t('pages.colorAdjust.exposure'),'exposure',-100,100,1,'%')}{sl(t('pages.colorAdjust.shadows'),'shadows',-100,100,1,'%')}{sl(t('pages.colorAdjust.highlights'),'highlights',-100,100,1,'%')}{sl(t('pages.colorAdjust.gamma'),'gamma',-100,100,1,'%')}</>)}
-      {sec('color', <Palette size={13} className="text-blue" />, t('pages.colorAdjust.color'), <>{sl(t('pages.colorAdjust.saturation'),'saturation',-100,100,1,'%')}{sl(t('pages.colorAdjust.vibrance'),'vibrance',-100,100,1,'%')}{sl(t('pages.colorAdjust.temperature'),'temperature',-100,100,1)}{sl(t('pages.colorAdjust.tint'),'tint',-100,100,1)}{sl(t('pages.colorAdjust.hue'),'hue',-180,180,1,'°')}</>)}
-      <div><label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label><div className="grid grid-cols-4 gap-1">{FORMATS.map(f => <button key={f.key} onClick={() => setFmt(f.key)} className={cn("py-1.5 text-[10px] font-semibold rounded-lg border transition-colors", fmt===f.key?"bg-blue-muted border-blue text-blue":"bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.lk)}</button>)}</div></div>
-      <div className="flex gap-2 pt-1"><button onClick={downloadOne} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>{imgs.length>1&&<button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> All</button>}<button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button></div>
+      {active && (
+        <div className="bg-bg-subtle dark:bg-bg-raised rounded-xl p-2.5 text-[10px] text-secondary space-y-0.5">
+          <span className="font-medium text-primary block truncate">{active.name}</span>
+          <span>{fm(active.size)} · {active.w}×{active.h}</span>
+        </div>
+      )}
+      <div className="flex gap-1">
+        <button onClick={un} disabled={hi === 0} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg disabled:opacity-30 flex items-center justify-center gap-1"><Undo size={10} />{t('pages.transform.undo')}</button>
+        <button onClick={re} disabled={hi >= hist.length - 1} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg disabled:opacity-30 flex items-center justify-center gap-1"><Redo size={10} />{t('pages.transform.redo')}</button>
+        <button onClick={rst} className="flex-1 py-1.5 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg text-secondary hover:text-primary flex items-center justify-center gap-1"><RefreshCw size={10} />{t('pages.compress.reset')}</button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {PRESETS.map(p => <button key={p.nk} onClick={() => ps({ ...D, ...p.v })} className="px-2 py-1 text-[10px] font-medium bg-white dark:bg-bg-surface border border-border-default rounded-lg text-secondary hover:text-primary hover:border-blue/50 transition-colors">{t(p.nk)}</button>)}
+      </div>
+      <Sec k="light" icon={<Sun size={12} className="text-blue" />} label={t('pages.colorAdjust.light')}>
+        <Sl label={t('pages.colorAdjust.brightness')} k="brightness" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.contrast')} k="contrast" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.exposure')} k="exposure" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.highlights')} k="highlights" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.shadows')} k="shadows" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.gamma')} k="gamma" min={-100} max={100} unit="%" />
+      </Sec>
+      <Sec k="color" icon={<Palette size={12} className="text-blue" />} label={t('pages.colorAdjust.color')}>
+        <Sl label={t('pages.colorAdjust.saturation')} k="saturation" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.vibrance')} k="vibrance" min={-100} max={100} unit="%" />
+        <Sl label={t('pages.colorAdjust.temperature')} k="temperature" min={-100} max={100} />
+        <Sl label={t('pages.colorAdjust.tint')} k="tint" min={-100} max={100} />
+        <Sl label={t('pages.colorAdjust.hue')} k="hue" min={-180} max={180} unit="°" />
+      </Sec>
+      <div>
+        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.convert.quality')}</label>
+        <div className="flex items-center gap-2">
+          <input type="range" min="1" max="100" value={quality} onChange={e => setQuality(+e.target.value)} className="flex-1 accent-blue h-1" />
+          <span className="text-[11px] font-bold text-blue w-8 text-right">{quality}%</span>
+        </div>
+      </div>
+      <div>
+        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label>
+        <div className="grid grid-cols-2 gap-1">
+          {FORMATS.map(f => <button key={f.key} onClick={() => setFmt(f.key)} className={cn("py-1.5 text-[10px] font-semibold rounded-lg border transition-colors", fmt === f.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.lk)}</button>)}
+        </div>
+      </div>
+      <div className="flex gap-2 pt-1">
+        <button onClick={downloadOne} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} />{t('pages.compress.download')}</button>
+        {imgs.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} />{t('pages.compress.downloadAll')}</button>}
+        <button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
+      </div>
     </div>
   )
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden" onDragOver={e=>{e.preventDefault();setDr(true)}} onDragLeave={()=>setDr(false)} onDrop={e=>{e.preventDefault();setDr(false);af(e.dataTransfer.files)}}>
-      <input type="file" ref={fr} className="hidden" accept="image/*" multiple onChange={e=>{if(e.target.files?.length){af(e.target.files);e.target.value=''}}} />
-      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10"><div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between"><h2 className="text-sm font-bold text-primary flex items-center gap-2"><Palette size={16} className="text-blue" /> {t('tools.colorAdjust')}</h2><span className="text-[10px] text-tertiary">{imgs.length} {t('pages.compress.images', 'files')}</span></div>{imgs.length>1&&<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img,i)=><div key={img.id} onClick={()=>setAi(i)} className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer",i===ai?"border-blue ring-1 ring-blue":"border-transparent opacity-60 hover:opacity-100")}><img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />{proc&&i===ai&&<div className="absolute inset-0 bg-black/30 rounded-lg flex items-center justify-center">...</div>}<button onClick={e=>{e.stopPropagation();rm(img.id)}} className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={8}/></button></div>)}</div></div>}{sb}</div>
-      <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
-        {dr&&<div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue"/><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
-        {active?(<div className="flex-1 flex flex-col min-h-[300px]">{proc&&<div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2">… {t('pages.compress.compressing')}…</div>}<div className="flex-1 min-h-0 w-full h-full">{res?<BeforeAfterSlider originalUrl={active.url} processedUrl={res.url} originalLabel={t('pages.colorAdjust.original')} processedLabel={t('pages.colorAdjust.adjusted')} fileName={active.name} dimensions={`${active.w} × ${active.h}`} fileSize={fm(active.size)} className="h-full w-full"/>:<div className="flex-1 flex items-center justify-center bg-white"><img src={active.url} className="max-w-full max-h-full object-contain p-4" alt=""/></div>}</div>{imgs.length>1&&<div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary"><span>{imgs.length} {t('pages.compress.images', 'files')}</span><button onClick={downloadAll} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button></div>}</div>):(<div className="flex-1 flex items-center justify-center p-8"><div onClick={()=>fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md"><Upload size={28} className="text-blue mb-4"/><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>)}
+    <>
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden" onDragOver={e => { e.preventDefault(); setDr(true) }} onDragLeave={() => setDr(false)} onDrop={e => { e.preventDefault(); setDr(false); af(e.dataTransfer.files) }}>
+      <input type="file" ref={fr} className="hidden" accept="image/*" multiple onChange={e => { if (e.target.files?.length) { af(e.target.files); e.target.value = '' } }} />
+      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
+        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between"><h2 className="text-sm font-bold text-primary flex items-center gap-2"><Palette size={16} className="text-blue" />{t('tools.adjustImage', 'Color Adjust')}</h2><div className="flex items-center gap-2"><button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button><span className="text-[10px] text-tertiary">{imgs.length} {t('pages.compress.images', 'files')}</span></div></div>
+        {imgs.length > 1 && (
+          <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
+            <div className="flex gap-1.5 p-2">
+              {imgs.map((img, i) => (
+                <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer", i === ai ? "border-blue ring-1 ring-blue" : "border-transparent opacity-60 hover:opacity-100")}>
+                  <img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />
+                  <button onClick={e => { e.stopPropagation(); rm(img.id) }} className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={10} /></button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {sb}
       </div>
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">{imgs.length>1&&<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img,i)=><div key={img.id} onClick={()=>setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 cursor-pointer",i===ai?"border-blue":"border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt=""/></div>)}</div></div>}{sb}</div>
+      <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
+        {dr && <div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue" /><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
+        {active ? (
+          <div className="flex-1 flex flex-col min-h-[300px]">
+            {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {t('pages.compress.processing')}</div>}
+            {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
+            <div className="flex-1 flex items-center justify-center p-4 min-h-0">
+              <img src={res?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />
+            </div>
+            {imgs.length > 1 && (
+              <div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary">
+                <span>{imgs.length} {t('pages.compress.images', 'files')}</span>
+                <button onClick={downloadAll} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-8"><div onClick={() => fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm"><Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>
+        )}
+      </div>
+      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
+        {imgs.length > 1 && <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img, i) => <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === ai ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>)}</div></div>}
+        {sb}
+      </div>
     </div>
+    {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="colorAdjust" />}
+    </>
   )
 }

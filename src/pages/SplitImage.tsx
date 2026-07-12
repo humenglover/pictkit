@@ -40,7 +40,7 @@ export default function SplitImage() {
       const file = e.target.files[0]
       setFileSize(file.size)
 
-      // 使用 FileReader 代替 URL.createObjectURL 避免跨域及移动端局域网白屏问题
+      // Use FileReader instead of URL.createObjectURL to avoid cross-origin and mobile LAN blank screen issues
       const reader = new FileReader()
       reader.onload = (event) => {
         if (event.target?.result) {
@@ -57,7 +57,7 @@ export default function SplitImage() {
             setOriginalSize({ w: img.width, h: img.height })
           }
           img.onerror = (err) => {
-            console.error('图片加载失败:', err)
+            console.error('ImageLoad Failed:', err)
           }
           img.src = dataUrl
         }
@@ -68,7 +68,7 @@ export default function SplitImage() {
   }
 
   const handleClear = () => {
-    // 只有当是 blob URL 时才需要释放
+    // Only revoke when it is a blob URL
     if (image && image.startsWith('blob:')) {
       URL.revokeObjectURL(image)
     }
@@ -418,7 +418,7 @@ export default function SplitImage() {
              <div className="text-secondary mb-1">{t('pages.split.splitCount')}</div>
              <div className="text-primary font-bold truncate">
                {t('pages.split.partsCount', { count: totalParts })}
-               {hasCustomSplits && <span className="text-[10px] text-blue ml-1">自定义</span>}
+               {hasCustomSplits && <span className="text-[10px] text-blue ml-1">Custom</span>}
              </div>
            </div>
            <div className="px-4 py-3 border-r border-border-default flex flex-col justify-center">
@@ -614,7 +614,7 @@ export default function SplitImage() {
             <h3 className="text-sm font-bold text-primary mb-4">{t('pages.split.outputSettings')}</h3>
             <div className="flex gap-3">
               <div className="flex-1 space-y-2">
-                <div className="text-[11px] text-secondary font-bold uppercase tracking-wide">{t('pages.split.outputFormat')}</div>
+                <div className="text-[11px] text-secondary font-bold uppercase tracking-wide flex items-center justify-between">{t('pages.split.outputFormat')}<button onClick={() => setShowArticle(true)} className="p-0.5 text-tertiary hover:text-blue"><HelpCircle size={13} /></button></div>
                 <select
                   value={exportFormat}
                   onChange={e => setExportFormat(e.target.value)}
@@ -677,18 +677,15 @@ export default function SplitImage() {
 
       {/* Desktop Left Sidebar (Settings) */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
+        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-primary">{t('tools.splitImage', 'Split')}</h2>
+          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button>
+        </div>
         {renderSidebarContent()}
       </div>
 
       {/* Main Canvas Area */}
       <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden z-0">
-        <button
-          onClick={() => setShowArticle(true)}
-          className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-primary rounded-full border border-border-default shadow-md transition-all"
-          title={t('pages.split.article.introTitle', '工具说明')}
-        >
-          <HelpCircle size={20} />
-        </button>
         {renderPreviewContent()}
       </div>
 

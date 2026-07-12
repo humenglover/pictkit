@@ -15,29 +15,29 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
 
   const baseKey = `pages.${toolKey}.article`
 
-  // 尝试获取数据，如果不存在则回退为空数组以防报错
+  // Try to get data; fall back to empty array to avoid errors
   const badges = t(`${baseKey}.badges`, { returnObjects: true }) as string[]
   const steps = t(`${baseKey}.steps`, { returnObjects: true }) as Array<{ title: string, desc: string }>
   const features = t(`${baseKey}.features`, { returnObjects: true }) as Array<{ title: string, desc: string }>
 
   return (
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 md:p-12 overflow-hidden">
-      {/* 遮罩层 */}
+      {/* Overlay backdrop */}
       <div 
         className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* 弹窗主体 */}
+      {/* Dialog body */}
       <div className={cn(
         "relative w-full max-w-4xl max-h-full bg-bg-surface rounded-2xl shadow-2xl flex flex-col",
         "animate-in fade-in zoom-in-95 duration-200"
       )}>
-        {/* 头部栏 */}
+        {/* Header bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border-default shrink-0">
           <div className="flex items-center gap-2 text-primary font-bold text-lg">
             <HelpCircle className="w-5 h-5 text-blue" />
-            <span>{t(`pages.${toolKey}.title`)} - {t(`${baseKey}.introTitle`, '工具说明')}</span>
+            <span>{t(`pages.${toolKey}.title`)}</span>
           </div>
           <button 
             onClick={onClose}
@@ -47,10 +47,10 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
           </button>
         </div>
 
-        {/* 内容滚动区 */}
+        {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto p-6 sm:p-8 space-y-10 custom-scrollbar">
           
-          {/* 1. 工具简介 */}
+          {/* 1. Tool Intro */}
           <section>
             <h3 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
               <span className="w-1.5 h-6 bg-blue rounded-full"></span>
@@ -75,7 +75,7 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
             </div>
           </section>
 
-          {/* 2. 如何使用 */}
+          {/* 2. How to Use */}
           <section>
             <h3 className="flex items-center gap-2 text-xl font-bold text-primary mb-5">
               <span className="w-1.5 h-6 bg-green-500 rounded-full"></span>
@@ -98,7 +98,7 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
             </div>
           </section>
 
-          {/* 3. 什么是... (Features) */}
+          {/* 3. Features */}
           <section>
             <h3 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
               <span className="w-1.5 h-6 bg-purple-500 rounded-full"></span>

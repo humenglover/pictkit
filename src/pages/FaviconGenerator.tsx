@@ -77,7 +77,7 @@ export default function FaviconGenerator() {
       setCompletedCrop(undefined)
     } catch (err) {
        console.error(err)
-       alert('无法获取该网站图标，请检查网址或网站是否存在。')
+       alert('Could not fetch website icon. Please check the URL.')
     } finally {
       setIsFetching(false)
     }
@@ -305,7 +305,7 @@ export default function FaviconGenerator() {
                 
                 <div className="flex items-center gap-4 my-2">
                   <div className="flex-1 h-px bg-border-default"></div>
-                  <span className="text-xs text-secondary font-medium">{t('pages.faviconGenerator.upload.or', '或')}</span>
+                  <span className="text-xs text-secondary font-medium">{t('pages.faviconGenerator.upload.or', 'or')}</span>
                   <div className="flex-1 h-px bg-border-default"></div>
                 </div>
 

@@ -1,4 +1,5 @@
 export default {
+  title: "Image Transform",
   rotate: "Rotate",
   flip: "Flip",
   crop: "Crop",
@@ -57,4 +58,28 @@ export default {
   reset: "Reset",
 
   imagePosition: "Image Position",
+  help: "Help",
+  article: {
+    introTitle: "Image Transform Guide",
+    introDesc: "Online image transform tool with rotation (±180° precise control + 90°/180° quick rotate), horizontal/vertical flip, transpose, free crop, and preset ratio cropping — all with real-time preview.",
+    principle: "Transforms work through the Canvas transformation matrix. Rotation uses the Canvas rotate() method around the image center, with ±180° fine control. Flipping uses scale(-1, 1) or scale(1, -1) for horizontal or vertical mirroring. Transpose swaps rows and columns. The three operations stack in order: rotate first → then flip → then transpose. Cropping extracts a sub-region of the transformed image onto a new canvas, supporting free ratio and 7 preset ratios (1:1, 4:3, 16:9, etc.) — dragging the crop box auto-locks the selected ratio. All operations support full undo/redo history.",
+    howToUse: "How to Use",
+    whatIs: "Transform Combinations",
+    whatIsDesc1: "Rotation, flip, and transpose can be combined in any order: rotate first → then flip → then transpose. All results are rendered via Canvas for WYSIWYG preview.",
+    whatIsDesc2: "Crop supports free ratio and presets (1:1, 4:3, 16:9, etc.). Selecting a preset locks the aspect ratio while dragging. Cropping is applied precisely on the transformed image.",
+    badges: ["Rotate & Flip", "Free Crop", "Live Preview", "Precise Control"],
+    steps: [
+      { title: "1. Upload Image", desc: "Drag images or click to upload. Supports all common image formats." },
+      { title: "2. Rotate & Flip", desc: "Use quick buttons for 90°/180° rotation, drag the slider for fine adjustment. Horizontal/vertical flip and transpose also available." },
+      { title: "3. Crop", desc: "Enter crop mode and drag the crop box to select area. Choose free ratio or presets like 1:1, 4:3, 16:9." },
+      { title: "4. Output Format", desc: "Select output format (auto/original, PNG, JPEG, WebP) before downloading." },
+      { title: "5. Download", desc: "Download single images or batch export as ZIP. All processing is done locally." },
+    ],
+    features: [
+      { title: "Precise Rotation", desc: "±180° angle slider with 0°/90°/180°/270° quick presets for all rotation needs." },
+      { title: "Live Canvas Preview", desc: "All transforms render in real-time via Canvas, ensuring preview matches the downloaded output exactly." },
+      { title: "Flexible Crop Modes", desc: "Free ratio cropping with 7 preset aspect ratios. Drag to adjust with percentage precision." },
+      { title: "Undo & Redo", desc: "Full history tracking — undo mistakes or redo undone transform steps at any time." },
+    ],
+  },
 }

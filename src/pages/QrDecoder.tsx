@@ -144,11 +144,11 @@ export default function QrDecoder() {
         setTasks(prev => prev.map(task => task.id === taskId ? { ...task, isDecoding: false, result: decoded } : task))
         addToHistory(decoded)
       } else {
-        setTasks(prev => prev.map(task => task.id === taskId ? { ...task, isDecoding: false, error: t('pages.qrDecoder.notFound', '未检测到二维码或二维码不清晰') } : task))
+        setTasks(prev => prev.map(task => task.id === taskId ? { ...task, isDecoding: false, error: t('pages.qrDecoder.notFound', 'No QR code detected or image is too blurry') } : task))
       }
     } catch (err) {
       console.error(err)
-      setTasks(prev => prev.map(task => task.id === taskId ? { ...task, isDecoding: false, error: t('pages.qrDecoder.error', '解析图片时发生错误') } : task))
+      setTasks(prev => prev.map(task => task.id === taskId ? { ...task, isDecoding: false, error: t('pages.qrDecoder.error', 'An error occurred while parsing the image') } : task))
     }
   }
 
@@ -250,33 +250,37 @@ export default function QrDecoder() {
     return <div className="whitespace-pre-wrap break-all text-sm font-mono text-primary leading-relaxed">{result.content}</div>
   }
 
-  const renderSidebarContent = () => (
+  const renderSidebarContent = (excludeContent?: string, hideHeader?: boolean) => {
+    const filtered = excludeContent ? history.filter(item => item.content !== excludeContent) : history
+    return (
     <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
       <div className="flex-1 p-4 md:p-5">
+        {!hideHeader && (
         <div className="flex items-center justify-between mb-4 md:mb-6">
           <h3 className="text-sm font-bold text-primary flex items-center gap-2">
             <History size={16} className="text-primary" />
-            {t('pages.qrDecoder.history', '解析记录')}
+            {t('pages.qrDecoder.history', 'Decode History')}
           </h3>
           {history.length > 0 && (
             <button
               onClick={clearHistory}
               className="flex items-center gap-1.5 px-2 py-1 text-xs font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
-              title={t('pages.qrDecoder.clearHistory', '清空记录')}
+              title={t('pages.qrDecoder.clearHistory', 'Clear History')}
             >
               <Trash2 size={14} />
             </button>
           )}
         </div>
+        )}
 
-        {history.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="text-xs text-tertiary text-center py-8 flex flex-col items-center gap-2">
             <History size={24} className="opacity-20" />
-            <span>暂无记录</span>
+            <span>No records</span>
           </div>
         ) : (
           <div className="space-y-3">
-            {history.map((item) => (
+            {filtered.map((item) => (
               <div key={item.id} className="flex gap-3 p-3 rounded-xl border border-border-default hover:border-border-strong bg-bg-base transition-colors group">
                 {item.thumbnail ? (
                   <div className="w-12 h-12 shrink-0 rounded-lg overflow-hidden bg-white border border-border-subtle p-0.5">
@@ -312,6 +316,7 @@ export default function QrDecoder() {
       </div>
     </div>
   )
+  }
 
   const renderPreviewContent = () => {
     if (tasks.length === 0) {
@@ -322,12 +327,12 @@ export default function QrDecoder() {
             <div className="w-12 h-12 sm:w-16 sm:h-16 bg-bg-subtle rounded-xl sm:rounded-2xl flex items-center justify-center text-primary mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
               <ScanLine size={24} className="sm:w-7 sm:h-7" />
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 sm:mb-3">{t('pages.qrDecoder.uploadHint', '点击或拖拽二维码图片到此处')}</h3>
-            <p className="text-secondary text-xs sm:text-sm mb-4 sm:mb-6 px-2">{t('pages.qrDecoder.uploadDesc', '支持 PNG, JPG, WebP 格式，也可直接 Ctrl+V 粘贴')}</p>
+            <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 sm:mb-3">{t('pages.qrDecoder.uploadHint', 'Click or drag a QR code image here')}</h3>
+            <p className="text-secondary text-xs sm:text-sm mb-4 sm:mb-6 px-2">{t('pages.qrDecoder.uploadDesc', 'Supports PNG, JPG, WebP. You can also paste via Ctrl+V')}</p>
             
             <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-full text-[11px] sm:text-xs font-bold border border-green-200 dark:border-green-800">
               <ShieldCheck size={12} className="sm:w-3.5 sm:h-3.5" />
-              {t('pages.qrDecoder.localProcessing', '纯本地解析，保护隐私安全')}
+              {t('pages.qrDecoder.localProcessing', 'Fully local processing, protecting your privacy')}
             </div>
           </div>
         </div>
@@ -349,7 +354,7 @@ export default function QrDecoder() {
                 onClick={(e) => { e.stopPropagation(); document.querySelector('input[type="file"]')?.dispatchEvent(new MouseEvent('click')) }}
                 className="px-4 py-2 bg-white text-primary rounded-xl text-sm font-bold shadow-lg hover:scale-105 active:scale-95 transition-transform"
               >
-                {t('pages.qrDecoder.reupload', '重新上传')}
+                {t('pages.qrDecoder.reupload', 'Re-upload')}
               </button>
             </div>
           </div>
@@ -394,11 +399,11 @@ export default function QrDecoder() {
           <div className="h-14 lg:h-16 px-5 lg:px-6 flex items-center justify-between border-b border-border-default shrink-0">
             <h2 className="text-base font-bold text-primary flex items-center gap-2">
               {activeTask.isDecoding ? (
-                <span className="flex items-center gap-2 text-secondary"><div className="w-4 h-4 border-2 border-secondary border-t-transparent rounded-full animate-spin" /> {t('pages.qrDecoder.decoding', '解析中...')}</span>
+                <span className="flex items-center gap-2 text-secondary"><div className="w-4 h-4 border-2 border-secondary border-t-transparent rounded-full animate-spin" /> {t('pages.qrDecoder.decoding', 'Decoding...')}</span>
               ) : activeTask.error ? (
-                <span className="flex items-center gap-2 text-red"><AlertTriangle size={18} /> {t('pages.qrDecoder.decodeFailed', '解析失败')}</span>
+                <span className="flex items-center gap-2 text-red"><AlertTriangle size={18} /> {t('pages.qrDecoder.decodeFailed', 'Decode Failed')}</span>
               ) : (
-                <span className="flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle2 size={18} /> {t('pages.qrDecoder.decodeSuccess', '解析成功')}</span>
+                <span className="flex items-center gap-2 text-green-600 dark:text-green-400"><CheckCircle2 size={18} /> {t('pages.qrDecoder.decodeSuccess', 'Decode Success')}</span>
               )}
             </h2>
             <button
@@ -415,7 +420,7 @@ export default function QrDecoder() {
             {activeTask.error ? (
               <div className="bg-red/5 border border-red/10 rounded-2xl p-5 text-sm text-red flex flex-col justify-center min-h-[120px]">
                 <p className="font-bold mb-2">{activeTask.error}</p>
-                <p className="opacity-80 text-xs leading-relaxed">{t('pages.qrDecoder.errorHint', '请确保图片中包含清晰完整的二维码。如果是包含多个二维码的复杂图片，可能无法正确识别。')}</p>
+                <p className="opacity-80 text-xs leading-relaxed">{t('pages.qrDecoder.errorHint', 'Please make sure the image contains a clear and complete QR code. Complex images with multiple codes may fail.')}</p>
               </div>
             ) : activeTask.result ? (
               <div className="flex flex-col h-full">
@@ -457,27 +462,52 @@ export default function QrDecoder() {
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
       {/* Desktop Left Sidebar (History) */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
+        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
+          <h2 className="text-sm font-bold text-primary">{t('tools.qrDecoder', 'QR Decoder')}</h2>
+          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button>
+        </div>
         {renderSidebarContent()}
       </div>
 
       {/* Main Canvas Area */}
       <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden z-0">
-        <button
-          onClick={() => setShowArticle(true)}
-          className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-primary rounded-full border border-border-default shadow-md transition-all"
-          title={t('pages.qrDecoder.article.introTitle', '工具说明')}
-        >
-          <HelpCircle size={20} />
-        </button>
         {renderPreviewContent()}
       </div>
 
-      {/* Mobile History Sidebar */}
-      {tasks.length === 0 && (
-        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[30vh]">
-          {renderSidebarContent()}
+      {/* Mobile History & Toolbar */}
+      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[35vh]">
+        {/* Mobile toolbar header */}
+        <div className="px-4 py-2.5 border-b border-border-default shrink-0 flex items-center justify-between">
+          <h3 className="text-xs font-bold text-primary flex items-center gap-2">
+            <History size={14} />
+            {t('pages.qrDecoder.history', 'Decode History')}
+          </h3>
+          <div className="flex items-center gap-1">
+            {tasks.length > 0 && (
+              <button
+                onClick={handleClear}
+                className="flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
+              >
+                <X size={12} />
+                <span className="hidden sm:inline">{t('pages.qrDecoder.clearTasks', 'Clear Tasks')}</span>
+              </button>
+            )}
+            {history.length > 0 && (
+              <button
+                onClick={clearHistory}
+                className="flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
+              >
+                <Trash2 size={12} />
+                <span className="hidden sm:inline">{t('pages.qrDecoder.clearHistory', 'Clear History')}</span>
+              </button>
+            )}
+            <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue rounded-md hover:bg-blue/5 transition-colors">
+              <HelpCircle size={14} />
+            </button>
+          </div>
         </div>
-      )}
+        {renderSidebarContent(tasks.length > 0 ? (tasks[activeIndex] || tasks[0])?.result?.content : undefined, true)}
+      </div>
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="qrDecoder" />
     </div>

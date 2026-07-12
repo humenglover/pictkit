@@ -22,5 +22,19 @@ export default {
     designDesc: "精心打磨的用户界面，让枯燥的图片处理也变成一种享受。"
   },
   techStack: "构建技术",
+  techItems: {
+    react: { name: "React 18", category: "前端核心", desc: "高性能 UI 渲染引擎" },
+    ts: { name: "TypeScript", category: "语言", desc: "静态类型系统" },
+    vite: { name: "Vite", category: "构建工具", desc: "极速构建引擎" },
+    tailwind: { name: "Tailwind CSS", category: "样式", desc: "原子化 CSS 框架" },
+    wasm: { name: "WebAssembly", category: "核心引擎", desc: "底层图像算法加速" },
+    fabric: { name: "Fabric.js", category: "Canvas 引擎", desc: "HTML5 互动绘图" },
+    router: { name: "React Router", category: "路由", desc: "应用级路由架构" },
+    framer: { name: "Framer Motion", category: "动画", desc: "声明式物理动效" },
+    zustand: { name: "Zustand", category: "状态管理", desc: "极简状态管理" },
+    i18next: { name: "i18next", category: "国际化", desc: "全局多语言引擎" },
+    radix: { name: "Radix UI", category: "组件库", desc: "无障碍基础组件" },
+    lucide: { name: "Lucide React", category: "图标", desc: "现代矢量图标集" },
+  },
   contact: "联系我们"
 }

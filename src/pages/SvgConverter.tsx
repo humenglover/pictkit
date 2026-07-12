@@ -9,12 +9,12 @@ import 'prismjs/themes/prism-tomorrow.css'
 import svgpath from 'svgpath'
 import { sanitizeSVG, loadRemoteSVG, getSVGDimensions } from '@/utils/svgSecurity'
 
-import { 
-  Upload, Link as LinkIcon, Library, Maximize2, SplitSquareHorizontal, 
+import {
+  Upload, Link as LinkIcon, Library, Maximize2, SplitSquareHorizontal,
   Code2, Eye, Undo2, Redo2, ZoomIn, ZoomOut, Maximize,
   Grid, Sun, Moon, Keyboard, RotateCw, FlipHorizontal, FlipVertical,
   CheckCircle, X, Plus, Minus, Heart, Star, Home, User, Settings, Search, Camera, Bell,
-  ChevronDown, ChevronUp
+  ChevronDown, ChevronUp, HelpCircle
 } from 'lucide-react'
 import { cn } from '@/utils'
 import toast, { Toaster } from 'react-hot-toast'
@@ -49,9 +49,9 @@ export default function SvgConverter() {
   
   // App State
   const [svgCode, setSvgCode] = useState<string>('')
-  const [originalSvg, setOriginalSvg] = useState<string>('') // 保存原始 SVG
+  const [originalSvg, setOriginalSvg] = useState<string>('') // Save original SVG
   const [viewMode, setViewMode] = useState<ViewMode>('split')
-  const [zoom, setZoom] = useState<number>(150) // 默认150%显示更大
+  const [zoom, setZoom] = useState<number>(150) // Default 150% for larger display
   const [bgMode, setBgMode] = useState<'grid' | 'light' | 'dark'>('grid')
   const [exportScale, setExportScale] = useState<number>(1)
   const [exportBg, setExportBg] = useState<string>('transparent')
@@ -64,14 +64,14 @@ export default function SvgConverter() {
   // History State
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number>(-1)
-  const MAX_HISTORY = 200 // 限制历史记录数量
+  const MAX_HISTORY = 200 // Limit history count
 
   const pushToHistory = (code: string) => {
     if (history[historyIndex] === code) return
     let newHistory = history.slice(0, historyIndex + 1)
     newHistory.push(code)
     
-    // 限制历史记录数量
+    // Limit history count
     if (newHistory.length > MAX_HISTORY) {
       newHistory = newHistory.slice(newHistory.length - MAX_HISTORY)
     }
@@ -81,12 +81,12 @@ export default function SvgConverter() {
   }
 
   const handleLoadNewSvg = (code: string) => {
-    // 安全清理 SVG
+    // Safely sanitize SVG
     const cleanCode = sanitizeSVG(code)
     
     setSvgCode(cleanCode)
-    setOriginalSvg(cleanCode) // 保存原始 SVG
-    setOptimizedCode('') // 重置优化状态
+    setOriginalSvg(cleanCode) // Save original SVG
+    setOptimizedCode('') // Reset optimization state
     pushToHistory(cleanCode)
   }
 
@@ -115,7 +115,7 @@ export default function SvgConverter() {
     }
   }
 
-  // 缩放控制函数
+  // Zoom control function
   const handleZoomIn = () => {
     if (svgCode) setZoom(Math.min(500, zoom + 20))
   }
@@ -125,15 +125,15 @@ export default function SvgConverter() {
   }
 
   const handleZoomReset = () => {
-    if (svgCode) setZoom(150) // 重置到150%
+    if (svgCode) setZoom(150) // Reset to 150%
   }
 
-  // 鼠标滚轮缩放
+  // Mouse wheel zoom
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
       if (!svgCode) return
       
-      // Ctrl/Cmd + 滚轮缩放
+      // Ctrl/Cmd + scroll wheel zoom
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
         const delta = e.deltaY > 0 ? -20 : 20
@@ -145,22 +145,22 @@ export default function SvgConverter() {
     return () => window.removeEventListener('wheel', handleWheel)
   }, [svgCode])
 
-  // 键盘快捷键
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!svgCode) return
 
-      // Ctrl/Cmd + Plus/Equals 放大
+      // Ctrl/Cmd + Plus/Equals zoom in
       if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) {
         e.preventDefault()
         handleZoomIn()
       }
-      // Ctrl/Cmd + Minus 缩小
+      // Ctrl/Cmd + Minus zoom out
       else if ((e.ctrlKey || e.metaKey) && e.key === '-') {
         e.preventDefault()
         handleZoomOut()
       }
-      // Ctrl/Cmd + 0 重置
+      // Ctrl/Cmd + 0 reset
       else if ((e.ctrlKey || e.metaKey) && e.key === '0') {
         e.preventDefault()
         handleZoomReset()
@@ -189,7 +189,7 @@ export default function SvgConverter() {
   // Ref
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // 使用 memo 缓存清理后的 SVG，防止 XSS
+  // Use memo to cache sanitized SVG, prevent XSS
   const sanitizedSVG = useMemo(() => {
     if (!svgCode) return ''
     return sanitizeSVG(svgCode)
@@ -227,7 +227,7 @@ export default function SvgConverter() {
           handleLoadNewSvg(text)
           setShowLibrary(false)
         } else {
-          toast.error(`预设图标加载失败：${id}.svg 已损坏`)
+          toast.error(`Failed to load preset icon: ${id}.svg is corrupted`)
         }
       } else {
         toast.error(t('pages.svgConverter.optimize.optimizeFailed'))
@@ -260,7 +260,7 @@ export default function SvgConverter() {
     }
   }
 
-  // SVG优化函数
+  // SVG optimization function
   const optimizeSVG = (code: string, mode: 'safe' | 'aggressive'): string => {
     try {
       const parser = new DOMParser()
@@ -269,7 +269,7 @@ export default function SvgConverter() {
       
       if (!svgEl) return code
 
-      // 1. 移除注释
+      // 1. Remove comments
       const removeComments = (node: Node) => {
         const comments: Node[] = []
         const walker = document.createTreeWalker(node, NodeFilter.SHOW_COMMENT)
@@ -281,11 +281,11 @@ export default function SvgConverter() {
       }
       removeComments(doc)
 
-      // 2. 移除无用属性
+      // 2. Remove useless attributes
       const uselessAttrs = ['id', 'data-name', 'data-*']
       const removeUselessAttrs = (el: Element) => {
         if (mode === 'aggressive') {
-          // 激进模式：移除更多属性
+          // Aggressive mode: remove more attributes
           uselessAttrs.forEach(attr => {
             if (attr.includes('*')) {
               const prefix = attr.replace('*', '')
@@ -299,22 +299,22 @@ export default function SvgConverter() {
         }
       }
 
-      // 3. 精简路径数据
+      // 3. Simplify path data
       const optimizePath = (d: string): string => {
         return d
-          .replace(/\s+/g, ' ') // 多个空格变为一个
-          .replace(/(\d)\s*-/g, '$1-') // 移除负号前的空格
-          .replace(/\s*,\s*/g, ',') // 移除逗号周围的空格
-          .replace(/([A-Za-z])\s*/g, '$1') // 移除命令后的空格
-          .replace(/\s+([A-Za-z])/g, '$1') // 移除命令前的空格
+          .replace(/\s+/g, ' ') // Collapse multiple spaces
+          .replace(/(\d)\s*-/g, '$1-') // Remove space before minus sign
+          .replace(/\s*,\s*/g, ',') // Remove spaces around commas
+          .replace(/([A-Za-z])\s*/g, '$1') // Remove space after command letter
+          .replace(/\s+([A-Za-z])/g, '$1') // Remove space before command letter
           .trim()
       }
 
-      // 4. 处理所有元素
+      // 4. Process all elements
       const processElement = (el: Element) => {
         removeUselessAttrs(el)
         
-        // 优化 path 的 d 属性
+        // Optimize path d attribute
         if (el.tagName.toLowerCase() === 'path') {
           const d = el.getAttribute('d')
           if (d) {
@@ -322,13 +322,13 @@ export default function SvgConverter() {
           }
         }
 
-        // 递归处理子元素
+        // Recursively process child elements
         Array.from(el.children).forEach(child => processElement(child))
       }
 
       processElement(svgEl)
 
-      // 5. 移除空的 g 标签
+      // 5. Remove empty g tags
       if (mode === 'aggressive') {
         const emptyGs = Array.from(doc.querySelectorAll('g')).filter(g => 
           !g.hasAttributes() && g.children.length === 0
@@ -336,18 +336,18 @@ export default function SvgConverter() {
         emptyGs.forEach(g => g.parentNode?.removeChild(g))
       }
 
-      // 6. 序列化并清理
+      // 6. Serialize and clean
       const serializer = new XMLSerializer()
       let optimized = serializer.serializeToString(doc)
       
-      // 移除多余的 xmlns
+      // Remove redundant xmlns
       optimized = optimized.replace(/xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '')
       
-      // 压缩空白
+      // Compress whitespace
       if (mode === 'aggressive') {
         optimized = optimized
-          .replace(/>\s+</g, '><') // 移除标签之间的空白
-          .replace(/\s+/g, ' ') // 多个空格变一个
+          .replace(/>\s+</g, '><') // Remove whitespace between tags
+          .replace(/\s+/g, ' ') // Collapse multiple spaces
           .trim()
       }
 
@@ -480,13 +480,13 @@ export default function SvgConverter() {
         return
       }
       
-      // 使用安全的尺寸获取
+      // Use safe dimension retrieval
       const { width, height } = getSVGDimensions(svgEl as SVGSVGElement)
       
       canvas.width = width * exportScale
       canvas.height = height * exportScale
       
-      // 设置背景
+      // Settings background
       if (exportBg === 'white') {
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
@@ -498,7 +498,7 @@ export default function SvgConverter() {
       const img = new Image()
       const uri = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgCode)))}`
       
-      // 添加超时保护
+      // Add timeout protection
       const timeout = setTimeout(() => {
         setIsExporting(false)
         toast.error('Export timeout')
@@ -537,7 +537,7 @@ export default function SvgConverter() {
   const renderTopToolbar = () => (
     <div className="flex flex-wrap items-center justify-between p-2 border-b border-border-default bg-white dark:bg-bg-surface shrink-0 gap-2">
       
-      {/* Group 1: Actions - 移动端简化 */}
+      {/* Group 1: Actions - Simplified for mobile */}
       <div className="flex items-center gap-1 md:gap-1.5 shrink-0">
         <button 
           onClick={() => fileInputRef.current?.click()}
@@ -560,9 +560,10 @@ export default function SvgConverter() {
           <Library size={14} className="md:w-4 md:h-4" /> 
           <span className="hidden sm:inline ml-1 md:ml-1.5">{t('pages.svgConverter.library')}</span>
         </button>
+        <button onClick={() => setShowArticle(true)} className="flex items-center justify-center p-2 md:px-3 md:py-1.5 bg-white dark:bg-bg-surface border border-border-default hover:bg-bg-subtle text-tertiary hover:text-blue text-xs md:text-sm rounded-lg transition-colors shadow-sm"><HelpCircle size={14} /></button>
       </div>
 
-      {/* Group 2: View Modes - 隐藏在移动端 */}
+      {/* Group 2: View Modes - Hidden on mobile */}
       <div className="hidden md:flex items-center bg-bg-muted rounded-lg p-1 shrink-0">
         <button 
           disabled={!svgCode} 
@@ -587,7 +588,7 @@ export default function SvgConverter() {
         </button>
       </div>
 
-      {/* Group 3: History & Zoom & BG - 移动端简化 */}
+      {/* Group 3: History & Zoom & BG - Simplified for mobile */}
       <div className="flex items-center justify-between w-full md:w-auto shrink-0 ml-auto gap-1 md:gap-2">
         <div className="flex items-center gap-0.5 md:gap-1">
           <button onClick={handleUndo} disabled={historyIndex <= 0} className={cn("p-1 md:p-1.5 rounded-md transition-colors", historyIndex <= 0 ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Undo2 size={14} className="md:w-4 md:h-4" /></button>
@@ -613,7 +614,7 @@ export default function SvgConverter() {
   const renderEmptyState = () => (
     <div className="flex-1 overflow-y-auto custom-scrollbar bg-transparent">
       <div className="w-full max-w-2xl mx-auto p-4 md:p-8 space-y-4 md:space-y-6">
-        {/* 标题区域 - 移动端简化 */}
+        {/* Title area - Simplified for mobile */}
         <div className="space-y-2 text-center">
           <h2 className="text-lg md:text-xl font-bold text-primary">{t('pages.svgConverter.empty.welcome')}</h2>
           <p className="text-xs md:text-sm text-secondary hidden md:block">{t('pages.svgConverter.empty.desc')}</p>
@@ -622,9 +623,9 @@ export default function SvgConverter() {
           </p>
         </div>
         
-        {/* 操作按钮 - 响应式布局 */}
+        {/* Action buttons - responsive layout */}
         <div className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3">
-          {/* 第一行：上传 + URL (移动端) / 独立按钮 (PC端) */}
+          {/* First row：Upload + URL (mobile) / standalone (PC端) */}
           <div className="flex items-stretch gap-2 w-full md:w-auto">
             <button 
               onClick={() => fileInputRef.current?.click()} 
@@ -646,7 +647,7 @@ export default function SvgConverter() {
             </button>
           </div>
           
-          {/* 第二行：图标库 (移动端) / 独立按钮 (PC端) */}
+          {/* Second row：Icon Library (mobile) / standalone (PC端) */}
           <button 
             onClick={() => setShowLibrary(true)} 
             className="w-full md:w-auto flex items-center justify-center gap-2 px-4 md:px-5 py-3 md:py-2.5 bg-white dark:bg-bg-surface border border-border-default hover:bg-bg-subtle text-primary text-sm md:text-base font-bold rounded-xl shadow-sm transition-all"
@@ -656,13 +657,13 @@ export default function SvgConverter() {
           </button>
         </div>
 
-        {/* 快捷键提示 - 仅桌面端显示 */}
+        {/* Shortcut hint - desktop only */}
         <p className="text-xs text-secondary/70 items-center justify-center gap-1 pt-1 hidden md:flex">
           <Keyboard size={12} />
           {t('pages.svgConverter.empty.keyboardHint')}
         </p>
 
-        {/* 示例图标 - 优化移动端布局 */}
+        {/* Example icons - optimized mobile layout */}
         <div className="bg-white dark:bg-bg-surface rounded-xl md:rounded-2xl border border-border-default p-4 md:p-6 shadow-sm">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4 md:mb-6">
             <div className="text-left">
@@ -694,7 +695,7 @@ export default function SvgConverter() {
           </div>
         </div>
 
-        {/* 底部留白，确保内容不被底部导航遮挡 */}
+        {/* Bottom padding to avoid nav overlap */}
         <div className="h-4 md:hidden" />
       </div>
     </div>
@@ -815,7 +816,7 @@ export default function SvgConverter() {
               )}
             >
               <CheckCircle size={14} /> 
-              {isOptimizing ? '优化中...' : t('pages.svgConverter.optimize.btnOptimize')}
+              {isOptimizing ? 'Optimizing...' : t('pages.svgConverter.optimize.btnOptimize')}
             </button>
             
             <div className="grid grid-cols-2 gap-2 pt-4 border-t border-border-default">
@@ -829,7 +830,7 @@ export default function SvgConverter() {
                     : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                 )}
               >
-                <Code2 size={12} /> {optimizedCode ? '复制优化后' : t('pages.svgConverter.optimize.copySvg')}
+                <Code2 size={12} /> {optimizedCode ? 'Copy optimized' : t('pages.svgConverter.optimize.copySvg')}
               </button>
               <button 
                 disabled={!svgCode || !optimizedCode || !originalSvg}
@@ -891,7 +892,7 @@ export default function SvgConverter() {
                   : "bg-white dark:bg-bg-base border-border-strong hover:border-blue hover:text-blue"
               )}>
                 <Upload size={14} className="rotate-180" /> 
-                {isExporting ? '导出中...' : t('pages.svgConverter.export.btnExportPng')}
+                {isExporting ? 'Exporting...' : t('pages.svgConverter.export.btnExportPng')}
               </button>
             </div>
           </div>
@@ -935,7 +936,7 @@ export default function SvgConverter() {
                 {(viewMode === 'split' || viewMode === 'code') && (
                   <div className={cn("flex flex-col border-r border-border-default bg-[#1e1e1e] text-[#d4d4d4] font-mono text-sm overflow-hidden", viewMode === 'split' ? "w-1/2" : "w-full")}>
                     <div className="flex items-center justify-between px-4 py-2 border-b border-[#2d2d2d] bg-[#252526]">
-                      <span className="text-xs font-medium text-white/70">SVG 源码</span>
+                      <span className="text-xs font-medium text-white/70">SVG Source</span>
                       <div className="flex gap-2">
                         <button className="text-xs text-white/50 hover:text-white transition-colors flex items-center gap-1">
                           <Code2 size={12} /> {t('pages.svgConverter.code.copy')}
@@ -947,7 +948,7 @@ export default function SvgConverter() {
                         value={svgCode}
                         onValueChange={(code) => {
                           setSvgCode(code)
-                          // 编辑时清空优化状态
+                          // Clear optimization state on edit
                           if (optimizedCode) {
                             setOptimizedCode('')
                           }
@@ -1055,7 +1056,7 @@ export default function SvgConverter() {
                           : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                       )}
                     >
-                      常规优化
+                      Standard
                     </button>
                     <button 
                       onClick={() => setOptimizeMode('aggressive')}
@@ -1066,7 +1067,7 @@ export default function SvgConverter() {
                           : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                       )}
                     >
-                      深度压缩
+                      Aggressive
                     </button>
                   </div>
                 </div>
@@ -1084,7 +1085,7 @@ export default function SvgConverter() {
                 )}
               >
                 <CheckCircle size={14} /> 
-                {isOptimizing ? '优化中...' : t('pages.svgConverter.optimize.btnOptimize')}
+                {isOptimizing ? 'Optimizing...' : t('pages.svgConverter.optimize.btnOptimize')}
               </button>
               </div>
             )}
@@ -1115,7 +1116,7 @@ export default function SvgConverter() {
                        : "bg-white dark:bg-bg-base border-border-strong hover:border-blue hover:text-blue"
                    )}>
                      <Upload size={14} className="rotate-180" /> 
-                     {isExporting ? '导出中...' : t('pages.svgConverter.export.btnExportPng')}
+                     {isExporting ? 'Exporting...' : t('pages.svgConverter.export.btnExportPng')}
                    </button>
                  </div>
                  

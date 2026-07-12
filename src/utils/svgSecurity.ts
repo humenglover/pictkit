@@ -1,7 +1,7 @@
 import DOMPurify from 'dompurify'
 
 /**
- * 安全地清理 SVG 代码，防止 XSS 攻击
+ * Safely sanitize SVG code to prevent XSS attacks
  */
 export const sanitizeSVG = (svgCode: string): string => {
   return DOMPurify.sanitize(svgCode, {
@@ -14,19 +14,19 @@ export const sanitizeSVG = (svgCode: string): string => {
 }
 
 /**
- * 验证 URL 是否安全
+ * Validate URL safety
  */
 export const validateURL = (url: string): { valid: boolean; error?: string } => {
   try {
     const parsedURL = new URL(url)
     
-    // 只允许 HTTPS（开发环境可以允许 HTTP localhost）
+    // Only allow HTTPS (HTTP localhost allowed in dev)
     if (parsedURL.protocol !== 'https:' && 
         !(parsedURL.protocol === 'http:' && parsedURL.hostname === 'localhost')) {
       return { valid: false, error: 'Only HTTPS URLs are allowed' }
     }
     
-    // 检查是否是常见的不安全域名
+    // Check for common unsafe domains
     const hostname = parsedURL.hostname.toLowerCase()
     const blacklist = ['localhost', '127.0.0.1', '0.0.0.0', '::1']
     if (parsedURL.protocol === 'https:' && blacklist.includes(hostname)) {
@@ -40,7 +40,7 @@ export const validateURL = (url: string): { valid: boolean; error?: string } => 
 }
 
 /**
- * 检查 Content-Type 是否为 SVG
+ * Check if Content-Type is SVG
  */
 export const checkSVGContentType = (contentType: string | null): boolean => {
   if (!contentType) return false
@@ -48,44 +48,44 @@ export const checkSVGContentType = (contentType: string | null): boolean => {
 }
 
 /**
- * 安全地加载远程 SVG
+ * Safely load remote SVG
  */
 export const loadRemoteSVG = async (
   url: string,
   maxSize: number = 5 * 1024 * 1024 // 5MB
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
-  // 验证 URL
+  // Validate URL
   const urlValidation = validateURL(url)
   if (!urlValidation.valid) {
     return { success: false, error: urlValidation.error }
   }
 
   try {
-    // 首先 HEAD 请求检查
+    // First, HEAD request check
     const headResponse = await fetch(url, {
       method: 'HEAD',
-      signal: AbortSignal.timeout(5000) // 5秒超时
+      signal: AbortSignal.timeout(5000) // 5-second timeout
     })
 
     if (!headResponse.ok) {
       return { success: false, error: `HTTP ${headResponse.status}: ${headResponse.statusText}` }
     }
 
-    // 检查 Content-Type
+    // Check Content-Type
     const contentType = headResponse.headers.get('content-type')
     if (!checkSVGContentType(contentType)) {
       return { success: false, error: `Invalid Content-Type: ${contentType || 'unknown'}. Expected image/svg+xml` }
     }
 
-    // 检查文件大小
+    // Check file size
     const contentLength = headResponse.headers.get('content-length')
     if (contentLength && parseInt(contentLength) > maxSize) {
       return { success: false, error: `File too large: ${(parseInt(contentLength) / 1024 / 1024).toFixed(2)}MB (max ${maxSize / 1024 / 1024}MB)` }
     }
 
-    // GET 请求获取内容
+    // GET request to fetch content
     const getResponse = await fetch(url, {
-      signal: AbortSignal.timeout(10000) // 10秒超时
+      signal: AbortSignal.timeout(10000) // 10-second timeout
     })
 
     if (!getResponse.ok) {
@@ -94,17 +94,17 @@ export const loadRemoteSVG = async (
 
     const text = await getResponse.text()
 
-    // 检查实际大小
+    // Check actual size
     if (text.length > maxSize) {
       return { success: false, error: `File too large: ${(text.length / 1024 / 1024).toFixed(2)}MB` }
     }
 
-    // 检查是否包含 SVG 标签
+    // Check for SVG tag
     if (!text.includes('<svg')) {
       return { success: false, error: 'Content does not appear to be a valid SVG' }
     }
 
-    // 清理 SVG
+    // Sanitize SVG
     const cleanSVG = sanitizeSVG(text)
     
     return { success: true, data: cleanSVG }
@@ -120,30 +120,30 @@ export const loadRemoteSVG = async (
 }
 
 /**
- * 解析 SVG 尺寸（支持 px、%、无单位等）
+ * Parse SVG dimensions (supports px, %, unitless, etc.)
  */
 export const parseSVGDimension = (value: string | null): number => {
   if (!value) return 0
   
-  // 移除单位并解析
+  // Remove units and parse
   const numericValue = parseFloat(value.replace(/[^\d.-]/g, ''))
   
   if (isNaN(numericValue)) return 0
   
-  // 如果是百分比，返回 0（需要根据父容器计算）
+  // If percentage, return 0 (needs parent container to compute)
   if (value.includes('%')) return 0
   
   return numericValue
 }
 
 /**
- * 获取 SVG 的实际尺寸
+ * Get actual SVG dimensions
  */
 export const getSVGDimensions = (svgElement: SVGSVGElement): { width: number; height: number } => {
   let width = parseSVGDimension(svgElement.getAttribute('width'))
   let height = parseSVGDimension(svgElement.getAttribute('height'))
 
-  // 如果没有 width/height，尝试从 viewBox 获取
+  // If no width/height, try to get from viewBox
   if (!width || !height) {
     const viewBox = svgElement.getAttribute('viewBox')
     if (viewBox) {
@@ -155,7 +155,7 @@ export const getSVGDimensions = (svgElement: SVGSVGElement): { width: number; he
     }
   }
 
-  // 默认值
+  // Default value
   if (!width) width = 1024
   if (!height) height = 1024
 

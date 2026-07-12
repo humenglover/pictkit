@@ -486,10 +486,10 @@ export default function ColorPicker() {
                 <div className="flex justify-end gap-4 mt-2">
                   <div {...getRootProps()} className="cursor-pointer flex items-center text-xs text-blue hover:underline">
                     <input {...getInputProps()} />
-                    {t('pages.colorPicker.reupload', '重新上传')}
+                    {t('pages.colorPicker.reupload', 'Re-upload')}
                   </div>
                   <button onClick={() => {setImagePreview(null); setExtractedColors([])}} className="text-xs text-red hover:underline">
-                    {t('common.delete') || '移除图片'}
+                    {t('common.delete') || 'Remove Image'}
                   </button>
                 </div>
               </div>
@@ -824,7 +824,7 @@ export default function ColorPicker() {
       <button
         onClick={() => setShowArticle(true)}
         className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
-        title={t('pages.colorPicker.article.introTitle', '工具说明')}
+        title={t('pages.colorPicker.article.introTitle', 'Tool Instructions')}
       >
         <HelpCircle size={20} />
       </button>

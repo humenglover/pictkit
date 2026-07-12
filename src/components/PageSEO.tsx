@@ -91,7 +91,7 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
       <meta property="og:description" content={description} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
-      <meta property="og:site_name" content={lang === "zh" ? "图片工具箱" : "Image Tools"} />
+      <meta property="og:site_name" content={lang === "zh" ? "Image Tools" : "Image Tools"} />
 
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />

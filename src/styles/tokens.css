@@ -7,11 +7,11 @@
 
 /* ──────────────────────────────────────────────────────────────
    LIGHT MODE（默认）
-   背景以纯白为主，分层拉开层次，文字近黑
+   背景以纯白为主，分层拉开层次，Text近黑
    ────────────────────────────────────────────────────────────── */
 :root {
 
-   /* ── 背景层（Background Layers）
+   /* ── Background layer（Background Layers）
      bg-base    → 页面底色（白）
      bg-surface → 卡片/面板（白，与底色同色，靠 border 区分）
      bg-raised  → 悬浮/弹窗（白 + shadow）
@@ -26,9 +26,9 @@
    --color-bg-muted: #e5e5ea;
    /* Apple systemGray5 */
 
-   /* ── 文字层（Label / Text）*/
+   /* ── Text层（Label / Text）*/
    --color-text-primary: #000000;
-   /* 主文字：纯黑 */
+   /* 主Text：纯黑 */
    --color-text-secondary: rgba(60, 60, 67, .60);
    /* 次级：带透明 */
    --color-text-tertiary: rgba(60, 60, 67, .30);
@@ -36,15 +36,15 @@
    --color-text-quaternary: rgba(60, 60, 67, .18);
    /* 极淡，水印级别 */
    --color-text-on-accent: #ffffff;
-   /* accent 按钮上的文字 */
+   /* accent 按钮上的Text */
 
-   /* ── 分割线 / 边框（Separator）*/
+   /* ── 分割线 / Border（Separator）*/
    --color-border: rgba(60, 60, 67, .18);
    /* 默认细线 */
    --color-border-strong: rgba(60, 60, 67, .36);
-   /* 加粗边框 */
+   /* 加粗Border */
 
-   /* ── 填充（Fill，用于 icon 背景/标签/标记块）*/
+   /* ── Fill（Fill，用于 icon 背景/标签/标记块）*/
    --color-fill-primary: rgba(120, 120, 128, .20);
    --color-fill-secondary: rgba(120, 120, 128, .16);
    --color-fill-tertiary: rgba(120, 120, 128, .12);
@@ -52,7 +52,7 @@
 
    /* ────────────────────────────────────────────────────────────
      SYSTEM COLORS — 主题色与语义色（Apple HIG Spec）
-     每种颜色提供：DEFAULT（主）/ foreground（在该色上的文字）
+     每种颜色提供：DEFAULT（主）/ foreground（在该色上的Text）
      ──────────────────────────────────────────────────────────── */
 
    /* 🔵 Blue — 主题色 / 可交互元素 / 链接 */
@@ -67,7 +67,7 @@
    --color-green-muted: rgba(52, 199, 89, .12);
    --color-green-foreground: #ffffff;
 
-   /* 🔴 Red — 危险 / 错误 / 删除 */
+   /* 🔴 Red — 危险 / 错误 / Delete */
    --color-red: #FF3B30;
    --color-red-hover: #D63027;
    --color-red-muted: rgba(255, 59, 48, .12);
@@ -168,11 +168,11 @@
 
 /* ──────────────────────────────────────────────────────────────
    DARK MODE
-   背景近黑，文字近白，系统色稍微提亮以保证对比度
+   背景近黑，Text近白，系统色稍微提亮以保证对比度
    ────────────────────────────────────────────────────────────── */
 .dark {
 
-   /* ── 背景层 */
+   /* ── Background layer */
    --color-bg-base: #000000;
    /* OLED 纯黑 */
    --color-bg-surface: #1c1c1e;
@@ -184,7 +184,7 @@
    --color-bg-muted: #3a3a3c;
    /* 输入框 */
 
-   /* ── 文字层 */
+   /* ── Text层 */
    --color-text-primary: #ffffff;
    --color-text-secondary: rgba(235, 235, 245, .60);
    --color-text-tertiary: rgba(235, 235, 245, .30);
@@ -195,7 +195,7 @@
    --color-border: rgba(84, 84, 88, .55);
    --color-border-strong: rgba(84, 84, 88, .80);
 
-   /* ── 填充 */
+   /* ── Fill */
    --color-fill-primary: rgba(120, 120, 128, .36);
    --color-fill-secondary: rgba(120, 120, 128, .32);
    --color-fill-tertiary: rgba(120, 120, 128, .24);

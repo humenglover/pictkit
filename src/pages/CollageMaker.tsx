@@ -128,65 +128,65 @@ const PREDEFINED_LAYOUTS: Record<number, Rect[][]> = {
     [{ x: 0, y: 0, w: 33.33, h: 50 }, { x: 33.33, y: 0, w: 33.33, h: 25 }, { x: 66.66, y: 0, w: 33.34, h: 50 }, { x: 33.33, y: 25, w: 33.33, h: 25 }, { x: 0, y: 50, w: 25, h: 50 }, { x: 25, y: 50, w: 25, h: 50 }, { x: 50, y: 50, w: 25, h: 50 }, { x: 75, y: 50, w: 25, h: 50 }],
     [{ x: 0, y: 0, w: 50, h: 33.33 }, { x: 50, y: 0, w: 50, h: 33.33 }, { x: 0, y: 33.33, w: 33.33, h: 33.33 }, { x: 33.33, y: 33.33, w: 33.33, h: 33.33 }, { x: 66.66, y: 33.33, w: 33.34, h: 33.33 }, { x: 0, y: 66.66, w: 33.33, h: 33.34 }, { x: 33.33, y: 66.66, w: 33.33, h: 33.34 }, { x: 66.66, y: 66.66, w: 33.34, h: 33.34 }],
   ],
-  // 续接你原有的代码，补充 9 - 16 的排列数据
+  // Continuing from existing code, adding layouts 9-16
   9: [
-    // 构型 1：标准九宫格 (3x3)
+    // Layout 1: Standard 3x3 Grid
     [
       { x: 0, y: 0, w: 33.33, h: 33.33 }, { x: 33.33, y: 0, w: 33.33, h: 33.33 }, { x: 66.66, y: 0, w: 33.34, h: 33.33 },
       { x: 0, y: 33.33, w: 33.33, h: 33.33 }, { x: 33.33, y: 33.33, w: 33.33, h: 33.33 }, { x: 66.66, y: 33.33, w: 33.34, h: 33.33 },
       { x: 0, y: 66.66, w: 33.33, h: 33.34 }, { x: 33.33, y: 66.66, w: 33.33, h: 33.34 }, { x: 66.66, y: 66.66, w: 33.34, h: 33.34 }
     ],
-    // 构型 2：中央垂直大图 (两翼各4个小方块)
+    // Layout 2: Central Vertical Hero (4 small squares on each wing)
     [
       { x: 0, y: 0, w: 25, h: 25 }, { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, { x: 0, y: 75, w: 25, h: 25 },
-      { x: 25, y: 0, w: 50, h: 100 }, // 中央大图
+      { x: 25, y: 0, w: 50, h: 100 }, // Center hero
       { x: 75, y: 0, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }
     ],
-    // 构型 3：中央水平大图 (上下各4个小方块)
+    // Layout 3: Central Horizontal Hero (4 small squares top and bottom)
     [
       { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 },
-      { x: 0, y: 25, w: 100, h: 50 }, // 中间通栏大图
+      { x: 0, y: 25, w: 100, h: 50 }, // Horizontal banner hero
       { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }
     ],
-    // 构型 4：四象限错落拆分 (左上大、右上垂、左下平、右下2x2)
+    // Layout 4: Four-Quadrant Staggered Split (Top-left large, top-right vertical, bottom-left horizontal, bottom-right 2x2)
     [
-      { x: 0, y: 0, w: 50, h: 50 }, // 左上大图
-      { x: 50, y: 0, w: 25, h: 50 }, { x: 75, y: 0, w: 25, h: 50 }, // 右上双竖条
-      { x: 0, y: 50, w: 50, h: 25 }, { x: 0, y: 75, w: 50, h: 25 }, // 左下双横条
-      { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 右下四方格
+      { x: 0, y: 0, w: 50, h: 50 }, // Top-Left Hero
+      { x: 50, y: 0, w: 25, h: 50 }, { x: 75, y: 0, w: 25, h: 50 }, // Top-Right Double Strips
+      { x: 0, y: 50, w: 50, h: 25 }, { x: 0, y: 75, w: 50, h: 25 }, // Bottom-left double strips
+      { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom-right 4-cell grid
     ],
-    // 构型 5：左侧大主图看板 (1左大 + 8右侧双列小方块)
+    // Layout 5: Left Hero Billboard (1 left hero + 8 right dual-column small cells)
     [
-      { x: 0, y: 0, w: 50, h: 100 }, // 左侧贯穿大图
+      { x: 0, y: 0, w: 50, h: 100 }, // Left full-height hero
       { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 },
       { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 },
       { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 },
       { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }
     ],
-    // 构型 6：顶部大主图看板 (1上大 + 8下部四列小方块)
+    // Layout 6: Top Hero Billboard (1 top hero + 8 bottom four-column small cells)
     [
-      { x: 0, y: 0, w: 100, h: 50 }, // 顶部横贯大图
+      { x: 0, y: 0, w: 100, h: 50 }, // Top full-width hero
       { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 },
       { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }
     ],
-    // 构型 7：内聚画框环绕 (大图居中)
+    // Layout 7: Cohesive Frame Surround ( heroCenter)
     [
-      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // 顶行双横条
-      { x: 0, y: 25, w: 25, h: 50 }, { x: 25, y: 25, w: 50, h: 50 }, { x: 75, y: 25, w: 25, h: 50 }, // 中间行（左竖、中大、右竖）
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行四方格
+      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // Top row double strips
+      { x: 0, y: 25, w: 25, h: 50 }, { x: 25, y: 25, w: 50, h: 50 }, { x: 75, y: 25, w: 25, h: 50 }, // Center row (left strip, center hero, right strip)
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row 4-cell grid
     ],
-    // 构型 8：不对称微网格 (1组流式微格 + 3个50x50大图)
+    // Layout 8: Asymmetric Micro Grid (1 fluid micro-grid group + 3 large 50x50 cells)
     [
-      { x: 0, y: 0, w: 16.66, h: 16.66 }, { x: 16.66, y: 0, w: 16.66, h: 16.66 }, { x: 33.32, y: 0, w: 16.68, h: 16.66 }, // 微格顶行
-      { x: 0, y: 16.66, w: 16.66, h: 16.66 }, { x: 0, y: 33.32, w: 16.66, h: 16.68 }, // 微格左侧双块
-      { x: 16.66, y: 16.66, w: 33.34, h: 33.34 }, // 微格内部的右下大方块 (占2x2微格空间)
-      { x: 50, y: 0, w: 50, h: 50 },   // 右上大图
-      { x: 0, y: 50, w: 50, h: 50 },   // 左下大图
-      { x: 50, y: 50, w: 50, h: 50 }   // 右下大图
+      { x: 0, y: 0, w: 16.66, h: 16.66 }, { x: 16.66, y: 0, w: 16.66, h: 16.66 }, { x: 33.32, y: 0, w: 16.68, h: 16.66 }, // Micro-grid top row
+      { x: 0, y: 16.66, w: 16.66, h: 16.66 }, { x: 0, y: 33.32, w: 16.66, h: 16.68 }, // Micro-grid left double block
+      { x: 16.66, y: 16.66, w: 33.34, h: 33.34 }, // Bottom-right large block inside micro-grid (occupies 2x2 space)
+      { x: 50, y: 0, w: 50, h: 50 },   // Top-right large cell
+      { x: 0, y: 50, w: 50, h: 50 },   // Bottom-left large cell
+      { x: 50, y: 50, w: 50, h: 50 }   // Bottom-right large cell
     ]
   ],
   10: [
-    // 构型 1：对称双列流 (2x5 均等分布)
+    // Layout 1: Symmetric Dual-Column Flow (2x5 uniform)
     [
       { x: 0, y: 0, w: 50, h: 20 }, { x: 50, y: 0, w: 50, h: 20 },
       { x: 0, y: 20, w: 50, h: 20 }, { x: 50, y: 20, w: 50, h: 20 },
@@ -194,95 +194,95 @@ const PREDEFINED_LAYOUTS: Record<number, Rect[][]> = {
       { x: 0, y: 60, w: 50, h: 20 }, { x: 50, y: 60, w: 50, h: 20 },
       { x: 0, y: 80, w: 50, h: 20 }, { x: 50, y: 80, w: 50, h: 20 }
     ],
-    // 构型 2：L型环绕大图 (左上 75x75 大正方形 + 右侧与下方 9 个环绕小方块)
+    // Layout 2: L-Shape Hero Wrap (左上 75x75 大正方形 + Right side与下方 9 个surrounding cells)
     [
-      { x: 0, y: 0, w: 75, h: 75 }, // 左上大图
-      { x: 75, y: 0, w: 25, h: 18.75 }, { x: 75, y: 18.75, w: 25, h: 18.75 }, { x: 75, y: 37.5, w: 25, h: 18.75 }, { x: 75, y: 56.25, w: 25, h: 18.75 }, // 右侧4小块
-      { x: 0, y: 75, w: 20, h: 25 }, { x: 20, y: 75, w: 20, h: 25 }, { x: 40, y: 75, w: 20, h: 25 }, { x: 60, y: 75, w: 20, h: 25 }, { x: 80, y: 75, w: 20, h: 25 } // 下方5小块
+      { x: 0, y: 0, w: 75, h: 75 }, // Top-Left Hero
+      { x: 75, y: 0, w: 25, h: 18.75 }, { x: 75, y: 18.75, w: 25, h: 18.75 }, { x: 75, y: 37.5, w: 25, h: 18.75 }, { x: 75, y: 56.25, w: 25, h: 18.75 }, // Right side 4 small cells
+      { x: 0, y: 75, w: 20, h: 25 }, { x: 20, y: 75, w: 20, h: 25 }, { x: 40, y: 75, w: 20, h: 25 }, { x: 60, y: 75, w: 20, h: 25 }, { x: 80, y: 75, w: 20, h: 25 } // Bottom 5 small cells
     ],
-    // 构型 3：经典杂志封面 (顶部 100x25 通栏大图 + 下方 3x3 九宫格流)
+    // Layout 3: Classic Magazine Cover (顶部 100x25 full-width banner + 下方 3x3 grid flow)
     [
-      { x: 0, y: 0, w: 100, h: 25 }, // 顶部通栏
+      { x: 0, y: 0, w: 100, h: 25 }, // Top banner
       { x: 0, y: 25, w: 33.33, h: 25 }, { x: 33.33, y: 25, w: 33.33, h: 25 }, { x: 66.66, y: 25, w: 33.34, h: 25 },
       { x: 0, y: 50, w: 33.33, h: 25 }, { x: 33.33, y: 50, w: 33.33, h: 25 }, { x: 66.66, y: 50, w: 33.34, h: 25 },
       { x: 0, y: 75, w: 33.33, h: 25 }, { x: 33.33, y: 75, w: 33.33, h: 25 }, { x: 66.66, y: 75, w: 33.34, h: 25 }
     ],
-    // 构型 4：左侧主轴长条 (左侧 25x100 贯穿长条 + 右侧 3x3 矩阵)
+    // Layout 4: Left Spine Strip (Left side 25x100 full-height spine + Right side 3x3 matrix)
     [
-      { x: 0, y: 0, w: 25, h: 100 }, // 左侧纵贯长图
+      { x: 0, y: 0, w: 25, h: 100 }, // Left full-height strip
       { x: 25, y: 0, w: 25, h: 33.33 }, { x: 50, y: 0, w: 25, h: 33.33 }, { x: 75, y: 0, w: 25, h: 33.33 },
       { x: 25, y: 33.33, w: 25, h: 33.33 }, { x: 50, y: 33.33, w: 25, h: 33.33 }, { x: 75, y: 33.33, w: 25, h: 33.33 },
       { x: 25, y: 66.66, w: 25, h: 33.34 }, { x: 50, y: 66.66, w: 25, h: 33.34 }, { x: 75, y: 66.66, w: 25, h: 33.34 }
     ],
-    // 构型 5：对角交叉大图 (左上、右下大方块 + 右上、左下各4个微网格)
+    // Layout 5: Diagonal Cross Hero (左上、右下large blocks + 右上、左下4 eachmicro-cells)
     [
-      { x: 0, y: 0, w: 50, h: 50 }, // 左上大图
-      { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // 右上4小块
-      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, // 左下4小块
-      { x: 50, y: 50, w: 50, h: 50 } // 右下大图
+      { x: 0, y: 0, w: 50, h: 50 }, // Top-Left Hero
+      { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // Top-right 4 small cells
+      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, // Bottom-left 4 small cells
+      { x: 50, y: 50, w: 50, h: 50 } // Bottom-right large cell
     ],
-    // 构型 6：梯级切分 (左上大方块 + 左下大方块 + 右上4条竖线 + 右下均分双图)
+    // Layout 6: Cascading Split (左上large blocks + 左下large blocks + 右上4 vertical strips + 右下2 uniform cells)
     [
-      { x: 0, y: 0, w: 50, h: 50 }, { x: 0, y: 50, w: 50, h: 50 }, // 左侧上下两张大正方形
-      { x: 50, y: 0, w: 12.5, h: 50 }, { x: 62.5, y: 0, w: 12.5, h: 50 }, { x: 75, y: 0, w: 12.5, h: 50 }, { x: 87.5, y: 0, w: 12.5, h: 50 }, // 右上4窄列
-      { x: 50, y: 50, w: 25, h: 50 }, { x: 75, y: 50, w: 25, h: 50 } // 右下双竖列
+      { x: 0, y: 0, w: 50, h: 50 }, { x: 0, y: 50, w: 50, h: 50 }, // Left side two large squares stacked
+      { x: 50, y: 0, w: 12.5, h: 50 }, { x: 62.5, y: 0, w: 12.5, h: 50 }, { x: 75, y: 0, w: 12.5, h: 50 }, { x: 87.5, y: 0, w: 12.5, h: 50 }, // Top-right 4 narrow columns
+      { x: 50, y: 50, w: 25, h: 50 }, { x: 75, y: 50, w: 25, h: 50 } // Bottom-right 2 vertical columns
     ],
-    // 构型 7：对称双核心画廊 (顶层4小块 + 中层双大图 + 底层对称多重分切)
+    // Layout 7: Symmetric Dual-Core Gallery (top layer4小块 + center双 hero + bottom layersymmetric multi-split)
     [
-      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // 顶部4横条
-      { x: 0, y: 20, w: 50, h: 55 }, { x: 50, y: 20, w: 50, h: 55 }, // 中间双核心图
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 50, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }, { x: 0, y: 0, w: 0, h: 0 } // 底行 3 块错位(通过保底对象确保10元素)
+      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // Top 4 horizontal strips
+      { x: 0, y: 20, w: 50, h: 55 }, { x: 50, y: 20, w: 50, h: 55 }, // Center dual-core cells
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 50, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }, { x: 0, y: 0, w: 0, h: 0 } // Bottom 3 offset blocks (padding ensures 10 elements)
     ],
-    // 构型 8：九宫格内核横轴变异 (3x3矩阵中心，横向切分成2张扁平小图)
+    // Layout 8: 3x3 Core Horizontal Variant (3x3matrixCN心，Horizontalsplit into 2 flat cells)
     [
       { x: 0, y: 0, w: 33.33, h: 33.33 }, { x: 33.33, y: 0, w: 33.33, h: 33.33 }, { x: 66.66, y: 0, w: 33.34, h: 33.33 },
       { x: 0, y: 33.33, w: 33.33, h: 33.33 },
-      { x: 33.33, y: 33.33, w: 33.33, h: 16.66 }, { x: 33.33, y: 50, w: 33.33, h: 16.67 }, // 中心核心一分为二
+      { x: 33.33, y: 33.33, w: 33.33, h: 16.66 }, { x: 33.33, y: 50, w: 33.33, h: 16.67 }, // Center core split in two
       { x: 66.66, y: 33.33, w: 33.34, h: 33.33 },
       { x: 0, y: 66.66, w: 33.33, h: 33.34 }, { x: 33.33, y: 66.66, w: 33.33, h: 33.34 }, { x: 66.66, y: 66.66, w: 33.34, h: 33.34 }
     ],
-    // 构型 9：古典建筑式对称 (顶底通流各4块 + 中间竖向排列双主图)
+    // Layout 9: Classic Architectural Symmetry (top/bottom 4块 + centerverticaldual hero)
     [
-      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // 顶部4块
-      { x: 0, y: 20, w: 25, h: 60 }, { x: 25, y: 20, w: 25, h: 60 }, { x: 50, y: 20, w: 25, h: 60 }, { x: 75, y: 20, w: 25, h: 60 }, // 中间4竖列
-      { x: 0, y: 80, w: 50, h: 20 }, { x: 50, y: 80, w: 50, h: 20 } // 底部双平条
+      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // Top 4 blocks
+      { x: 0, y: 20, w: 25, h: 60 }, { x: 25, y: 20, w: 25, h: 60 }, { x: 50, y: 20, w: 25, h: 60 }, { x: 75, y: 20, w: 25, h: 60 }, // Center 4 vertical columns
+      { x: 0, y: 80, w: 50, h: 20 }, { x: 50, y: 80, w: 50, h: 20 } // Bottom 2 horizontal strips
     ],
-    // 构型 10：非对称错位画廊 (右上长轴悬挂 + 左下核心大图 + 密集微网格混排)
+    // Layout 10: Asymmetric Offset Gallery (右上tall hanging + 左下core hero + dense micro-cellsmix)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, // 顶行3块
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, // 次行3块
-      { x: 75, y: 0, w: 25, h: 50 }, // 右上长竖图
-      { x: 0, y: 50, w: 50, h: 50 }, // 左下核心大方块
-      { x: 50, y: 50, w: 50, h: 25 }, { x: 50, y: 75, w: 50, h: 25 } // 右下双横条
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, // Top row 3 blocks
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, // Second row 3 blocks
+      { x: 75, y: 0, w: 25, h: 50 }, // Top-right tall vertical cell
+      { x: 0, y: 50, w: 50, h: 50 }, // Bottom-left core large block
+      { x: 50, y: 50, w: 50, h: 25 }, { x: 50, y: 75, w: 50, h: 25 } // Bottom-right 2 horizontal strips
     ]
   ],
   11: [
-    // 构型 1：画框环绕 1 (顶底各2横条，中间左右各3竖块，中心1大图)
+    // Layout 1：Frame Surround 1 (顶底各2strips，centerSide/Side各3strips，CN心1 hero)
     [
-      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // 顶行
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // 左侧竖排
-      { x: 25, y: 25, w: 50, h: 50 }, // 中心大图
-      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // 右侧竖排
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行
+      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // Left column
+      { x: 25, y: 25, w: 50, h: 50 }, // Center hero
+      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // Right column
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row
     ],
-    // 构型 2：流式砌砖 (顶行2个，第2行3个，第3、4行各3个均分)
+    // Layout 2：Fluid Masonry (Top row2个，Row 23个，第3、4行3 each均分)
     [
-      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // 第一行
-      { x: 0, y: 25, w: 33.33, h: 25 }, { x: 33.33, y: 25, w: 33.33, h: 25 }, { x: 66.66, y: 25, w: 33.34, h: 25 }, // 第二行
-      { x: 0, y: 50, w: 33.33, h: 25 }, { x: 33.33, y: 50, w: 33.33, h: 25 }, { x: 66.66, y: 50, w: 33.34, h: 25 }, // 第三行
-      { x: 0, y: 75, w: 33.33, h: 25 }, { x: 33.33, y: 75, w: 33.33, h: 25 }, { x: 66.66, y: 75, w: 33.34, h: 25 }  // 第四行
+      { x: 0, y: 0, w: 50, h: 25 }, { x: 50, y: 0, w: 50, h: 25 }, // First row
+      { x: 0, y: 25, w: 33.33, h: 25 }, { x: 33.33, y: 25, w: 33.33, h: 25 }, { x: 66.66, y: 25, w: 33.34, h: 25 }, // Second row
+      { x: 0, y: 50, w: 33.33, h: 25 }, { x: 33.33, y: 50, w: 33.33, h: 25 }, { x: 66.66, y: 50, w: 33.34, h: 25 }, // Third row
+      { x: 0, y: 75, w: 33.33, h: 25 }, { x: 33.33, y: 75, w: 33.33, h: 25 }, { x: 66.66, y: 75, w: 33.34, h: 25 }  // Fourth row
     ],
-    // 构型 3：画框环绕 2 (顶底各4小方块，中间左右各1竖块，中心1大图)
+    // Layout 3：Frame Surround 2 (顶底各4小方块，centerSide/Side各1strips，CN心1 hero)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 顶行
-      { x: 0, y: 25, w: 25, h: 50 }, // 左竖块
-      { x: 25, y: 25, w: 50, h: 50 }, // 中心大图
-      { x: 75, y: 25, w: 25, h: 50 }, // 右竖块
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 50 }, // Left strip
+      { x: 25, y: 25, w: 50, h: 50 }, // Center hero
+      { x: 75, y: 25, w: 25, h: 50 }, // Right strip
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row
     ]
   ],
   12: [
-    // 构型 1：双列对称高密通栏 (2列6行)
+    // Layout 1：Dual-Column Symmetric Dense Banner (2列6行)
     [
       { x: 0, y: 0, w: 50, h: 16.66 }, { x: 50, y: 0, w: 50, h: 16.66 },
       { x: 0, y: 16.66, w: 50, h: 16.66 }, { x: 50, y: 16.66, w: 50, h: 16.66 },
@@ -291,49 +291,49 @@ const PREDEFINED_LAYOUTS: Record<number, Rect[][]> = {
       { x: 0, y: 66.66, w: 50, h: 16.66 }, { x: 50, y: 66.66, w: 50, h: 16.66 },
       { x: 0, y: 83.32, w: 50, h: 16.68 }, { x: 50, y: 83.32, w: 50, h: 16.68 }
     ],
-    // 构型 2：L型巨幕卡片 (左上大图，右侧单列5小块，底部单排6小块)
+    // Layout 2：L-Shape Jumbotron Card (Top-Left Hero，Right side5-cell column，bottom 6-cell row)
     [
-      { x: 0, y: 0, w: 83.33, h: 83.33 }, // 左上巨幕
-      { x: 83.33, y: 0, w: 16.67, h: 16.66 }, { x: 83.33, y: 16.66, w: 16.67, h: 16.66 }, { x: 83.33, y: 33.32, w: 16.67, h: 16.66 }, { x: 83.33, y: 50, w: 16.67, h: 16.66 }, { x: 83.33, y: 66.66, w: 16.67, h: 16.67 }, // 右侧排
-      { x: 0, y: 83.33, w: 16.66, h: 16.67 }, { x: 16.66, y: 83.33, w: 16.66, h: 16.67 }, { x: 33.32, y: 83.33, w: 16.66, h: 16.67 }, { x: 49.98, y: 83.33, w: 16.66, h: 16.67 }, { x: 66.64, y: 83.33, w: 16.66, h: 16.67 }, { x: 83.3, y: 83.33, w: 16.7, h: 16.67 } // 底部排
+      { x: 0, y: 0, w: 83.33, h: 83.33 }, // Top-left jumbotron
+      { x: 83.33, y: 0, w: 16.67, h: 16.66 }, { x: 83.33, y: 16.66, w: 16.67, h: 16.66 }, { x: 83.33, y: 33.32, w: 16.67, h: 16.66 }, { x: 83.33, y: 50, w: 16.67, h: 16.66 }, { x: 83.33, y: 66.66, w: 16.67, h: 16.67 }, // Right column
+      { x: 0, y: 83.33, w: 16.66, h: 16.67 }, { x: 16.66, y: 83.33, w: 16.66, h: 16.67 }, { x: 33.32, y: 83.33, w: 16.66, h: 16.67 }, { x: 49.98, y: 83.33, w: 16.66, h: 16.67 }, { x: 66.64, y: 83.33, w: 16.66, h: 16.67 }, { x: 83.3, y: 83.33, w: 16.7, h: 16.67 } // Bottom row
     ],
-    // 构型 3：错落岛屿 (底部中央大图，四周散落网格)
+    // Layout 3：Staggered Islands (底部Center hero，aroundscattered grid)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 顶排
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // 中排
-      { x: 0, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // 次底排两侧
-      { x: 25, y: 50, w: 50, h: 50 }, // 底部中心大图
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底排两侧
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // Center row
+      { x: 0, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // Lower-mid row sides
+      { x: 25, y: 50, w: 50, h: 50 }, // Bottom center hero
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row sides
     ]
   ],
   13: [
-    // 构型 1：内聚画框环绕 3 (顶底各4小方块，中间两侧各2方块，中心1大图)
+    // Layout 1：cohesiveFrame Surround 3 (顶底各4小方块，centersides2 blocks each，CN心1 hero)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 顶行
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // 左侧双块
-      { x: 25, y: 25, w: 50, h: 50 }, // 中心大图
-      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // 右侧双块
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // Left 2 blocks
+      { x: 25, y: 25, w: 50, h: 50 }, // Center hero
+      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // Right 2 blocks
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row
     ],
-    // 构型 2：象限不对称分流 (左上大图占2x2，其余空间高密均分)
+    // Layout 2：Quadrant Asymmetric Split (Top-Left Hero占2x2，其余空间dense-uniform)
     [
-      { x: 0, y: 0, w: 50, h: 50 }, // 左上大图
-      { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 右上第一排
-      { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // 右上第二排
-      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // 下半部第一排
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }  // 下半部第二排
+      { x: 0, y: 0, w: 50, h: 50 }, // Top-Left Hero
+      { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top-right first row
+      { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // Top-right second row
+      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, { x: 50, y: 50, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // Lower half first row
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 }  // Lower half second row
     ],
-    // 构型 3：象限不对称分流反转 (右下大图占2x2，其余空间高密均分)
+    // Layout 3：Quadrant Asymmetric Splitreversed (Bottom-right large cell占2x2，其余空间dense-uniform)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 上半部第一排
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // 上半部第二排
-      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, // 左下第一排
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, // 左下第二排
-      { x: 50, y: 50, w: 50, h: 50 } // 右下大图
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Upper half first row
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 }, // Upper half second row
+      { x: 0, y: 50, w: 25, h: 25 }, { x: 25, y: 50, w: 25, h: 25 }, // Bottom-left first row
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, // Bottom-left second row
+      { x: 50, y: 50, w: 50, h: 50 } // Bottom-right large cell
     ]
   ],
   14: [
-    // 构型 1：双列高密通栏流 (2列7行)
+    // Layout 1：Dual-Column Dense Banner Flow (2列7行)
     [
       { x: 0, y: 0, w: 50, h: 14.28 }, { x: 50, y: 0, w: 50, h: 14.28 },
       { x: 0, y: 14.28, w: 50, h: 14.28 }, { x: 50, y: 14.28, w: 50, h: 14.28 },
@@ -343,25 +343,25 @@ const PREDEFINED_LAYOUTS: Record<number, Rect[][]> = {
       { x: 0, y: 71.40, w: 50, h: 14.28 }, { x: 50, y: 71.40, w: 50, h: 14.28 },
       { x: 0, y: 85.68, w: 50, h: 14.32 }, { x: 50, y: 85.68, w: 50, h: 14.32 }
     ],
-    // 构型 2：画框横轴核心 (顶底各4个小块，中间左右各2个竖块，中心为上下平分的2个宽横条)
+    // Layout 2：framehorizontal core (顶底4 each小块，centerSide/Side2 eachstrips，CN心为上下split2个宽strips)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 顶行
-      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // 左侧
-      { x: 25, y: 25, w: 50, h: 25 }, { x: 25, y: 50, w: 50, h: 25 }, // 中心双横条大图
-      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // 右侧
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 25 }, { x: 0, y: 50, w: 25, h: 25 }, // Left side
+      { x: 25, y: 25, w: 50, h: 25 }, { x: 25, y: 50, w: 50, h: 25 }, // Center dual horizontal strip hero
+      { x: 75, y: 25, w: 25, h: 25 }, { x: 75, y: 50, w: 25, h: 25 }, // Right side
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row
     ],
-    // 构型 3：画框纵轴核心 (顶底各4个小块，中间左右各1个竖块，中心为左右平分的2个长竖条)
+    // Layout 3：framevertical core (顶底4 each小块，centerSide/Side1 eachstrips，CN心为Side/Sidesplit2个tall strips)
     [
-      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // 顶行
-      { x: 0, y: 25, w: 25, h: 50 }, // 左侧
-      { x: 25, y: 25, w: 25, h: 50 }, { x: 50, y: 25, w: 25, h: 50 }, // 中心双竖条大图
-      { x: 75, y: 25, w: 25, h: 50 }, // 右侧
-      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // 底行
+      { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 }, // Top row
+      { x: 0, y: 25, w: 25, h: 50 }, // Left side
+      { x: 25, y: 25, w: 25, h: 50 }, { x: 50, y: 25, w: 25, h: 50 }, // Center dual vertical strip hero
+      { x: 75, y: 25, w: 25, h: 50 }, // Right side
+      { x: 0, y: 75, w: 25, h: 25 }, { x: 25, y: 75, w: 25, h: 25 }, { x: 50, y: 75, w: 25, h: 25 }, { x: 75, y: 75, w: 25, h: 25 } // Bottom row
     ]
   ],
   15: [
-    // 构型 1：高密矩阵通栏流 (3列5行)
+    // Layout 1：Dense Matrix Banner Flow (3列5行)
     [
       { x: 0, y: 0, w: 33.33, h: 20 }, { x: 33.33, y: 0, w: 33.33, h: 20 }, { x: 66.66, y: 0, w: 33.34, h: 20 },
       { x: 0, y: 20, w: 33.33, h: 20 }, { x: 33.33, y: 20, w: 33.33, h: 20 }, { x: 66.66, y: 20, w: 33.34, h: 20 },
@@ -369,25 +369,25 @@ const PREDEFINED_LAYOUTS: Record<number, Rect[][]> = {
       { x: 0, y: 60, w: 33.33, h: 20 }, { x: 33.33, y: 60, w: 33.33, h: 20 }, { x: 66.66, y: 60, w: 33.34, h: 20 },
       { x: 0, y: 80, w: 33.33, h: 20 }, { x: 33.33, y: 80, w: 33.33, h: 20 }, { x: 66.66, y: 80, w: 33.34, h: 20 }
     ],
-    // 构型 2：画框非对称嵌套 A (顶底各4个，中心2x2宽图移至中上方，其余位置由均分方块补位)
+    // Layout 2：frameAsymmetric Nest A (顶底4 each，CN心2x2宽图shifted up，remaining filled by uniform blocks)
     [
-      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // 第一行
-      { x: 0, y: 20, w: 25, h: 20 }, { x: 75, y: 20, w: 25, h: 20 }, // 第二行两侧
-      { x: 25, y: 20, w: 50, h: 20 }, // 中上横通图
-      { x: 0, y: 40, w: 25, h: 20 }, { x: 25, y: 40, w: 25, h: 20 }, { x: 50, y: 40, w: 25, h: 20 }, { x: 75, y: 40, w: 25, h: 20 }, // 第三行
-      { x: 0, y: 60, w: 25, h: 20 }, { x: 25, y: 60, w: 25, h: 20 }, { x: 50, y: 60, w: 25, h: 20 }, { x: 75, y: 60, w: 25, h: 20 }  // 第四行
+      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // First row
+      { x: 0, y: 20, w: 25, h: 20 }, { x: 75, y: 20, w: 25, h: 20 }, // Second rowsides
+      { x: 25, y: 20, w: 50, h: 20 }, // Center upper horizontal banner
+      { x: 0, y: 40, w: 25, h: 20 }, { x: 25, y: 40, w: 25, h: 20 }, { x: 50, y: 40, w: 25, h: 20 }, { x: 75, y: 40, w: 25, h: 20 }, // Third row
+      { x: 0, y: 60, w: 25, h: 20 }, { x: 25, y: 60, w: 25, h: 20 }, { x: 50, y: 60, w: 25, h: 20 }, { x: 75, y: 60, w: 25, h: 20 }  // Fourth row
     ],
-    // 构型 3：画框非对称嵌套 B (中心宽图移至中下方)
+    // Layout 3：frameAsymmetric Nest B (CN心宽图shifted down)
     [
-      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // 第一行
-      { x: 0, y: 20, w: 25, h: 20 }, { x: 25, y: 20, w: 25, h: 20 }, { x: 50, y: 20, w: 25, h: 20 }, { x: 75, y: 20, w: 25, h: 20 }, // 第二行
-      { x: 0, y: 40, w: 25, h: 20 }, { x: 75, y: 40, w: 25, h: 20 }, // 第三行两侧
-      { x: 25, y: 40, w: 50, h: 20 }, // 中下横通图
-      { x: 0, y: 60, w: 25, h: 20 }, { x: 25, y: 60, w: 25, h: 20 }, { x: 50, y: 60, w: 25, h: 20 }, { x: 75, y: 60, w: 25, h: 20 }  // 第四行
+      { x: 0, y: 0, w: 25, h: 20 }, { x: 25, y: 0, w: 25, h: 20 }, { x: 50, y: 0, w: 25, h: 20 }, { x: 75, y: 0, w: 25, h: 20 }, // First row
+      { x: 0, y: 20, w: 25, h: 20 }, { x: 25, y: 20, w: 25, h: 20 }, { x: 50, y: 20, w: 25, h: 20 }, { x: 75, y: 20, w: 25, h: 20 }, // Second row
+      { x: 0, y: 40, w: 25, h: 20 }, { x: 75, y: 40, w: 25, h: 20 }, // Third rowsides
+      { x: 25, y: 40, w: 50, h: 20 }, // Center lower horizontal banner
+      { x: 0, y: 60, w: 25, h: 20 }, { x: 25, y: 60, w: 25, h: 20 }, { x: 50, y: 60, w: 25, h: 20 }, { x: 75, y: 60, w: 25, h: 20 }  // Fourth row
     ]
   ],
   16: [
-    // 构型 1：终极 4x4 正十六宫格
+    // Layout 1：Ultimate 4x4 16-Cell Grid
     [
       { x: 0, y: 0, w: 25, h: 25 }, { x: 25, y: 0, w: 25, h: 25 }, { x: 50, y: 0, w: 25, h: 25 }, { x: 75, y: 0, w: 25, h: 25 },
       { x: 0, y: 25, w: 25, h: 25 }, { x: 25, y: 25, w: 25, h: 25 }, { x: 50, y: 25, w: 25, h: 25 }, { x: 75, y: 25, w: 25, h: 25 },
@@ -900,7 +900,7 @@ export default function CollageMaker() {
                 longDirection === 'vertical' ? "bg-primary text-primary-foreground shadow-sm" : "bg-bg-subtle text-secondary hover:text-primary hover:bg-bg-muted"
               )}
             >
-              {t('pages.collage.vertical' as any, '纵向')}
+              {t('pages.collage.vertical' as any, 'Vertical')}
             </button>
             <button
               onClick={() => setLongDirection('horizontal')}
@@ -909,7 +909,7 @@ export default function CollageMaker() {
                 longDirection === 'horizontal' ? "bg-primary text-primary-foreground shadow-sm" : "bg-bg-subtle text-secondary hover:text-primary hover:bg-bg-muted"
               )}
             >
-              {t('pages.collage.horizontal' as any, '横向')}
+              {t('pages.collage.horizontal' as any, 'Horizontal')}
             </button>
           </div>
         </div>
@@ -1015,8 +1015,11 @@ export default function CollageMaker() {
           ))}
         </div>
 
-        {/* Mobile Download & Clear Buttons */}
-        <div className="md:hidden mt-8 pt-6 border-t border-border-default flex gap-3">
+        {/* Mobile Help + Download Buttons */}
+        <div className="md:hidden mt-8 pt-6 border-t border-border-default flex gap-3 items-center">
+          <button onClick={() => setShowArticle(true)} className="p-3 text-secondary hover:text-blue rounded-xl bg-bg-subtle hover:bg-blue/10 transition-colors flex items-center justify-center border border-border-default" title={t('pages.collage.article.introTitle', 'Help')}>
+            <HelpCircle size={20} />
+          </button>
           <button
             onClick={handleClear}
             className="p-3 text-secondary hover:text-red rounded-xl bg-bg-subtle hover:bg-red/10 transition-colors flex items-center justify-center border border-border-default">
@@ -1058,7 +1061,7 @@ export default function CollageMaker() {
           <button
             onClick={() => setShowArticle(true)}
             className="flex items-center justify-center w-8 h-8 bg-white dark:bg-bg-surface text-secondary hover:text-blue rounded-lg border border-border-default shadow-sm transition-all"
-            title={t('pages.collage.article.introTitle', '工具说明')}
+            title={t('pages.collage.article.introTitle', 'Tool Instructions')}
           >
             <HelpCircle size={18} />
           </button>
@@ -1086,13 +1089,6 @@ export default function CollageMaker() {
 
         {/* The Canvas Workspace */}
         <div ref={canvasContainerRef} className={cn("flex-1 overflow-hidden", mode === 'grid' ? "flex items-center justify-center p-4 sm:p-6" : "p-4 sm:p-6 flex flex-col items-center justify-start")}>
-          {/* Mobile Help Button */}
-          <button
-            onClick={() => setShowArticle(true)}
-            className="absolute top-4 right-4 md:hidden z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
-          >
-            <HelpCircle size={20} />
-          </button>
           {images.length === 0 ? (
             <div
               onClick={() => fileInputRef.current?.click()}

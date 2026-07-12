@@ -451,7 +451,7 @@ export default function AnnotateImage() {
   const refreshLayers = () => {
     const fc = fabricRef.current; if (!fc) return
     const objs = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image")
-    setLayers(objs.map((o: any, i: number) => ({ id: o.id || String(i), type: o.toolType || "unknown", label: o.type === "itext" ? (o as any).text?.slice(0, 12) || "文字" : o.toolType || "对象" })))
+    setLayers(objs.map((o: any, i: number) => ({ id: o.id || String(i), type: o.toolType || "unknown", label: o.type === "itext" ? (o as any).text?.slice(0, 12) || "Text" : o.toolType || "Objects" })))
   }
 
   // Refresh layers when canvas changes
@@ -527,7 +527,7 @@ export default function AnnotateImage() {
       {(tool === "rect" || tool === "circle" || activeToolType === "rect" || activeToolType === "circle") && <div className="flex gap-2 items-center text-[10px]">
         <span className="font-bold text-secondary w-10">{t("pages.annotateImage.fillColor")}</span>
         <input type="color" value={config.fillColor === "transparent" ? "#ffffff" : config.fillColor} onChange={e => setConfig(p => ({ ...p, fillColor: e.target.value }))} className="w-6 h-6 rounded-full cursor-pointer border border-border-default p-0" />
-        <button onClick={() => setConfig(p => ({ ...p, fillColor: "transparent" }))} className={cn("px-2 py-0.5 rounded text-[10px] border", config.fillColor === "transparent" ? "bg-primary text-white" : "bg-bg-subtle text-secondary")}>无</button>
+        <button onClick={() => setConfig(p => ({ ...p, fillColor: "transparent" }))} className={cn("px-2 py-0.5 rounded text-[10px] border", config.fillColor === "transparent" ? "bg-primary text-white" : "bg-bg-subtle text-secondary")}>None</button>
       </div>}
 
       {/* mosaic removed */}
@@ -604,13 +604,13 @@ export default function AnnotateImage() {
                   }}
                 >
                   <span className="w-5 h-5 rounded bg-blue/10 text-blue flex items-center justify-center shrink-0 text-[9px] font-bold">{layers.length - i}</span>
-                  <span className="flex-1 text-[11px] font-medium text-secondary truncate">{l.type === "text" ? "文字" : l.type === "rect" ? "矩形" : l.type === "circle" ? "圆形" : l.type === "line" ? "直线" : l.type === "arrow" ? "箭头" : l.type === "mosaic" ? "马赛克" : l.type === "brush" ? "画笔" : l.type}</span>
+                  <span className="flex-1 text-[11px] font-medium text-secondary truncate">{l.type === "text" ? "Text" : l.type === "rect" ? "Rectangle" : l.type === "circle" ? "Circle" : l.type === "line" ? "Line" : l.type === "arrow" ? "Arrow" : l.type === "mosaic" ? "Mosaic" : l.type === "brush" ? "Brush" : l.type}</span>
                   <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
-                    <button onClick={() => layerAction('up', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="上移"><ChevronUp size={9} /></button>
-                    <button onClick={() => layerAction('down', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="下移"><ChevronDown size={9} /></button>
-                    <button onClick={() => layerAction('top', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="置顶">↑↑</button>
-                    <button onClick={() => layerAction('bottom', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="置底">↓↓</button>
-                    <button onClick={() => layerAction('delete', l.id)} className="w-4 h-4 rounded text-secondary hover:text-red hover:bg-red/10 flex items-center justify-center" title="删除"><Trash2 size={9} /></button>
+                    <button onClick={() => layerAction('up', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="Move Up"><ChevronUp size={9} /></button>
+                    <button onClick={() => layerAction('down', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="Move Down"><ChevronDown size={9} /></button>
+                    <button onClick={() => layerAction('top', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="Bring to Front">↑↑</button>
+                    <button onClick={() => layerAction('bottom', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="Send to Back">↓↓</button>
+                    <button onClick={() => layerAction('delete', l.id)} className="w-4 h-4 rounded text-secondary hover:text-red hover:bg-red/10 flex items-center justify-center" title="Delete"><Trash2 size={9} /></button>
                   </div>
                 </div>
               ))}
@@ -735,7 +735,7 @@ export default function AnnotateImage() {
                               const obj = fc.getObjects().find((o: any) => o.id === l.id)
                               if (obj) { setToolMode("select", true); fc.setActiveObject(obj); fc.renderAll(); setSelectedLayerId(l.id); setHasSelection(true) }
                             }}
-                          >{l.type === "text" ? "文字" : l.type === "rect" ? "矩形" : l.type === "circle" ? "圆形" : l.type === "line" ? "直线" : l.type === "arrow" ? "箭头" : l.type === "mosaic" ? "马赛克" : l.type === "brush" ? "画笔" : l.type}</span>
+                          >{l.type === "text" ? "Text" : l.type === "rect" ? "Rectangle" : l.type === "circle" ? "Circle" : l.type === "line" ? "Line" : l.type === "arrow" ? "Arrow" : l.type === "mosaic" ? "Mosaic" : l.type === "brush" ? "Brush" : l.type}</span>
                           <div className="flex gap-0.5" onClick={e => e.stopPropagation()}>
                             <button onClick={() => layerAction('up', l.id)} className="w-5 h-5 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center"><ChevronUp size={10} /></button>
                             <button onClick={() => layerAction('down', l.id)} className="w-5 h-5 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center"><ChevronDown size={10} /></button>
