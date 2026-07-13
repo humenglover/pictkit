@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
   seo: {
     manual: {
@@ -18,7 +19,7 @@ export default {
     about: {
       title: "关于我们 - 图片工具箱开发者信息",
       description: "关于图片工具箱。了解开发团队、项目背景、技术架构。一款基于 WebAssembly 的免费在线图片处理工具，致力于提供安全高效的图片编辑体验。",
-      keywords: ["关于我们", "图片工具箱", "开发团队", "WebAssembly", "图片处理", "开源工具"],
+      keywords: ["关于我们", SITE_NAME, "开发团队", "WebAssembly", "图片处理", "开源工具"],
     },
   },
   manual: {

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
 import { Upload, Copy, Check, MousePointer2, Pipette, Palette, HelpCircle } from 'lucide-react'
 import { cn } from '@/utils'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 // --- Color Math Utilities ---
 interface RGB { r: number, g: number, b: number }
@@ -359,7 +359,11 @@ export default function ColorPicker() {
         
         // Final Top 12
         merged.sort((a,b) => b.count - a.count)
-        setExtractedColors(merged.slice(0, 12))
+        const finalColors = merged.slice(0, 12)
+        setExtractedColors(finalColors)
+        if (finalColors.length > 0) {
+          handleSetColor(finalColors[0].hex)
+        }
       } catch (e) {
         console.error("Color extraction failed", e)
       } finally {
@@ -423,11 +427,35 @@ export default function ColorPicker() {
         "flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 md:overflow-y-auto custom-scrollbar",
         mobileTab === 'picker' ? "flex flex-1 min-h-0 overflow-y-auto" : "hidden md:flex"
       )}>
-        <div className="p-4 sm:p-5 lg:p-6 flex flex-col gap-5 md:gap-6">
+        {/* Mobile Header (Hidden on PC) */}
+        <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0">
+          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+            <Pipette size={16} className="text-blue" />
+            {t('tools.colorPicker', 'Color Picker')}
+          </h2>
+          <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+            <HelpCircle size={15} />
+          </button>
+        </div>
+        
+        <div className="p-4 sm:p-5 lg:p-6 flex flex-col gap-5 md:gap-6 flex-1 overflow-y-auto">
           
+          {/* PC Title & Help (Hidden on Mobile) */}
+          <h2 className="hidden md:flex text-sm font-bold text-primary items-center justify-between">
+            <span className="flex items-center gap-2">
+              <Pipette size={16} className="text-blue" />
+              {t('tools.colorPicker', 'Color Picker')}
+            </span>
+            <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors rounded-full">
+              <HelpCircle size={16} />
+            </button>
+          </h2>
+
           {/* Section 1: Image Upload & Canvas */}
           <div className="space-y-3">
-            <h3 className="text-sm font-bold text-primary">{t('pages.colorPicker.imagePick')}</h3>
+            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+              <MousePointer2 size={16} /> {t('pages.colorPicker.imagePick')}
+            </h3>
             
             {!imagePreview ? (
               <div
@@ -800,6 +828,12 @@ export default function ColorPicker() {
             </pre>
           </div>
         </div>
+
+        {/* Documentation / FAQ Footer */}
+        <div className="mt-12 pt-8 border-t border-border-default">
+          <ToolArticleBody toolKey="colorPicker" />
+        </div>
+
       </div>
       </div>
 
@@ -820,14 +854,6 @@ export default function ColorPicker() {
           <span className="text-[10px] font-bold">{t('pages.colorPicker.tabResults')}</span>
         </button>
       </div>
-
-      <button
-        onClick={() => setShowArticle(true)}
-        className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
-        title={t('pages.colorPicker.article.introTitle', 'Tool Instructions')}
-      >
-        <HelpCircle size={20} />
-      </button>
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="colorPicker" />
     </div>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="100%" height="100%">
+  <defs>
+    <!-- 模拟手写笔触毛边质感的 SVG 滤镜 -->
+    <filter id="brush-edge" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+
+  <style>
+    .letter {
+      fill: none;
+      stroke: #1b1b1b;
+      stroke-width: 15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .dot {
+      fill: #1b1b1b;
+    }
+    .underline {
+      fill: none;
+      stroke: #335b9c;
+      stroke-width: 11;
+      stroke-linecap: round;
+    }
+    .underline-rough {
+      fill: none;
+      stroke: #335b9c;
+      stroke-width: 5;
+      stroke-linecap: round;
+      opacity: 0.8;
+    }
+  </style>
+
+  <!-- 整体应用毛边滤镜 -->
+  <g filter="url(#brush-edge)">
+    
+    <!-- 字母 P -->
+    <path class="letter" d="M 160 215 Q 170 140 185 75" />
+    <path class="letter" d="M 135 95 C 190 45 250 60 245 110 C 240 150 190 155 160 155" />
+
+    <!-- 字母 i -->
+    <circle class="dot" cx="285" cy="75" r="8.5" />
+    <path class="letter" d="M 285 105 Q 280 145 275 180" />
+
+    <!-- 字母 x -->
+    <path class="letter" d="M 315 115 Q 350 150 380 180" />
+    <path class="letter" d="M 380 115 Q 350 150 315 180" />
+
+    <!-- 字母 K -->
+    <path class="letter" d="M 435 65 Q 425 130 415 180" />
+    <path class="letter" d="M 485 100 Q 450 125 425 135" />
+    <path class="letter" d="M 430 130 Q 460 160 490 180" />
+
+    <!-- 字母 i -->
+    <circle class="dot" cx="535" cy="70" r="8.5" />
+    <path class="letter" d="M 535 100 Q 530 140 525 175" />
+
+    <!-- 字母 t -->
+    <path class="letter" d="M 585 70 Q 575 140 580 175 C 582 185 595 185 600 180" />
+    <path class="letter" d="M 555 105 Q 585 95 620 90" />
+
+    <!-- 蓝色下划线 (使用三层线条交叠来模拟油漆/马克笔刷的自然枯笔和拖尾效果) -->
+    <path class="underline" d="M 100 260 Q 390 230 700 210" />
+    <path class="underline-rough" d="M 95 264 Q 390 234 695 214" />
+    <path class="underline-rough" d="M 105 256 Q 390 226 710 207" />
+
+  </g>
+</svg>

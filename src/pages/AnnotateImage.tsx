@@ -20,7 +20,7 @@ import {
 } from "fabric"
 import { cn } from "@/utils"
 import { useTheme } from "@/contexts/ThemeContext"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 
 type ToolType = "select" | "brush" | "text" | "arrow" | "rect" | "circle" | "line"
 
@@ -538,6 +538,17 @@ export default function AnnotateImage() {
     <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-bg-base theme-transition w-full">
       <input type="file" ref={fileInputRef} accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => { if (e.target.files?.[0]) loadImage(e.target.files[0]); e.target.value = "" }} />
 
+      {/* Mobile Header (Always Top) */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <Pencil size={16} className="text-blue" />
+          {t("pages.annotateImage.title")}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
       {/* Desktop Top Bar — full width above sidebar + canvas */}
       <div className="hidden md:flex h-9 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-3 items-center justify-between">
         <span className="text-[11px] font-bold text-primary flex items-center gap-2">
@@ -634,16 +645,13 @@ export default function AnnotateImage() {
       {/* Main Canvas */}
       <div className="flex-1 flex flex-col min-h-0 min-w-0 relative bg-bg-base z-0">
         {image && (
-          <div className="md:hidden flex h-9 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-2 items-center justify-between">
-            <span className="text-[10px] font-bold text-primary truncate max-w-[140px]" title={imageName || undefined}>{imageName || t("pages.annotateImage.title")}</span>
-            <div className="flex items-center gap-0.5">
-              <button onClick={undo} disabled={!canUndo} className="px-1.5 py-1 rounded text-secondary disabled:opacity-30 hover:text-primary"><Undo2 size={13} /></button>
-              <button onClick={redo} disabled={!canRedo} className="px-1.5 py-1 rounded text-secondary disabled:opacity-30 hover:text-primary"><Redo2 size={13} /></button>
-              <span className="w-px h-3 bg-border-default mx-0.5" />
-              <button onClick={() => zoomTo(zoom - 0.2)} className="px-1 py-1 rounded text-secondary hover:text-primary"><ZoomOut size={13} /></button>
-              <span className="text-[10px] font-mono w-8 text-center">{Math.round(zoom * 100)}%</span>
-              <button onClick={() => zoomTo(zoom + 0.2)} className="px-1 py-1 rounded text-secondary hover:text-primary"><ZoomIn size={13} /></button>
-              <button onClick={() => zoomTo(1)} className="px-1 py-1 rounded text-secondary hover:text-primary"><RotateCcw size={12} /></button>
+          <div className="md:hidden flex h-10 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-3 items-center justify-between">
+            <span className="text-[11px] font-medium text-secondary truncate max-w-[140px]" title={imageName || undefined}>{imageName}</span>
+            <div className="flex items-center gap-1">
+              <button onClick={() => zoomTo(zoom - 0.2)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><ZoomOut size={14} /></button>
+              <span className="text-[10px] font-mono w-9 text-center">{Math.round(zoom * 100)}%</span>
+              <button onClick={() => zoomTo(zoom + 0.2)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><ZoomIn size={14} /></button>
+              <button onClick={() => zoomTo(1)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><RotateCcw size={13} /></button>
             </div>
           </div>
         )}
@@ -662,12 +670,16 @@ export default function AnnotateImage() {
             <canvas ref={canvasRef} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
           </div>
           {!image && (
-            <div onClick={() => fileInputRef.current?.click()}
-              className="absolute inset-0 z-10 flex items-center justify-center cursor-pointer bg-[#F9FAFB]/80 dark:bg-[#1a1a2e]/80">
-              <div className="border-2 border-dashed border-border-default hover:border-blue/50 rounded-2xl sm:rounded-3xl p-6 sm:p-10 flex flex-col items-center gap-3 transition-all group bg-white dark:bg-bg-surface shadow-sm mx-4 max-w-sm w-full">
-                <div className="w-14 h-14 bg-bg-subtle rounded-2xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform"><Upload size={26} /></div>
-                <h3 className="text-base sm:text-lg font-bold text-primary text-center">{t("pages.annotateImage.uploadHint")}</h3>
-                <p className="text-xs sm:text-sm text-secondary text-center">{t("pages.annotateImage.uploadDesc")}</p>
+            <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
+              <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+                <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue hover:bg-blue/5 transition-all rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm mb-8 group">
+                  <div className="w-16 h-16 bg-blue/10 text-blue rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <Upload size={32} />
+                  </div>
+                  <h3 className="text-xl font-bold text-primary mb-2">{t("pages.annotateImage.empty.title", "Image Annotation")}</h3>
+                  <p className="text-sm text-secondary text-center max-w-sm">{t("pages.annotateImage.empty.desc", "Drag your images here to quickly add professional annotations entirely locally.")}</p>
+                </div>
+                <ToolArticleBody toolKey="annotateImage" />
               </div>
             </div>
           )}
@@ -676,6 +688,7 @@ export default function AnnotateImage() {
       </div> {/* close inner flex row */}
 
       {/* Mobile bottom bar — flex item, pushes canvas up naturally */}
+      {image && (
       <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20">
         {/* Toggle bar */}
         <div className="flex items-center px-3 py-1.5 gap-2">
@@ -782,6 +795,7 @@ export default function AnnotateImage() {
           </div>
         )}
       </div>
+      )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="annotateImage" />
     </div>

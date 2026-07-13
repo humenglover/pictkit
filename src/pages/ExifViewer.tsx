@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertTriangle, ShieldCheck, Trash2, Plus, Image as ImageIcon, HelpCircle } from 'lucide-react'
+import { AlertTriangle, ShieldCheck, Trash2, Plus, Image as ImageIcon, HelpCircle, Upload } from 'lucide-react'
 import exifr from 'exifr'
 import { cn } from '@/utils'
 import { saveAs } from 'file-saver'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 type ExifData = any
 type TabKey = 'camera' | 'lens' | 'params' | 'time' | 'gps' | 'image' | 'all'
@@ -305,22 +305,22 @@ export default function ExifViewer() {
   const renderMainContent = () => {
     if (files.length === 0) {
       return (
-        <div className="flex-1 min-h-0 relative flex flex-col items-center justify-center p-4 sm:p-8 overflow-y-auto custom-scrollbar bg-transparent">
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full max-w-xl border-2 border-dashed border-border-default hover:border-border-strong rounded-3xl flex flex-col items-center justify-center p-8 sm:p-16 cursor-pointer hover:bg-white/50 dark:hover:bg-bg-surface/50 transition-all text-secondary shadow-sm hover:shadow-md hover:border-teal-500 group bg-white dark:bg-bg-surface mx-auto"
-          >
-            <div className="w-20 h-20 bg-teal-50 dark:bg-teal-900/30 rounded-[2rem] flex items-center justify-center text-teal-500 mb-6 group-hover:scale-110 group-hover:rotate-3 transition-transform shadow-sm">
-              <ImageIcon size={36} />
-            </div>
-            <h3 className="text-xl font-bold text-primary mb-3">{t('pages.split.uploadHint')}</h3>
-            <p className="text-secondary mb-6 text-sm">{t('pages.split.uploadDesc')}</p>
-            <p className="text-xs text-tertiary">{t('pages.exif.supportedFormats')}</p>
+        <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-transparent">
+          <div className="w-full max-w-4xl px-4 pt-12 pb-16 flex flex-col items-center mx-auto">
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full border-2 border-dashed border-border-default hover:border-teal-500 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer hover:bg-white/50 dark:hover:bg-bg-surface/50 transition-all text-secondary shadow-sm hover:shadow-md group bg-white dark:bg-bg-surface mb-16"
+            >
+              <Upload size={32} className="text-teal-500 mb-4 group-hover:-translate-y-1 transition-transform" />
+              <h3 className="text-xl font-bold text-primary mb-2">{t('pages.split.uploadHint')}</h3>
+              <p className="text-sm text-tertiary text-center mb-6">{t('pages.split.uploadDesc')} · {t('pages.exif.supportedFormats')}</p>
 
-            <div className="mt-6 sm:mt-8 flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-full text-[11px] font-medium">
-              <ShieldCheck size={14} />
-              {t('pages.exif.localProcessing')}
+              <div className="flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 text-green-600 rounded-full text-[11px] font-medium">
+                <ShieldCheck size={14} />
+                {t('pages.exif.localProcessing')}
+              </div>
             </div>
+            <ToolArticleBody toolKey="exif" />
           </div>
         </div>
       )
@@ -392,6 +392,17 @@ export default function ExifViewer() {
         className="hidden"
       />
 
+      {/* Mobile Header */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ImageIcon size={16} className="text-blue" />
+          {t("pages.exif.title", "EXIF Viewer")}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
       {/* Left Sidebar */}
       <div className={cn(
         "flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-b md:border-b-0 border-border-default z-10 md:overflow-y-auto custom-scrollbar",
@@ -404,7 +415,7 @@ export default function ExifViewer() {
       <div className="flex-1 flex flex-col relative bg-bg-muted/10 overflow-hidden z-0">
         <button
           onClick={() => setShowArticle(true)}
-          className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-teal-600 rounded-full border border-border-default shadow-md transition-all"
+          className="hidden md:flex absolute top-4 right-4 z-[100] items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-teal-600 rounded-full border border-border-default shadow-md transition-all"
           title={t('pages.exif.article.introTitle', 'Tool Instructions')}
         >
           <HelpCircle size={20} />

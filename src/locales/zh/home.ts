@@ -1,5 +1,6 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
-  heroEyebrow: "图片工具箱",
+  heroEyebrow: SITE_NAME,
   heroTitle: "你想处理什么图片？",
   searchPlaceholder: "搜索你想用的工具...",
   popular: "热门",
@@ -77,7 +78,7 @@ export default {
       desc: "页面初次加载完成后，即使断开网络连接，也可以继续无缝使用所有的核心处理功能。"
     }
   },
-  brandName: "图片工具箱",
+  brandName: SITE_NAME,
   footer: {
     desc: "让专业级图片处理变得前所未有的简单！<br/>不再需要在工具间反复切换，在浏览器中一站式完成一切。",
     coreTools: "核心工具",
@@ -95,8 +96,8 @@ export default {
     rights: "保留所有权利。"
   },
   seo: {
-    title: "图片工具箱 - 免费在线图片处理工具",
-    description: "免费在线图片处理工具箱，支持图片压缩、格式转换、裁剪、缩放、滤镜、水印、二维码生成、SVG 转换等几十种工具。浏览器本地处理，无需上传，保护隐私安全。",
-    keywords: ["图片工具箱", "图片处理工具", "在线图片编辑", "图片压缩", "图片格式转换", "免费修图工具", "在线修图"],
+    title: `${SITE_NAME} - 免费在线图片处理工具`,
+    description: `免费在线图片处理工具箱，支持图片压缩、格式转换、裁剪、缩放、滤镜、水印、二维码生成、SVG 转换等几十种工具。浏览器本地处理，无需上传，保护隐私安全。`,
+    keywords: [SITE_NAME, "图片处理工具", "在线图片编辑", "图片压缩", "图片格式转换", "免费修图工具", "在线修图"],
   },
 }

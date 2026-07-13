@@ -7,7 +7,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/utils"
 import { useTheme } from "@/contexts/ThemeContext"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 
 type CompareMode = "side-by-side" | "slider" | "flicker"
 type AlignMode = "fit" | "original" | "synced"
@@ -483,7 +483,7 @@ export default function ImageCompare() {
       { k: "info" as const, l: t("pages.imageCompare.tabInfo", "Info") },
     ]
     return (
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[40vh]">
+      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 h-[35vh]">
         <div className="flex-1 overflow-y-auto custom-scrollbar" key="mobile-scroll-area">
           {activeTab === "upload" && <div className="p-3 flex gap-3"><UploadSlot side="A" slot={slotA} /><UploadSlot side="B" slot={slotB} /></div>}
           {activeTab === "settings" && <div className="p-3"><SettingsContent /></div>}
@@ -500,6 +500,17 @@ export default function ImageCompare() {
 
   return (
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
+      {/* Mobile Header */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ArrowLeftRight size={16} className="text-blue" />
+          {t("pages.imageCompare.title", "Image Compare")}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
       {/* Desktop Left Sidebar */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
@@ -514,7 +525,7 @@ export default function ImageCompare() {
 
       {/* Main Canvas */}
       <div className="flex-1 flex flex-col relative bg-bg-base min-h-0 z-0">
-        <button onClick={() => setShowArticle(true)} className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[100] flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-primary rounded-full border border-border-default shadow-md transition-all"><HelpCircle size={18} className="sm:w-5 sm:h-5" /></button>
+        <button onClick={() => setShowArticle(true)} className="hidden md:flex absolute top-3 right-3 sm:top-4 sm:right-4 z-[100] items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-primary rounded-full border border-border-default shadow-md transition-all"><HelpCircle size={18} className="sm:w-5 sm:h-5" /></button>
         {slotA && slotB ? (
           <div ref={containerRef} className="flex-1 relative overflow-hidden min-h-0" style={{ touchAction: "none" }}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
@@ -523,11 +534,18 @@ export default function ImageCompare() {
             <div className="absolute top-3 left-3 bg-black/50 text-white px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">{mode === "slider" ? "◀ A | B ▶" : mode === "flicker" ? "⚡ Flicker" : "|| Side/Side"}</div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-3 sm:p-6 min-h-0 overflow-y-auto">
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:gap-6 w-full max-w-lg lg:max-w-2xl">
-              <UploadSlot side="A" slot={slotA} />
-              <div className="hidden sm:flex items-center shrink-0"><ArrowLeftRight size={22} className="text-secondary/30" /></div>
-              <UploadSlot side="B" slot={slotB} />
+          <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <h3 className="text-xl font-bold text-primary mb-2 text-center">{t("pages.imageCompare.empty.title", "Image Compare")}</h3>
+              <p className="text-sm text-secondary text-center max-w-sm mb-8">{t("pages.imageCompare.empty.desc", "Upload two images to visually compare their quality, dimensions, and colors entirely locally.")}</p>
+
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:gap-6 w-full max-w-lg lg:max-w-2xl mb-12">
+                <UploadSlot side="A" slot={slotA} />
+                <div className="hidden sm:flex items-center shrink-0"><ArrowLeftRight size={22} className="text-secondary/30" /></div>
+                <UploadSlot side="B" slot={slotB} />
+              </div>
+
+              <ToolArticleBody toolKey="imageCompare" />
             </div>
           </div>
         )}
@@ -541,7 +559,7 @@ export default function ImageCompare() {
         )}
       </div>
 
-      {renderMobileTabs()}
+      {slotA && slotB && renderMobileTabs()}
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="imageCompare" />
     </div>
   )

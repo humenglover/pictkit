@@ -1,5 +1,6 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
-  heroEyebrow: "Image Tools",
+  heroEyebrow: SITE_NAME,
   heroTitle: "What do you want to process?",
   searchPlaceholder: "Search for a tool...",
   popular: "Popular",
@@ -77,7 +78,7 @@ export default {
       desc: "Once the page is initially loaded, you can continue to seamlessly use all core processing features even without a network connection."
     }
   },
-  brandName: "Image Tools",
+  brandName: SITE_NAME,
   footer: {
     desc: "Make professional image processing easier than ever!<br/>No more switching between tools. Get everything done right in your browser.",
     coreTools: "Core Tools",
@@ -95,7 +96,7 @@ export default {
     rights: "All rights reserved."
   },
   seo: {
-    title: "Image Tools - Free Online Image Processing Toolkit",
+    title: `${SITE_NAME} - Free Online Image Processing Toolkit`,
     description: "Free online image editing toolkit. Compress, convert, resize, crop and edit images. QR generator, SVG converter, and dozens more tools. All processing in your browser - no upload, complete privacy.",
     keywords: ["image tools", "image editor", "online image tools", "image compressor", "photo editor", "free image tools", "online photo editor"],
   },

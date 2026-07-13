@@ -1,8 +1,9 @@
+import { SITE_NAME } from '@/constants/site';
 import { Helmet } from "react-helmet-async"
 import { useTranslation } from "react-i18next"
 
 // Auto-resolve from runtime (browser) or env (SSR/build)
-const SITE_URL = (typeof window !== 'undefined' ? window.location.origin : '') || (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : '') || 'http://localhost:5173'
+const SITE_URL = (typeof window !== 'undefined' ? window.location.origin : '') || (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : '') || 'https://pixkit.cc'
 
 /** Pages whose SEO data lives under docs.seo.* */
 const DOC_PAGES = new Set(["manual", "privacy", "terms", "about"])
@@ -54,7 +55,7 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
   const normalizedPath = pathWithoutLang === "" ? "/" : pathWithoutLang
 
   const canonicalUrl = `${SITE_URL}${currentPath}`
-  const imageUrl = ogImage || `${SITE_URL}/seo/${lang}/${seoKey}.svg`
+  const imageUrl = ogImage || `${SITE_URL}/seo/${lang}/${seoKey}.png`
 
   // ----- JSON-LD schema -----
   const jsonLd = {
@@ -91,7 +92,7 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
       <meta property="og:description" content={description} />
       <meta property="og:image" content={imageUrl} />
       <meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
-      <meta property="og:site_name" content={lang === "zh" ? "Image Tools" : "Image Tools"} />
+      <meta property="og:site_name" content={lang === "zh" ? SITE_NAME : SITE_NAME} />
 
       {/* Twitter Card */}
       <meta name="twitter:card" content="summary_large_image" />

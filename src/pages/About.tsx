@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 import { useTranslation } from "react-i18next"
 import { Shield, Zap, Palette, Code2, ServerOff } from "lucide-react"
 import ParticleBackground from "@/components/ParticleBackground"

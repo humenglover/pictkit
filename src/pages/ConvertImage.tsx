@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, Download, X, Zap, Trash2, Info, Archive, TrendingDown, Lock, Unlock, AlertTriangle, HelpCircle } from "lucide-react"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { ImageCompareViewer } from "@/components/ImageCompareViewer"
 import { cn } from "@/utils"
 import { saveAs } from "file-saver"
@@ -201,7 +201,7 @@ export default function ConvertImage() {
       )}
 
       <div>
-        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 flex items-center justify-between">{t('pages.convert.outputFormat')}<button onClick={() => setShowArticle(true)} className="md:hidden p-0.5 text-tertiary hover:text-blue"><HelpCircle size={13} /></button></label>
+        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.convert.outputFormat')}</label>
         <div className="grid grid-cols-2 gap-1">
           {FORMATS.map(f => (
             <button key={f.key} onClick={() => setFormat(f.key)}
@@ -245,7 +245,12 @@ export default function ConvertImage() {
         </div>
       )}
 
-      <div className="flex gap-2 pt-1">
+    </div>
+  )
+
+  const sidebarFooter = (
+    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="flex gap-2">
         <button onClick={downloadOne} disabled={!hasResult} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>
         {images.length > 1 && <button onClick={downloadAll} disabled={processing.size > 0} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
         <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button>
@@ -263,9 +268,12 @@ export default function ConvertImage() {
 
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
         <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary">{t('tools.convertImage', 'Convert')}</h2>
+          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+            <Archive size={16} className="text-blue" />
+            {t('tools.convertImage', 'Convert')}
+            <button onClick={() => setShowArticle(true)} className="p-0.5 ml-1 text-tertiary hover:text-blue transition-colors rounded-full"><HelpCircle size={15} /></button>
+          </h2>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors"><HelpCircle size={15} /></button>
             <span className="text-[10px] text-tertiary">{images.length} {t('pages.compress.images', 'files')}</span>
           </div>
         </div>
@@ -284,6 +292,7 @@ export default function ConvertImage() {
           </div>
         )}
         {sidebar}
+        {active && sidebarFooter}
       </div>
 
       <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
@@ -294,6 +303,14 @@ export default function ConvertImage() {
         )}
         {active ? (
           <div className="flex-1 flex flex-col min-h-[300px]">
+            {/* Mobile Tool Header */}
+            <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+              <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+                <Archive size={16} className="text-blue" />
+                {t('tools.convertImage', 'Convert')}
+              </h2>
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
+            </div>
             {processing.size > 0 && (
               <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2">
                 <Zap size={12} className="text-blue animate-pulse" />
@@ -323,26 +340,34 @@ export default function ConvertImage() {
             )}
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8">
-            <div onClick={() => fileRef.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md">
-              <Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.convert.uploadHint')}</h3>
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 flex flex-col items-center">
+              <div onClick={() => fileRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group">
+                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.compress.dropHere')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.compress.uploadHint')}</p>
+              </div>
+              <ToolArticleBody toolKey="convert" />
             </div>
           </div>
         )}
       </div>
 
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
-        {images.length > 1 && (
-          <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
-            <div className="flex gap-1.5 p-2">
-              {images.map((img, i) => (
-                <div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>
-              ))}
+      {active && (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
+          {images.length > 1 && (
+            <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
+              <div className="flex gap-1.5 p-2 items-center">
+                {images.map((img, i) => (
+                  <div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-        {sidebar}
-      </div>
+          )}
+          {sidebar}
+          {sidebarFooter}
+        </div>
+      )}
     </div>
     {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="convert" />}
     </>

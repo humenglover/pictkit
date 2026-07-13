@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
   seo: {
     manual: {

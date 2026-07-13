@@ -1,4 +1,5 @@
 export default {
+  title: "Image Blur",
   type: "Blur Type",
   strength: "Strength",
   gaussian: "Gaussian Blur",
@@ -23,26 +24,30 @@ export default {
   linear: "Linear",
   blurred: "Blurred",
   help: "Help",
+  empty: {
+    title: 'Image Blur',
+    desc: 'Drag your images here to apply professional blur effects'
+  },
   article: {
-    introTitle: 'Tool Instructions',
-    introDesc: 'Online image blur tool with 6 blur types: Gaussian, Motion, Radial, Box, Surface, and Tilt-Shift. Fine-tune blur parameters for precise control.',
-    principle: 'Blur effects are implemented through Canvas pixel-level convolution. Gaussian blur uses three-pass box blur approximation. Motion blur averages samples along a directional vector. Radial blur produces spin or zoom trails in polar coordinates. Box blur is a fast uniform averaging blur. Surface blur preserves edges using color difference thresholds. Tilt-Shift uses a gradient mask to blend sharp and blurred regions. All computation runs locally in your browser.',
-    howToUse: 'How to Use',
-    whatIs: 'Blur Types & Parameters',
-    whatIsDesc1: 'Gaussian blur for general softening, Motion blur for directional streaks, Radial blur for spin/zoom effects, Box blur for fast uniform blur, Surface blur for edge-preserving smoothing, and Tilt-Shift for miniature model effects.',
-    whatIsDesc2: 'Each blur type provides a dedicated parameter panel. Real-time preview, before/after comparison, format switching, and quality adjustment are all supported.',
-    badges: ['Gaussian', 'Motion', 'Radial', 'Surface', 'Tilt-Shift', '6 Types'],
+    introTitle: 'Tool Overview',
+    introDesc: 'Process your images 100% locally. Your photos are never uploaded to any server, ensuring total privacy. Apply Gaussian, Motion, Radial, and 3 other professional blur effects.',
+    badges: ['100% Local', '6 Pro Effects', 'Lossless Export', 'Privacy Secure'],
+    principle: 'Purely local processing for complete privacy',
+    howToUse: 'FAQ',
     steps: [
-      { title: '1. Upload Image', desc: 'Click or drag an image into the upload area. Supports PNG, JPG, WebP. You can also paste a screenshot.' },
-      { title: '2. Choose Blur Type', desc: 'Select from 6 types: Gaussian (general), Motion (directional streaks), Radial (spin/zoom), Box (uniform), Surface (edge-preserving), Tilt-Shift (miniature effect).' },
-      { title: '3. Adjust Parameters', desc: 'Fine-tune blur radius, angle, distance, threshold, and more with sliders. Preview updates in real time.' },
-      { title: '4. Export', desc: 'Use the Compare button to toggle before/after view, then choose format and quality to download.' },
+      { title: 'Will my original image be uploaded or saved?', desc: 'Absolutely not. All blur processing is done directly in your browser memory via pixel-level computation. We never save your original image. It works completely offline.' },
+      { title: 'What is Tilt-Shift blur?', desc: 'Tilt-Shift blur simulates a shallow depth of field, making real-life landscapes look like "miniature models" or toy cities. You can adjust the clear area and the transition gradient.' },
+      { title: 'Why is it taking long to blur?', desc: 'For very high-resolution images, complex blur algorithms (like Surface Blur) may take a few seconds. The tool uses downsampled preview for smooth sliding, and only renders at full resolution when downloading.' },
+      { title: 'Can I process multiple images at once?', desc: 'Yes! You can upload up to 20 images at once. Once you\'ve dialed in your blur parameters on one image, click "Download All" to batch export all images as a ZIP archive.' }
     ],
+    whatIs: 'Use Cases',
+    whatIsDesc1: 'Add creative effects to photography, like motion blur (speeding cars) or radial blur (vortex effect).',
+    whatIsDesc2: 'Use box/gaussian blur to mask private information, or surface blur for quick skin smoothing without losing edge details.',
     features: [
-      { title: '6 Blur Types', desc: 'From basic Gaussian to creative Tilt-Shift, covering both practical softening and artistic effects.' },
-      { title: 'Fine Parameter Control', desc: 'Each blur type has its own parameter panel with precise slider controls for radius, angle, distance, and more.' },
-      { title: 'Real-time Preview', desc: 'Parameters auto-trigger re-rendering — what you see is what you get. Compare mode toggles before/after view.' },
-      { title: 'Local Processing', desc: 'All blur computation runs locally in your browser with no server uploads, keeping your images private.' },
-    ],
+      { title: '6 Professional Blurs', desc: 'Includes Gaussian, Motion, Radial, Box, Surface, and Tilt-Shift blurs for all creative needs.' },
+      { title: 'Real-time Preview', desc: 'Slide parameters and see real-time previews. Use the "Compare" button to toggle before/after.' },
+      { title: 'Surface Blur (Skin Smoothing)', desc: 'An edge-preserving intelligent blur algorithm, perfect for quick portrait retouching.' },
+      { title: 'One-click Batch Export', desc: 'Apply your custom blur settings to the entire queue and download them all packaged automatically.' }
+    ]
   }
 }

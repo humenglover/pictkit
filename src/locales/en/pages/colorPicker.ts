@@ -65,23 +65,25 @@ export default {
   sortBySat: 'By Sat',
   sortByLum: 'By Lum',
   article: {
-    introTitle: "Tool Intro",
-    introDesc: "An advanced online color picking and matching tool tailored for designers and developers. Pick pixel-perfect colors from images, check WCAG contrast, and generate beautiful palettes.",
-    badges: ["Pixel-perfect", "Contrast Checker", "CSS Exports"],
-    principle: "Captures image pixel data using the front-end Canvas API, processes it with color space algorithms (like HSL conversion and relative luminance), and checks text readability against W3C accessibility standards.",
-    howToUse: "How to Use",
+    introTitle: "Tool Overview",
+    introDesc: "A 100% local, professional color picking and matching tool. Extract pixel-perfect colors from images, auto-generate palettes, and check WCAG contrast securely in your browser.",
+    badges: ["100% Local", "Pixel-perfect", "Contrast Checker", "CSS Exports"],
+    principle: "Purely local processing for complete privacy",
+    howToUse: "FAQ",
     steps: [
-      { title: "Upload & Pick", desc: "Upload an image, move your mouse over it to bring up the magnifier, and click to extract the exact pixel color." },
-      { title: "Analyze Dominant Colors", desc: "The tool automatically scans the image's color distribution and displays the most prominent colors on the right, sortable by hue or luminance." },
-      { title: "Check Contrast", desc: "Select any color and switch to the 'Results' panel to see real-time WCAG contrast scores for white and black text." },
-      { title: "Export Colors", desc: "Copy any color in HEX or RGB format, or copy the entire palette as a list of CSS variables to drop directly into your codebase." }
+      { title: "Will my original image be uploaded?", desc: "Absolutely not. All color extraction and rendering happen entirely within your browser memory. We never save or upload your images. It works perfectly offline." },
+      { title: "How do I precisely pick a pixel from an image?", desc: "Upload an image and move your mouse over it. A magnifying glass will appear, zooming in on the pixels under your cursor. Click to extract the exact color value." },
+      { title: "What is WCAG Contrast?", desc: "WCAG (Web Content Accessibility Guidelines) defines the minimum contrast standard between text and background. For readability, standard text needs a ratio of at least 4.5:1. Our tool automatically tests your selected color against black and white text." },
+      { title: "How can I extract a full UI palette?", desc: "In the 'Results' panel, we don't just give you the HEX/RGB/HSL values of your selected color. We automatically calculate complementary, analogous, and tinted shades, generating standard CSS variables for you to copy with one click." }
     ],
-    whatIs: "What is Pixel-perfect Picking?",
-    whatIsDesc1: "In UI design and front-end development, replicating a specific color from a screenshot is common. Native OS eyedroppers might be inaccurate due to screen scaling, while our pixel-level picker magnifies the surrounding pixels.",
-    whatIsDesc2: "This helps you avoid picking the wrong 'in-between' colors caused by anti-aliasing or image compression.",
+    whatIs: "Dominant Color Extraction",
+    whatIsDesc1: "When you upload an image, our algorithm scans every pixel to automatically distill the top 12 dominant colors that make up the image.",
+    whatIsDesc2: "This is incredibly useful for studying the color grading of professional photography or extracting a cohesive palette from moodboards. You can sort these colors by ratio, hue, saturation, or luminance.",
     features: [
-      { title: "WCAG Compliance", desc: "Ensures text and background contrast reaches at least 4.5:1, guaranteeing a good reading experience for everyone." },
-      { title: "Auto Palettes", desc: "Based on your selected base color, the algorithm automatically calculates complementary, analogous, and tinted shades for your design inspiration." }
+      { title: "Smart Palette Extraction", desc: "Automatically breaks down the image's color composition into an actionable palette." },
+      { title: "Auto Color Derivation", desc: "Input a base color, and we instantly calculate its complementary and analogous colors, along with light/dark shades." },
+      { title: "Live UI Previews", desc: "See exactly how your selected color looks applied to real UI components like buttons, gradients, and texts." },
+      { title: "One-Click CSS Export", desc: "Skip manual conversions. Copy your entire color system as modern CSS variables ready for production." }
     ]
   }
 }

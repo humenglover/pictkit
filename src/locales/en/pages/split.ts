@@ -40,24 +40,24 @@ export default {
   sliceDimensions: "Slice Dimensions",
   downloadSlice: "Download Slice",
   article: {
-    introTitle: "Tool Intro",
-    introDesc: "An online image splitting tool that quickly divides a full image into multiple equal parts. It is especially suitable for creating grid layouts for social platforms like Instagram or long image slicing.",
-    badges: ["Lossless Splitting", "ZIP Export"],
-    principle: "This tool uses front-end Canvas technology to calculate slice coordinates and accurately crop your image based on the rows and columns you specify. You can then download slices individually or as a ZIP archive. Everything runs locally in your browser for complete privacy.",
+    introTitle: "Grid Maker & Image Splitter Guide",
+    introDesc: "Instantly slice a single image into a perfect 3x3 grid for Instagram, or split long infographics into smaller chunks for faster loading.",
+    badges: ["No Upload", "Drag to Split", "ZIP Export", "100% Local"],
+    principle: "Privacy First: Pixkit's image splitter runs entirely on your device. Your images are NEVER uploaded to any cloud server, keeping your data completely safe.",
     howToUse: "How to Use",
     steps: [
-      { title: "Upload Image", desc: "Click the upload box or drag an image into the dashed area." },
-      { title: "Select Mode", desc: "Choose 'Grid', 'Horizontal', or 'Vertical' from the right panel. You can also click a quick preset like '3x3'." },
-      { title: "Adjust Parameters", desc: "Use sliders to change the number of rows and columns, or add borders and tweak preview gap to see the result." },
-      { title: "Download Slices", desc: "Click 'Download ZIP' to get all slices at once, or use the download button on individual slices." }
+      { title: "Step 1. Upload Image", desc: "Click the dashed box or simply drag and drop your image to get started." },
+      { title: "Step 2. Choose Split Mode", desc: "On the left panel, you can click the '3x3 Grid' preset for Instagram, or manually set exactly how many rows and columns you want." },
+      { title: "Step 3. Drag to Adjust", desc: "Don't like the equal slices? Hover over the split lines on the preview image and simply drag them to precisely where you want to cut!" },
+      { title: "Step 4. Download", desc: "Once you are happy with the slices, click 'Download ZIP' to get all your image chunks neatly packed in one file." }
     ],
-    whatIs: "What is Image Splitting?",
-    whatIsDesc1: "Image splitting is the process of dividing a large image into a grid of smaller images. This creates a visually striking seamless collage effect when uploaded in sequence on social media grids.",
-    whatIsDesc2: "Common use cases:",
+    whatIs: "FAQ",
+    whatIsDesc1: "Check out these tips to get the best out of the splitter:",
+    whatIsDesc2: "",
     features: [
-      { title: "Instagram Grid", desc: "Split an image into a 3x3 format and upload in order to create a giant profile grid." },
-      { title: "Web Long-images", desc: "Cut exceptionally tall infographics into smaller, faster-loading chunks for web pages." },
-      { title: "Print Collages", desc: "Divide a large poster into standard A4 sheets for printing and physical assembly." }
+      { title: "How do I make a giant Instagram grid?", desc: "Upload a square image, click the '3x3 Grid' preset on the left, and download the ZIP. When you upload them to Instagram, make sure to post them in sequence (from 1 to 9) so they stitch together perfectly on your profile." },
+      { title: "How to split a really long e-commerce image?", desc: "Choose 'Horizontal Split' on the left, and increase the number of parts based on how tall your image is. Slicing long images helps your website load much faster." },
+      { title: "What does the Border setting do?", desc: "If you want to add a white frame around every single sliced chunk (great for aesthetic layouts or printing), turn on 'Add Border'." }
     ]
   }
 }

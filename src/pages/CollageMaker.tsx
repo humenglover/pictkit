@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, AlignVerticalJustifyCenter, Download, ImagePlus, X, Trash2, Upload, ChevronDown, HelpCircle } from 'lucide-react'
+import { Download, LayoutGrid, Type, AlignVerticalJustifyCenter, Trash2, HelpCircle, X, ImagePlus, Upload, ChevronDown } from 'lucide-react'
 import { cn } from '@/utils'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 type Rect = { x: number, y: number, w: number, h: number }
 
@@ -1045,7 +1045,7 @@ export default function CollageMaker() {
       </div>
 
       {/* Main Canvas Area */}
-      <div className="flex-1 flex flex-col relative bg-bg-subtle overflow-hidden">
+      <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden">
         {/* Hidden File Input */}
         <input
           type="file"
@@ -1088,21 +1088,15 @@ export default function CollageMaker() {
         </div>
 
         {/* The Canvas Workspace */}
-        <div ref={canvasContainerRef} className={cn("flex-1 overflow-hidden", mode === 'grid' ? "flex items-center justify-center p-4 sm:p-6" : "p-4 sm:p-6 flex flex-col items-center justify-start")}>
+        <div ref={canvasContainerRef} className={cn("flex-1", images.length === 0 ? "overflow-y-auto custom-scrollbar" : "overflow-hidden", images.length > 0 && mode === 'grid' ? "flex items-center justify-center p-4 sm:p-6" : images.length > 0 ? "p-4 sm:p-6 flex flex-col items-center justify-start" : "")}>
           {images.length === 0 ? (
-            <div
-              onClick={() => fileInputRef.current?.click()}
-              className="bg-bg-surface border-2 border-dashed border-border-strong rounded-xl flex flex-col items-center justify-center p-6 text-center shadow-sm cursor-pointer hover:bg-bg-subtle transition-all relative"
-              style={mode === 'grid' ? { width: `${canvasSize.w}px`, height: `${canvasSize.h}px` } : { width: '100%', maxWidth: '400px', flex: 1 }}>
-              <div className="w-16 h-16 bg-bg-muted rounded-full flex items-center justify-center text-blue mb-4 shadow-sm">
-                <ImagePlus size={28} />
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group">
+                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.compress.dropHere')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.collage.autoLayoutHint')}</p>
               </div>
-              <h2 className="text-lg sm:text-xl font-bold mb-2 text-primary">
-                {t('pages.collage.selectImages')}
-              </h2>
-              <p className="text-xs sm:text-sm text-secondary">
-                {t('pages.collage.autoLayoutHint')}
-              </p>
+              <ToolArticleBody toolKey="collage" />
             </div>
           ) : mode === 'long' ? (
             <div
@@ -1325,45 +1319,56 @@ export default function CollageMaker() {
       </div>
 
       {/* Mobile Bottom Navigation & Drawers */}
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 h-[38vh]">
-        {/* Render content based on active tab */}
-        <div className="flex-1 overflow-hidden relative">
-          <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'layout' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-            {renderLayoutContent()}
+      {images.length > 0 ? (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 h-[38vh]">
+          {/* Render content based on active tab */}
+          <div className="flex-1 overflow-hidden relative">
+            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'layout' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
+              {renderLayoutContent()}
+            </div>
+            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'style' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
+              {renderStyleContent()}
+            </div>
+            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'export' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
+              {renderExportContent()}
+            </div>
           </div>
-          <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'style' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-            {renderStyleContent()}
-          </div>
-          <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'export' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-            {renderExportContent()}
-          </div>
-        </div>
 
-        {/* Tab Buttons */}
-        <div className="flex items-center p-1 border-t border-border-default bg-bg-subtle shrink-0">
-          {[
-            { id: 'layout', label: t('pages.collage.tabs.layout'), icon: LayoutGrid },
-            ...(mode === 'grid' ? [{ id: 'style', label: t('pages.collage.tabs.style'), icon: AlignVerticalJustifyCenter }] : []),
-            { id: 'export', label: t('pages.collage.tabs.export'), icon: Download },
-          ].map(tab => {
-            const Icon = tab.icon
-            const isActive = activeTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
-                className={cn(
-                  "flex-1 flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors rounded-md",
-                  isActive ? "text-primary bg-white dark:bg-bg-surface shadow-sm" : "text-secondary hover:text-primary"
-                )}
-              >
-                <Icon size={18} className={isActive ? "text-blue" : "text-secondary"} />
-                {tab.label}
-              </button>
-            )
-          })}
+          {/* Tab Buttons */}
+          <div className="flex items-center p-1 border-t border-border-default bg-bg-subtle shrink-0">
+            {[
+              { id: 'layout', label: t('pages.collage.tabs.layout'), icon: LayoutGrid },
+              ...(mode === 'grid' ? [{ id: 'style', label: t('pages.collage.tabs.style'), icon: AlignVerticalJustifyCenter }] : []),
+              { id: 'export', label: t('pages.collage.tabs.export'), icon: Download },
+            ].map(tab => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={cn(
+                    "flex-1 flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors rounded-md",
+                    isActive ? "text-primary bg-white dark:bg-bg-surface shadow-sm" : "text-secondary hover:text-primary"
+                  )}
+                >
+                  <Icon size={18} className={isActive ? "text-blue" : "text-secondary"} />
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="md:hidden border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-20">
+          <div className="px-4 py-3">
+            <button onClick={() => fileInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 py-3 bg-blue text-white rounded-xl shadow-md font-bold hover:opacity-90 transition-opacity">
+              <Upload size={18} />
+              {t('pages.collage.selectImages')}
+            </button>
+          </div>
+        </div>
+      )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="collage" />
     </div>

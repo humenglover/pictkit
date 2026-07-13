@@ -6,7 +6,7 @@ import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
 import exifr from 'exifr'
 import { cn } from '@/utils'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 interface FileItem {
   id: string
@@ -172,8 +172,19 @@ export default function RemoveMetadata() {
 
   return (
     <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
+      {/* Mobile Header */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ShieldCheck size={16} className="text-teal-600" />
+          {t("pages.removeMetadata.title", "Remove Metadata")}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
       {/* Left Sidebar */}
-      <div className="flex flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-b md:border-b-0 border-border-default z-10 md:overflow-y-auto custom-scrollbar">
+      <div className={cn("flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-b md:border-b-0 border-border-default z-10 md:overflow-y-auto custom-scrollbar", files.length === 0 ? "hidden" : "flex")}>
         <div className="p-3 md:p-5 flex flex-col gap-3 md:gap-4 h-full">
 
           {/* Upload Area */}
@@ -298,14 +309,21 @@ export default function RemoveMetadata() {
       </div>
 
       {/* Right Content */}
-      <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8">
+      <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 relative">
         {!activeFile ? (
-          <div className="h-full flex flex-col items-center justify-center text-center p-8 opacity-50">
-            <Layers size={64} className="mb-4 text-gray-400" />
-            <h3 className="text-lg font-bold text-gray-500 mb-2">{t('pages.removeMetadata.title')}</h3>
-            <p className="text-sm text-gray-400 max-w-sm">
-              {t('pages.removeMetadata.selectFileHint')}
-            </p>
+          <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-transparent">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 flex flex-col items-center mx-auto">
+              <div
+                {...getRootProps()}
+                className="w-full border-2 border-dashed border-border-default hover:border-teal-500 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer hover:bg-white/50 dark:hover:bg-bg-surface/50 transition-all text-secondary shadow-sm hover:shadow-md group bg-white dark:bg-bg-surface mb-16"
+              >
+                <input {...getInputProps()} />
+                <Upload size={32} className="text-teal-500 mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.removeMetadata.uploadHint')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.removeMetadata.uploadDesc')}</p>
+              </div>
+              <ToolArticleBody toolKey="removeMetadata" />
+            </div>
           </div>
         ) : (
           <div className="max-w-4xl mx-auto space-y-6">
@@ -416,7 +434,7 @@ export default function RemoveMetadata() {
 
       <button
         onClick={() => setShowArticle(true)}
-        className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
+        className="hidden md:flex absolute top-4 right-4 z-[100] items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
         title={t('pages.removeMetadata.article.introTitle', 'Tool Instructions')}
       >
         <HelpCircle size={20} />

@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { Maximize, Minimize, ArrowRight, Settings2, X, ZoomIn, ZoomOut } from "lucide-react"
+import { Maximize, Minimize, Columns, Eye, Settings2, X, ZoomIn, ZoomOut } from "lucide-react"
 import { cn } from "@/utils"
 
 interface ImageCompareViewerProps {
@@ -206,11 +206,11 @@ export function ImageCompareViewer({
             <button
               onClick={() => setViewMode(m => m === 'compare' ? 'original' : 'compare')}
               className={cn(
-                "flex justify-center items-center gap-1 px-1.5 md:px-2.5 py-1 md:py-1.5 border rounded-md text-[10px] md:text-xs font-medium transition-colors",
+                "flex justify-center items-center gap-1.5 px-1.5 md:px-2.5 py-1 md:py-1.5 border rounded-md text-[10px] md:text-xs font-medium transition-colors",
                 viewMode === 'compare' ? "border-border-default text-secondary hover:text-primary hover:bg-bg-muted" : "border-blue text-blue bg-blue-muted/30"
               )}
             >
-              <ArrowRight size={12} className={viewMode === 'compare' ? "rotate-90" : ""} />
+              {viewMode === 'compare' ? <Columns size={12} /> : <Eye size={12} />}
               <span className="hidden sm:inline">{viewMode === 'compare' ? t('pages.compress.compare') : t('pages.compress.original')}</span>
             </button>
             <button

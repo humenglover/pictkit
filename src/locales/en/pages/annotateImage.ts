@@ -42,13 +42,29 @@ export default {
   jpegSmall: "JPEG Small File",
   exportImage: "Export",
   downloadTab: "Download",
+  empty: {
+    title: 'Image Annotation',
+    desc: 'Drag your images here to quickly add professional annotations entirely locally.'
+  },
   article: {
-    introTitle: "About This Tool",
-    introDesc: "An online image annotation tool supporting brush, text, arrows, shapes, and mosaic blur. All editing is done locally in your browser — no upload needed. Perfect for screenshot annotation, design reviews, and teaching demos.",
-    principle: "This tool uses the Fabric.js Canvas engine to render and edit images locally in your browser. All annotation objects (shapes, text, brush paths) are created and managed client-side, with full undo/redo history support. Your images are never uploaded to any server.",
-    howToUse: "How to Use",
-    whatIs: "Use Cases for Image Annotation",
-    whatIsDesc1: "Image annotation is the process of adding marks, notes, and graphics to images. Whether you're pointing out UI issues to colleagues, explaining concepts to students, or protecting sensitive information, annotation tools help you communicate visually.",
-    whatIsDesc2: "Common use cases: ① Screenshot annotation — circle key areas, add arrows, blur sensitive info; ② Design review — annotate UI issues for developers; ③ Teaching — mark key points on educational images; ④ Documentation — add text labels and callouts to mockups.",
+    introTitle: 'Tool Overview',
+    introDesc: 'An online image annotation tool supporting brush, text, arrows, shapes, and mosaic blur. All editing is done locally in your browser — no upload needed. Perfect for screenshot annotation, design reviews, and teaching demos.',
+    principle: '100% Local Processing: This tool uses the Fabric.js Canvas engine to render and edit images locally in your browser. All text and shape objects are created and managed client-side. Your images are never uploaded to any server.',
+    howToUse: 'Step-by-Step Guide',
+    steps: [
+      { title: 'Step 1: Upload Image', desc: 'Drag and drop your image into the dotted area to start.' },
+      { title: 'Step 2: Select a Tool', desc: 'Click on tools like Brush, Arrow, or Mosaic from the left sidebar.' },
+      { title: 'Step 3: Annotate', desc: 'Click and drag on the image to add your annotations. Adjust color and size in the right panel.' },
+      { title: 'Step 4: Export', desc: 'Click the Export button to save the annotated image securely to your device.' }
+    ],
+    whatIs: 'Privacy Guaranteed & Use Cases',
+    whatIsDesc1: 'Are my images uploaded to a server? Absolutely not. This tool is entirely client-side. There is no server involved, and you can even use this tool offline. Your sensitive photos remain completely private.',
+    whatIsDesc2: 'Image annotation is the process of adding marks, notes, and graphics to images. Annotation tools help you communicate visually:',
+    features: [
+      { title: 'Screenshot annotation', desc: 'Circle key areas, add arrows, and blur sensitive info before sharing.' },
+      { title: 'Design review', desc: 'Annotate UI issues directly on mockups for developers to understand instantly.' },
+      { title: 'Teaching', desc: 'Mark key points on educational images to make concepts clearer.' },
+      { title: 'Documentation', desc: 'Add text labels and callouts to diagrams or interface mockups.' }
+    ]
   },
 }

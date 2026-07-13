@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from "react"
+import { SITE_NAME } from '@/constants/site';
+import { useState, useRef, useEffect, Suspense } from "react"
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Menu, X, ChevronDown, ChevronRight, Search, Sun, Moon, Languages } from "lucide-react"
@@ -7,6 +8,7 @@ import logoUrl from "@/assets/logo.png"
 import { useTheme } from "@/contexts/ThemeContext"
 import i18n from "@/locales/i18n"
 import GlobalSearchModal, { openGlobalSearch } from "@/components/GlobalSearchModal"
+import { PixKitLogo } from "@/components/PixKitLogo"
 
 // 5 semantic categories, distributed across 2 mega-menu columns
 const NAV_CATEGORIES = [
@@ -242,7 +244,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
           <Link to={localizePath("/")} onClick={onClose} className="flex items-center gap-2">
             <img src={logoUrl} alt="Logo" className="w-[20px] h-[20px] object-contain dark:invert" />
-            <span className="font-bold text-[15px] tracking-tight text-primary">{t('nav.appName') || 'Image Tools'}</span>
+            <PixKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
           </Link>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors">
             <X size={18} />
@@ -266,7 +268,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                     isActive ? "bg-blue/10 text-blue" : "hover:bg-bg-subtle text-primary"
                   )}
                 >
-                   {t(`tools.${tool.toolKey}`)}
+                  {t(`tools.${tool.toolKey}`)}
                 </Link>
               );
             })}
@@ -331,25 +333,25 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
 
           {/* Settings & Links */}
           <div className="space-y-1">
-             <button onClick={toggleLang} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
-                {t('common.language', 'Language')}
-                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{currentLang === "zh" ? "EN" : "CN"}</span>
-             </button>
-             <button onClick={toggle} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
-                {t('nav.theme', 'Theme')}
-                <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{theme === "dark" ? "Dark" : "Light"}</span>
-             </button>
-             {[
-               { path: "/resources", key: "nav.resources", label: "Resources" },
-               { path: "/about", key: "nav.about", label: "About" },
-             ].map(item => {
-               const isActive = location.pathname.startsWith(`/${i18n.language}${item.path}`)
-               return (
-                 <Link key={item.path} to={localizePath(item.path)} className={cn("w-full flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]", isActive ? "text-blue bg-blue/10" : "text-secondary hover:bg-bg-subtle")}>
-                   {t(item.key, item.label)}
-                 </Link>
-               )
-             })}
+            <button onClick={toggleLang} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
+              {t('common.language', 'Language')}
+              <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{currentLang === "zh" ? "EN" : "CN"}</span>
+            </button>
+            <button onClick={toggle} className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]">
+              {t('nav.theme', 'Theme')}
+              <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">{theme === "dark" ? "Dark" : "Light"}</span>
+            </button>
+            {[
+              { path: "/resources", key: "nav.resources", label: "Resources" },
+              { path: "/about", key: "nav.about", label: "About" },
+            ].map(item => {
+              const isActive = location.pathname.startsWith(`/${i18n.language}${item.path}`)
+              return (
+                <Link key={item.path} to={localizePath(item.path)} className={cn("w-full flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]", isActive ? "text-blue bg-blue/10" : "text-secondary hover:bg-bg-subtle")}>
+                  {t(item.key, item.label)}
+                </Link>
+              )
+            })}
           </div>
 
         </div>
@@ -395,7 +397,7 @@ export default function AppLayout() {
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-bg-base text-primary flex flex-col font-sans transition-colors duration-200 relative">
-      
+
       {/* 
         Sticky Navbar
         Default: transparent, no border, clean with generous whitespace.
@@ -404,20 +406,20 @@ export default function AppLayout() {
       <header className={cn(
         "sticky top-0 z-40 transition-all duration-300 shrink-0",
         "h-[56px] md:h-[64px] flex items-center px-4 md:px-8",
-        scrolled 
-          ? "bg-white/80 dark:bg-black/80 backdrop-blur-[20px] border-b border-border-default/50" 
+        scrolled
+          ? "bg-white/80 dark:bg-black/80 backdrop-blur-[20px] border-b border-border-default/50"
           : "bg-transparent border-b-0"
       )}>
-        
+
         {/* ================= Mobile navigation layout ================= */}
         <div className="md:hidden flex items-center justify-between w-full">
           <Link to={localizePath("/")} className="flex items-center gap-2 shrink-0">
             <img src={logoUrl} alt="Logo" className="w-[24px] h-[24px] object-contain dark:invert" />
-            <span className="font-bold text-[16px] tracking-tight dark:text-white">{t('nav.appName') || 'Image Tools'}</span>
+            <PixKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
           </Link>
           <div className="flex items-center gap-2">
-            <button 
-              onClick={openGlobalSearch} 
+            <button
+              onClick={openGlobalSearch}
               className="p-2 rounded-full text-secondary hover:bg-bg-subtle hover:text-primary transition-colors"
             >
               <Search size={20} />
@@ -433,14 +435,12 @@ export default function AppLayout() {
 
         {/* ================= Desktop navigation layout ================= */}
         <div className="hidden md:flex items-center justify-between w-full max-w-7xl mx-auto">
-          
+
           <div className="flex items-center gap-10">
             {/* Logo */}
             <Link to={localizePath("/")} className="flex items-center gap-2.5 shrink-0 group">
               <img src={logoUrl} alt="Logo" className="w-[28px] h-[28px] object-contain group-hover:scale-105 transition-transform dark:invert" />
-              <span className="font-semibold text-[18px] tracking-tight group-hover:text-blue transition-colors dark:text-white">
-                {t('nav.appName') || 'Image Tools'}
-              </span>
+              <PixKitLogo className="h-[26px] w-auto text-primary dark:text-white group-hover:text-blue transition-colors" />
             </Link>
 
             {/* Main Nav Menu */}
@@ -462,28 +462,28 @@ export default function AppLayout() {
 
           {/* Right Actions */}
           <div className="flex items-center gap-2">
-             <button 
-               onClick={openGlobalSearch}
-               className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors" title="Search tools"
-             >
-               <Search size={18} />
-             </button>
-             <div className="w-px h-4 bg-border-default mx-1" />
-             <button
-               onClick={toggleLang}
-               title={t("common.language")}
-               className="px-3 py-1.5 rounded-full text-[13px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle transition-colors flex items-center gap-1.5"
-             >
-               <Languages size={15} />
-               {currentLang === "zh" ? "EN" : "CN"}
-             </button>
-             <button
-               onClick={toggle}
-               title={t("common.darkMode")}
-               className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors"
-             >
-               {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-             </button>
+            <button
+              onClick={openGlobalSearch}
+              className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors" title="Search tools"
+            >
+              <Search size={18} />
+            </button>
+            <div className="w-px h-4 bg-border-default mx-1" />
+            <button
+              onClick={toggleLang}
+              title={t("common.language")}
+              className="px-3 py-1.5 rounded-full text-[13px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle transition-colors flex items-center gap-1.5"
+            >
+              <Languages size={15} />
+              {currentLang === "zh" ? "EN" : "CN"}
+            </button>
+            <button
+              onClick={toggle}
+              title={t("common.darkMode")}
+              className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors"
+            >
+              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
           </div>
 
         </div>
@@ -491,20 +491,27 @@ export default function AppLayout() {
 
       {/* Standalone drawer component */}
       <MobileDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
-      
+
       {/* Global search component */}
       <GlobalSearchModal />
 
       {/* Main content area */}
-      <main 
-        ref={mainRef} 
+      <main
+        ref={mainRef}
         onScroll={handleScroll}
         className={cn(
           "relative flex-1 flex flex-col w-full min-h-0 scroll-smooth",
           isWorkspaceTool ? "overflow-hidden" : "overflow-y-auto custom-scrollbar"
         )}
       >
-        <Outlet />
+        <Suspense fallback={
+          <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] text-secondary gap-4 animate-in fade-in duration-500 delay-150 fill-mode-both">
+            <div className="w-8 h-8 rounded-full border-4 border-blue/20 border-t-blue animate-spin"></div>
+            <span className="text-sm font-medium tracking-wide">Loading...</span>
+          </div>
+        }>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   )

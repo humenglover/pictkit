@@ -44,26 +44,30 @@ export default {
     desc: 'Select format to download',
     all: 'Download All Formats'
   },
+  empty: {
+    title: 'Generate Favicon',
+    desc: 'Drag your logo here to instantly generate website icons for all devices'
+  },
   article: {
     introTitle: 'Tool Overview',
-    introDesc: 'Favicon Generator is a local-only tool that helps you quickly generate website icons. Simply upload your logo image to create Favicon files adapted for various browsers and devices.',
+    introDesc: 'Generate website icons 100% locally. Your images are never uploaded to any server, ensuring absolute privacy for your design assets.',
     badges: ['100% Local', 'Multi-size Adaptation', '1-Click ICO Generation', 'Privacy Secure'],
-    principle: 'The tool uses HTML5 Canvas to scale and crop uploaded images, generating different sizes of PNG icons entirely within your browser. It can also combine multiple PNGs into a standard .ico file.',
-    howToUse: 'How to Use',
+    principle: 'Purely local generation for privacy protection',
+    howToUse: 'FAQ',
     steps: [
-      { title: 'Upload Image', desc: 'Click the upload area or drag and drop your logo image. A square PNG or SVG with a transparent background is recommended.' },
-      { title: 'Adjust Settings', desc: 'Modify the background color, shape, and borders as needed. The preview area will reflect the changes in real-time across different sizes.' },
-      { title: 'Download & Export', desc: 'Once satisfied, you can download specific formats individually or click "Download All Formats" to get a full ZIP package containing the ICO file.' },
-      { title: 'Deploy Icon', desc: 'Place the downloaded favicon.ico file in your website\'s root directory and add the corresponding link tag in the HTML head.' }
+      { title: 'Will my original image be uploaded or saved?', desc: 'Absolutely not. All image scaling, cropping, and format conversion happens directly inside your browser memory. We never save your original image. It even works completely offline.' },
+      { title: 'Why do I need so many different sizes?', desc: 'Because there are so many different devices today! Beyond traditional browser tabs (16x16, 32x32), you need specific sizes for iOS home screen shortcuts (180x180) and Android home screens (192x192, 512x512) to ensure they stay crisp. This tool generates all of them at once.' },
+      { title: 'What is the .ico file used for?', desc: 'While modern browsers support PNG favicons, the .ico format remains the best solution for widespread compatibility due to historical reasons. Our generator perfectly packs multiple sizes (e.g., 16x16, 32x32, 64x64) into a single .ico file.' },
+      { title: 'How are non-square images handled?', desc: 'Don\'t worry, we automatically center your image. You can freely adjust the "Padding" and "Background Shape", and we will intelligently handle transparency or fill colors to ensure your icon never looks squished or stretched.' }
     ],
-    whatIs: 'Core Features',
-    whatIsDesc1: 'A Favicon (Favorites Icon) is the small icon displayed on browser tabs, bookmarks, and shortcuts, serving as a crucial part of a website\'s brand identity.',
-    whatIsDesc2: 'Modern standards require multiple sizes to fit different devices (e.g., PC, mobile home screens). This tool automatically generates all essential sizes from 16x16 to 512x512.',
+    whatIs: 'Use Cases',
+    whatIsDesc1: 'Add a professional brand identity to your website, personal blog, or Web App.',
+    whatIsDesc2: 'Standard specs require multiple sizes to fit different devices. This tool automatically generates all essential mainstream sizes and provides the deployment code.',
     features: [
       { title: 'Cross-platform Support', desc: 'Generate all necessary icon sizes for desktop browsers, iOS, and Android devices in one go.' },
-      { title: 'Auto Background Fill', desc: 'Provides auto-centering, cropping, or color-filling for non-square images to ensure they look great.' },
+      { title: 'Transparent Background Retention', desc: 'Upload a PNG original, and all generated icons will perfectly retain their transparent channel.' },
       { title: 'Native ICO Packaging', desc: 'Constructs the ICO binary file directly in browser memory, preserving multi-resolution layers for older browser compatibility.' },
-      { title: 'Code Snippet Generation', desc: 'Provides standard HTML import code that you can copy and paste to configure your website.' }
+      { title: 'Code Snippet Generation', desc: 'The downloaded ZIP package includes standard HTML import code that you can copy and paste to configure your website.' }
     ]
   }
 }

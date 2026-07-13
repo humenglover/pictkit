@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
 import { Upload, HelpCircle, Download, PaintBucket, Palette, Check } from 'lucide-react'
 import { cn } from '@/utils'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 // --- Color Math Utilities ---
 export interface RGB { r: number, g: number, b: number }
@@ -299,27 +299,45 @@ export default function PaletteGenerator() {
 
   return (
     <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
-      <button onClick={() => setShowArticle(true)} className="absolute top-4 right-4 z-[100] flex items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all">
-        <HelpCircle size={20} />
-      </button>
+      {/* Mobile Header */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <Palette size={16} className="text-blue" />
+          {t('tools.paletteGenerator', 'Palette')}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
 
       {/* Left Sidebar */}
       <div className={cn("flex-1 md:flex-none flex flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 overflow-y-auto custom-scrollbar", activeTab === 'results' && "hidden md:flex")}>
         <div className="p-3 sm:p-4 md:p-5 flex-1 space-y-4 md:space-y-6">
 
+          {/* PC Title & Help (Hidden on Mobile) */}
+          <h2 className="hidden md:flex text-sm font-bold text-primary items-center justify-between">
+            <span className="flex items-center gap-2">
+              <Palette size={16} className="text-blue" />
+              {t('tools.paletteGenerator', 'Palette Generator')}
+            </span>
+            <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors rounded-full">
+              <HelpCircle size={16} />
+            </button>
+          </h2>
+
           <div className="space-y-2 md:space-y-3">
-            <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
               <PaintBucket size={16} /> {t('pages.paletteGenerator.imagePick')}
-            </h2>
+            </h3>
 
             {!imagePreview ? (
-              <div {...getRootProps()} className={cn("border-2 border-dashed rounded-2xl p-4 sm:p-6 text-center cursor-pointer transition-all duration-200 group", isDragActive ? "border-blue bg-blue/5 scale-[0.98]" : "border-border-default hover:border-blue/50 hover:bg-bg-subtle")}>
+              <div {...getRootProps()} className={cn("border-2 border-dashed rounded-2xl p-6 md:p-8 text-center cursor-pointer transition-all duration-200 group mt-4", isDragActive ? "border-blue bg-blue/5 scale-[0.98]" : "border-border-default hover:border-blue/50 hover:bg-bg-subtle")}>
                 <input {...getInputProps()} />
-                <div className="w-12 h-12 bg-blue/10 text-blue rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                  <Upload size={24} />
+                <div className="w-14 h-14 bg-blue/10 text-blue rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Upload size={28} />
                 </div>
-                <p className="text-sm font-medium text-primary mb-1">{t('pages.paletteGenerator.uploadHint')}</p>
-                <p className="text-xs text-secondary">{t('pages.paletteGenerator.uploadDesc')}</p>
+                <p className="text-base font-bold text-primary mb-1">{t('pages.paletteGenerator.uploadHint')}</p>
+                <p className="text-sm text-secondary">{t('pages.paletteGenerator.uploadDesc')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -356,23 +374,44 @@ export default function PaletteGenerator() {
             </div>
           )}
 
-          {/* Manual Base Color */}
-          <div className="space-y-3 pt-4 border-t border-border-default">
-            <h3 className="text-sm font-bold text-primary">{t('pages.paletteGenerator.currentColor')}</h3>
-            <div className="flex gap-2">
-              <div className="relative w-10 shrink-0 rounded-lg border border-border-strong shadow-sm overflow-hidden" style={{ backgroundColor: baseColorHex }}>
-                <input type="color" value={baseColorHex} onChange={e => setBaseColorHex(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+          {/* Manual Base Color (Only shown if image is uploaded) */}
+          {imagePreview && (
+            <div className="space-y-3 pt-4 border-t border-border-default">
+              <h3 className="text-sm font-bold text-primary">{t('pages.paletteGenerator.currentColor')}</h3>
+              <div className="flex gap-2">
+                <div className="relative w-10 shrink-0 rounded-lg border border-border-strong shadow-sm overflow-hidden" style={{ backgroundColor: baseColorHex }}>
+                  <input type="color" value={baseColorHex} onChange={e => setBaseColorHex(e.target.value)} className="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+                </div>
+                <input type="text" value={baseColorHex} onChange={e => setBaseColorHex(e.target.value)} className="flex-1 min-w-0 bg-white dark:bg-bg-base border border-border-strong rounded-lg px-3 py-2 text-sm text-primary font-mono outline-none focus:border-blue transition-colors" />
               </div>
-              <input type="text" value={baseColorHex} onChange={e => setBaseColorHex(e.target.value)} className="flex-1 min-w-0 bg-white dark:bg-bg-base border border-border-strong rounded-lg px-3 py-2 text-sm text-primary font-mono outline-none focus:border-blue transition-colors" />
             </div>
-          </div>
+          )}
+
+          {/* Mobile Empty State Documentation */}
+          {!imagePreview && (
+            <div className="md:hidden mt-8 pt-8 border-t border-border-default">
+              <ToolArticleBody toolKey="paletteGenerator" />
+            </div>
+          )}
 
         </div>
       </div>
 
       {/* Right Content */}
-      <div className={cn("flex-1 overflow-y-auto px-3 sm:px-4 md:px-6 lg:px-8 py-4 md:py-6 pb-20 md:pb-24 custom-scrollbar", activeTab === 'picker' && "hidden md:block")}>
-        <div className="space-y-4 md:space-y-6">
+      <div className={cn("flex-1 overflow-y-auto custom-scrollbar", activeTab === 'picker' && "hidden md:block")}>
+        {!imagePreview ? (
+          <div className="w-full h-full flex flex-col items-center">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div className="w-full border-2 border-dashed border-border-default rounded-3xl flex flex-col items-center justify-center py-16 px-8 bg-white dark:bg-bg-surface shadow-sm mb-8 opacity-60 pointer-events-none">
+                <Palette size={32} className="text-tertiary mb-4" />
+                <h3 className="text-xl font-bold text-secondary mb-2">{t('pages.paletteGenerator.empty.title', 'Palette Generator')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.paletteGenerator.empty.desc', 'Upload an image to start generating professional design palettes.')}</p>
+              </div>
+              <ToolArticleBody toolKey="paletteGenerator" />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4 md:space-y-6 px-3 sm:px-4 md:px-6 lg:px-8 py-4 md:py-6 pb-20 md:pb-24">
 
           {/* Top Info Header */}
           <div className="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-3 md:gap-4 p-4 md:p-6 rounded-2xl border border-border-default bg-bg-surface shadow-sm">
@@ -631,19 +670,22 @@ export default function PaletteGenerator() {
           </section>
 
         </div>
+        )}
       </div>
 
-      {/* Mobile Tabs (Bottom) */}
-      <div className="md:hidden flex border-t border-border-default bg-bg-surface shrink-0 z-20" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-        <button onClick={() => setActiveTab('picker')} className={cn("flex-1 py-2 text-[10px] sm:text-xs font-bold flex flex-col items-center justify-center gap-1 transition-colors", activeTab === 'picker' ? "text-blue" : "text-secondary hover:bg-bg-subtle")}>
-          <PaintBucket size={20} />
-          {t('pages.paletteGenerator.imagePick')}
-        </button>
-        <button onClick={() => setActiveTab('results')} className={cn("flex-1 py-2 text-[10px] sm:text-xs font-bold flex flex-col items-center justify-center gap-1 transition-colors", activeTab === 'results' ? "text-blue" : "text-secondary hover:bg-bg-subtle")}>
-          <Palette size={20} />
-          {t('pages.paletteGenerator.variations')}
-        </button>
-      </div>
+      {/* Mobile Tabs (Bottom) - Only show if image is uploaded */}
+      {imagePreview && (
+        <div className="md:hidden flex border-t border-border-default bg-bg-surface shrink-0 z-20" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+          <button onClick={() => setActiveTab('picker')} className={cn("flex-1 py-2 text-[10px] sm:text-xs font-bold flex flex-col items-center justify-center gap-1 transition-colors", activeTab === 'picker' ? "text-blue" : "text-secondary hover:bg-bg-subtle")}>
+            <PaintBucket size={20} />
+            {t('pages.paletteGenerator.imagePick')}
+          </button>
+          <button onClick={() => setActiveTab('results')} className={cn("flex-1 py-2 text-[10px] sm:text-xs font-bold flex flex-col items-center justify-center gap-1 transition-colors", activeTab === 'results' ? "text-blue" : "text-secondary hover:bg-bg-subtle")}>
+            <Palette size={20} />
+            {t('pages.paletteGenerator.variations')}
+          </button>
+        </div>
+      )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="paletteGenerator" />
     </div>

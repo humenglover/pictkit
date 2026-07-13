@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
   basicOps: "Basic",
   basicOpsDesc: "Compress, resize, transform, convert, rounded corners",
@@ -9,7 +10,7 @@ export default {
   decorationDesc: "Rounded corners, borders, frames",
   combineConvert: "Combine & Convert",
   combineConvertDesc: "Collage, split, frames, QR",
-  appName: "Image Tools",
+  appName: SITE_NAME,
   tools: "Tools",
   viewAll: "View All Tools",
   moreTools: "Explore more image processing tools",

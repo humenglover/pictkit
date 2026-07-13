@@ -1,199 +1,217 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
+import * as echarts from 'echarts';
+import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  Layers,
-  Code2,
-  Wrench,
-  Paintbrush,
-  Route,
-  Sparkles,
-  Database,
-  Globe2,
-  Cpu,
-  Image as ImageIcon,
-  LayoutTemplate
+  Layers, Code2, Wrench, Paintbrush, Route, Sparkles,
+  Database, Globe2, Cpu, Image as ImageIcon, LayoutTemplate
 } from 'lucide-react';
 
-// --- Tech ecosystem node metadata (text fetched via i18n) ---
-const TECH_META: { id: string; level: string; icon: React.ElementType }[] = [
-  { id: 'react', level: 'core', icon: Layers },
-  { id: 'ts', level: 'primary', icon: Code2 },
-  { id: 'vite', level: 'primary', icon: Wrench },
-  { id: 'tailwind', level: 'secondary', icon: Paintbrush },
-  { id: 'wasm', level: 'primary', icon: Cpu },
-  { id: 'fabric', level: 'secondary', icon: ImageIcon },
-  { id: 'router', level: 'tertiary', icon: Route },
-  { id: 'framer', level: 'tertiary', icon: Sparkles },
-  { id: 'zustand', level: 'tertiary', icon: Database },
-  { id: 'i18next', level: 'tertiary', icon: Globe2 },
-  { id: 'radix', level: 'tertiary', icon: LayoutTemplate },
-  { id: 'lucide', level: 'tertiary', icon: Paintbrush },
+const TECH_IDS = [
+  { id: 'react', level: 0, icon: Layers },
+  { id: 'ts', level: 1, icon: Code2 },
+  { id: 'vite', level: 1, icon: Wrench },
+  { id: 'wasm', level: 1, icon: Cpu },
+  { id: 'fabric', level: 1, icon: ImageIcon },
+  { id: 'router', level: 2, icon: Route },
+  { id: 'radix', level: 2, icon: LayoutTemplate },
+  { id: 'framer', level: 2, icon: Sparkles },
+  { id: 'i18next', level: 2, icon: Globe2 },
+  { id: 'zustand', level: 2, icon: Database },
+  { id: 'lucide', level: 2, icon: Paintbrush },
+  { id: 'tailwind', level: 2, icon: Paintbrush },
 ];
 
-export default function PremiumTechEcosystem() {
-  const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+const EDGES = [
+  { source: 0, target: 1 },
+  { source: 0, target: 2 },
+  { source: 0, target: 3 },
+  { source: 0, target: 4 },
+  { source: 1, target: 5 },
+  { source: 1, target: 11 },
+  { source: 2, target: 5 },
+  { source: 2, target: 6 },
+  { source: 2, target: 7 },
+  { source: 3, target: 7 },
+  { source: 3, target: 8 },
+  { source: 3, target: 9 },
+  { source: 4, target: 9 },
+  { source: 4, target: 10 },
+  { source: 4, target: 11 },
+];
 
-  // Unified mouse move handler — passes coordinates to CSS variables for spotlight effect
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    setMousePosition({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+export default function TechConstellation() {
+  const { t } = useTranslation();
+  const chartRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!chartRef.current) return;
+
+    // Initialize ECharts instance
+    const chart = echarts.init(chartRef.current, 'dark', { renderer: 'canvas' });
+
+    // Prepare ECharts nodes with SVG Data URIs for icons
+    const nodes = TECH_IDS.map((tech) => {
+      const isCore = tech.level === 0;
+      const isPrimary = tech.level === 1;
+      
+      const size = isCore ? 64 : isPrimary ? 48 : 36;
+      // Map icon size relative to viewBox (100x100)
+      const iconSize = isCore ? 40 : isPrimary ? 32 : 24;
+      
+      // Beautiful glowing colors
+      const color = isCore 
+        ? '#3b82f6' // Blue
+        : isPrimary 
+          ? '#06b6d4' // Cyan
+          : '#8b5cf6'; // Violet
+          
+      // Render the glowing circle + icon directly into an SVG!
+      const svgString = renderToStaticMarkup(
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+          <defs>
+            <radialGradient id="grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={color} stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#030712" stopOpacity="0.9" />
+            </radialGradient>
+            <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="0" stdDeviation={isCore ? "6" : "4"} floodColor={color} floodOpacity="0.8" />
+            </filter>
+          </defs>
+          <circle cx="50" cy="50" r="38" fill="url(#grad)" stroke={color} strokeWidth={isCore ? "3" : "1.5"} filter="url(#glow)" />
+          <g transform={`translate(${50 - iconSize/2}, ${50 - iconSize/2})`}>
+            <tech.icon color={isCore ? "#ffffff" : color} size={iconSize} strokeWidth={isCore ? 2 : 1.5} />
+          </g>
+        </svg>
+      );
+      
+      // We must replace double quotes with single quotes inside the URI or encode it properly.
+      const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgString)}`;
+          
+      return {
+        id: tech.id,
+        name: t(`pages.about.techItems.${tech.id}.name`),
+        symbol: `image://${dataUri}`,
+        symbolSize: size * (100 / 76), // Adjust symbol size because our circle radius is 38 (diameter 76%)
+        label: {
+          show: true,
+          position: 'bottom',
+          distance: 4,
+          color: '#cbd5e1',
+          fontSize: isCore ? 14 : 12,
+          fontWeight: isCore ? 'bold' : 'normal',
+          backgroundColor: 'rgba(3, 7, 18, 0.7)',
+          padding: [4, 8],
+          borderRadius: 4,
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.1)',
+        }
+      };
     });
-  };
+
+    // Prepare ECharts links
+    const links = EDGES.map((edge) => {
+      const pseudoRandom = (edge.source + edge.target) / 30; // Deterministic random-like curve
+      return {
+        source: TECH_IDS[edge.source].id,
+        target: TECH_IDS[edge.target].id,
+        lineStyle: {
+          width: 1.5,
+          curveness: 0.15 + pseudoRandom * 0.1,
+          opacity: 0.6,
+          color: new echarts.graphic.LinearGradient(0, 0, 1, 1, [
+            { offset: 0, color: 'rgba(59, 130, 246, 0.2)' },
+            { offset: 1, color: 'rgba(6, 182, 212, 0.8)' }
+          ])
+        }
+      };
+    });
+
+    // Set ECharts Option
+    const option: any = {
+      backgroundColor: 'transparent',
+      tooltip: { show: false },
+      animationDurationUpdate: 1500,
+      animationEasingUpdate: 'quinticInOut',
+      series: [
+        {
+          type: 'graph',
+          layout: 'force',
+          data: nodes,
+          links: links,
+          roam: true, // Allow panning and zooming
+          label: {
+            show: true
+          },
+          force: {
+            repulsion: 400,  // Increase repulsion so they push away and don't squeeze
+            edgeLength: [100, 180], // Dynamic edge length
+            gravity: 0.05,
+            layoutAnimation: true
+          },
+          lineStyle: {
+            color: 'source'
+          },
+          emphasis: {
+            focus: 'adjacency',
+            lineStyle: {
+              width: 3,
+              opacity: 1
+            }
+          }
+        }
+      ]
+    };
+
+    chart.setOption(option);
+
+    const handleResize = () => {
+      chart.resize();
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      chart.dispose();
+    };
+  }, [t]); // Re-render if language changes
 
   return (
-    <div
-      className="w-full max-w-6xl mx-auto min-h-[320px] bg-[#030712] rounded-[40px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.5)] p-4 md:p-8 relative overflow-hidden font-sans flex flex-col items-center justify-center mt-8 mb-8 group"
-    >
-      {/* Premium-quality CSS controls */}
+    <div className="w-full mt-12 mb-24 relative">
       <style>{`
-        .yuemu-bento-grid {
-          display: grid;
-          grid-template-columns: repeat(1, minmax(0, 1fr));
-          gap: 16px;
-          width: 100%;
-          position: relative;
-          z-index: 10;
+        @keyframes twinkle {
+          0%, 100% { opacity: 0.1; transform: scale(0.8); }
+          50% { opacity: 0.8; transform: scale(1.2); }
         }
-        
-        @media (min-width: 768px) {
-          .yuemu-bento-grid {
-            grid-template-columns: repeat(4, 1fr);
-            grid-auto-rows: 110px;
-          }
-          .yuemu-card-core { grid-column: span 2; grid-row: span 2; }
-          .yuemu-card-primary { grid-column: span 1; grid-row: span 2; }
-          .yuemu-card-secondary { grid-column: span 2; grid-row: span 1; }
-          .yuemu-card-tertiary { grid-column: span 1; grid-row: span 1; }
-        }
-
-        /* Core secret: physical-edge highlight inner shadow */
-        .yuemu-spotlight-card {
-          position: relative;
-          background: rgba(255, 255, 255, 0.02);
-          border: 1px solid rgba(255, 255, 255, 0.05);
-          border-radius: 24px;
-          overflow: hidden;
-          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-          transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
-        }
-
-        /* Core secret: mouse-following glow via pseudo-element */
-        .yuemu-spotlight-card::before {
-          content: "";
-          position: absolute;
-          inset: 0;
-          opacity: 0;
-          transition: opacity 0.3s ease;
-          background: radial-gradient(
-            600px circle at var(--mouse-x) var(--mouse-y),
-            rgba(59, 130, 246, 0.1),
-            transparent 40%
-          );
-          z-index: 0;
-          pointer-events: none;
-        }
-        
-        /* Border glow edge */
-        .yuemu-spotlight-card::after {
-          content: "";
-          position: absolute;
-          inset: -1px;
-          border-radius: inherit;
-          padding: 1px;
-          background: radial-gradient(
-            400px circle at var(--mouse-x) var(--mouse-y),
-            rgba(255, 255, 255, 0.3),
-            transparent 40%
-          );
-          -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-          -webkit-mask-composite: xor;
-          mask-composite: exclude;
-          opacity: 0;
-          transition: opacity 0.3s ease;
-          z-index: -1;
-        }
-
-        .yuemu-bento-grid:hover .yuemu-spotlight-card::before,
-        .yuemu-bento-grid:hover .yuemu-spotlight-card::after {
-          opacity: 1;
+        .galaxy-bg {
+          background: radial-gradient(ellipse at bottom, #0d1d31 0%, #030712 100%);
         }
       `}</style>
 
-      {/* Premium minimalist background: cosmic deep-blue diffused glow */}
-      <div className="absolute top-0 inset-x-0 h-[600px] bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.15),transparent_60%)] pointer-events-none" />
+      {/* Main Galaxy Canvas */}
+      <div className="relative w-full h-[600px] md:h-[700px] galaxy-bg rounded-[40px] overflow-hidden border border-white/5 shadow-2xl">
+        
+        {/* Core Nebula Glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-blue-500/10 blur-[120px] pointer-events-none rounded-full" />
+        
+        {/* Starry Sky Particles */}
+        {Array.from({ length: 40 }).map((_, i) => (
+          <div
+            key={i}
+            className="absolute rounded-full bg-blue-100 pointer-events-none"
+            style={{
+              width: Math.random() * 2.5 + 0.5 + 'px',
+              height: Math.random() * 2.5 + 0.5 + 'px',
+              left: Math.random() * 100 + '%',
+              top: Math.random() * 100 + '%',
+              animation: `twinkle ${Math.random() * 4 + 2}s infinite ${Math.random() * 2}s`
+            }}
+          />
+        ))}
 
-      {/* Mouse event listener container */}
-      <div
-        ref={containerRef}
-        className="yuemu-bento-grid w-full"
-        onMouseMove={handleMouseMove}
-        style={{
-          '--mouse-x': `${mousePosition.x}px`,
-          '--mouse-y': `${mousePosition.y}px`,
-        } as React.CSSProperties}
-      >
-        {TECH_META.map((node, idx) => {
-          const isCore = node.level === 'core';
-          const isPrimary = node.level === 'primary';
-
-          return (
-            <motion.div
-              key={node.id}
-              className={`yuemu-spotlight-card yuemu-card-${node.level} flex flex-col p-4 group cursor-default hover:-translate-y-1`}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.7, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="relative z-10 flex flex-col h-full justify-between">
-
-                {/* Top: Icon & Category */}
-                <div className="flex items-start justify-between">
-                  <div className={`
-                    p-3 rounded-2xl flex items-center justify-center
-                    border transition-colors duration-500
-                    ${isCore || isPrimary
-                      ? 'bg-blue-500/10 border-blue-500/20 text-blue-400 group-hover:bg-blue-500/20 group-hover:border-blue-400/40'
-                      : 'bg-white/5 border-white/10 text-zinc-400 group-hover:bg-white/10 group-hover:text-zinc-200'}
-                  `}>
-                    <node.icon className="w-5 h-5" strokeWidth={1.5} />
-                  </div>
-
-                  <span className="text-[11px] font-mono tracking-wider text-zinc-500 uppercase group-hover:text-zinc-400 transition-colors">
-                    {t(`pages.about.techItems.${node.id}.category`)}
-                  </span>
-                </div>
-
-                {/* Bottom: Title & Description */}
-                <div className={`${isCore || isPrimary ? 'mt-auto pt-4' : 'mt-2'}`}>
-                  <h3 className={`font-semibold tracking-tight text-white ${isCore ? 'text-2xl' : isPrimary ? 'text-xl' : 'text-base'}`}>
-                    {t(`pages.about.techItems.${node.id}.name`)}
-                  </h3>
-                  <p className={`mt-1.5 ${isCore || isPrimary ? 'text-zinc-400 text-sm leading-relaxed' : 'text-zinc-500 text-xs line-clamp-2'}`}>
-                    {t(`pages.about.techItems.${node.id}.desc`)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Special decoration for core card: glow rays */}
-              {isCore && (
-                <div className="absolute right-0 bottom-0 p-8 opacity-20 pointer-events-none group-hover:opacity-40 transition-opacity duration-700">
-                  <div className="w-32 h-32 rounded-full border border-blue-500/30 flex items-center justify-center shadow-[0_0_40px_rgba(59,130,246,0.3)]">
-                    <div className="w-16 h-16 rounded-full border border-blue-400/20 flex items-center justify-center">
-                      <div className="w-2 h-2 rounded-full bg-blue-400 shadow-[0_0_15px_#60A5FA]" />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          );
-        })}
+        {/* ECharts Canvas */}
+        <div ref={chartRef} className="w-full h-full relative z-10" />
       </div>
     </div>
   );

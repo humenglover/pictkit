@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, X, Trash2, Download, Archive, RotateCcw, RotateCw, FlipHorizontal, FlipVertical, RefreshCw, HelpCircle } from "lucide-react"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { Cropper, type CropperRef } from "react-advanced-cropper"
 import "react-advanced-cropper/dist/style.css"
 import { cn } from "@/utils"
@@ -92,6 +92,47 @@ export default function TransformPage() {
   const clearAll = () => { images.forEach(i => URL.revokeObjectURL(i.url)); setImgs([]); setActiveIdx(0) }
   const removeImg = (id: string) => { const idx = images.findIndex(i => i.id === id); if (images[idx]) URL.revokeObjectURL(images[idx].url); setImgs(p => p.filter(i => i.id !== id)); if (active?.id === id) setActiveIdx(Math.max(0, Math.min(idx, images.length - 2))) }
 
+  const sidebar = (
+    <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-3 p-4">
+      {active && (
+        <div className="bg-bg-subtle dark:bg-bg-raised rounded-xl p-3 space-y-1">
+          <div className="text-[11px] font-medium text-primary truncate">{active.name}</div>
+          <div className="text-[11px] text-secondary">{fmt(active.size)} · {active.w}×{active.h}</div>
+        </div>
+      )}
+
+      <div>
+        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label>
+        <div className="grid grid-cols-2 gap-1">
+          {FORMATS.map(f => (
+            <button key={f.key} onClick={() => setFormat(f.key)}
+              className={cn("py-2 text-[11px] font-semibold rounded-lg border transition-colors truncate", format === f.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.labelKey)}</button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.transform.cropRatio')}</label>
+        <div className="grid grid-cols-4 gap-1">
+          {ASPECTS.map(a => (
+            <button key={a.key} onClick={() => setAspect(a)}
+              className={cn("py-1.5 text-[10px] font-medium rounded-lg border transition-colors", aspect.key === a.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{a.labelKey.startsWith('pages.') ? t(a.labelKey) : a.labelKey}</button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+
+  const sidebarFooter = (
+    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="flex gap-2">
+        <button onClick={doDownload} disabled={processing} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} /> {t('pages.compress.download')}</button>
+        {images.length > 1 && <button onClick={doDownloadAll} disabled={processing} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
+        <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
+      </div>
+    </div>
+  )
+
   return (
     <>
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden"
@@ -100,12 +141,14 @@ export default function TransformPage() {
       <input type="file" ref={fileRef} className="hidden" accept="image/*" multiple
         onChange={e => { if (e.target.files?.length) { addFiles(e.target.files); e.target.value = '' } }} />
 
-      {/* Sidebar */}
-      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10 overflow-y-auto">
+      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
         <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary">{t('tools.transformImage', 'Transform')}</h2>
+          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+            <FlipHorizontal size={16} className="text-blue" />
+            {t('tools.transformImage', 'Transform')}
+            <button onClick={() => setShowArticle(true)} className="p-0.5 ml-1 text-tertiary hover:text-blue transition-colors rounded-full"><HelpCircle size={15} /></button>
+          </h2>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors"><HelpCircle size={15} /></button>
             <span className="text-[10px] text-tertiary">{images.length} {t('pages.compress.images', 'files')}</span>
           </div>
         </div>
@@ -122,40 +165,8 @@ export default function TransformPage() {
             </div>
           </div>
         )}
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-3 p-4">
-          {active && (
-            <div className="bg-bg-subtle dark:bg-bg-raised rounded-xl p-3 space-y-1">
-              <div className="text-[11px] font-medium text-primary truncate">{active.name}</div>
-              <div className="text-[11px] text-secondary">{fmt(active.size)} · {active.w}×{active.h}</div>
-            </div>
-          )}
-
-          <div>
-            <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label>
-            <div className="grid grid-cols-2 gap-1">
-              {FORMATS.map(f => (
-                <button key={f.key} onClick={() => setFormat(f.key)}
-                  className={cn("py-2 text-[11px] font-semibold rounded-lg border transition-colors truncate", format === f.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.labelKey)}</button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.transform.cropRatio')}</label>
-            <div className="grid grid-cols-4 gap-1">
-              {ASPECTS.map(a => (
-                <button key={a.key} onClick={() => setAspect(a)}
-                  className={cn("py-1.5 text-[10px] font-medium rounded-lg border transition-colors", aspect.key === a.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{a.labelKey.startsWith('pages.') ? t(a.labelKey) : a.labelKey}</button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex gap-2 pt-1">
-            <button onClick={doDownload} disabled={processing} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} /> {t('pages.compress.download')}</button>
-            {images.length > 1 && <button onClick={doDownloadAll} disabled={processing} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
-            <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
-          </div>
-        </div>
+        {sidebar}
+        {active && sidebarFooter}
       </div>
 
       {/* Main */}
@@ -166,7 +177,15 @@ export default function TransformPage() {
           </div>
         )}
         {active ? (
-          <>
+          <div className="flex-1 flex flex-col min-h-[300px]">
+            {/* Mobile Tool Header */}
+            <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+              <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+                <FlipHorizontal size={16} className="text-blue" />
+                {t('tools.transformImage', 'Transform')}
+              </h2>
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
+            </div>
             {/* Toolbar */}
             <div className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-bg-surface border-b border-border-default z-20">
               <button onClick={() => cropperRef.current?.rotateImage(-90, { normalize: true })} className="p-2 hover:bg-bg-muted rounded-lg text-secondary hover:text-primary" title={t('pages.transform.rotateLeft90')}><RotateCcw size={16} /></button>
@@ -194,43 +213,36 @@ export default function TransformPage() {
                 style={{ background: '#f0f0f0', height: '100%', width: '100%' }}
               />
             </div>
-          </>
+          </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8">
-            <div onClick={() => fileRef.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md">
-              <Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3>
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 flex flex-col items-center">
+              <div onClick={() => fileRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group">
+                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.compress.dropHere')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.compress.uploadHint')}</p>
+              </div>
+              <ToolArticleBody toolKey="transform" />
             </div>
           </div>
         )}
+      </div>
 
-        {/* Mobile: compact bottom bar */}
-        <div className="md:hidden shrink-0 bg-white dark:bg-bg-surface border-t border-border-default">
+      {active && (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
           {images.length > 1 && (
-            <div className="overflow-x-auto scrollbar-hide px-2 py-1.5">
-              <div className="flex gap-1">
+            <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
+              <div className="flex gap-1.5 p-2 items-center">
                 {images.map((img, i) => (
-                  <div key={img.id} onClick={() => setActiveIdx(i)}
-                    className={cn("shrink-0 w-8 h-8 rounded-md overflow-hidden border-2 cursor-pointer", i === activeIdx ? "border-blue ring-1 ring-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>
+                  <div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>
                 ))}
               </div>
             </div>
           )}
-          <div className="flex items-center gap-1.5 px-2 py-2">
-            <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors shrink-0"><HelpCircle size={14} /></button>
-            <select value={aspect.key} onChange={e => { const a = ASPECTS.find(x => x.key === e.target.value); if (a) setAspect(a) }}
-              className="flex-1 text-[12px] bg-white dark:bg-bg-surface border border-border-default rounded-lg px-2 py-1.5 text-secondary min-w-0">
-              {ASPECTS.map(a => <option key={a.key} value={a.key}>{a.labelKey.startsWith('pages.') ? t(a.labelKey) : a.labelKey}</option>)}
-            </select>
-            <select value={format} onChange={e => setFormat(e.target.value as OutputFormat)}
-              className="text-[12px] bg-white dark:bg-bg-surface border border-border-default rounded-lg px-2 py-1.5 text-secondary">
-              {FORMATS.map(f => <option key={f.key} value={f.key}>{t(f.labelKey)}</option>)}
-            </select>
-            <button onClick={doDownload} disabled={processing} className="p-1.5 bg-blue text-white rounded-lg shrink-0"><Download size={14} /></button>
-            {images.length > 1 && <button onClick={doDownloadAll} disabled={processing} className="p-1.5 border border-border-default text-secondary rounded-lg shrink-0"><Archive size={14} /></button>}
-            <button onClick={clearAll} className="p-1.5 border border-border-default text-secondary rounded-lg shrink-0"><Trash2 size={14} /></button>
-          </div>
+          {sidebar}
+          {sidebarFooter}
         </div>
-      </div>
+      )}
     </div>
     {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="transform" />}
     </>

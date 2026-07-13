@@ -1,36 +1,39 @@
 import { createBrowserRouter, Navigate, redirect } from "react-router-dom"
 import AppLayout from "@/layouts/AppLayout"
-import Home from "@/pages/Home"
-import PrivacyPolicy from "@/pages/PrivacyPolicy"
-import TermsOfService from "@/pages/TermsOfService"
-import UserManual from "@/pages/UserManual"
-import About from "@/pages/About"
-import Resources from "@/pages/Resources"
-import ArticlePage from "@/pages/ArticlePage"
+import { lazy } from "react"
 
-import CompressPage from "@/pages/CompressPage"
-import ResizePage from "@/pages/ResizePage"
-import TransformPage from "@/pages/TransformPage"
-import ColorAdjustPage from "@/pages/ColorAdjustPage"
-import ImageFilters from "@/pages/ImageFilters"
-import ConvertImage from "@/pages/ConvertImage"
-import BlurPage from "@/pages/BlurPage"
-import WatermarkPage from "@/pages/WatermarkPage"
-import RoundedBorderPage from "@/pages/RoundedBorderPage"
-import RemoveMetadata from "@/pages/RemoveMetadata"
-import ExifViewer from "@/pages/ExifViewer"
-import ColorPicker from "@/pages/ColorPicker"
-import PaletteGenerator from "@/pages/PaletteGenerator"
-import ImageCompare from "@/pages/ImageCompare"
-import MemeGenerator from "@/pages/MemeGenerator"
-import AnnotateImage from "@/pages/AnnotateImage"
-import QrGenerator from "@/pages/QrGenerator"
-import QrDecoder from "@/pages/QrDecoder"
-import SvgConverter from "@/pages/SvgConverter"
-import FaviconGenerator from "@/pages/FaviconGenerator"
-import PhotoFrame from "@/pages/PhotoFrame"
-import CollageMaker from "@/pages/CollageMaker"
-import SplitImage from "@/pages/SplitImage"
+const Home = lazy(() => import("@/pages/Home"))
+const PrivacyPolicy = lazy(() => import("@/pages/PrivacyPolicy"))
+const TermsOfService = lazy(() => import("@/pages/TermsOfService"))
+const UserManual = lazy(() => import("@/pages/UserManual"))
+const About = lazy(() => import("@/pages/About"))
+const Resources = lazy(() => import("@/pages/Resources"))
+const ArticlePage = lazy(() => import("@/pages/ArticlePage"))
+
+const CompressPage = lazy(() => import("@/pages/CompressPage"))
+const ResizePage = lazy(() => import("@/pages/ResizePage"))
+const TransformPage = lazy(() => import("@/pages/TransformPage"))
+const ColorAdjustPage = lazy(() => import("@/pages/ColorAdjustPage"))
+const ImageFilters = lazy(() => import("@/pages/ImageFilters"))
+const ConvertImage = lazy(() => import("@/pages/ConvertImage"))
+const BlurPage = lazy(() => import("@/pages/BlurPage"))
+const WatermarkPage = lazy(() => import("@/pages/WatermarkPage"))
+const RoundedBorderPage = lazy(() => import("@/pages/RoundedBorderPage"))
+const RemoveMetadata = lazy(() => import("@/pages/RemoveMetadata"))
+const ExifViewer = lazy(() => import("@/pages/ExifViewer"))
+const ColorPicker = lazy(() => import("@/pages/ColorPicker"))
+const PaletteGenerator = lazy(() => import("@/pages/PaletteGenerator"))
+const ImageCompare = lazy(() => import("@/pages/ImageCompare"))
+const MemeGenerator = lazy(() => import("@/pages/MemeGenerator"))
+const AnnotateImage = lazy(() => import("@/pages/AnnotateImage"))
+const QrGenerator = lazy(() => import("@/pages/QrGenerator"))
+const QrDecoder = lazy(() => import("@/pages/QrDecoder"))
+const SvgConverter = lazy(() => import("@/pages/SvgConverter"))
+const FaviconGenerator = lazy(() => import("@/pages/FaviconGenerator"))
+const PhotoFrame = lazy(() => import("@/pages/PhotoFrame"))
+const CollageMaker = lazy(() => import("@/pages/CollageMaker"))
+const SplitImage = lazy(() => import("@/pages/SplitImage"))
+const NotFound = lazy(() => import("@/pages/NotFound"))
 
 
 import WithSEO, { NavigateToSavedLang } from "./WithSEO"
@@ -86,6 +89,7 @@ export const router = createBrowserRouter([
         { path: "photo-frame", element: <PhotoFrame /> },
         { path: "collage-maker", element: <CollageMaker /> },
         { path: "split-image", element: <SplitImage /> },
+        { path: "*", element: <NotFound /> },
       ],
     }],
   },

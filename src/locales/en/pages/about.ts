@@ -1,9 +1,10 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
-  title: "About Image Tools",
+  title: `About ${SITE_NAME}`,
   subtitle: "Explore, build, and redefine browser-based image processing. Seamless, secure, and blazingly fast.",
   intent: {
     title: "Our Intention",
-    desc: "In an era of exploding digital content, processing images often means enduring bloated clients, slow uploads, or ad-filled free sites. We wanted to break this status quo by building a modern toolkit that runs entirely locally in your browser. It shouldn't just be a tool, but a modern, elegant, and joyful way to work. Complete privacy, never uploading your data to someone else's server."
+    desc: "In an era of exploding digital content, processing images often means enduring bloated clients, slow uploads, or ad-filled free sites. We wanted to break this status quo by building a modern toolkit that runs entirely locally in your browser. It shouldn`t just be a tool, but a modern, elegant, and joyful way to work. Complete privacy, never uploading your data to someone else's server."
   },
   process: {
     title: "How It Was Made",

@@ -18,4 +18,7 @@ export default {
   new:      "New",
   copy:     "Copy",
   copied:   "Copied",
+  pageNotFound: "Page Not Found",
+  pageNotFoundDesc: "The link you followed may be broken, or the page may have been removed. Please check if the URL is correct.",
+  backToHome: "Back to Home",
 }

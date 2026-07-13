@@ -23,7 +23,7 @@ try {
 // ═══════════════════════════════════════════════════════
 // CONFIGURATION
 // ═══════════════════════════════════════════════════════
-const SITE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "http://localhost:5173"
+const SITE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "https://pixkit.cc"
 const LANGS = ["zh", "en"]
 const DEFAULT_LANG = "zh"
 const CHANGEFREQ = "weekly"

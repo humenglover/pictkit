@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
   // ============ 流水线工具 ============
   compressImage: {
@@ -363,7 +364,7 @@ export default {
 
   // ============ 非工具页面 ============
   home: {
-    title: "图片工具箱 - 免费在线图片处理工具",
+    title: `${SITE_NAME} - 免费在线图片处理工具`,
     description:
       "免费在线图片处理工具箱，支持图片压缩、格式转换、裁剪、缩放、滤镜、水印、二维码生成、SVG 转换等几十种工具。浏览器本地处理，无需上传，保护隐私安全。",
     keywords: [

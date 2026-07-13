@@ -45,13 +45,29 @@ export default {
   alignOriginal: "1:1",
   alignSynced: "Sync",
   pan: "Pan",
+  empty: {
+    title: 'Image Compare',
+    desc: 'Upload two images to visually compare their quality, dimensions, and colors entirely locally.'
+  },
   article: {
-    introTitle: "About This Tool",
-    introDesc: "A free online image comparison tool with three modes: side-by-side, slider overlay, and flicker comparison. Perfect for comparing compression results, evaluating edits, and checking image quality differences.",
-    principle: "This tool uses the HTML5 Canvas API to render comparison views entirely in your browser. The slider mode uses Canvas clipping to dynamically reveal one image over another. The flicker mode alternates between images at configurable speeds. All processing is done locally — your images are never uploaded.",
-    howToUse: "How to Use",
-    whatIs: "Use Cases for Image Comparison",
-    whatIsDesc1: "Image comparison is a critical step in any image processing workflow. Whether you're a designer verifying color adjustments, a developer optimizing compression strategies, or a photographer selecting final edits, you need a fast and intuitive tool to examine differences between images.",
-    whatIsDesc2: "Common use cases: ① Before/after compression quality check — find the sweet spot between file size and visual quality. ② Edit review — showcase retouching, color grading, or filter effects to clients. ③ Format conversion validation — check for color shifts or detail loss when converting between formats like PNG and WebP. ④ Resize evaluation — compare original vs scaled images to assess clarity differences.",
+    introTitle: 'Tool Overview',
+    introDesc: 'An online image comparison tool supporting side-by-side, slider mask, and flicker alternation modes. Helps you intuitively compare the differences between an original image and a processed image. Perfect for evaluating compression quality, retouching effects, and image inspection.',
+    principle: '100% Local Processing: This tool uses the HTML5 Canvas API to render the comparison locally in your browser. All processing is done offline, and your images are never uploaded to any server.',
+    howToUse: 'Step-by-Step Guide',
+    steps: [
+      { title: 'Step 1: Upload Images', desc: 'Drag and drop your original image into the left box (A) and the modified image into the right box (B).' },
+      { title: 'Step 2: Choose Mode', desc: 'Select "Slider" to drag a mask across, "Side-by-Side" to view them next to each other, or "Flicker" to alternate rapidly.' },
+      { title: 'Step 3: Zoom and Pan', desc: 'Use your mouse wheel to zoom in, and click and drag to pan around. Sync alignment ensures both images move together.' },
+      { title: 'Step 4: View Info & Export', desc: 'Check the bottom panel for file size and dimension differences. Click "Export Comparison" to save a combined image.' }
+    ],
+    whatIs: 'Privacy Guaranteed & Use Cases',
+    whatIsDesc1: 'Are my images uploaded to a server? Absolutely not. This tool is entirely client-side. There is no server involved, and you can even use this tool offline. Your sensitive photos remain completely private.',
+    whatIsDesc2: 'Image Comparison is a crucial step in any image processing workflow. Common use cases include:',
+    features: [
+      { title: 'Compression Quality', desc: 'Evaluate the balance between file size reduction and visual loss after compressing images.' },
+      { title: 'Retouching Display', desc: 'Showcase before-and-after effects of color correction or skin retouching.' },
+      { title: 'Format Conversion', desc: 'Check if converting from PNG to WebP or JPEG introduced any color shifts or artifacting.' },
+      { title: 'Upscaling Validation', desc: 'Compare the original low-res image against the AI-upscaled version to check for clarity improvements.' }
+    ]
   },
 }

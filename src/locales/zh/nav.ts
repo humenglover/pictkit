@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
   basicOps: "基础操作",
   basicOpsDesc: "压缩、缩放、变换、格式转换、圆角边框",
@@ -9,7 +10,7 @@ export default {
   decorationDesc: "圆角、边框、相框",
   combineConvert: "拼接转换",
   combineConvertDesc: "拼图、分割、相框、二维码",
-  appName: "图片工具箱",
+  appName: SITE_NAME,
   tools: "工具",
   viewAll: "查看全部工具",
   moreTools: "探索更多图片处理功能",

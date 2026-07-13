@@ -49,13 +49,29 @@ export default {
   unsupportedFormat: "Unsupported image format",
   uploadFailed: "Failed to load image, please try again",
   canvasEmpty: "Select a template or upload an image to start",
+  empty: {
+    title: 'Meme Generator',
+    desc: 'Upload an image or pick a template from the left to quickly create funny memes entirely locally.'
+  },
   article: {
-    introTitle: "About This Tool",
-    introDesc: "An online meme generator supporting image uploads or built-in templates, custom text, and stickers. Uses the Fabric.js engine for drag positioning, scaling, and rotation. All editing is done locally in your browser. Perfect for quickly creating funny memes.",
-    principle: "This tool uses the Fabric.js Canvas engine to render and edit images locally in your browser. All text and sticker objects are created and managed client-side, with full undo/redo history support. Your images are never uploaded to any server.",
-    howToUse: "How to Use",
-    whatIs: "Use Cases for Meme Generator",
-    whatIsDesc1: "A Meme Generator is an online tool for quickly creating fun images. Upload a photo or choose a popular template, add top/bottom text, adjust fonts, colors, and sizes, then export with one click.",
-    whatIsDesc2: "Common use cases: ① Social sharing — quickly create funny memes to share on social media; ② Marketing — make branded memes for engagement; ③ Community — post captioned images on forums; ④ Personal — add fun text and sticker decorations to your photos.",
+    introTitle: 'Tool Overview',
+    introDesc: 'An online meme generator supporting image uploads or built-in templates, custom text, and stickers. Uses the Fabric.js engine for drag positioning, scaling, and rotation. All editing is done locally in your browser. Perfect for quickly creating funny memes.',
+    principle: '100% Local Processing: This tool is entirely client-side. The image loading, rendering, and exporting processes happen completely within your device\'s memory. Your sensitive photos and creations remain completely private.',
+    howToUse: 'Step-by-Step Guide',
+    steps: [
+      { title: 'Step 1: Choose a Image', desc: 'Upload your own photo or pick a popular meme template from the left panel.' },
+      { title: 'Step 2: Add Text', desc: 'Go to the "Text" tab to add top and bottom text. You can adjust the font, color, and outline.' },
+      { title: 'Step 3: Decorate', desc: 'Click the "Stickers" tab to drop funny emojis onto your meme. Drag to move or resize them.' },
+      { title: 'Step 4: Download', desc: 'Click "Export PNG" at the top to save your masterpiece and share it with friends!' }
+    ],
+    whatIs: 'Privacy Guaranteed & Use Cases',
+    whatIsDesc1: 'Are my photos uploaded to a server? Absolutely not. There is no server involved, and you can even use this tool offline. Your personal photos are safe.',
+    whatIsDesc2: 'A Meme Generator is a fun and creative tool used for:',
+    features: [
+      { title: 'Social Sharing', desc: 'Quickly create funny memes to share on Instagram, Twitter, or with friends in group chats.' },
+      { title: 'Marketing', desc: 'Make branded or relatable memes to increase engagement on your social media pages.' },
+      { title: 'Community Interaction', desc: 'Post captioned images on forums, subreddits, or Discord channels to get a laugh.' },
+      { title: 'Personal Fun', desc: 'Add fun text and sticker decorations to photos of your friends or pets.' }
+    ]
   },
 }

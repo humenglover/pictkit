@@ -12,7 +12,7 @@ import {
 } from "fabric"
 import { cn } from "@/utils"
 import { useTheme } from "@/contexts/ThemeContext"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { memeTemplates, templateCategories } from "@/data/memeTemplates"
 import { stickers } from "@/data/stickers"
 
@@ -615,6 +615,17 @@ export default function MemeGenerator() {
       <input type="file" ref={fileInputRef} accept="image/jpeg,image/png,image/webp" className="hidden"
         onChange={e => { if (e.target.files?.[0]) handleFileUpload(e.target.files[0]); e.target.value = "" }} />
 
+      {/* Mobile Header (Always Top) */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ImagePlus size={16} className="text-blue" />
+          {t("pages.memeGenerator.title")}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
       {/* Desktop Top Bar */}
       <div className="hidden md:flex h-10 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-3 items-center justify-between">
         <span className="text-[12px] font-bold text-primary">{t("pages.memeGenerator.title")}</span>
@@ -647,11 +658,16 @@ export default function MemeGenerator() {
               <canvas ref={canvasRef} style={{ display: 'block' }} />
             </div>
             {!hasBgImage && (
-              <div onClick={() => fileInputRef.current?.click()} className="absolute inset-0 flex items-center justify-center cursor-pointer bg-[#F9FAFB]/80 dark:bg-[#1a1a2e]/80">
-                <div className="border-2 border-dashed border-border-default hover:border-blue/50 rounded-2xl flex flex-col items-center justify-center gap-3 p-10 transition-all group bg-white dark:bg-bg-surface shadow-sm max-w-sm">
-                  <div className="w-14 h-14 bg-bg-subtle rounded-2xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform"><Upload size={26} /></div>
-                  <h3 className="text-base font-bold text-primary text-center">{t("pages.memeGenerator.uploadHint")}</h3>
-                  <p className="text-xs text-secondary text-center">{t("pages.memeGenerator.uploadDesc")}</p>
+              <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
+                <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+                  <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue hover:bg-blue/5 transition-all rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm mb-8 group">
+                    <div className="w-16 h-16 bg-blue/10 text-blue rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                      <Upload size={32} />
+                    </div>
+                    <h3 className="text-xl font-bold text-primary mb-2">{t("pages.memeGenerator.empty.title", "Meme Generator")}</h3>
+                    <p className="text-sm text-secondary text-center max-w-sm">{t("pages.memeGenerator.empty.desc", "Upload an image or pick a template from the left to quickly create funny memes entirely locally.")}</p>
+                  </div>
+                  <ToolArticleBody toolKey="memeGenerator" />
                 </div>
               </div>
             )}
@@ -661,17 +677,20 @@ export default function MemeGenerator() {
 
       {/* Mobile Bottom Bar */}
       <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20">
-        <div className="flex items-center px-3 py-1.5 gap-2">
-          <button onClick={() => fileInputRef.current?.click()} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-bg-subtle"><Upload size={16} /></button>
-          <button onClick={undo} disabled={!canUndo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Undo2 size={15} /></button>
-          <button onClick={redo} disabled={!canRedo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Redo2 size={15} /></button>
-          <button onClick={deleteSelected} disabled={!hasSelection} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-red/10 disabled:opacity-30"><Trash2 size={14} /></button>
-          <span className="text-[10px] font-bold text-primary truncate flex-1 text-center">{t("pages.memeGenerator.title")}</span>
-          <button onClick={() => exportImage("png")} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-blue/10"><Download size={15} /></button>
-          <button onClick={() => setMobilePanelOpen(!mobilePanelOpen)}
-            className={cn("shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all", mobilePanelOpen ? "bg-primary text-white" : "text-secondary hover:text-primary hover:bg-bg-subtle")}>
-            {mobilePanelOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-          </button>
+        <div className="flex items-center px-3 py-1.5 justify-between">
+          <div className="flex items-center gap-2">
+            <button onClick={() => fileInputRef.current?.click()} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-bg-subtle"><Upload size={16} /></button>
+            <button onClick={undo} disabled={!canUndo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Undo2 size={15} /></button>
+            <button onClick={redo} disabled={!canRedo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Redo2 size={15} /></button>
+            <button onClick={deleteSelected} disabled={!hasSelection} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-red/10 disabled:opacity-30"><Trash2 size={14} /></button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => exportImage("png")} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-primary hover:bg-blue/10"><Download size={15} /></button>
+            <button onClick={() => setMobilePanelOpen(!mobilePanelOpen)}
+              className={cn("shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all", mobilePanelOpen ? "bg-primary text-white" : "text-secondary hover:text-primary hover:bg-bg-subtle")}>
+              {mobilePanelOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+            </button>
+          </div>
         </div>
         {mobilePanelOpen && (<div className="max-h-[35vh] overflow-y-auto custom-scrollbar border-t border-border-default/40">{renderSidebar()}</div>)}
       </div>

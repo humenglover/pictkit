@@ -7,7 +7,7 @@ import 'react-image-crop/dist/ReactCrop.css'
 import { cn } from '@/utils'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 type ShapeType = 'square' | 'rounded' | 'circle'
 type BgEffectType = 'transparent' | 'solid'
@@ -271,67 +271,25 @@ export default function FaviconGenerator() {
 
   return (
     <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+      {/* Mobile Header (Only visible on small screens) */}
+      <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ImageIcon size={16} className="text-blue" />
+          {t('pages.faviconGenerator.title', 'Favicon Generator')}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-secondary hover:text-blue hover:bg-blue/10 rounded-lg transition-colors">
+          <Info size={18} />
+        </button>
+      </div>
+
       {/* Left Sidebar - Settings */}
       <div className={cn(
-        "flex flex-col w-full md:w-[480px] lg:w-[560px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10",
-        mobileTab === 'preview' ? 'hidden md:flex md:h-full' : 'flex-1 md:h-full min-h-0'
+        "w-full md:w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10",
+        !image ? "hidden md:flex flex-col md:h-full min-h-0" : (mobileTab === 'preview' ? 'hidden md:flex flex-col md:h-full' : 'flex flex-col flex-1 md:h-full min-h-0')
       )}>
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 custom-scrollbar">
           
-          {/* Upload Area */}
           <div className="space-y-4">
-            <h3 className="text-base font-bold text-primary">{t('pages.faviconGenerator.upload.title')}</h3>
-            
-            {!image && (
-              <>
-                <div 
-                  {...getRootProps()} 
-                  className={cn(
-                    "flex-1 flex flex-col items-center justify-center p-6 border-2 border-dashed rounded-xl cursor-pointer transition-colors bg-transparent border-border-default hover:border-border-strong",
-                    isDragActive && "border-blue bg-blue/5"
-                  )}
-                >
-                  <input {...getInputProps()} />
-                  <div className="w-12 h-12 bg-blue/10 rounded-full flex items-center justify-center text-blue mb-3">
-                    <ImageIcon size={24} />
-                  </div>
-                  <p className="text-sm font-medium text-primary mb-1">
-                    {t('pages.faviconGenerator.upload.title')}
-                  </p>
-                  <p className="text-xs text-secondary text-center">
-                    {t('pages.faviconGenerator.upload.desc')}
-                  </p>
-                </div>
-                
-                <div className="flex items-center gap-4 my-2">
-                  <div className="flex-1 h-px bg-border-default"></div>
-                  <span className="text-xs text-secondary font-medium">{t('pages.faviconGenerator.upload.or', 'or')}</span>
-                  <div className="flex-1 h-px bg-border-default"></div>
-                </div>
-
-                <div className="flex gap-2">
-                  <div className="relative flex-1">
-                    <LinkIcon size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-                    <input 
-                      type="text" 
-                      value={urlInput}
-                      onChange={e => setUrlInput(e.target.value)}
-                      placeholder={t('pages.faviconGenerator.settings.urlPlaceholder')}
-                      className="w-full pl-9 pr-3 py-2 bg-transparent border border-border-default rounded-lg text-sm focus:border-blue outline-none transition-colors"
-                      onKeyDown={e => e.key === 'Enter' && handleFetchUrl()}
-                    />
-                  </div>
-                  <button 
-                    onClick={handleFetchUrl} 
-                    disabled={!urlInput || isFetching}
-                    className="px-4 py-2 bg-blue text-white rounded-lg text-sm font-medium hover:bg-blue-600 disabled:opacity-50 transition-colors shrink-0"
-                  >
-                    {isFetching ? t('pages.faviconGenerator.settings.fetching') : t('pages.faviconGenerator.settings.fetch')}
-                  </button>
-                </div>
-              </>
-            )}
-
             {image && (
                <div className="space-y-4">
                  <div className="bg-bg-subtle border border-border-default rounded-xl p-4 flex flex-col justify-center items-center overflow-hidden gap-4">
@@ -454,11 +412,11 @@ export default function FaviconGenerator() {
           </div>
         </div>
         
-        <div className="p-4 sm:p-6 border-t border-border-default bg-white dark:bg-bg-surface shrink-0">
+        <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
           <button 
             onClick={downloadAll}
             disabled={!image}
-            className="w-full py-3.5 sm:py-4 bg-blue hover:bg-blue-600 disabled:bg-bg-muted disabled:text-secondary disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
+            className="w-full py-3 bg-blue hover:bg-blue-600 disabled:bg-bg-muted disabled:text-secondary disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
           >
             <FileArchive size={18} />
             {t('pages.faviconGenerator.download.all')}
@@ -466,13 +424,57 @@ export default function FaviconGenerator() {
         </div>
       </div>
 
-      {/* Right Content - Preview */}
+      {/* Right Content - Preview or Empty State */}
       <div className={cn(
-        "flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base justify-center items-start",
-        mobileTab === 'edit' ? 'hidden md:flex' : 'flex'
+        "flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base",
+        image && mobileTab === 'edit' ? 'hidden md:flex' : 'flex'
       )}>
         
-        <div className="w-full max-w-4xl space-y-6">
+        {!image ? (
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center w-full">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div 
+                {...getRootProps()}
+                className={cn(
+                  "w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-8 transition-all group",
+                  isDragActive && "border-blue bg-blue/5"
+                )}
+              >
+                <input {...getInputProps()} />
+                <ImageIcon size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">
+                  {t('pages.faviconGenerator.empty.title', 'Generate Favicon')}
+                </h3>
+                <p className="text-sm text-tertiary text-center max-w-md">
+                  {t('pages.faviconGenerator.empty.desc', 'Drag your logo here to instantly generate website icons for all devices')}
+                </p>
+              </div>
+
+              <div className="flex gap-2 w-full max-w-md mb-16" onClick={e => e.stopPropagation()}>
+                <div className="relative flex-1">
+                  <LinkIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                  <input 
+                    type="text" 
+                    value={urlInput}
+                    onChange={e => setUrlInput(e.target.value)}
+                    placeholder={t('pages.faviconGenerator.settings.urlPlaceholder', 'Enter website URL to fetch icon')}
+                    className="w-full pl-10 pr-3 py-3 bg-transparent border border-border-default rounded-xl text-sm focus:border-blue outline-none transition-colors"
+                    onKeyDown={e => e.key === 'Enter' && handleFetchUrl()}
+                  />
+                </div>
+                <button 
+                  onClick={handleFetchUrl} 
+                  disabled={!urlInput || isFetching}
+                  className="px-6 py-3 bg-bg-subtle border border-border-default hover:border-border-strong hover:bg-bg-muted text-primary rounded-xl text-sm font-bold disabled:opacity-50 transition-colors shrink-0 flex items-center gap-2"
+                >
+                  {isFetching ? t('pages.faviconGenerator.settings.fetching') : t('pages.faviconGenerator.settings.fetch')}
+                </button>
+              </div>
+              <ToolArticleBody toolKey="faviconGenerator" />
+            </div>
+          </div>
+        ) : (
+        <div className="w-full max-w-4xl space-y-6 mx-auto">
           <div className="bg-white dark:bg-bg-surface p-4 sm:p-6 lg:p-8 rounded-2xl border border-border-default shadow-sm space-y-8">
             
             <div className="flex items-center justify-between border-b border-border-default pb-3">
@@ -555,30 +557,32 @@ export default function FaviconGenerator() {
             
           </div>
         </div>
-
+        )}
       </div>
 
       {/* Mobile Tab Navigation (Fixed at bottom) */}
-      <div className="md:hidden flex border-t border-border-default bg-white dark:bg-bg-surface shrink-0 mt-auto">
-        <button
-          className={cn(
-            "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
-            mobileTab === 'edit' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
-          )}
-          onClick={() => setMobileTab('edit')}
-        >
-          <Settings size={16} /> {t('pages.faviconGenerator.settings.title')}
-        </button>
-        <button
-          className={cn(
-            "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
-            mobileTab === 'preview' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
-          )}
-          onClick={() => setMobileTab('preview')}
-        >
-          <Eye size={16} /> {t('pages.faviconGenerator.preview.title')}
-        </button>
-      </div>
+      {image && (
+        <div className="md:hidden flex border-t border-border-default bg-white dark:bg-bg-surface shrink-0 mt-auto">
+          <button
+            className={cn(
+              "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
+              mobileTab === 'edit' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
+            )}
+            onClick={() => setMobileTab('edit')}
+          >
+            <Settings size={16} /> {t('pages.faviconGenerator.settings.title')}
+          </button>
+          <button
+            className={cn(
+              "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
+              mobileTab === 'preview' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
+            )}
+            onClick={() => setMobileTab('preview')}
+          >
+            <Eye size={16} /> {t('pages.faviconGenerator.preview.title')}
+          </button>
+        </div>
+      )}
 
       <ToolArticleDialog 
         open={showArticle} 

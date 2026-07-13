@@ -53,26 +53,30 @@ export default {
     tipsContent: 'All operations are done locally in your browser. No data is uploaded to any server.'
   },
   generate: 'Generate QR Code',
+  empty: {
+    title: 'Generate QR Code',
+    desc: 'Select a type on the left panel and input content to preview your QR code here in real time.'
+  },
   article: {
     introTitle: 'Tool Overview',
-    introDesc: 'QR Code Generator is a tool that converts various types of information such as text, URLs, Wi-Fi credentials, and vCards into QR code images. No internet upload is required, ensuring your privacy.',
+    introDesc: 'Generate QR codes 100% locally. No data is ever uploaded to any server, ensuring your absolute privacy.',
     badges: ['100% Local', 'Multi-format Export', 'Real-time Preview', 'High Error Correction'],
-    principle: 'Uses the qrcode.react frontend algorithm to parse input information and encode it according to international standards, rendering it as a Canvas or SVG for maximum speed and data security.',
-    howToUse: 'How to Use',
+    principle: 'Purely local generation for privacy protection',
+    howToUse: 'FAQ',
     steps: [
-      { title: 'Select Type', desc: 'Choose the type of QR code you want to generate (e.g., URL, Wi-Fi) from the top navigation bar.' },
-      { title: 'Enter Content', desc: 'Fill in the required fields for the selected type. The preview area will render your QR code in real-time.' },
-      { title: 'Customize Styles', desc: 'Expand the style settings to change foreground and background colors, size, and error correction level.' },
-      { title: 'Download & Export', desc: 'Once confirmed, click the download button to save the image in PNG, SVG, or JPG format.' }
+      { title: 'Is my data secure?', desc: 'Absolutely. All QR codes are generated directly inside your browser. We never save your texts, Wi-Fi passwords, or vCard details. It even works completely offline.' },
+      { title: 'Will the downloaded QR code be blurry?', desc: 'For the highest clarity, you can download the SVG vector format. It will remain perfectly sharp no matter how much you scale it up, making it ideal for print or large posters. For regular use, PNG is perfectly fine.' },
+      { title: 'What is Error Correction Level?', desc: 'It determines if the QR code can still be scanned when partially obscured or damaged. If you want to place a logo in the center or print it on a surface prone to wear, we recommend choosing Q (25%) or H (30%).' },
+      { title: 'Can scanning a Wi-Fi QR code connect me directly?', desc: 'Yes. Most modern smartphone cameras (iOS, Android) will automatically prompt you to join the network without needing to manually type the password.' }
     ],
-    whatIs: 'Core Features',
-    whatIsDesc1: 'A QR code is a highly dense two-dimensional barcode capable of storing rich data and offering error-correction.',
-    whatIsDesc2: 'This tool provides a pure client-side generation engine, ensuring high resolution and keeping your data strictly on your device.',
+    whatIs: 'Use Cases',
+    whatIsDesc1: 'A simple scan can trigger a variety of convenient actions.',
+    whatIsDesc2: 'Beyond just opening URLs, QR codes can seamlessly integrate with your device\'s native functions.',
     features: [
-      { title: 'Rich Type Support', desc: 'Supports vCards, Wi-Fi networks, SMS, phone numbers, and more. Mobile scans can directly invoke system functions.' },
-      { title: 'Multi-format Export', desc: 'Supports SVG vector export for high-end printing scenarios without pixelation.' },
-      { title: 'Adjustable Error Correction', desc: 'Provides L/M/Q/H error correction levels. High (H) allows the QR code to be readable even if 30% obscured.' },
-      { title: 'Privacy Secure', desc: 'All generation happens in your browser, making it perfect for sensitive information like Wi-Fi passwords.' }
+      { title: 'Wi-Fi Sharing', desc: 'Allow guests to join your network instantly by scanning, avoiding complex verbal password dictation.' },
+      { title: 'vCard Exchange', desc: 'At conferences or meetings, others can scan your code to save your contact details directly to their phonebook.' },
+      { title: 'Direct Email/SMS', desc: 'Scanning automatically opens the mail or messaging app with the recipient and predefined message already filled in.' },
+      { title: 'Vector Printing', desc: 'Download a lossless SVG file for your print shop to avoid jagged edges or pixelation.' }
     ]
   }
 }

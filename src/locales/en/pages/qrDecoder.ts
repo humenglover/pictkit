@@ -14,24 +14,23 @@ export default {
   clearHistory: 'Clear',
   clearTasks: 'Clear All',
   article: {
-    introTitle: 'Tool Intro',
-    introDesc: 'A fully local QR code decoding tool that recognizes QR codes from images without any network requests, keeping your privacy safe.',
-    badges: ["Local Processing", "Multi-format", "Offline Ready"],
-    principle: 'It uses the jsQR engine to extract and analyze pixels. Ideal for screenshots, camera roll photos, or saved QR code images.',
-    howToUse: 'How to use',
+    introTitle: "Secure QR Decoder Guide",
+    introDesc: "Don't want to scan it with your phone? Upload or paste a QR code image to instantly reveal its hidden content safely on your computer.",
+    badges: ["No Network Required", "Paste Supported", "Phishing Protection", "Local History"],
+    principle: "Privacy First: The decoding process happens entirely within your browser. Your images and decoded texts are NEVER uploaded to any server. 100% safe from tracking.",
+    howToUse: "How to Use",
     steps: [
-      { title: "Select an image", desc: "Click the upload box, drag and drop an image, or directly paste a screenshot containing a QR code using Ctrl+V." },
-      { title: "Auto Decoding", desc: "Once imported, the tool will automatically detect and decode the QR code content locally, displaying it on the right panel." },
-      { title: "Batch Processing", desc: "Supports uploading multiple QR code images simultaneously. You can switch between them using the filmstrip at the bottom." },
-      { title: "View and Copy", desc: "Upon successful decoding, the content is smartly categorized (e.g., Links, Text). Click to copy it instantly." }
+      { title: "Step 1. Upload or Paste", desc: "Click the dashed box to upload an image, or simply take a screenshot and press Ctrl+V to paste it directly onto this page." },
+      { title: "Step 2. Read the Result", desc: "Once imported, the tool will instantly extract the hidden URL, text, or WiFi password and display it on the right panel." },
+      { title: "Step 3. Copy with One Click", desc: "If the link or text looks safe, just click the 'Copy' button at the bottom right to use it anywhere." }
     ],
-    whatIs: 'Features',
-    whatIsDesc1: 'This tool goes beyond basic QR code extraction by leveraging modern browser capabilities for deep local processing:',
-    whatIsDesc2: 'Key advantages include:',
+    whatIs: "FAQ",
+    whatIsDesc1: "Running into issues scanning your code?",
+    whatIsDesc2: "",
     features: [
-      { title: "Multi-format & Clipboard Support", desc: "Supports PNG, JPG, and WebP images. You can also paste screenshots directly from your clipboard." },
-      { title: "Smart Content Classification", desc: "Automatically identifies the content type (URLs, WiFi credentials, contacts, etc.) for a better display experience." },
-      { title: "Local History Tracking", desc: "Successfully decoded QR codes are saved locally in your browser for quick reference, and will persist even if you refresh the page." }
+      { title: "Why does it say 'Decode Failed'?", desc: "The image might be too blurry, or there is too much visual noise around the code. Try zooming in and cropping just the QR code itself before pasting it." },
+      { title: "Can I decode multiple codes at once?", desc: "Yes! You can drag and drop multiple images at once. A 'filmstrip' will appear at the bottom—just click any thumbnail to see its result." },
+      { title: "Will my history be deleted automatically?", desc: "Your decoding history is saved strictly in your local browser storage. It stays there until you clear your browser cache, or until you manually click the 'Trash' icon above the history list." }
     ]
   }
 }

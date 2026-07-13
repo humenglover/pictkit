@@ -18,4 +18,7 @@ export default {
   new:      "新",
   copy:     "复制",
   copied:   "已复制",
+  pageNotFound: "抱歉，页面找不到了",
+  pageNotFoundDesc: "你访问的链接可能已经失效，或者该页面已被移除。请检查网址是否输入正确。",
+  backToHome: "返回首页",
 }

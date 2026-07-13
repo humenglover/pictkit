@@ -4,7 +4,7 @@ import { Upload, X, Download, LayoutGrid, SquareSplitVertical, SquareSplitHorizo
 import { cn } from '@/utils'
 import JSZip from 'jszip'
 import { saveAs } from 'file-saver'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 type SplitMode = 'horizontal' | 'vertical' | 'grid'
 
@@ -261,16 +261,17 @@ export default function SplitImage() {
   const renderPreviewContent = () => {
     if (!image) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 bg-bg-base min-h-0 overflow-y-auto">
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full max-w-xl border-2 border-dashed border-border-default hover:border-border-strong rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center p-6 sm:p-10 md:p-12 cursor-pointer transition-all text-secondary group bg-white dark:bg-bg-surface shadow-sm hover:shadow-md"
-          >
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-bg-subtle rounded-xl sm:rounded-2xl flex items-center justify-center text-primary mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
-              <Upload size={24} className="sm:w-7 sm:h-7" />
+        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
+          <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group"
+            >
+              <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+              <h3 className="text-xl font-bold text-primary mb-2">{t('pages.split.uploadHint')}</h3>
+              <p className="text-sm text-tertiary text-center">{t('pages.split.uploadDesc')}</p>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 sm:mb-3">{t('pages.split.uploadHint')}</h3>
-            <p className="text-xs sm:text-sm px-2">{t('pages.split.uploadDesc')}</p>
+            <ToolArticleBody toolKey="split" />
           </div>
         </div>
       )
@@ -434,8 +435,7 @@ export default function SplitImage() {
     )
   }
 
-  const renderSidebarContent = () => {
-    return (
+  const sidebar = (
       <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
         <div className="flex-1 p-5 space-y-8">
           
@@ -614,7 +614,7 @@ export default function SplitImage() {
             <h3 className="text-sm font-bold text-primary mb-4">{t('pages.split.outputSettings')}</h3>
             <div className="flex gap-3">
               <div className="flex-1 space-y-2">
-                <div className="text-[11px] text-secondary font-bold uppercase tracking-wide flex items-center justify-between">{t('pages.split.outputFormat')}<button onClick={() => setShowArticle(true)} className="p-0.5 text-tertiary hover:text-blue"><HelpCircle size={13} /></button></div>
+                <div className="text-[11px] text-secondary font-bold uppercase tracking-wide flex items-center justify-between">{t('pages.split.outputFormat')}</div>
                 <select
                   value={exportFormat}
                   onChange={e => setExportFormat(e.target.value)}
@@ -645,25 +645,26 @@ export default function SplitImage() {
           </div>
         </div>
 
-        {/* Sticky Bottom Actions */}
-        <div className="p-4 md:p-5 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-20">
-          <button
-            disabled={!image}
-            onClick={handleDownloadAll}
-            className={cn(
-              "w-full py-3.5 md:py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md outline-none",
-              image
-                ? "bg-primary text-white hover:opacity-90 active:scale-[0.98]"
-                : "bg-bg-muted text-secondary cursor-not-allowed shadow-none"
-            )}
-          >
-            <Download size={18} />
-            {t('pages.split.downloadZip')}
-          </button>
-        </div>
       </div>
-    )
-  }
+  )
+
+  const sidebarFooter = (
+    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.02)]">
+      <button
+        disabled={!image}
+        onClick={handleDownloadAll}
+        className={cn(
+          "w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md outline-none",
+          image
+            ? "bg-primary text-white hover:opacity-90 active:scale-[0.98]"
+            : "bg-bg-muted text-secondary cursor-not-allowed shadow-none"
+        )}
+      >
+        <Download size={18} />
+        {t('pages.split.downloadZip')}
+      </button>
+    </div>
+  )
 
   return (
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
@@ -678,20 +679,38 @@ export default function SplitImage() {
       {/* Desktop Left Sidebar (Settings) */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
         <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary">{t('tools.splitImage', 'Split')}</h2>
-          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button>
+          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+            <SquareSplitVertical size={16} className="text-blue" />
+            {t('tools.splitImage', 'Split')}
+          </h2>
+          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors rounded-full"><HelpCircle size={15} /></button>
         </div>
-        {renderSidebarContent()}
+        {sidebar}
+        {sidebarFooter}
       </div>
 
       {/* Main Canvas Area */}
       <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden z-0">
+        {image && (
+          <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+            <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+              <SquareSplitVertical size={16} className="text-blue" />
+              {t('tools.splitImage')}
+            </h2>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
+            </div>
+          </div>
+        )}
         {renderPreviewContent()}
-      </div>
-
-      {/* Mobile Settings Sidebar */}
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[40vh]">
-        {renderSidebarContent()}
+        
+        {/* Mobile Settings Sidebar */}
+        {image && (
+          <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[40vh]">
+            {sidebar}
+            {sidebarFooter}
+          </div>
+        )}
       </div>
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="split" />

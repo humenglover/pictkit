@@ -6,7 +6,7 @@ import {
   Download, Image as ImageIcon, Info, Trash2
 } from 'lucide-react'
 import { cn } from '@/utils'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 type TabType = 'text' | 'url' | 'wifi' | 'vcard' | 'email' | 'phone'
 type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H'
@@ -128,9 +128,21 @@ export default function QrGenerator() {
   ]
 
   return (
-    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-y-auto md:overflow-hidden w-full custom-scrollbar">
+    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+      
+      {/* Mobile Header (Only visible on small screens) */}
+      <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ImageIcon size={16} className="text-blue" />
+          {t('pages.qrGenerator.title', 'QR Code Generator')}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-secondary hover:text-blue hover:bg-blue/10 rounded-lg transition-colors">
+          <Info size={18} />
+        </button>
+      </div>
+
       {/* Left Sidebar - Settings */}
-      <div className="flex flex-col w-full md:w-[480px] lg:w-[560px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 h-auto md:h-full">
+      <div className="flex flex-col w-full md:w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 flex-1 md:flex-none overflow-hidden">
         {/* Tabs (Wrapped Pills) */}
         <div className="p-3 sm:p-4 border-b border-border-default bg-transparent shrink-0">
           <div className="flex flex-wrap gap-2">
@@ -157,7 +169,7 @@ export default function QrGenerator() {
         </div>
 
         {/* Settings Form */}
-        <div className="flex-1 overflow-visible md:overflow-y-auto p-4 sm:p-6 custom-scrollbar bg-bg-subtle/50">
+        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-bg-subtle/50">
           
           {/* Content Inputs */}
           <div className="space-y-4">
@@ -238,7 +250,7 @@ export default function QrGenerator() {
           <div className="space-y-4">
             <h3 className="text-base font-bold text-primary">{t('pages.qrGenerator.styles.title')}</h3>
             
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-secondary">{t('pages.qrGenerator.styles.fgColor')}</label>
                 <div className="flex items-center gap-2 p-2 bg-transparent border border-border-default hover:border-border-strong rounded-lg">
@@ -276,10 +288,10 @@ export default function QrGenerator() {
           </div>
         </div>
         
-        <div className="p-4 sm:p-6 border-t border-border-default bg-white dark:bg-bg-surface shrink-0">
+        <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
           <button 
             onClick={handleGenerate}
-            className="w-full py-3.5 sm:py-4 bg-blue hover:bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
+            className="w-full py-3 bg-blue hover:bg-blue-600 text-white rounded-xl font-bold shadow-lg shadow-blue/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
           >
             <ImageIcon size={18} />
             {t('pages.qrGenerator.generate')}
@@ -290,30 +302,39 @@ export default function QrGenerator() {
       {/* Right Content - Preview */}
       <div 
         ref={previewRef}
-        className="flex-none md:flex-1 overflow-visible md:overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base flex justify-center items-start pb-20 md:pb-8"
+        className={cn(
+          "flex-none md:flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base flex pb-20 md:pb-8",
+          !generatedContent ? "flex-col items-center" : "justify-center items-start"
+        )}
       >
         
-        <div className="w-full max-w-xl space-y-4">
-          <div className="bg-white dark:bg-bg-surface p-4 sm:p-6 lg:p-8 rounded-2xl border border-border-default shadow-sm space-y-6">
-            
-            <div className="flex items-center justify-between border-b border-border-default pb-3">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-primary">{t('pages.qrGenerator.preview.title')}</h2>
-                <button onClick={() => setShowArticle(true)} className="text-secondary hover:text-blue transition-colors rounded-full hover:bg-blue/10 p-1">
-                  <Info size={16} />
-                </button>
-              </div>
-              {generatedContent && (
+        {!generatedContent ? (
+          <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+            <div className="w-full border-2 border-dashed border-border-default rounded-3xl flex flex-col items-center justify-center py-16 px-8 bg-white dark:bg-bg-surface shadow-sm mb-16">
+              <ImageIcon size={48} className="text-blue mb-4 opacity-80" />
+              <h3 className="text-xl font-bold text-primary mb-2">{t('pages.qrGenerator.empty.title', 'Start Generating')}</h3>
+              <p className="text-sm text-tertiary text-center max-w-md">{t('pages.qrGenerator.empty.desc', 'Select a type on the left panel and input content to preview your QR code here in real time.')}</p>
+            </div>
+            <ToolArticleBody toolKey="qrGenerator" />
+          </div>
+        ) : (
+          <div className="w-full max-w-xl space-y-4">
+            <div className="bg-white dark:bg-bg-surface p-4 sm:p-6 lg:p-8 rounded-2xl border border-border-default shadow-sm space-y-6">
+              
+              <div className="flex items-center justify-between border-b border-border-default pb-3">
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base font-bold text-primary">{t('pages.qrGenerator.preview.title')}</h2>
+                  <button onClick={() => setShowArticle(true)} className="text-secondary hover:text-blue transition-colors rounded-full hover:bg-blue/10 p-1 hidden md:block">
+                    <Info size={16} />
+                  </button>
+                </div>
                 <button onClick={handleClear} className="text-sm text-secondary hover:text-red-500 transition-colors flex items-center gap-1">
                   <Trash2 size={14} /> {t('pages.qrGenerator.preview.clear')}
                 </button>
-              )}
-            </div>
+              </div>
 
-            <div className="flex justify-center items-center min-h-[300px] bg-transparent rounded-xl border-2 border-dashed border-border-default p-4 sm:p-8 relative">
-              {generatedContent ? (
+              <div className="flex justify-center items-center min-h-[300px] bg-transparent rounded-xl border-2 border-dashed border-border-default p-4 sm:p-8 relative">
                 <div className="bg-white p-4 rounded-xl shadow-sm border border-border-strong inline-block relative group">
-                  {/* We render both SVG and Canvas. Canvas is for JPG/PNG/WEBP downloads, SVG is for SVG download */}
                   <div className="hidden">
                     <QRCodeCanvas 
                       id="qr-canvas"
@@ -328,7 +349,7 @@ export default function QrGenerator() {
                   <QRCodeSVG
                     id="qr-svg"
                     value={generatedContent}
-                    size={Math.min(size, 250)} // Preview size constrained visually
+                    size={Math.min(size, 250)}
                     fgColor={fgColor}
                     bgColor={bgColor}
                     level={level}
@@ -336,15 +357,8 @@ export default function QrGenerator() {
                     className="block transition-transform duration-300"
                   />
                 </div>
-              ) : (
-                <div className="text-center text-secondary flex flex-col items-center opacity-50">
-                  <ImageIcon size={48} className="mb-2" />
-                  <p className="text-sm font-medium">Wait for generation</p>
-                </div>
-              )}
-            </div>
+              </div>
 
-            {generatedContent && (
               <div className="space-y-3 pt-2">
                 <button onClick={() => downloadQR('PNG')} className="w-full py-3 bg-blue hover:bg-blue-600 text-white rounded-xl font-bold shadow-md shadow-blue/20 transition-all flex justify-center items-center gap-2">
                   <Download size={18} />
@@ -365,19 +379,17 @@ export default function QrGenerator() {
                   </button>
                 </div>
               </div>
-            )}
-          </div>
+            </div>
 
-          <div className="bg-blue/5 border border-blue/20 rounded-xl p-4 flex gap-3 text-blue">
-            <Info size={18} className="shrink-0 mt-0.5" />
-            <div>
-              <h4 className="text-sm font-bold">{t('pages.qrGenerator.preview.tipsTitle')}</h4>
-              <p className="text-xs text-blue/80 mt-1">{t('pages.qrGenerator.preview.tipsContent')}</p>
+            <div className="bg-blue/5 border border-blue/20 rounded-xl p-4 flex gap-3 text-blue">
+              <Info size={18} className="shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-sm font-bold">{t('pages.qrGenerator.preview.tipsTitle')}</h4>
+                <p className="text-xs text-blue/80 mt-1">{t('pages.qrGenerator.preview.tipsContent')}</p>
+              </div>
             </div>
           </div>
-
-        </div>
-
+        )}
       </div>
 
       <ToolArticleDialog 

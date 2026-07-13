@@ -4,7 +4,7 @@ import { useDropzone } from 'react-dropzone'
 import { X, Copy, CheckCircle2, History, Trash2, ShieldCheck, Link, Wifi, FileText, HelpCircle, ScanLine, AlertTriangle, User } from 'lucide-react'
 import { cn } from '@/utils'
 import jsQR from 'jsqr'
-import { ToolArticleDialog } from '@/components/ToolArticleDialog'
+import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
 
 interface DecodedResult {
   id: string
@@ -321,19 +321,19 @@ export default function QrDecoder() {
   const renderPreviewContent = () => {
     if (tasks.length === 0) {
       return (
-        <div {...getRootProps()} className={cn("flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 bg-transparent outline-none transition-all min-h-0 overflow-y-auto", isDragActive && "bg-blue/5 dark:bg-blue/10")}>
+        <div {...getRootProps()} className={cn("flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center", isDragActive && "bg-blue/5 dark:bg-blue/10")}>
           <input {...getInputProps()} />
-          <div className="w-full max-w-xl bg-white dark:bg-bg-surface border-2 border-dashed border-border-default hover:border-border-strong rounded-2xl sm:rounded-3xl p-6 sm:p-10 md:p-14 flex flex-col items-center justify-center text-center cursor-pointer transition-all group shadow-sm hover:shadow-md">
-            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-bg-subtle rounded-xl sm:rounded-2xl flex items-center justify-center text-primary mb-4 sm:mb-6 group-hover:scale-110 transition-transform">
-              <ScanLine size={24} className="sm:w-7 sm:h-7" />
+          <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+            <div className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group">
+              <ScanLine size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+              <h3 className="text-xl font-bold text-primary mb-2">{t('pages.qrDecoder.uploadHint', 'Click or drag a QR code image here')}</h3>
+              <p className="text-sm text-tertiary text-center mb-4">{t('pages.qrDecoder.uploadDesc', 'Supports PNG, JPG, WebP. You can also paste via Ctrl+V')}</p>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-full text-[11px] sm:text-xs font-bold border border-green-200 dark:border-green-800">
+                <ShieldCheck size={12} className="sm:w-3.5 sm:h-3.5" />
+                {t('pages.qrDecoder.localProcessing', 'Fully local processing, protecting your privacy')}
+              </div>
             </div>
-            <h3 className="text-lg sm:text-xl font-bold text-primary mb-2 sm:mb-3">{t('pages.qrDecoder.uploadHint', 'Click or drag a QR code image here')}</h3>
-            <p className="text-secondary text-xs sm:text-sm mb-4 sm:mb-6 px-2">{t('pages.qrDecoder.uploadDesc', 'Supports PNG, JPG, WebP. You can also paste via Ctrl+V')}</p>
-            
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-full text-[11px] sm:text-xs font-bold border border-green-200 dark:border-green-800">
-              <ShieldCheck size={12} className="sm:w-3.5 sm:h-3.5" />
-              {t('pages.qrDecoder.localProcessing', 'Fully local processing, protecting your privacy')}
-            </div>
+            <ToolArticleBody toolKey="qrDecoder" />
           </div>
         </div>
       )
@@ -475,15 +475,15 @@ export default function QrDecoder() {
       </div>
 
       {/* Mobile History & Toolbar */}
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[35vh]">
-        {/* Mobile toolbar header */}
-        <div className="px-4 py-2.5 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h3 className="text-xs font-bold text-primary flex items-center gap-2">
-            <History size={14} />
-            {t('pages.qrDecoder.history', 'Decode History')}
-          </h3>
-          <div className="flex items-center gap-1">
-            {tasks.length > 0 && (
+      {tasks.length > 0 && (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[35vh]">
+          {/* Mobile toolbar header */}
+          <div className="px-4 py-2.5 border-b border-border-default shrink-0 flex items-center justify-between">
+            <h3 className="text-xs font-bold text-primary flex items-center gap-2">
+              <History size={14} />
+              {t('pages.qrDecoder.history', 'Decode History')}
+            </h3>
+            <div className="flex items-center gap-1">
               <button
                 onClick={handleClear}
                 className="flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
@@ -491,23 +491,23 @@ export default function QrDecoder() {
                 <X size={12} />
                 <span className="hidden sm:inline">{t('pages.qrDecoder.clearTasks', 'Clear Tasks')}</span>
               </button>
-            )}
-            {history.length > 0 && (
-              <button
-                onClick={clearHistory}
-                className="flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
-              >
-                <Trash2 size={12} />
-                <span className="hidden sm:inline">{t('pages.qrDecoder.clearHistory', 'Clear History')}</span>
+              {history.length > 0 && (
+                <button
+                  onClick={clearHistory}
+                  className="flex items-center gap-1 px-2 py-1 text-[11px] font-bold text-secondary hover:text-red hover:bg-red/10 rounded-md transition-colors"
+                >
+                  <Trash2 size={12} />
+                  <span className="hidden sm:inline">{t('pages.qrDecoder.clearHistory', 'Clear History')}</span>
+                </button>
+              )}
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue rounded-md hover:bg-blue/5 transition-colors">
+                <HelpCircle size={14} />
               </button>
-            )}
-            <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue rounded-md hover:bg-blue/5 transition-colors">
-              <HelpCircle size={14} />
-            </button>
+            </div>
           </div>
+          {renderSidebarContent(tasks.length > 0 ? (tasks[activeIndex] || tasks[0])?.result?.content : undefined, true)}
         </div>
-        {renderSidebarContent(tasks.length > 0 ? (tasks[activeIndex] || tasks[0])?.result?.content : undefined, true)}
-      </div>
+      )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="qrDecoder" />
     </div>

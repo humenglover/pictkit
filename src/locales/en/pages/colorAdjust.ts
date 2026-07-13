@@ -1,4 +1,5 @@
 export default {
+  title: "Color Adjust",
   adjust: "Adjust",
   filters: "Filters",
   brightness: "Brightness",
@@ -38,26 +39,30 @@ export default {
   shadows: "Shadows",
   adjusted: "Adjusted",
   original: "Original",
+  empty: {
+    title: 'Color Adjust',
+    desc: 'Drag your images here to start professional color grading'
+  },
   article: {
-    introTitle: 'Tool Instructions',
-    introDesc: 'Online image color adjustment tool with 11 parameters including brightness, contrast, saturation, temperature, exposure, highlights, shadows, gamma, and more. Built-in presets included.',
-    principle: 'The color engine operates through per-pixel color space transformations. Brightness and contrast are applied linearly on RGB channels. Saturation enhances colors relative to grayscale values. Vibrance boosts low-saturation areas while protecting skin tones. Hue uses a rotation matrix for tonal shifts. Highlights and shadows target bright and dark regions independently. Gamma correction applies power-law transformation to midtones. All computation runs on Canvas pixels with full undo/redo history support.',
-    howToUse: 'How to Use',
-    whatIs: 'Light & Color Adjustment',
-    whatIsDesc1: 'The left panel is divided into "Light & Shadow" and "Color" sections. Light controls include brightness, contrast, exposure, highlights, shadows, and gamma. Color controls include saturation, vibrance, temperature, tint, and hue.',
-    whatIsDesc2: '6 built-in presets — Natural, Warm, Cool, Bold, Soft, Cinema. Full undo/redo history lets you experiment freely and revert at any time.',
-    badges: ['Light & Shadow', 'Color Control', 'Undo/Redo', 'Batch Processing'],
+    introTitle: 'Tool Overview',
+    introDesc: 'Process your images 100% locally. Your photos are never uploaded to any server, ensuring total privacy. Fine-tune 11 parameters including brightness, contrast, exposure, and temperature.',
+    badges: ['100% Local', '11 Pro Parameters', 'Undo/Redo History', 'Privacy Secure'],
+    principle: 'Purely local processing for complete privacy',
+    howToUse: 'FAQ',
     steps: [
-      { title: '1. Upload Image', desc: 'Click or drag an image into the upload area. Supports PNG, JPG, WebP. You can also paste a screenshot.' },
-      { title: '2. Preset or Manual', desc: 'Start quickly from a preset (Natural, Warm, Cool, Bold, Soft, Cinema) or manually expand the light/color panels to adjust individually.' },
-      { title: '3. Fine-tune', desc: 'Control each parameter precisely with sliders. Full undo/redo history lets you step back and compare adjustments at any time.' },
-      { title: '4. Export', desc: 'Choose output format and quality, then download in one click. Batch export all images as a ZIP archive.' },
+      { title: 'Will my original image be uploaded or saved?', desc: 'Absolutely not. All color processing is done directly in your browser memory via pixel-level computation. We never save your original image. It works completely offline.' },
+      { title: 'What is the difference between Vibrance and Saturation?', desc: '"Saturation" blindly increases the intensity of all colors, which can ruin skin tones. "Vibrance" is smarter: it only boosts muted colors while protecting already-saturated areas and skin tones, resulting in a much more natural look.' },
+      { title: 'Can I undo a bad adjustment?', desc: 'Of course! The tool automatically tracks your entire editing history. You can click the "Undo" button in the sidebar to step back, or click "Reset" to instantly return to the original unedited state.' },
+      { title: 'Can I process multiple images at once?', desc: 'Yes! You can upload up to 20 images at once. Once you\'ve dialed in your color parameters on one image, click "Download All" to batch apply these exact settings to the entire queue and download them as a ZIP archive. Great for a consistent photoshoot look.' }
     ],
+    whatIs: 'Parameter Breakdown',
+    whatIsDesc1: 'The left panel is divided into "Light & Shadow" and "Color". Light controls structure: Brightness, Contrast, Exposure, Highlights, Shadows, and Gamma.',
+    whatIsDesc2: 'Color controls tone: Saturation, Vibrance, Temperature, Tint, and Hue. You can also quickly apply one of our 6 classic preset styles.',
     features: [
-      { title: '11 Parameters', desc: 'Brightness, contrast, saturation, exposure, gamma, vibrance, temperature, tint, hue, highlights, and shadows — full control over image tone.' },
-      { title: 'Light/Color Sections', desc: 'Parameters organized into Light & Shadow and Color control groups for intuitive navigation and quick access.' },
-      { title: 'Undo/Redo History', desc: 'Every adjustment is tracked in history with unlimited undo/redo steps, so you can experiment with confidence.' },
-      { title: 'Batch Processing', desc: 'Upload up to 20 images, apply the same color adjustments, and export all as a ZIP archive in one go.' },
-    ],
+      { title: '11-Parameter Grading', desc: 'Pro-level control over light and color to perfectly recreate or reshape your image\'s mood.' },
+      { title: 'Cinematic Presets', desc: 'Built-in Natural, Warm, Cool, Bold, Soft, and Cinema presets for a one-click stylistic jumpstart.' },
+      { title: 'Infinite Undo History', desc: 'Every parameter tweak is perfectly logged. Experiment freely without fear of ruining the image.' },
+      { title: 'One-Click Batch Export', desc: 'Grade one image, then instantly apply and download the rest of the batch with the exact same look.' }
+    ]
   }
 }

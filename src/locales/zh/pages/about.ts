@@ -1,5 +1,6 @@
+import { SITE_NAME } from '@/constants/site';
 export default {
-  title: "关于 图片工具箱",
+  title: `关于 ${SITE_NAME}`,
   subtitle: "探索、构筑、并重新定义浏览器端的图像处理体验。无缝、安全、极速。",
   intent: {
     title: "项目初衷",

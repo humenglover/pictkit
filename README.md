@@ -10,10 +10,18 @@
 </p>
 
 <p align="center">
-  <a href="https://pixkit.cc"><strong>🌐 pixkit.cc</strong></a> ·
-  <a href="#english">English</a> ·
-  <a href="#中文">中文</a>
+  <a href="https://pixkit.cc"><img src="https://img.shields.io/badge/🌐_Official-pixkit.cc-2563eb?style=for-the-badge" alt="pixkit.cc" /></a>
 </p>
+
+<p align="center">
+  <a href="#english">English</a> ·
+  <a href="#中文">中文</a> ·
+  <a href="https://pixkit.cc">Live Demo</a>
+</p>
+
+---
+
+> ⚠️ **声明 / Notice**：本项目为**原创作品**，拥有独立的设计理念和代码实现。禁止任何形式的抄袭、洗稿、未经授权的商业化使用。All rights reserved. This is an **original work** with independent design concepts and code implementation. Any form of plagiarism, content laundering, or unauthorized commercial use is strictly prohibited.
 
 ---
 
@@ -21,7 +29,15 @@
 
 ## ✨ Live Demo
 
-**[pixkit.cc](https://pixkit.cc)** — Try it now, free and no sign-up required.
+<h3 align="center">
+  <a href="https://pixkit.cc">🌐 https://pixkit.cc</a>
+</h3>
+
+> Try it now — completely free, no sign-up required, all processing done locally in your browser.
+
+## 🎓 About This Project
+
+**PixKit** is an **original work** built from the ground up. Every feature, interaction, and line of code is independently designed and implemented, not derived from any commercial template or existing product. The goal is to provide a genuinely useful, privacy-respecting online image toolset that processes everything locally in the browser — no uploads, no servers, no tracking.
 
 ## 🔒 Privacy First
 
@@ -69,7 +85,15 @@ Static SPA, deploy anywhere:
 
 ## ✨ 在线体验
 
-**[pixkit.cc](https://pixkit.cc)** — 免费使用，无需注册。
+<h3 align="center">
+  <a href="https://pixkit.cc">🌐 https://pixkit.cc</a>
+</h3>
+
+> 完全免费，无需注册，所有处理均在浏览器本地完成。
+
+## 🎓 关于本项目
+
+**PixKit** 是一个**原创作品**，所有功能、交互和代码均为独立设计与实现，未使用任何商业模板或套壳现有产品。项目致力于打造一款真正实用、尊重隐私的在线图片工具集——所有处理均在浏览器本地完成，无需上传，不经过任何服务器，不收集任何数据。
 
 ## 🔒 隐私优先
 

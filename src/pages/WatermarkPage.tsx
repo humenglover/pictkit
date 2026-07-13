@@ -1,8 +1,8 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { Upload, Download, X, Trash2, Archive, Zap, GitCompare, AlertTriangle, Type, Image, Plus, HelpCircle } from "lucide-react"
+import { Upload, Download, X, Trash2, Archive, Zap, Columns, AlertTriangle, Type, Image as ImageIcon, Plus, HelpCircle } from "lucide-react"
 import { cn } from "@/utils"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 
@@ -229,7 +229,7 @@ export default function WatermarkPage() {
       <div className="flex gap-1">
         {(['text','image'] as WmType[]).map(tp => (
           <button key={tp} onClick={() => up('type', tp)} className={cn("flex-1 py-1.5 text-[10px] font-medium rounded-lg border transition-colors flex items-center justify-center gap-1", cfg.type === tp ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>
-            {tp === 'text' ? <Type size={12} /> : <Image size={12} />}{t('pages.watermark.' + tp)}
+            {tp === 'text' ? <Type size={12} /> : <ImageIcon size={12} />}{t('pages.watermark.' + tp)}
           </button>
         ))}
       </div>
@@ -289,7 +289,12 @@ export default function WatermarkPage() {
         <input type="range" min="1" max="100" value={quality} onChange={e => setQuality(+e.target.value)} className="w-full accent-blue h-1" />
       </div>
 
-      <div className="flex gap-2 pt-1">
+    </div>
+  )
+
+  const sidebarFooter = (
+    <div className="p-4 border-t border-border-default bg-bg-surface shrink-0 flex flex-col gap-3 relative z-20">
+      <div className="flex gap-2">
         <button onClick={downloadOne} disabled={!result || !result.blob.size} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} />{t('pages.compress.download')}</button>
         {images.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} />{t('pages.compress.downloadAll')}</button>}
         <button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
@@ -301,19 +306,48 @@ export default function WatermarkPage() {
     <>
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden" onDragOver={e => { e.preventDefault(); setDr(true) }} onDragLeave={() => setDr(false)} onDrop={e => { e.preventDefault(); setDr(false); af(e.dataTransfer.files) }}>
       <input type="file" ref={fr} className="hidden" accept="image/*" multiple onChange={e => { if (e.target.files?.length) { af(e.target.files); e.target.value = '' } }} />
+      
+      {/* Mobile Header (Always Top) */}
+      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
+        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+          <ImageIcon size={16} className="text-blue" />
+          {t('tools.addWatermark', 'Watermark')}
+        </h2>
+        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
+          <HelpCircle size={15} />
+        </button>
+      </div>
+
+      {/* PC Left Sidebar (Always visible on PC) */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between"><h2 className="text-sm font-bold text-primary">{t('tools.addWatermark', 'Watermark')}</h2><div className="flex items-center gap-2"><button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button><span className="text-[10px] text-tertiary">{images.length} {t('pages.watermark.files')}</span></div></div>
-        {images.length > 1 && (
-          <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
-            <div className="flex gap-1.5 p-2">{images.map((img, i) => (
-              <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer", i === ai ? "border-blue ring-1 ring-blue" : "border-transparent opacity-60 hover:opacity-100")}>
-                <img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />
-                <button onClick={e => { e.stopPropagation(); rm(img.id) }} className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={10} /></button>
+        <h2 className="hidden md:flex p-4 pb-0 text-sm font-bold text-primary items-center justify-between">
+          <span className="flex items-center gap-2">
+            <ImageIcon size={16} className="text-blue" />
+            {t('tools.addWatermark', 'Watermark')}
+          </span>
+          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors rounded-full">
+            <HelpCircle size={16} />
+          </button>
+        </h2>
+        {images.length > 0 && (
+          <>
+            <div className="px-4 py-3 shrink-0 flex items-center justify-between"><span className="text-[10px] text-tertiary">{images.length} {t('pages.watermark.files')}</span></div>
+            {images.length > 1 && (
+              <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
+                <div className="flex gap-1.5 p-2 px-4">{images.map((img, i) => (
+                  <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer", i === ai ? "border-blue ring-1 ring-blue" : "border-transparent opacity-60 hover:opacity-100")}>
+                    <img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />
+                    <button onClick={e => { e.stopPropagation(); rm(img.id) }} className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={10} /></button>
+                  </div>
+                ))}</div>
               </div>
-            ))}</div>
-          </div>
+            )}
+          </>
         )}
-        {sidebar}
+        <div className="flex-1 flex flex-col min-h-0">
+          {sidebar}
+          {sidebarFooter}
+        </div>
       </div>
       <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
         {dr && <div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue" /><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
@@ -323,7 +357,7 @@ export default function WatermarkPage() {
             {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> {t('pages.watermark.error')}</div>}
             {result && (
               <button onClick={() => setCompare(!compare)} className={cn("absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-colors", compare ? "bg-blue-muted border-blue text-blue" : "bg-white/90 dark:bg-bg-surface/90 border-border-default text-secondary hover:text-primary")}>
-                <GitCompare size={12} className="inline mr-1" />{t('pages.watermark.compare')}
+                <Columns size={12} className="inline mr-1" />{t('pages.watermark.compare')}
               </button>
             )}
             <div className="flex-1 min-h-0 p-4 flex items-center justify-center">
@@ -344,19 +378,31 @@ export default function WatermarkPage() {
             )}
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8"><div onClick={() => fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm"><Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div onClick={() => fr.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue hover:bg-blue/5 transition-all rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm mb-8 group">
+                <div className="w-16 h-16 bg-blue/10 text-blue rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                  <Upload size={32} />
+                </div>
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.watermark.empty.title', 'Batch Watermark')}</h3>
+                <p className="text-sm text-secondary text-center max-w-sm">{t('pages.watermark.empty.desc', 'Drag your images here to quickly add professional anti-theft watermarks entirely locally.')}</p>
+              </div>
+              <ToolArticleBody toolKey="watermark" />
+            </div>
+          </div>
         )}
       </div>
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
-        <div className="px-4 py-2 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h3 className="text-xs font-bold text-primary">{t('tools.addWatermark', 'Watermark')}</h3>
-          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={14} /></button>
-        </div>
-        {images.length > 1 && <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{images.map((img, i) => <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === ai ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>)}</div></div>}
+      
+      {images.length > 0 && (
+      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[50vh]">
+        {images.length > 1 && <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2 px-4">{images.map((img, i) => <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === ai ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>)}</div></div>}
         {sidebar}
+        {sidebarFooter}
       </div>
+      )}
     </div>
-    {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="watermark" />}
+    {/* Question mark dialog logic handled by ToolArticleDialog natively if we still want it, but we removed the separate PC help button since it's now in the header. We just keep the dialog for Mobile/PC header help clicks. */}
+    <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="watermark" />
     </>
   )
 }

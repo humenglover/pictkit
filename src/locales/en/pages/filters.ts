@@ -1,4 +1,5 @@
 export default {
+  title: "Image Filters",
   brightness: "Brightness",
   contrast: "Contrast",
   saturation: "Saturation",
@@ -24,26 +25,30 @@ export default {
   paramRadius: "Radius",
   filtered: "Filtered",
   help: "Help",
-  article: {
-    introTitle: 'Tool Instructions',
-    introDesc: 'Online image filter tool with 10 base filter types (brightness, contrast, saturation, hue, temperature, etc.) that can be freely stacked, plus built-in preset styles.',
-    principle: 'Filters operate through Canvas pixel-level manipulation. CSS-compatible filters (brightness, contrast, saturation, hue, exposure, blur) use GPU-accelerated ctx.filter for fast rendering. Complex filters (vignette, noise, sharpen, temperature) are computed per-pixel on the CPU. Multiple filters stack in order of addition, and changes trigger real-time re-rendering — all processing happens locally in your browser.',
-    howToUse: 'How to Use',
-    whatIs: 'Filter Stack & Presets',
-    whatIsDesc1: 'Filters use Canvas pixel operations with 10 base types: brightness, contrast, saturation, hue, temperature, exposure, vignette, blur, noise, and sharpen. CSS-compatible filters leverage GPU acceleration, while complex filters use per-pixel computation for the best balance of performance and quality.',
-    whatIsDesc2: 'Presets apply filter combinations in one click (Warm, Cool, B&W, Vintage, Film). Fine-tune individual filter parameters after applying a preset to achieve your desired style.',
-    badges: ['Brightness', 'Temperature', 'Vignette/Noise', 'Sharpen/Blur'],
-    steps: [
-      { title: '1. Upload Image', desc: 'Click or drag an image into the upload area. Supports PNG, JPG, WebP. You can also paste a screenshot.' },
-      { title: '2. Add Filters', desc: 'Choose effects from "Add Filter" and freely combine, reorder, and toggle each filter in the stack.' },
-      { title: '3. Adjust Parameters', desc: 'Click a filter card to expand its parameter panel and fine-tune strength, radius, and other settings with sliders.' },
-      { title: '4. Export', desc: 'Choose output format and quality, then download in one click. Batch export as a ZIP archive is also supported.' },
-    ],
-    features: [
-      { title: '10 Base Filters', desc: 'Covers brightness, contrast, saturation, hue, temperature, exposure, vignette, blur, noise, and sharpen for all color grading needs.' },
-      { title: 'Free Stacking', desc: 'Filters render in stack order with drag-to-reorder and individual toggles for flexible control over each effect.' },
-      { title: 'Built-in Presets', desc: '5 presets — Warm, Cool, B&W, Vintage, Film — one-click apply then fine-tune for quick results.' },
-      { title: 'Batch Processing', desc: 'Upload up to 20 images at once, apply the same filter stack, and export all as a ZIP archive.' },
-    ],
+  empty: {
+    title: 'Image Filters',
+    desc: 'Drag your images here to stack professional filters and effects'
   },
+  article: {
+    introTitle: 'Tool Overview',
+    introDesc: 'Process your images 100% locally. Your photos are never uploaded to any server, ensuring total privacy. Stack 10+ professional grading filters freely.',
+    badges: ['100% Local', 'Multi-layer Stacking', 'Pro Grading', 'Privacy Secure'],
+    principle: 'Purely local processing for complete privacy',
+    howToUse: 'FAQ',
+    steps: [
+      { title: 'Will my original image be uploaded or saved?', desc: 'Absolutely not. All color adjustments and filter rendering are done directly in your browser memory via GPU acceleration. We never save your original image. It works completely offline.' },
+      { title: 'What is filter stacking?', desc: 'Unlike basic mobile app filters, you can stack layers like Photoshop (e.g., Brightness + Blur + Vignette). You can toggle each layer on/off and see the results in real-time.' },
+      { title: 'Can I modify the built-in presets?', desc: 'Yes! When you click a preset (like Vintage or Film), it actually adds the corresponding base filters to your stack. You can then expand these filters, tweak the exact values, or add more noise.' },
+      { title: 'Can I process multiple images at once?', desc: 'Yes! You can upload multiple images at once. Once you\'ve dialed in your filter stack on one image, click "Download All" to batch export all images as a ZIP archive — perfect for a unified aesthetic.' }
+    ],
+    whatIs: 'Use Cases',
+    whatIsDesc1: 'Batch color-grade photography or product shots to ensure a consistent visual style.',
+    whatIsDesc2: 'Or create stylized assets with unique textures, like vintage film or blurred backgrounds.',
+    features: [
+      { title: '10 Core Base Filters', desc: 'Includes brightness, contrast, saturation, temperature, vignette, noise, etc., offering maximum creative freedom.' },
+      { title: 'Real-time GPU Acceleration', desc: 'Utilizes Canvas pixel-level computation. Slide parameters and see real-time previews without waiting for rendering.' },
+      { title: 'Wide Format Support', desc: 'Import PNG, JPG, WebP, or paste from your clipboard. Transparency is fully preserved.' },
+      { title: 'One-click Batch Export', desc: 'Apply your custom stack to the entire queue and download them all packaged automatically.' }
+    ]
+  }
 }

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, Download, X, Trash2, Zap, Archive, GitCompare, AlertTriangle, HelpCircle } from "lucide-react"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { cn } from "@/utils"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
@@ -321,11 +321,15 @@ export default function BlurPage() {
         <div className="flex justify-between text-[10px] mt-1.5"><span className="text-tertiary">{t('pages.convert.quality')}</span><span className="text-blue font-bold">{quality}%</span></div>
         <input type="range" min="1" max="100" value={quality} onChange={e => setQuality(+e.target.value)} className="w-full accent-blue h-1" />
       </div>
+    </div>
+  )
 
-      <div className="flex gap-2 pt-1">
-        <button onClick={downloadOne} disabled={!result || !result.blob.size} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} /> {t('pages.compress.download')}</button>
-        {images.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
-        <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
+  const sidebarFooter = (
+    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="flex gap-2">
+        <button onClick={downloadOne} disabled={!result || !result.blob.size} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>
+        {images.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
+        <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button>
       </div>
     </div>
   )
@@ -357,31 +361,55 @@ export default function BlurPage() {
           </div>
         )}
         {sidebar}
+        {active && sidebarFooter}
       </div>
       <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
         {dragOver && <div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue" /><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
         {active ? (
           <div className="flex-1 flex flex-col min-h-[300px]">
-            {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {progress || t('pages.compress.processing')}</div>}
-            {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
-            {result && (
-              <button onClick={() => setCompare(!compare)} className={cn("absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-colors", compare ? "bg-blue-muted border-blue text-blue" : "bg-white/90 dark:bg-bg-surface/90 border-border-default text-secondary hover:text-primary")}><GitCompare size={12} className="inline mr-1" />{t('pages.compress.compare', 'Compare')}</button>
-            )}
-            <div className="flex-1 flex items-center justify-center p-4 gap-4 min-h-0">
-              {compare && result ? (
-                <> <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-secondary">{t('pages.compress.original')}</span><img src={active.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div>
-                  <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-green">{t('pages.blur.blurred', 'Blurred')}</span><img src={result.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div> </>
-              ) : <img src={result?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />}
+            {/* Mobile Tool Header */}
+            <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+              <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+                <Upload size={16} className="text-blue" />
+                {t('tools.blurImage', 'Blur')}
+              </h2>
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
+            </div>
+            
+            <div className="relative flex-1 flex flex-col min-h-0">
+              {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {progress || t('pages.compress.processing')}</div>}
+              {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
+              {result && (
+                <button onClick={() => setCompare(!compare)} className={cn("absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-colors", compare ? "bg-blue-muted border-blue text-blue" : "bg-white/90 dark:bg-bg-surface/90 border-border-default text-secondary hover:text-primary")}><GitCompare size={12} className="inline mr-1" />{t('pages.compress.compare', 'Compare')}</button>
+              )}
+              <div className="flex-1 flex items-center justify-center p-4 gap-4 min-h-0">
+                {compare && result ? (
+                  <> <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-secondary">{t('pages.compress.original')}</span><img src={active.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div>
+                    <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-green">{t('pages.blur.blurred', 'Blurred')}</span><img src={result.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div> </>
+                ) : <img src={result?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />}
+              </div>
             </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8"><div onClick={() => fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm"><Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center w-full">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div onClick={() => fr.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-8 transition-all group">
+                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.blur.empty.title', 'Image Blur')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.blur.empty.desc', 'Drag your images here to apply professional blur effects')}</p>
+              </div>
+              <ToolArticleBody toolKey="blur" />
+            </div>
+          </div>
         )}
       </div>
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
-        {images.length > 1 && (<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{images.map((img, i) => (<div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>))}</div></div>)}
-        {sidebar}
-      </div>
+      {active && (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
+          {images.length > 1 && (<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{images.map((img, i) => (<div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>))}</div></div>)}
+          {sidebar}
+          {sidebarFooter}
+        </div>
+      )}
     </div>
     {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="blur" />}
     </>

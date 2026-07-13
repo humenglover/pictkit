@@ -1,3 +1,4 @@
+import { SITE_NAME } from '@/constants/site';
 import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
@@ -11,6 +12,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/utils"
 import ParticleBackground from "@/components/ParticleBackground"
+import ToolsConstellation from "@/components/ToolsConstellation"
 
 // ------------------------------
 // Animations & Hooks
@@ -295,17 +297,18 @@ export default function Home() {
           PHASE 3: TOOL SHOWCASE & USAGE FLOW
       ------------------------------ */}
 
-      {/* 热门Tools展示 */}
-      <section className="max-w-6xl mx-auto w-full px-4 py-12 pb-24">
-        <div>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-primary mb-8 md:mb-12 tracking-tight text-center md:text-left">
-            {t('home.popularTools', 'Core Tools')}
+      {/* 全部工具星图展示 */}
+      <section className="max-w-[1400px] mx-auto w-full px-4 py-12 pb-24">
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-primary mb-4 tracking-tight">
+            {i18n.language.startsWith('zh') ? '全能影像工具站' : 'All-in-One Image Tools'}
           </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-            {popularTools.map(tool => (
-              <ToolCard key={tool.path} {...tool} />
-            ))}
-          </div>
+          <p className="text-secondary text-lg mb-8 max-w-2xl mx-auto">
+            {i18n.language.startsWith('zh')
+              ? '探索超过 20 种专业级图像处理能力。点击任意星球，立即进入使用界面。'
+              : 'Explore over 20 professional image processing capabilities. Click any planet to dive right in.'}
+          </p>
+          <ToolsConstellation />
         </div>
       </section>
 

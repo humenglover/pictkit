@@ -2,7 +2,7 @@ import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, Download, X, Trash2, Archive, ChevronDown, ChevronRight, Undo, Redo, RefreshCw, Palette, Sun, Zap, AlertTriangle, HelpCircle } from "lucide-react"
 import { cn } from "@/utils"
-import { ToolArticleDialog } from "@/components/ToolArticleDialog"
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
 import { saveAs } from "file-saver"
 import JSZip from "jszip"
 
@@ -200,10 +200,15 @@ export default function ColorAdjustPage() {
           {FORMATS.map(f => <button key={f.key} onClick={() => setFmt(f.key)} className={cn("py-1.5 text-[10px] font-semibold rounded-lg border transition-colors", fmt === f.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.lk)}</button>)}
         </div>
       </div>
-      <div className="flex gap-2 pt-1">
-        <button onClick={downloadOne} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5"><Download size={14} />{t('pages.compress.download')}</button>
-        {imgs.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5"><Archive size={14} />{t('pages.compress.downloadAll')}</button>}
-        <button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 shrink-0"><Trash2 size={14} /></button>
+    </div>
+  )
+
+  const sidebarFooter = (
+    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+      <div className="flex gap-2">
+        <button onClick={downloadOne} disabled={!res} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} />{t('pages.compress.download')}</button>
+        {imgs.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} />{t('pages.compress.downloadAll')}</button>}
+        <button onClick={cl} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button>
       </div>
     </div>
   )
@@ -227,31 +232,55 @@ export default function ColorAdjustPage() {
           </div>
         )}
         {sb}
+        {active && sidebarFooter}
       </div>
       <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
         {dr && <div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue" /><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
         {active ? (
           <div className="flex-1 flex flex-col min-h-[300px]">
-            {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {t('pages.compress.processing')}</div>}
-            {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
-            <div className="flex-1 flex items-center justify-center p-4 min-h-0">
-              <img src={res?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />
+            {/* Mobile Tool Header */}
+            <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
+              <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+                <Palette size={16} className="text-blue" />
+                {t('tools.adjustImage', 'Color Adjust')}
+              </h2>
+              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
             </div>
-            {imgs.length > 1 && (
-              <div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary">
-                <span>{imgs.length} {t('pages.compress.images', 'files')}</span>
-                <button onClick={downloadAll} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button>
+
+            <div className="relative flex-1 flex flex-col min-h-0">
+              {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {t('pages.compress.processing')}</div>}
+              {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
+              <div className="flex-1 flex items-center justify-center p-4 min-h-0">
+                <img src={res?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />
               </div>
-            )}
+              {imgs.length > 1 && (
+                <div className="flex items-center gap-2 px-4 py-1.5 bg-white/80 dark:bg-black/50 backdrop-blur border-t border-border-default text-[10px] text-secondary">
+                  <span>{imgs.length} {t('pages.compress.images', 'files')}</span>
+                  <button onClick={downloadAll} disabled={proc} className="ml-auto text-blue font-medium hover:underline text-[10px]">{t('pages.compress.downloadAll')}</button>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
-          <div className="flex-1 flex items-center justify-center p-8"><div onClick={() => fr.current?.click()} className="w-full max-w-lg border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm"><Upload size={28} className="text-blue mb-4" /><h3 className="text-lg font-bold text-primary">{t('pages.compress.uploadHint')}</h3></div></div>
+          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center w-full">
+            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
+              <div onClick={() => fr.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-8 transition-all group">
+                <Palette size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
+                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.colorAdjust.empty.title', 'Color Adjust')}</h3>
+                <p className="text-sm text-tertiary text-center">{t('pages.colorAdjust.empty.desc', 'Drag your images here to start professional color grading')}</p>
+              </div>
+              <ToolArticleBody toolKey="colorAdjust" />
+            </div>
+          </div>
         )}
       </div>
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
-        {imgs.length > 1 && <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img, i) => <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === ai ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>)}</div></div>}
-        {sb}
-      </div>
+      {active && (
+        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
+          {imgs.length > 1 && <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{imgs.map((img, i) => <div key={img.id} onClick={() => setAi(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === ai ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>)}</div></div>}
+          {sb}
+          {sidebarFooter}
+        </div>
+      )}
     </div>
     {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="colorAdjust" />}
     </>

@@ -60,25 +60,31 @@ export default {
     downloadPalette: 'Download Palette Image'
   },
   
+  empty: {
+    title: 'Palette Generator',
+    desc: 'Drag your image here to automatically extract and generate professional design palettes.'
+  },
+  
   article: {
-    introTitle: "Tool Description",
-    introDesc: "Palette Generator is a powerful color design and analysis tool. It can automatically extract dominant colors from an image or smartly generate professional color combinations based on your selected base color, widely used in UI design, branding, and frontend development.",
-    badges: ["Smart Extraction", "A11y Check"],
-    principle: "This tool uses the HSL color space. Analogous colors are ±30° on the hue wheel, while complementary is 180° apart. WCAG contrast is calculated using the relative luminance formula, requiring a 4.5:1 ratio for normal text.",
-    howToUse: "Usage Guide",
+    introTitle: "Tool Overview",
+    introDesc: "A 100% local, professional-grade palette generator and analyzer. Automatically extract dominant colors from images, and intelligently generate design-compliant color combinations based on your base color, complete with accessibility checks and color blindness simulations.",
+    badges: ["100% Local", "Smart Clustering", "A11y Check", "Tailwind Export"],
+    principle: "Purely local generation, full privacy protection",
+    howToUse: "FAQ",
     steps: [
-      { title: "Extract from Image", desc: "Upload an image, and the tool will automatically cluster and extract its dominant and secondary colors." },
-      { title: "Set Base Color", desc: "Manually input a HEX color value in the sidebar as the base reference." },
-      { title: "Get Harmonies", desc: "The tool automatically calculates complementary, analogous colors, and generates Tailwind scales." },
-      { title: "Accessibility Check", desc: "Verify color readability on different backgrounds using the WCAG Contrast Checker." }
+      { title: "Will my uploaded image be saved?", desc: "Absolutely not. The color clustering extraction algorithm runs entirely in your browser's memory. No servers are involved, and it works completely offline. Your privacy is 100% protected." },
+      { title: "What can this tool do for me?", desc: "If you find a photo or illustration with a great atmosphere, just drag it in. The tool instantly breaks down its primary color palette so you can reuse those exact harmonies in your own designs." },
+      { title: "What is WCAG Contrast?", desc: "WCAG defines the minimum contrast standard between text and background. To ensure good readability for everyone, including those with visual impairments, normal text requires a contrast ratio of at least 4.5:1. We provide an instant contrast checker in the results panel." },
+      { title: "Can I use these colors directly in code?", desc: "Yes! You can export your palette directly as a Tailwind CSS configuration, or copy the CSS variables with one click to paste right into your frontend project." }
     ],
-    whatIs: "Core Features",
-    whatIsDesc1: "Color plays a crucial role in design. A reasonable color palette not only enhances visual aesthetics but also guides user attention.",
-    whatIsDesc2: "This tool integrates the following key features:",
+    whatIs: "Parameter Guide",
+    whatIsDesc1: "After uploading an image, use the slider to adjust how many dominant colors you want to extract (5-12). Clicking any extracted color sets it as the current base color.",
+    whatIsDesc2: "In the right panel, we automatically derive analogous and complementary colors based on that base color, and generate a complete light/dark shade ladder.",
     features: [
-      { title: "Smart Color Extraction", desc: "Quickly extract main color palettes from images using clustering algorithms." },
-      { title: "Accurate Color Conversion", desc: "Supports lossless conversion across HEX, RGB, HSL, HSV, OKLCH, and CMYK formats." },
-      { title: "Color Blindness Simulator", desc: "Simulate various color vision deficiencies using color matrix filtering." }
+      { title: "Smart Image Extraction", desc: "Quickly and accurately extract the core color scheme of any image using K-means clustering." },
+      { title: "Instant Shade Generation", desc: "Start with one base color and instantly generate a full 10-step Tailwind color scale." },
+      { title: "Color Blindness Simulation", desc: "Simulate Protanopia, Deuteranopia, Tritanopia, and Achromatopsia to ensure an inclusive user experience during the design phase." },
+      { title: "Accessibility Checker", desc: "Calculate real-time usability scores for UI elements, small text, and large text on both light and dark backgrounds." }
     ]
   }
 }
