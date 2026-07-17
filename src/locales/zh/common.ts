@@ -21,4 +21,17 @@ export default {
   pageNotFound: "抱歉，页面找不到了",
   pageNotFoundDesc: "你访问的链接可能已经失效，或者该页面已被移除。请检查网址是否输入正确。",
   backToHome: "返回首页",
+  cookieConsent: {
+    title: "我们重视您的隐私",
+    desc: "我们使用 Cookie 和类似技术来提升您的浏览体验、提供个性化内容并分析网站流量。点击「全部接受」即表示您同意我们使用所有 Cookie。您也可以选择仅接受必要 Cookie，或自定义您的偏好设置。",
+    acceptAll: "全部接受",
+    essentialOnly: "仅必要项",
+    customize: "自定义",
+    privacyPolicy: "隐私政策",
+    essentialTitle: "必要 Cookie",
+    essentialDesc: "这些 Cookie 是网站正常运行所必需的，它们支持安全防护、网络管理和无障碍访问等核心功能。您可以通过更改浏览器设置来禁用这些 Cookie，但这可能会影响网站的部分功能。",
+    analyticsTitle: "分析 Cookie",
+    analyticsDesc: "我们使用这些 Cookie 来了解访客如何与网站互动——例如哪些页面被访问得最多。这些 Cookie 收集的所有信息均为汇总后的匿名数据。",
+    savePreferences: "保存偏好设置",
+  },
 }

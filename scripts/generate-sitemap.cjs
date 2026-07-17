@@ -4,7 +4,6 @@
  * Usage:
  *   node scripts/generate-sitemap.js
  *
- * The sitemap includes hreflang alternates for zh/en and x-default pointing to zh.
  * Runs automatically after `npm run build` via the "postbuild" script.
  */
 
@@ -20,91 +19,91 @@ try {
   })
 } catch (_) { }
 
-// ═══════════════════════════════════════════════════════
-// CONFIGURATION
-// ═══════════════════════════════════════════════════════
-const SITE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "https://pixkit.cc"
-const LANGS = ["zh", "en"]
+const SITE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "https://pictkit.com"
+const LANGS = [
+  { code: "zh", hreflang: "zh-CN" },
+  { code: "en", hreflang: "en-US" },
+]
 const DEFAULT_LANG = "zh"
-const CHANGEFREQ = "weekly"
 const TODAY = new Date().toISOString().split("T")[0]
 
-// All pages on the site (route path without language prefix)
 const PAGES = [
-  { path: "", priority: "1.0" },                      // home
-  { path: "compress-image", priority: "0.9" },
-  { path: "resize-image", priority: "0.9" },
-  { path: "transform-image", priority: "0.8" },
-  { path: "convert-image", priority: "0.9" },
-  { path: "image-filters", priority: "0.8" },
-  { path: "blur-image", priority: "0.7" },
-  { path: "adjust-image", priority: "0.7" },
-  { path: "watermark", priority: "0.8" },
-  { path: "remove-metadata", priority: "0.8" },
-  { path: "exif-viewer", priority: "0.7" },
-  { path: "color-picker", priority: "0.7" },
-  { path: "palette-generator", priority: "0.7" },
-  { path: "image-compare", priority: "0.7" },
-  { path: "meme-generator", priority: "0.6" },
-  { path: "annotate-image", priority: "0.6" },
-  { path: "screenshot-editor", priority: "0.7" },
-  { path: "qr-generator", priority: "0.8" },
-  { path: "qr-decoder", priority: "0.8" },
-  { path: "svg-converter", priority: "0.8" },
-  { path: "favicon-generator", priority: "0.8" },
-  { path: "rounded-image", priority: "0.7" },
-  { path: "add-border", priority: "0.7" },
-  { path: "photo-frame", priority: "0.6" },
-  { path: "collage-maker", priority: "0.8" },
-  { path: "split-image", priority: "0.8" },
-  { path: "merge-images", priority: "0.6" },
-  { path: "manual", priority: "0.5" },
-  { path: "privacy", priority: "0.3" },
-  { path: "terms", priority: "0.3" },
-  { path: "about", priority: "0.5" },
+  { path: "",                   priority: "1.0" },
+  { path: "compress-image",     priority: "0.9" },
+  { path: "resize-image",       priority: "0.9" },
+  { path: "transform-image",    priority: "0.8" },
+  { path: "convert-image",      priority: "0.9" },
+  { path: "image-filters",      priority: "0.8" },
+  { path: "blur-image",         priority: "0.7" },
+  { path: "adjust-image",       priority: "0.7" },
+  { path: "watermark",          priority: "0.8" },
+  { path: "remove-metadata",    priority: "0.8" },
+  { path: "exif-viewer",        priority: "0.7" },
+  { path: "color-picker",       priority: "0.7" },
+  { path: "palette-generator",  priority: "0.7" },
+  { path: "image-compare",      priority: "0.7" },
+  { path: "meme-generator",     priority: "0.6" },
+  { path: "annotate-image",     priority: "0.6" },
+  { path: "screenshot-editor",  priority: "0.7" },
+  { path: "qr-generator",       priority: "0.8" },
+  { path: "qr-decoder",         priority: "0.8" },
+  { path: "svg-converter",      priority: "0.8" },
+  { path: "favicon-generator",  priority: "0.8" },
+  { path: "rounded-image",      priority: "0.7" },
+  { path: "add-border",         priority: "0.7" },
+  { path: "photo-frame",        priority: "0.6" },
+  { path: "collage-maker",      priority: "0.8" },
+  { path: "split-image",        priority: "0.8" },
+  { path: "merge-images",       priority: "0.6" },
+  { path: "manual",             priority: "0.5" },
+  { path: "privacy",            priority: "0.3" },
+  { path: "terms",              priority: "0.3" },
+  { path: "about",              priority: "0.5" },
 ]
 
-function generateSitemap() {
+function generate() {
   const urls = []
 
   for (const page of PAGES) {
     const pagePath = page.path ? `/${page.path}` : ""
-    const slug = page.path || "home"
-
-    // Primary URL (default language)
     const primaryUrl = `${SITE_URL}/${DEFAULT_LANG}${pagePath}`
 
-    // Build alternates
     const alternates = []
     for (const lang of LANGS) {
       alternates.push(
-        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${SITE_URL}/${lang}${pagePath}" />`
+        `    <xhtml:link rel="alternate" hreflang="${lang.hreflang}" href="${SITE_URL}/${lang.code}${pagePath}"/>`
       )
     }
     alternates.push(
-      `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/${DEFAULT_LANG}${pagePath}" />`
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/${DEFAULT_LANG}${pagePath}"/>`
     )
 
     urls.push(`  <url>
     <loc>${primaryUrl}</loc>
 ${alternates.join("\n")}
-    <lastmod>${TODAY}</lastmod>
-    <changefreq>${CHANGEFREQ}</changefreq>
+    <changefreq>weekly</changefreq>
     <priority>${page.priority}</priority>
+    <lastmod>${TODAY}</lastmod>
   </url>`)
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.join("\n")}
 </urlset>
 `
 
-  const outputPath = path.resolve(__dirname, "..", "public", "sitemap.xml")
-  fs.writeFileSync(outputPath, sitemap, "utf-8")
-  console.log(`✓ Sitemap generated: ${outputPath}`)
+  // Write to both public/ (source for next build) and dist/ (immediate deploy)
+  const baseDir = path.resolve(__dirname, "..")
+  for (const target of ["public", "dist"]) {
+    const outPath = path.resolve(baseDir, target, "sitemap.xml")
+    fs.writeFileSync(outPath, sitemap, "utf-8")
+    console.log(`✓ sitemap.xml → ${outPath}`)
+  }
+
   console.log(`  ${PAGES.length} pages × ${LANGS.length} languages = ${PAGES.length * LANGS.length} URLs`)
 }
 
-generateSitemap()
+generate()

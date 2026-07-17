@@ -4,7 +4,7 @@ import { useParams, Link } from "react-router-dom"
 import { ArrowLeft, Calendar, Tag, Clock, FileText } from "lucide-react"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
-import { articles } from "@/data/articles"
+import { articles, getTagLabel } from "@/data/articles"
 import { cn } from "@/utils"
 
 const LABELS: Record<string, { back: string; browse: string; notFound: string; loadFail: string }> = {
@@ -42,7 +42,7 @@ export default function ArticlePage() {
           <div className="flex flex-wrap items-center gap-3 text-sm text-secondary/70">
             <span className="flex items-center gap-1"><Calendar size={14} />{article.date}</span>
             <span className="flex items-center gap-1"><Clock size={14} />{lang === 'zh' ? '约 5 分钟阅读' : '~5 min read'}</span>
-            <span className="flex items-center gap-1"><Tag size={14} />{article.tags.join(', ')}</span>
+            <span className="flex items-center gap-1"><Tag size={14} />{article.tags.map(t => getTagLabel(t, lang)).join(', ')}</span>
           </div>
         </div>
         <article className={cn(

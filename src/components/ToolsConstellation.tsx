@@ -55,10 +55,10 @@ export default function ToolsConstellation() {
     const nodes: any[] = [];
     const links: any[] = [];
 
-    // Core Node (PixKit)
+    // Core Node (PictKit)
     nodes.push({
       id: 'core',
-      name: 'PixKit',
+      name: 'PictKit',
       symbol: `image://${createDataUri(Layers, 32, '#3b82f6', true)}`,
       symbolSize: 65,
       path: '', // No navigation for core

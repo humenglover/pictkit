@@ -431,6 +431,104 @@ export default {
       "资源中心",
     ],
   },
+
+  // ============ 资源文章 ============
+  articleCompressGuide: {
+    title: "图片压缩完全指南 - PictKit 教程",
+    description:
+      "学习如何在保持画质的同时减小图片文件体积。涵盖有损与无损压缩对比、最佳工具推荐和优化技巧。免费在线图片压缩教程。",
+    keywords: ["图片压缩", "压缩指南", "有损压缩", "无损压缩", "优化技巧", "图片减肥", "压缩教程"],
+  },
+  articleFormatConversion: {
+    title: "图片格式转换指南 - PictKit 教程",
+    description:
+      "现代图片格式全面对比。了解 JPEG、PNG、WebP、AVIF 的透明度、压缩方式、浏览器兼容性，选对格式事半功倍。",
+    keywords: ["格式转换", "图片格式", "JPEG", "PNG", "WebP", "AVIF", "格式对比", "浏览器兼容"],
+  },
+  articlePrivacyGuide: {
+    title: "保护隐私：移除图片元数据 - PictKit 教程",
+    description:
+      "你的照片中隐藏着 GPS 位置、相机型号、时间戳等数据。学会在分享前移除这些元数据，保护个人隐私。免费在线 EXIF 清理教程。",
+    keywords: ["隐私保护", "元数据", "EXIF", "GPS 位置", "照片隐私", "信息安全", "删除元数据"],
+  },
+  articleAnnotationTips: {
+    title: "图片标注技巧：让沟通更高效 - PictKit 教程",
+    description:
+      "掌握图片标注的艺术。使用箭头、文字、形状和模糊工具在截图和照片中清晰传达你的想法。提升团队协作效率的实用技巧。",
+    keywords: ["图片标注", "批注技巧", "箭头标注", "标注工具", "沟通效率", "图片标记", "在线批注"],
+  },
+  articleColorTheory: {
+    title: "图片编辑中的色彩理论基础 - PictKit 教程",
+    description:
+      "理解亮度、对比度、饱和度和色温将彻底改变你的照片编辑水平。面向初学者的易懂色彩指南，从零开始学调色。",
+    keywords: ["色彩理论", "亮度", "对比度", "饱和度", "色温", "调色教程", "图片编辑", "初学者"],
+  },
+  articleWatermarkGuide: {
+    title: "图片水印完全指南：保护你的创作版权 - PictKit 教程",
+    description:
+      "了解文字水印和图片水印的最佳实践。如何在保护版权的同时不影响图片美观，适合摄影师和内容创作者的实用水印教程。",
+    keywords: ["水印", "版权保护", "文字水印", "图片水印", "防盗图", "摄影师", "内容创作"],
+  },
+  articleBatchProcessing: {
+    title: "批量处理图片：效率提升 10 倍的技巧 - PictKit 教程",
+    description:
+      "一次处理数十张甚至上百张图片。学习如何批量压缩、批量转换格式、批量添加水印，让重复劳动自动化，大幅提升工作效率。",
+    keywords: ["批量处理", "批量压缩", "批量转换", "效率提升", "自动化", "图片批处理", "工作流"],
+  },
+  articleAiImageTools: {
+    title: "AI 图片处理工具对比：2025 年最新指南 - PictKit",
+    description:
+      "盘点 2025 年最值得关注的 AI 图片处理工具。从智能抠图到 AI 修图，了解哪些工具真正好用，哪些只是噱头。客观评测与推荐。",
+    keywords: ["AI 工具", "图片处理", "智能抠图", "AI 修图", "工具对比", "人工智能", "2025 指南"],
+  },
+  articleQrcodeDesign: {
+    title: "二维码设计指南：让扫码更有吸引力 - PictKit 教程",
+    description:
+      "不只是黑白方块。学习如何设计彩色二维码、添加 Logo、自定义样式，让品牌二维码脱颖而出，提升扫码率。创意二维码设计教程。",
+    keywords: ["二维码设计", "彩色二维码", "QR 设计", "Logo 二维码", "品牌二维码", "扫码率", "二维码美化"],
+  },
+  articleSvgEditing: {
+    title: "SVG 矢量图编辑入门指南 - PictKit 教程",
+    description:
+      "从零开始学习 SVG 矢量图编辑。了解 SVG 的基本概念、在线编辑工具推荐，以及如何将 SVG 导出为 PNG/WebP 格式。",
+    keywords: ["SVG", "矢量图", "SVG 编辑", "SVG 导出", "PNG", "WebP", "矢量图形", "入门教程"],
+  },
+  articlePhotoFrameDesign: {
+    title: "照片边框设计：让你的照片更有格调 - PictKit 教程",
+    description:
+      "探索不同风格的照片边框设计。从极简白框到复古胶片风，学会选择合适的边框模板，让普通照片变得高级有质感。",
+    keywords: ["照片边框", "相框设计", "极简白框", "复古胶片", "照片质感", "边框模板", "社交媒体"],
+  },
+  articleMemeCulture: {
+    title: "表情包文化与制作技巧 - PictKit 教程",
+    description:
+      "深入了解互联网表情包文化。从经典梗图到最新流行趋势，学习如何快速制作高质量表情包，玩转社交网络。",
+    keywords: ["表情包", "梗图", "表情包制作", "互联网文化", "社交网络", "搞笑图片", "加字工具"],
+  },
+  articleResponsiveImages: {
+    title: "响应式图片实战指南 - PictKit 前端教程",
+    description:
+      "前端开发者必读。学习如何使用 srcset、picture 元素和现代图片格式，为不同设备提供最佳尺寸的图片，提升网页性能。",
+    keywords: ["响应式图片", "srcset", "picture", "前端开发", "网页性能", "WebP", "AVIF", "设备适配"],
+  },
+  articleSocialMediaSizes: {
+    title: "社交媒体图片尺寸终极指南（2026 版）- PictKit",
+    description:
+      "Instagram、Facebook、Twitter、LinkedIn 等主流平台的最新图片尺寸规范。再也不用担心头像被裁切、封面图模糊的问题。",
+    keywords: ["社交媒体", "图片尺寸", "Instagram", "Facebook", "头像尺寸", "封面图", "2026", "尺寸规范"],
+  },
+  articleImageSeo: {
+    title: "图片 SEO 优化指南：让搜索引擎找到你的图片 - PictKit",
+    description:
+      "学习图片 SEO 的核心技巧：Alt 文本优化、文件名规范、结构化数据、图片 Sitemap。让你的图片在 Google 图片搜索中排名更靠前。",
+    keywords: ["图片 SEO", "Alt 文本", "文件名规范", "结构化数据", "Sitemap", "Google 搜索", "排名优化"],
+  },
+  articleImageCompressionDeepDive: {
+    title: "聊点图片压缩的事儿 — PictKit 压缩工具深度解析",
+    description:
+      "从有损与无损压缩原理讲起，聊到 mozjpeg、WebP、AVIF、PNG 调色板优化、元数据清理、并行处理，以及 PictKit 图片压缩工具背后的技术选型与实现思路。",
+    keywords: ["图片压缩", "mozjpeg", "WebP", "AVIF", "PNG 优化", "Sharp", "libvips", "渐进式 JPEG", "元数据", "并行处理"],
+  },
   about: {
     title: "关于我们 - 图片工具箱开发者信息",
     description:

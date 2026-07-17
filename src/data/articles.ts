@@ -7,6 +7,50 @@ export interface Article {
   icon: 'compression' | 'format' | 'privacy' | 'annotation' | 'color'
 }
 
+/** Bilingual tag display labels. Keyed by tag string, value is { zh, en }. */
+export const tagLabels: Record<string, { zh: string; en: string }> = {
+  'AI':            { zh: 'AI',            en: 'AI' },
+  'SEO':           { zh: 'SEO',           en: 'SEO' },
+  'SVG':           { zh: 'SVG',           en: 'SVG' },
+  'QR':            { zh: '二维码',        en: 'QR' },
+  'annotation':    { zh: '标注',          en: 'Annotation' },
+  'batch':         { zh: '批量处理',      en: 'Batch' },
+  'beginner':      { zh: '入门',          en: 'Beginner' },
+  'branding':      { zh: '品牌',          en: 'Branding' },
+  'color':         { zh: '色彩',          en: 'Color' },
+  'comparison':    { zh: '对比',          en: 'Comparison' },
+  'compression':   { zh: '压缩',          en: 'Compression' },
+  'copyright':     { zh: '版权',          en: 'Copyright' },
+  'culture':       { zh: '文化',          en: 'Culture' },
+  'design':        { zh: '设计',          en: 'Design' },
+  'formats':       { zh: '格式',          en: 'Formats' },
+  'guide':         { zh: '指南',          en: 'Guide' },
+  'meme':          { zh: '表情包',        en: 'Meme' },
+  'metadata':      { zh: '元数据',        en: 'Metadata' },
+  'optimization':  { zh: '优化',          en: 'Optimization' },
+  'performance':   { zh: '性能',          en: 'Performance' },
+  'photography':   { zh: '摄影',          en: 'Photography' },
+  'privacy':       { zh: '隐私',          en: 'Privacy' },
+  'productivity':  { zh: '效率',          en: 'Productivity' },
+  'reference':     { zh: '参考',          en: 'Reference' },
+  'responsive':    { zh: '响应式',        en: 'Responsive' },
+  'security':      { zh: '安全',          en: 'Security' },
+  'social':        { zh: '社交',          en: 'Social' },
+  'social-media':  { zh: '社交媒体',      en: 'Social Media' },
+  'tips':          { zh: '技巧',          en: 'Tips' },
+  'tool-dev':      { zh: '工具开发',      en: 'Tool Dev' },
+  'tools':         { zh: '工具',          en: 'Tools' },
+  'tutorial':      { zh: '教程',          en: 'Tutorial' },
+  'vector':        { zh: '矢量',          en: 'Vector' },
+  'watermark':     { zh: '水印',          en: 'Watermark' },
+  'web-dev':       { zh: '前端开发',      en: 'Web Dev' },
+}
+
+/** Helper: get display label for a tag in the given language. */
+export function getTagLabel(tag: string, lang: 'zh' | 'en'): string {
+  return tagLabels[tag]?.[lang] ?? tag
+}
+
 export const articles: Article[] = [
   {
     slug: 'compress-guide',
@@ -126,6 +170,30 @@ export const articles: Article[] = [
     date: '2026-07-10',
     excerpt: { zh: '学习图片 SEO 的核心技巧：Alt 文本优化、文件名规范、结构化数据、图片 Sitemap。让你的图片在 Google 图片搜索中排名更靠前。', en: 'Master image SEO: alt text optimization, file naming conventions, structured data, and image sitemaps. Get your images ranking higher in Google Image Search.' },
     tags: ['SEO', 'optimization', 'guide'],
+    icon: 'compression',
+  },
+  {
+    slug: 'image-compression-deep-dive',
+    title: { zh: '聊点图片压缩的事儿，顺便说说 PictKit 的压缩工具', en: 'A Deep Dive into Image Compression — and PictKit\'s Compression Tool' },
+    date: '2026-07-15',
+    excerpt: { zh: '从有损与无损压缩的原理讲起，聊到 mozjpeg、WebP、AVIF、PNG 调色板优化、元数据清理、并行处理，以及 PictKit 图片压缩工具背后的技术选型与实现思路。', en: 'From lossy vs lossless compression fundamentals to mozjpeg, WebP, AVIF, PNG palette optimization, metadata stripping, parallel processing — and the technical decisions behind PictKit\'s image compression tool.' },
+    tags: ['compression', 'guide', 'tool-dev', 'formats'],
+    icon: 'compression',
+  },
+  {
+    slug: 'svg-format-guide',
+    title: { zh: '什么是 SVG 格式？为什么设计师推荐它？', en: 'What Is SVG Format and Why Do Designers Love It?' },
+    date: '2026-07-16',
+    excerpt: { zh: '搞懂 SVG 为什么"放大不糊"、"文件超小"、"能动起来"。从矢量原理到实际应用，设计师和前端都该了解的格式知识。', en: 'Understand why SVG stays sharp at any size, loads instantly, and supports animation. A practical guide for designers, developers, and content creators alike.' },
+    tags: ['SVG', 'vector', 'design', 'formats', 'guide'],
+    icon: 'format',
+  },
+  {
+    slug: 'sitemap-cc-domain-issue',
+    title: { zh: '.cc 域名站点地图无法抓取？记一次 Google Search Console 踩坑经历', en: '.cc Domain Sitemap Bug: My Google Search Console Debugging Journey' },
+    date: '2026-07-15',
+    excerpt: { zh: '网站在 .cc 域名上线后，Google Search Console 始终无法抓取 sitemap.xml。尝试了双斜杠、子目录、atom.xml、大写扩展名等所有方法均无效，最终发现这是 .cc 域名的已知 bug，换 .com 后瞬间解决。', en: 'After launching on a .cc domain, Google Search Console refused to fetch sitemap.xml. Tried double slashes, subdirectories, atom.xml, uppercase extensions — nothing worked. Turned out to be a known .cc TLD bug. Switched to .com and it was instantly fixed.' },
+    tags: ['SEO', 'guide', 'web-dev'],
     icon: 'compression',
   },
 ]

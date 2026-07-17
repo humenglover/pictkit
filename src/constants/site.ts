@@ -1,3 +1,3 @@
-export const SITE_NAME = 'PixKit';
-export const SITE_NAME_ZH = 'PixKit';
-export const SITE_NAME_EN = 'PixKit';
+export const SITE_NAME = 'PictKit';
+export const SITE_NAME_ZH = 'PictKit';
+export const SITE_NAME_EN = 'PictKit';

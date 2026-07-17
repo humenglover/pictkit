@@ -21,4 +21,17 @@ export default {
   pageNotFound: "Page Not Found",
   pageNotFoundDesc: "The link you followed may be broken, or the page may have been removed. Please check if the URL is correct.",
   backToHome: "Back to Home",
+  cookieConsent: {
+    title: "We value your privacy",
+    desc: "We use cookies and similar technologies to enhance your browsing experience, serve personalized content, and analyze our traffic. By clicking \"Accept All\", you consent to our use of all cookies. You may also choose to accept only essential cookies, or customize your preferences.",
+    acceptAll: "Accept All",
+    essentialOnly: "Essential Only",
+    customize: "Customize",
+    privacyPolicy: "Privacy Policy",
+    essentialTitle: "Essential Cookies",
+    essentialDesc: "These cookies are necessary for the website to function properly. They enable core functionality such as security, network management, and accessibility. You may disable these by changing your browser settings, but this may affect how the website functions.",
+    analyticsTitle: "Analytics Cookies",
+    analyticsDesc: "We use these cookies to help us understand how visitors interact with our website — for example, which pages are visited most often. All information these cookies collect is aggregated and therefore anonymous.",
+    savePreferences: "Save Preferences",
+  },
 }

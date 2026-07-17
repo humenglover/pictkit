@@ -449,6 +449,104 @@ export default {
       "resources",
     ],
   },
+
+  // ============ Resource Articles ============
+  articleCompressGuide: {
+    title: "Complete Guide to Image Compression - PictKit Tutorial",
+    description:
+      "Learn how to reduce image file sizes without losing quality. Covers lossy vs lossless compression, best tools, and optimization tips. Free online image compression tutorial.",
+    keywords: ["image compression", "compression guide", "lossy compression", "lossless compression", "optimization tips", "reduce image size", "compression tutorial"],
+  },
+  articleFormatConversion: {
+    title: "Image Format Conversion Guide - PictKit Tutorial",
+    description:
+      "A comprehensive comparison of modern image formats. Understand JPEG, PNG, WebP, AVIF transparency, compression, and browser support. Choose the right format for every use case.",
+    keywords: ["format conversion", "image formats", "JPEG", "PNG", "WebP", "AVIF", "format comparison", "browser support"],
+  },
+  articlePrivacyGuide: {
+    title: "Protect Your Privacy: Remove Image Metadata - PictKit Tutorial",
+    description:
+      "Your photos contain hidden data like GPS location, camera model, and timestamps. Learn how to strip this metadata before sharing online. Free EXIF removal guide.",
+    keywords: ["privacy protection", "metadata", "EXIF", "GPS location", "photo privacy", "information security", "remove metadata"],
+  },
+  articleAnnotationTips: {
+    title: "Image Annotation Tips for Better Communication - PictKit Tutorial",
+    description:
+      "Master the art of image annotation. Use arrows, text, shapes, and blur tools to communicate your ideas clearly in screenshots and photos. Boost team collaboration efficiency.",
+    keywords: ["image annotation", "annotation tips", "arrow tool", "markup tool", "communication", "image markup", "online annotation"],
+  },
+  articleColorTheory: {
+    title: "Color Theory Basics for Image Editing - PictKit Tutorial",
+    description:
+      "Understanding brightness, contrast, saturation, and color temperature will transform your photo editing skills. A beginner-friendly guide to color theory from scratch.",
+    keywords: ["color theory", "brightness", "contrast", "saturation", "color temperature", "photo editing", "beginner guide", "color adjustment"],
+  },
+  articleWatermarkGuide: {
+    title: "Complete Guide to Image Watermarking: Protect Your Creative Work - PictKit",
+    description:
+      "Learn best practices for text and image watermarks. How to protect copyright without compromising aesthetics — perfect for photographers and content creators.",
+    keywords: ["watermark", "copyright protection", "text watermark", "image watermark", "photo protection", "photographer", "content creator"],
+  },
+  articleBatchProcessing: {
+    title: "Batch Image Processing: 10x Your Workflow Efficiency - PictKit Tutorial",
+    description:
+      "Process dozens or hundreds of images at once. Learn batch compression, format conversion, and watermarking to automate repetitive tasks and dramatically boost productivity.",
+    keywords: ["batch processing", "batch compression", "batch conversion", "productivity", "automation", "image batch", "workflow efficiency"],
+  },
+  articleAiImageTools: {
+    title: "AI Image Tools Comparison: 2025 Ultimate Guide - PictKit",
+    description:
+      "A roundup of the most noteworthy AI image tools in 2025. From smart background removal to AI retouching — discover which tools deliver real value. Honest reviews and recommendations.",
+    keywords: ["AI tools", "image processing", "background removal", "AI retouching", "tool comparison", "artificial intelligence", "2025 guide"],
+  },
+  articleQrcodeDesign: {
+    title: "QR Code Design Guide: Make Scanning More Appealing - PictKit Tutorial",
+    description:
+      "Beyond black and white squares. Learn to design colored QR codes, add logos, and customize styles to make your brand QR codes stand out and boost scan rates.",
+    keywords: ["QR code design", "colored QR", "QR design", "logo QR", "brand QR", "scan rate", "QR customization"],
+  },
+  articleSvgEditing: {
+    title: "SVG Vector Editing: A Beginner's Guide - PictKit Tutorial",
+    description:
+      "Start from scratch with SVG vector editing. Learn SVG fundamentals, recommended online tools, and how to export SVG to PNG/WebP formats. Beginner-friendly.",
+    keywords: ["SVG", "vector graphics", "SVG editing", "SVG export", "PNG", "WebP", "vector editor", "beginner tutorial"],
+  },
+  articlePhotoFrameDesign: {
+    title: "Photo Frame Design: Elevate Your Photos with Style - PictKit Tutorial",
+    description:
+      "Explore various photo frame design styles. From minimalist white borders to vintage film looks — learn to choose the right frame for a premium, polished feel.",
+    keywords: ["photo frame", "frame design", "minimalist border", "vintage film", "photo styling", "frame template", "social media"],
+  },
+  articleMemeCulture: {
+    title: "Meme Culture and Creation Techniques - PictKit Tutorial",
+    description:
+      "Deep dive into internet meme culture. From classic formats to the latest trends — learn how to create high-quality memes quickly for social media and engage your audience.",
+    keywords: ["meme", "meme culture", "meme maker", "internet culture", "social media", "funny images", "caption tool"],
+  },
+  articleResponsiveImages: {
+    title: "Responsive Images: A Practical Guide - PictKit Frontend Tutorial",
+    description:
+      "Essential reading for frontend developers. Learn to use srcset, picture elements, and modern formats to serve optimally sized images for every device and boost web performance.",
+    keywords: ["responsive images", "srcset", "picture element", "frontend dev", "web performance", "WebP", "AVIF", "device adaptation"],
+  },
+  articleSocialMediaSizes: {
+    title: "Ultimate Social Media Image Size Guide (2026 Edition) - PictKit",
+    description:
+      "Latest image size specifications for Instagram, Facebook, Twitter, LinkedIn and more. Never worry about cropped avatars or blurry cover photos again. Updated for 2026.",
+    keywords: ["social media", "image sizes", "Instagram", "Facebook", "avatar size", "cover photo", "2026", "size guide"],
+  },
+  articleImageSeo: {
+    title: "Image SEO Guide: Make Search Engines Find Your Images - PictKit",
+    description:
+      "Master image SEO: alt text optimization, file naming conventions, structured data, and image sitemaps. Get your images ranking higher in Google Image Search results.",
+    keywords: ["image SEO", "alt text", "file naming", "structured data", "sitemap", "Google search", "ranking optimization", "SEO guide"],
+  },
+  articleImageCompressionDeepDive: {
+    title: "A Deep Dive into Image Compression — PictKit's Compression Tool Explained",
+    description:
+      "From lossy vs lossless compression fundamentals to mozjpeg, WebP, AVIF, PNG palette optimization, metadata stripping, and parallel processing — the technical decisions behind PictKit's image compression tool.",
+    keywords: ["image compression", "mozjpeg", "WebP", "AVIF", "PNG optimization", "Sharp", "libvips", "progressive JPEG", "metadata", "parallel processing"],
+  },
   about: {
     title: "About - Image Tools Developer Information",
     description:

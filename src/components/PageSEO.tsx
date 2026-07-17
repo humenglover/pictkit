@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async"
 import { useTranslation } from "react-i18next"
 
 // Auto-resolve from runtime (browser) or env (SSR/build)
-const SITE_URL = (typeof window !== 'undefined' ? window.location.origin : '') || (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : '') || 'https://pixkit.cc'
+const SITE_URL = (typeof window !== 'undefined' ? window.location.origin : '') || (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : '') || 'https://pictkit.com'
 
 /** Pages whose SEO data lives under docs.seo.* */
 const DOC_PAGES = new Set(["manual", "privacy", "terms", "about"])

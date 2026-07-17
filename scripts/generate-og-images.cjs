@@ -11,7 +11,7 @@ const sharp = require("sharp")
 
 const seoData = {
   zh: {
-    home: { title: "PixKit - 免费在线图片处理工具" },
+    home: { title: "PictKit - 免费在线图片处理工具" },
     compressImage: { title: "图片压缩工具" },
     resizeImage: { title: "图片缩放工具" },
     transformImage: { title: "图片变换工具" },
@@ -44,7 +44,7 @@ const seoData = {
     about: { title: "关于我们" },
   },
   en: {
-    home: { title: "PixKit - Free Online Image Editor" },
+    home: { title: "PictKit - Free Online Image Editor" },
     compressImage: { title: "Compress Image" },
     resizeImage: { title: "Resize Image" },
     transformImage: { title: "Transform Image" },
@@ -80,8 +80,8 @@ const seoData = {
 
 function makeSVG(title, subtitle, lang) {
   const isZh = lang === "zh"
-  const brandName = isZh ? "PixKit" : "PixKit"
-  const tagline = isZh ? "免费在线图片处理工具" : "Free Online PixKit"
+  const brandName = isZh ? "PictKit" : "PictKit"
+  const tagline = isZh ? "免费在线图片处理工具" : "Free Online PictKit"
 
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">' +
   '<defs>' +

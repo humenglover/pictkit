@@ -8,7 +8,8 @@ import logoUrl from "@/assets/logo.png"
 import { useTheme } from "@/contexts/ThemeContext"
 import i18n from "@/locales/i18n"
 import GlobalSearchModal, { openGlobalSearch } from "@/components/GlobalSearchModal"
-import { PixKitLogo } from "@/components/PixKitLogo"
+import { PictKitLogo } from "@/components/PictKitLogo"
+import CookieConsent from "@/components/CookieConsent"
 
 // 5 semantic categories, distributed across 2 mega-menu columns
 const NAV_CATEGORIES = [
@@ -244,7 +245,7 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
           <Link to={localizePath("/")} onClick={onClose} className="flex items-center gap-2">
             <img src={logoUrl} alt="Logo" className="w-[20px] h-[20px] object-contain dark:invert" />
-            <PixKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
+            <PictKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
           </Link>
           <button onClick={onClose} className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors">
             <X size={18} />
@@ -415,7 +416,7 @@ export default function AppLayout() {
         <div className="md:hidden flex items-center justify-between w-full">
           <Link to={localizePath("/")} className="flex items-center gap-2 shrink-0">
             <img src={logoUrl} alt="Logo" className="w-[24px] h-[24px] object-contain dark:invert" />
-            <PixKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
+            <PictKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
           </Link>
           <div className="flex items-center gap-2">
             <button
@@ -440,7 +441,7 @@ export default function AppLayout() {
             {/* Logo */}
             <Link to={localizePath("/")} className="flex items-center gap-2.5 shrink-0 group">
               <img src={logoUrl} alt="Logo" className="w-[28px] h-[28px] object-contain group-hover:scale-105 transition-transform dark:invert" />
-              <PixKitLogo className="h-[26px] w-auto text-primary dark:text-white group-hover:text-blue transition-colors" />
+              <PictKitLogo className="h-[26px] w-auto text-primary dark:text-white group-hover:text-blue transition-colors" />
             </Link>
 
             {/* Main Nav Menu */}
@@ -494,6 +495,9 @@ export default function AppLayout() {
 
       {/* Global search component */}
       <GlobalSearchModal />
+
+      {/* GDPR Cookie Consent */}
+      <CookieConsent />
 
       {/* Main content area */}
       <main

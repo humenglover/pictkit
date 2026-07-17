@@ -862,11 +862,18 @@ export default function SvgConverter() {
         className="hidden"
       />
 
+      {/* Desktop Left Sidebar */}
+      <div className="hidden md:flex flex-col w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          {renderSidebarContent()}
+        </div>
+      </div>
+
       <div 
         {...getRootProps()}
         className={cn(
           "flex-1 flex flex-col relative bg-white dark:bg-bg-surface overflow-hidden outline-none transition-all",
-          isDragActive && "ring-4 ring-blue-500 ring-opacity-50 bg-blue-50 dark:bg-blue-950"
+          isDragActive && "ring-4 ring-blue/500 ring-opacity-50 bg-blue/50 dark:bg-blue950"
         )}
       >
         {renderTopToolbar()}
@@ -932,12 +939,7 @@ export default function SvgConverter() {
         </div>
       </div>
 
-      {/* Desktop Right Sidebar */}
-      <div className="hidden md:flex flex-col w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-l border-border-default z-10">
-        <div className="flex-1 overflow-y-auto custom-scrollbar">
-          {renderSidebarContent()}
-        </div>
-      </div>
+
 
       {/* Mobile Bottom Navigation */}
       {svgCode && (
