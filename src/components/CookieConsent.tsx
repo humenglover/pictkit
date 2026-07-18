@@ -6,7 +6,7 @@ import { cn } from "@/utils"
 
 type ConsentChoice = "all" | "essential" | null
 
-const STORAGE_KEY = "pictkit_cookie_consent"
+const STORAGE_KEY = "pictkit_cookie_consent_v2"
 
 function getSavedConsent(): ConsentChoice {
   try {

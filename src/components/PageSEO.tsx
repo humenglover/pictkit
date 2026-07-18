@@ -104,7 +104,7 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
       {/* Hreflang alternates */}
       <link rel="alternate" hrefLang="zh" href={`${SITE_URL}/zh${normalizedPath}`} />
       <link rel="alternate" hrefLang="en" href={`${SITE_URL}/en${normalizedPath}`} />
-      <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/zh${normalizedPath}`} />
+      <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}/en${normalizedPath}`} />
 
       {/* JSON-LD Structured Data */}
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>

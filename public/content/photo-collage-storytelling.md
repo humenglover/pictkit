@@ -1,5 +1,3 @@
-# Beyond the 9-Grid: How to Tell a Visual Story with Photo Collages
-
 Scroll through your Instagram, Facebook, or Pinterest feed, and what do you usually see? The classic "photo dump" crammed into a rigid 9-square grid, or a hastily assembled 4-panel collage.
 
 Stitching photos together is our most ingrained habit for sharing memories. But let's be entirely honest: most collages are created simply for the sake of publishing multiple images at once, offering little to no aesthetic value. In an era of infinite scroll and information overload, a chaotic, uncurated collage is likely to be swiped past in fractions of a second.
