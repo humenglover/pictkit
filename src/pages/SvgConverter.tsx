@@ -603,9 +603,9 @@ export default function SvgConverter() {
         </div>
         
         <div className="hidden sm:flex items-center gap-1">
-          <button disabled={!svgCode} onClick={() => setBgMode('grid')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'grid' ? "text-blue bg-blue/10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Grid size={14} className="md:w-4 md:h-4" /></button>
-          <button disabled={!svgCode} onClick={() => setBgMode('light')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'light' ? "text-blue bg-blue/10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Sun size={14} className="md:w-4 md:h-4" /></button>
-          <button disabled={!svgCode} onClick={() => setBgMode('dark')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'dark' ? "text-blue bg-blue/10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Moon size={14} className="md:w-4 md:h-4" /></button>
+          <button disabled={!svgCode} onClick={() => setBgMode('grid')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'grid' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Grid size={14} className="md:w-4 md:h-4" /></button>
+          <button disabled={!svgCode} onClick={() => setBgMode('light')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'light' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Sun size={14} className="md:w-4 md:h-4" /></button>
+          <button disabled={!svgCode} onClick={() => setBgMode('dark')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'dark' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Moon size={14} className="md:w-4 md:h-4" /></button>
         </div>
       </div>
     </div>
@@ -616,7 +616,7 @@ export default function SvgConverter() {
       <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
         <div 
           onClick={() => fileInputRef.current?.click()}
-          className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group"
+          className="w-full border-2 border-dashed border-border-default hover:border-orange50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group"
         >
           <Code2 size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
           <h3 className="text-xl font-bold text-primary mb-2">{t('pages.svgConverter.upload')} / URL / {t('pages.svgConverter.library')}</h3>
@@ -725,7 +725,7 @@ export default function SvgConverter() {
                   className={cn(
                     "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
                     optimizeMode === 'safe' 
-                      ? "bg-blue/10 text-blue border-blue/20" 
+                      ? "bg-orange10 text-blue border-orange20" 
                       : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                   )}
                 >
@@ -736,7 +736,7 @@ export default function SvgConverter() {
                   className={cn(
                     "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
                     optimizeMode === 'aggressive' 
-                      ? "bg-blue/10 text-blue border-blue/20" 
+                      ? "bg-orange10 text-blue border-orange20" 
                       : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                   )}
                 >
@@ -753,7 +753,7 @@ export default function SvgConverter() {
                 !svgCode 
                   ? "bg-bg-muted text-secondary cursor-not-allowed" 
                   : isOptimizing
-                  ? "bg-blue/70 text-white cursor-wait"
+                  ? "bg-orange70 text-white cursor-wait"
                   : "bg-blue hover:opacity-90 text-white"
               )}
             >
@@ -873,7 +873,7 @@ export default function SvgConverter() {
         {...getRootProps()}
         className={cn(
           "flex-1 flex flex-col relative bg-white dark:bg-bg-surface overflow-hidden outline-none transition-all",
-          isDragActive && "ring-4 ring-blue/500 ring-opacity-50 bg-blue/50 dark:bg-blue950"
+          isDragActive && "ring-4 ring-orange500 ring-opacity-50 bg-orange50 dark:bg-orange950"
         )}
       >
         {renderTopToolbar()}
@@ -951,7 +951,7 @@ export default function SvgConverter() {
                   <Maximize2 size={16} /> {t('pages.svgConverter.mobile.canvas', 'Canvas Actions')}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => fileInputRef.current?.click()} className="flex flex-col items-center justify-center gap-2 p-4 bg-blue/10 hover:bg-blue/20 text-blue font-bold rounded-xl transition-colors">
+                  <button onClick={() => fileInputRef.current?.click()} className="flex flex-col items-center justify-center gap-2 p-4 bg-orange10 hover:bg-orange20 text-blue font-bold rounded-xl transition-colors">
                     <Upload size={20} /> <span className="text-xs">{t('pages.svgConverter.upload')}</span>
                   </button>
                   <button onClick={() => setShowUrlPrompt(true)} className="flex flex-col items-center justify-center gap-2 p-4 bg-bg-subtle hover:bg-bg-muted text-primary font-bold rounded-xl border border-border-default transition-colors">
@@ -1017,7 +1017,7 @@ export default function SvgConverter() {
                       className={cn(
                         "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
                         optimizeMode === 'safe' 
-                          ? "bg-blue/10 text-blue border-blue/20" 
+                          ? "bg-orange10 text-blue border-orange20" 
                           : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                       )}
                     >
@@ -1028,7 +1028,7 @@ export default function SvgConverter() {
                       className={cn(
                         "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
                         optimizeMode === 'aggressive' 
-                          ? "bg-blue/10 text-blue border-blue/20" 
+                          ? "bg-orange10 text-blue border-orange20" 
                           : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
                       )}
                     >
@@ -1045,7 +1045,7 @@ export default function SvgConverter() {
                   !svgCode 
                     ? "bg-bg-muted text-secondary cursor-not-allowed" 
                     : isOptimizing
-                    ? "bg-blue/70 text-white cursor-wait"
+                    ? "bg-orange70 text-white cursor-wait"
                     : "bg-blue hover:opacity-90 text-white"
                 )}
               >
@@ -1209,7 +1209,7 @@ export default function SvgConverter() {
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') handleLoadFromURL() }}
-                className="w-full px-4 py-3 bg-bg-subtle border border-border-default rounded-xl text-sm outline-none focus:border-blue focus:ring-2 focus:ring-blue/20 transition-all"
+                className="w-full px-4 py-3 bg-bg-subtle border border-border-default rounded-xl text-sm outline-none focus:border-blue focus:ring-2 focus:ring-orange20 transition-all"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button onClick={() => setShowUrlPrompt(false)} className="px-5 py-2 text-sm font-medium text-secondary hover:bg-bg-subtle rounded-xl transition-colors">
@@ -1221,7 +1221,7 @@ export default function SvgConverter() {
                   className={cn(
                     "px-5 py-2 text-sm font-bold rounded-xl transition-colors shadow-sm",
                     !urlInput || isLoading
-                      ? "bg-blue/50 text-white cursor-not-allowed"
+                      ? "bg-orange50 text-white cursor-not-allowed"
                       : "bg-blue hover:opacity-90 text-white"
                   )}
                 >
