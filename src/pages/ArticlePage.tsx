@@ -45,6 +45,13 @@ export default function ArticlePage() {
             <span className="flex items-center gap-1"><Tag size={14} />{article.tags.map(t => getTagLabel(t, lang)).join(', ')}</span>
           </div>
         </div>
+        {article.coverImage && (
+          <img
+            src={article.coverImage}
+            alt={article.title[lang]}
+            className="w-full aspect-video object-cover rounded-2xl mb-8 shadow-lg bg-bg-muted"
+          />
+        )}
         <article className={cn(
           "prose prose-sm sm:prose-base lg:prose-lg max-w-none",
           "prose-headings:text-primary prose-headings:font-bold prose-headings:tracking-tight",
