@@ -43,8 +43,13 @@ function langGuardLoader({ params }: { params: { lang?: string } }) {
   const lang = params.lang
   if (lang && !VALID_LANGS.includes(lang)) {
     const saved = localStorage.getItem("lang") || "zh"
-    const rest = window.location.pathname.replace(/^\/[a-z]{2,3}/, "") || "/"
-    return redirect(`/${saved}${rest}`)
+    const isUnsupportedLang = /^\/[a-z]{2}(\/|$)/i.test(window.location.pathname)
+    const rest = isUnsupportedLang
+      ? window.location.pathname.replace(/^\/[a-z]{2}/i, "")
+      : window.location.pathname
+    
+    const finalRest = rest.startsWith("/") ? rest : `/${rest}`
+    return redirect(`/${saved}${finalRest === "/" ? "" : finalRest}`)
   }
   return null
 }

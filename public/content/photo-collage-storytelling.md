@@ -83,7 +83,7 @@ The overall aspect ratio of your collage sends a subconscious signal to the view
 
 Understanding the theory is only half the battle; executing it requires the right tool. Designing a collage shouldn't require firing up heavy desktop software like Photoshop, nor should it force you to download mobile apps plastered with intrusive ads and watermarks.
 
-We built the **[PictKit Collage Maker](/collage)** with a single, uncompromising vision: to provide a truly flexible, clean, and professional layout tool that **never compresses your original image quality**.
+We built the **[PictKit Collage Maker](/collage-maker)** with a single, uncompromising vision: to provide a truly flexible, clean, and professional layout tool that **never compresses your original image quality**.
 
 Compared to traditional tools, PictKit offers distinct advantages:
 1. **Absolute Grid Freedom:** Add or remove photos on the fly, and drag to adjust their proportions within the grid effortlessly.
