@@ -54,6 +54,14 @@ export function getTagLabel(tag: string, lang: 'zh' | 'en'): string {
 
 export const articles: Article[] = [
   {
+    slug: 'photo-collage-storytelling',
+    title: { zh: '摆脱九宫格：如何用拼图讲好一个视觉故事', en: 'Beyond the 9-Grid: How to Tell a Visual Story with Photo Collages' },
+    date: '2026-07-18',
+    excerpt: { zh: '深入探讨现代高级拼图排版的艺术。从建立视觉锚点、统一色调到留白的力量，学习如何利用 PictKit 将碎片化的照片重组为充满情绪张力的视觉故事。', en: 'Dive deep into the art of modern photo collages. From establishing visual anchors and unifying tones to the magic of negative space, learn how to build emotion-driven visual stories with PictKit.' },
+    tags: ['design', 'photography', 'social-media', 'tutorial'],
+    icon: 'annotation',
+  },
+  {
     slug: 'compress-guide',
     title: { zh: '图片压缩完全指南', en: 'Complete Guide to Image Compression' },
     date: '2025-07-20',
