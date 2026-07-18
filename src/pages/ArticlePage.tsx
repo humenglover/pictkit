@@ -45,9 +45,9 @@ export default function ArticlePage() {
             <span className="flex items-center gap-1"><Tag size={14} />{article.tags.map(t => getTagLabel(t, lang)).join(', ')}</span>
           </div>
         </div>
-        {article.coverImage && (
+        {article && (
           <img
-            src={article.coverImage}
+            src={`https://picsum.photos/seed/${article.slug}/1200/630`}
             alt={article.title[lang]}
             className="w-full aspect-video object-cover rounded-2xl mb-8 shadow-lg bg-bg-muted"
           />
