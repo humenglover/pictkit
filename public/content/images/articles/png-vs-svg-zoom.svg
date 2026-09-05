@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="100%" height="100%">
+  <defs>
+    <linearGradient id="zpBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#02040a"/>
+      <stop offset="50%" stop-color="#0a121e"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="zpRed" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="zpGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="zpGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <pattern id="zpGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+    </pattern>
+    <style>
+      @keyframes zpBlink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+      .blink { animation: zpBlink 1.6s ease-in-out infinite; }
+    </style>
+  </defs>
+  <rect width="1200" height="620" fill="url(#zpBg)"/>
+  <rect width="1200" height="620" fill="url(#zpGrid)"/>
+
+  <g transform="translate(40, 28)">
+    <rect width="1120" height="50" rx="10" fill="rgba(15,23,42,0.8)" stroke="rgba(56,189,248,0.3)" stroke-width="1"/>
+    <circle cx="25" cy="25" r="6" fill="#f97316" filter="url(#zpGlow)"/>
+    <text x="42" y="31" fill="#e2e8f0" font-family="'JetBrains Mono',monospace" font-size="16" font-weight="700" letter-spacing="1">
+      ZOOM 400% // 同一颗圆，放大四倍之后，位图和矢量的差别有多大
+    </text>
+  </g>
+
+  <!-- 左：位图放大 -->
+  <g transform="translate(60, 115)">
+    <rect width="520" height="330" rx="12" fill="rgba(15,23,42,0.85)" stroke="rgba(239,68,68,0.45)" stroke-width="1.5"/>
+    <text x="260" y="30" fill="#fca5a5" font-family="'JetBrains Mono',monospace" font-size="14" text-anchor="middle" font-weight="700">BITMAP · PNG</text>
+    <text x="260" y="52" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">放大 400% → 像素块全部现形</text>
+    <!-- 像素圆：用网格模拟 -->
+    <g transform="translate(110, 70)">
+      <rect x="0" y="0" width="16" height="16" fill="#fca5a5" opacity="0.25"/>
+      <rect x="16" y="0" width="16" height="16" fill="#fca5a5" opacity="0.45"/>
+      <rect x="32" y="0" width="16" height="16" fill="#fca5a5" opacity="0.25"/>
+      <rect x="0" y="16" width="16" height="16" fill="#fca5a5" opacity="0.55"/>
+      <rect x="16" y="16" width="16" height="16" fill="#fca5a5" opacity="0.9"/>
+      <rect x="32" y="16" width="16" height="16" fill="#fca5a5" opacity="0.7"/>
+      <rect x="48" y="16" width="16" height="16" fill="#fca5a5" opacity="0.4"/>
+      <rect x="0" y="32" width="16" height="16" fill="#fca5a5" opacity="0.6"/>
+      <rect x="16" y="32" width="16" height="16" fill="#fca5a5" opacity="1"/>
+      <rect x="32" y="32" width="16" height="16" fill="#fca5a5" opacity="1"/>
+      <rect x="48" y="32" width="16" height="16" fill="#fca5a5" opacity="0.75"/>
+      <rect x="0" y="48" width="16" height="16" fill="#fca5a5" opacity="0.45"/>
+      <rect x="16" y="48" width="16" height="16" fill="#fca5a5" opacity="0.85"/>
+      <rect x="32" y="48" width="16" height="16" fill="#fca5a5" opacity="0.9"/>
+      <rect x="48" y="48" width="16" height="16" fill="#fca5a5" opacity="0.5"/>
+      <rect x="64" y="48" width="16" height="16" fill="#fca5a5" opacity="0.2"/>
+      <rect x="0" y="64" width="16" height="16" fill="#fca5a5" opacity="0.25"/>
+      <rect x="16" y="64" width="16" height="16" fill="#fca5a5" opacity="0.5"/>
+      <rect x="32" y="64" width="16" height="16" fill="#fca5a5" opacity="0.45"/>
+      <rect x="48" y="64" width="16" height="16" fill="#fca5a5" opacity="0.3"/>
+      <text x="80" y="40" fill="#64748b" font-family="sans-serif" font-size="11">像素</text>
+      <text x="80" y="56" fill="#64748b" font-family="sans-serif" font-size="11">方块</text>
+    </g>
+    <!-- 右边放大镜 -->
+    <g transform="translate(320, 70)">
+      <circle cx="55" cy="55" r="52" fill="rgba(239,68,68,0.08)" stroke="#ef4444" stroke-width="2"/>
+      <rect x="18" y="18" width="13" height="13" fill="#fca5a5" opacity="0.7"/>
+      <rect x="31" y="18" width="13" height="13" fill="#fca5a5" opacity="0.9"/>
+      <rect x="44" y="18" width="13" height="13" fill="#fca5a5" opacity="0.6"/>
+      <rect x="18" y="31" width="13" height="13" fill="#fca5a5" opacity="0.85"/>
+      <rect x="31" y="31" width="13" height="13" fill="#fca5a5" opacity="1"/>
+      <rect x="44" y="31" width="13" height="13" fill="#fca5a5" opacity="0.8"/>
+      <rect x="18" y="44" width="13" height="13" fill="#fca5a5" opacity="0.5"/>
+      <rect x="31" y="44" width="13" height="13" fill="#fca5a5" opacity="0.75"/>
+      <rect x="44" y="44" width="13" height="13" fill="#fca5a5" opacity="0.55"/>
+      <text x="55" y="120" fill="#fca5a5" font-family="'JetBrains Mono',monospace" font-size="11" text-anchor="middle">马赛克</text>
+    </g>
+    <line x1="210" y1="150" x2="312" y2="110" stroke="#ef4444" stroke-width="1.5" class="blink"/>
+    <text x="260" y="260" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">PNG 记录的是「每个像素的颜色」</text>
+    <text x="260" y="282" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">放大 = 每个像素变成更大的方块</text>
+    <text x="260" y="310" fill="#64748b" font-family="sans-serif" font-size="11" text-anchor="middle">清晰度上限在保存那一刻就锁死了</text>
+  </g>
+
+  <!-- 右：矢量放大 -->
+  <g transform="translate(620, 115)">
+    <rect width="520" height="330" rx="12" fill="rgba(15,23,42,0.85)" stroke="rgba(16,185,129,0.5)" stroke-width="1.5"/>
+    <text x="260" y="30" fill="#6ee7b7" font-family="'JetBrains Mono',monospace" font-size="14" text-anchor="middle" font-weight="700">VECTOR · SVG</text>
+    <text x="260" y="52" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">放大 400% → 依然是完美平滑的曲线</text>
+    <!-- 平滑圆 -->
+    <circle cx="190" cy="130" r="62" fill="none" stroke="#34d399" stroke-width="4"/>
+    <!-- 控制点与贝塞尔示意 -->
+    <path d="M 96 130 C 96 55, 284 55, 284 130" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6 6"/>
+    <circle cx="96" cy="130" r="5" fill="#a7f3d0"/>
+    <circle cx="284" cy="130" r="5" fill="#a7f3d0"/>
+    <circle cx="190" cy="55" r="5" fill="#fbbf24" class="blink"/>
+    <text x="190" y="48" fill="#fbbf24" font-family="'JetBrains Mono',monospace" font-size="11" text-anchor="middle">控制点</text>
+    <text x="330" y="120" fill="#6ee7b7" font-family="'JetBrains Mono',monospace" font-size="12">M 96 130</text>
+    <text x="330" y="142" fill="#6ee7b7" font-family="'JetBrains Mono',monospace" font-size="12">C 96 55, 284 55,</text>
+    <text x="330" y="164" fill="#6ee7b7" font-family="'JetBrains Mono',monospace" font-size="12">  284 130</text>
+    <text x="260" y="260" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">SVG 记录的是「曲线的数学公式」</text>
+    <text x="260" y="282" fill="#94a3b8" font-family="sans-serif" font-size="12" text-anchor="middle">放大 = 重新按公式计算，永远平滑</text>
+    <text x="260" y="310" fill="#64748b" font-family="sans-serif" font-size="11" text-anchor="middle">清晰度上限 = 不存在</text>
+  </g>
+
+  <!-- 底部总结条 -->
+  <g transform="translate(60, 470)">
+    <rect width="1080" height="120" rx="12" fill="rgba(15,23,42,0.6)" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>
+    <text x="30" y="34" fill="#e2e8f0" font-family="sans-serif" font-size="13" font-weight="600">同一颗圆，两种记忆方式</text>
+    <text x="30" y="64" fill="#94a3b8" font-family="sans-serif" font-size="12">1. PNG：把圆切成几千个像素方块记下来 —— 简单粗暴，但放大就露馅。</text>
+    <text x="30" y="88" fill="#94a3b8" font-family="sans-serif" font-size="12">2. SVG：记下圆心、半径和贝塞尔公式 —— 存储极小，任意放大依旧丝滑。</text>
+    <text x="30" y="112" fill="#fca5a5" font-family="'JetBrains Mono',monospace" font-size="12" class="blink">但注意：位图能表现的东西（照片、细腻光影），矢量永远画不出来。</text>
+  </g>
+</svg>

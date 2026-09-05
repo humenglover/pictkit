@@ -291,4 +291,11 @@ html.dark {
   .animate-roll-in {
     animation: roll-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
   }
+
+  /* Center markdown images */
+  .prose img {
+    margin-left: auto;
+    margin-right: auto;
+    display: block;
+  }
 }

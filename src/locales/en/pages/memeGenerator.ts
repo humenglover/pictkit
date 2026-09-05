@@ -66,12 +66,14 @@ export default {
     ],
     whatIs: 'Privacy Guaranteed & Use Cases',
     whatIsDesc1: 'Are my photos uploaded to a server? Absolutely not. There is no server involved, and you can even use this tool offline. Your personal photos are safe.',
-    whatIsDesc2: 'A Meme Generator is a fun and creative tool used for:',
+    whatIsDesc2: 'A Meme Generator is a fun and creative tool used for social posts, marketing content, community reactions, and personal projects. The best memes combine a recognizable image with a short, readable caption.',
     features: [
       { title: 'Social Sharing', desc: 'Quickly create funny memes to share on Instagram, Twitter, or with friends in group chats.' },
       { title: 'Marketing', desc: 'Make branded or relatable memes to increase engagement on your social media pages.' },
       { title: 'Community Interaction', desc: 'Post captioned images on forums, subreddits, or Discord channels to get a laugh.' },
-      { title: 'Personal Fun', desc: 'Add fun text and sticker decorations to photos of your friends or pets.' }
+      { title: 'Personal Fun', desc: 'Add fun text and sticker decorations to photos of your friends or pets.' },
+      { title: 'Custom Templates', desc: 'Use your own image as a template and save a reusable caption style for future memes.' },
+      { title: 'Layer Control', desc: 'Rearrange text, stickers, and images on separate layers so every element stays editable until export.' }
     ]
   },
 }

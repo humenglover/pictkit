@@ -1,9 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import * as echarts from 'echarts';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { ALL_TOOLS } from '@/pages/Home';
+import { ALL_TOOLS } from '@/data/tools';
 import { Layers, Settings, Sparkles, Tags, Grid3X3 } from 'lucide-react';
 
 const GROUPS = [
@@ -48,12 +47,19 @@ export default function ToolsConstellation() {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!chartRef.current) return
+    let disposed = false
+    let chart: any = null
+    let handleResize: (() => void) | null = null
 
-    const chart = echarts.init(chartRef.current, 'dark', { renderer: 'canvas' });
+    void (async () => {
+      const echarts = await import('echarts')
+      if (disposed || !chartRef.current) return
 
-    const nodes: any[] = [];
-    const links: any[] = [];
+      chart = echarts.init(chartRef.current, 'dark', { renderer: 'canvas' });
+
+      const nodes: any[] = [];
+      const links: any[] = [];
 
     // Core Node (PictKit)
     nodes.push({
@@ -190,30 +196,32 @@ export default function ToolsConstellation() {
       ],
     };
 
-    chart.setOption(option);
+      chart.setOption(option);
 
-    // Navigation on Click
-    chart.on('click', (params: any) => {
-      if (params.data && params.data.path) {
-        navigate(`/${i18n.language}${params.data.path}`);
-      }
-    });
+      // Navigation on Click
+      chart.on('click', (params: any) => {
+        if (params.data && params.data.path) {
+          navigate(`/${i18n.language}${params.data.path}`);
+        }
+      });
 
-    // Make cursors pointer for interactive nodes
-    chart.on('mouseover', (params: any) => {
-      if (params.data && params.data.path) {
-        chart.getZr().setCursorStyle('pointer');
-      } else {
-        chart.getZr().setCursorStyle('default');
-      }
-    });
+      // Make cursors pointer for interactive nodes
+      chart.on('mouseover', (params: any) => {
+        if (params.data && params.data.path) {
+          chart.getZr().setCursorStyle('pointer');
+        } else {
+          chart.getZr().setCursorStyle('default');
+        }
+      });
 
-    const handleResize = () => chart.resize();
-    window.addEventListener('resize', handleResize);
+      handleResize = () => chart.resize();
+      window.addEventListener('resize', handleResize);
+    })()
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      chart.dispose();
+      disposed = true
+      if (handleResize) window.removeEventListener('resize', handleResize)
+      if (chart) chart.dispose()
     };
   }, [t, i18n.language, navigate]);
 

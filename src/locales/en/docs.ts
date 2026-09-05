@@ -65,78 +65,62 @@ export default {
     ]
   },
   privacy: {
-    title: "Privacy",
-    lastUpdated: "Last Updated: 2026-07-09",
+    title: "Privacy Policy",
+    lastUpdated: "Last Updated: 2026-07-23",
     sections: [
       {
         title: "1. Introduction",
-        content: "Welcome to Image Tools (\"we\", \"our\", or \"the Service\").\n\nYour privacy is extremely important to us. Unlike many online image processing platforms, our Service is designed with a privacy-first architecture.\n\nOur core principle is simple:\n\n> Your images never leave your device.\n\nAll image processing is performed locally within your browser using client-side technologies. We do not collect, upload, store, analyze, or share your personal files or image content.\n\nBy using this Service, you agree to the practices described in this Privacy Policy."
+        content: "Welcome to Image Tools (\"we\", \"our\", or \"the Service\").\n\nYour privacy is extremely important to us. We adopt a \"client-side privacy-first\" architecture: **your images and files are never uploaded to our servers**, and all image processing operations are performed locally within your browser.\n\nTo keep our service free and support ongoing technical maintenance, we partner with third-party advertising providers (such as Google AdSense). This Privacy Policy explains how information is handled, how cookies are used, and your rights regarding personalized advertising."
       },
       {
-        title: "2. Scope",
-        content: "This Privacy Policy applies to all users worldwide who access or use our website, applications, or related services.\n\nIt is designed to comply, where applicable, with:\n- General Data Protection Regulation (GDPR)\n- UK GDPR\n- California Consumer Privacy Act (CCPA)\n- California Privacy Rights Act (CPRA)\n- Personal Information Protection and Electronic Documents Act (PIPEDA)\n- Australian Privacy Act\n- Other applicable international privacy regulations."
+        title: "2. Scope & Compliance",
+        content: "This Privacy Policy applies to all users worldwide accessing or using our website and services. It is designed to comply with applicable data protection and privacy regulations, including:\n- General Data Protection Regulation (GDPR)\n- UK GDPR\n- California Consumer Privacy Act (CCPA) / California Privacy Rights Act (CPRA)\n- Personal Information Protection and Electronic Documents Act (PIPEDA)\n- Google AdSense Publisher Policies & Required Disclosures."
       },
       {
-        title: "3. Information We Do Not Collect",
-        content: "We intentionally designed our Service so that we do not collect or process personal information.\n\nSpecifically, we do not collect:\n- uploaded images\n- processed images\n- image metadata\n- file names\n- EXIF information\n- device identifiers\n- IP addresses for tracking\n- biometric information\n- facial recognition data\n- location information\n- browsing history\n- account information\n- payment information\n- personally identifiable information (PII)\n\nYour files remain entirely under your control."
+        title: "3. Image & File Data Security",
+        content: "We strictly uphold our local processing commitment:\n- **No Uploads**: Your images, files, and EXIF metadata are processed entirely in local memory and are never uploaded to any remote server.\n- **No Storage**: We do not store, analyze, copy, or share your image content.\n- **No Access**: Neither we nor any third party have technical capability to access or inspect the images you process."
       },
       {
-        title: "4. Local Image Processing",
-        content: "All image editing, resizing, compression, format conversion, AI enhancement, and related operations are performed entirely within your web browser.\n\nYour files:\n- are processed locally;\n- are never uploaded to our servers;\n- are never transmitted to third parties;\n- are never stored remotely.\n\nWe have no technical capability to access your images."
+        title: "4. Cookies & Local Storage",
+        content: "We may use cookies and browser storage technologies (such as LocalStorage and SessionStorage) on your device:\n- **Essential & Preference Cookies**: Used to save your UI language, theme preference, and recent tool settings for an improved experience.\n- **Advertising & Analytics Cookies**: Third-party vendors (including Google) use cookies to serve ads based on your visits to this website or other sites on the Internet."
       },
       {
-        title: "5. Browser Storage",
-        content: "To improve your experience, the Service may store limited non-personal preferences on your device using technologies such as LocalStorage, IndexedDB, Cache Storage, and Session Storage.\n\nExamples include:\n- theme preference\n- language selection\n- recently used tool settings\n- processing presets\n\nThese preferences remain on your own device. They are not transmitted to us."
+        title: "5. Google AdSense & Third-Party Advertising",
+        content: "This website displays advertisements provided by **Google AdSense** and its advertising partners. Please review the following disclosures regarding ad cookies and personalized advertising:\n\n- **Third-Party Cookie Serving**: Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites on the Internet.\n- **Role of Advertising Cookies**: Google's use of advertising cookies (such as the DoubleClick / DART cookie) enables it and its partners to serve ads to users based on their visit to our site and/or other sites on the Internet.\n- **Opting Out of Personalized Advertising**:\n  - You may opt out of personalized advertising by visiting [Google Ads Settings](https://adssettings.google.com/).\n  - Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising by visiting [www.aboutads.info](https://www.aboutads.info) or [Your Online Choices](https://www.youronlinechoices.com/).\n- To learn more about how Google collects and processes data, please visit [Google Privacy & Terms](https://policies.google.com/technologies/ads)."
       },
       {
-        title: "6. Cookies",
-        content: "Our Service does not require tracking cookies to function.\n\nIf cookies are used, they are limited to essential functionality, such as remembering interface preferences. We do not use cookies for advertising, behavioral profiling, cross-site tracking, or personalized marketing."
+        title: "6. Third-Party Services & Analytics",
+        content: "In addition to ad services, this website may integrate basic web analytics tools (such as Google Analytics) to understand traffic patterns and usage trends. These services may collect non-personally identifiable information (such as IP address, browser type, operating system, pages visited, and duration). This data is used solely to enhance website performance."
       },
       {
-        title: "7. Third-Party Services",
-        content: "We do not integrate advertising SDKs or invasive tracking technologies.\n\nDepending on future features, certain third-party providers (such as payment processors or authentication providers) may process information according to their own privacy policies. When applicable, such services operate independently from this Privacy Policy."
+        title: "7. Your Rights (GDPR)",
+        content: "If you reside within the European Economic Area (EEA) or the UK, you have rights regarding your personal data, including the right to access, rectify, erase, restrict processing, and opt out of personalized advertising.\n\nSince we do not collect or store your images or personally identifiable files, file deletion requests are not applicable to local image processing. For advertising cookies, you can decline cookies via browser settings or withdraw consent via Google Ads Settings."
       },
       {
-        title: "8. Analytics",
-        content: "By default, we do not collect analytics regarding your images, editing behavior, exported files, or image contents.\n\nIf anonymous usage analytics are introduced in the future, they will never include your image data or personally identifiable information."
+        title: "8. California Privacy Rights (CCPA / CPRA)",
+        content: "California residents have specific rights regarding personal information:\n- We **do not sell** your personal information or image data.\n- Under CCPA/CPRA, third-party advertising cookies may be categorized as cross-context behavioral advertising. California users can opt out of personalized ads by visiting [Google Ads Settings](https://adssettings.google.com/) or enabling Global Privacy Control (GPC) / Do Not Track (DNT) signals in their browser."
       },
       {
         title: "9. Children's Privacy",
-        content: "Our Service is not directed toward children under the age of 13 (or the applicable minimum age in your jurisdiction).\n\nWe do not knowingly collect personal information from children. Since we do not collect personal information from any users, this risk is significantly reduced."
+        content: "Our Service is not directed toward children under the age of 13 (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal information from children."
       },
       {
-        title: "10. International Users",
-        content: "Our Service is available globally. Regardless of your country or region, our privacy-first architecture remains the same.\n\nYour files are processed locally and are not transferred internationally."
+        title: "10. Data Security & Retention",
+        content: "Because your image processing happens strictly inside your browser, traditional cloud storage security risks are eliminated. Locally saved preferences remain on your device until you clear browser data."
       },
       {
-        title: "11. Your Privacy Rights (GDPR)",
-        content: "If you reside within the European Economic Area (EEA), you generally have rights regarding personal information, including the Right of Access, Right to Rectification, Right to Erasure, Right to Restrict Processing, Right to Data Portability, and Right to Object.\n\nBecause we do not collect or store personal data, most of these requests do not apply in practice. To remove locally stored preferences, simply clear your browser storage."
+        title: "11. Changes to This Privacy Policy",
+        content: "We may update this Privacy Policy from time to time to reflect changes in our service or legal requirements. Updated versions will be posted on this page with a revised \"Last Updated\" date."
       },
       {
-        title: "12. California Privacy Rights (CCPA / CPRA)",
-        content: "California residents may have rights regarding personal information.\n\nBecause we do not collect or sell personal information: we do not sell personal data, we do not share personal data for cross-context behavioral advertising, and we do not build user profiles.\n\nAccordingly, most CCPA requests are not applicable."
-      },
-      {
-        title: "13. Data Security",
-        content: "Because your files never leave your device, many traditional cloud-storage risks are eliminated.\n\nHowever, no software can guarantee absolute security. Users remain responsible for maintaining the security of their own devices and browsers."
-      },
-      {
-        title: "14. Data Retention",
-        content: "Since we do not collect your personal data, we do not retain it.\n\nLocally stored preferences remain only on your device until you clear browser data, uninstall the application, or manually remove local storage."
-      },
-      {
-        title: "15. Changes to This Privacy Policy",
-        content: "We may update this Privacy Policy from time to time. Any changes will be posted on this page together with an updated \"Last Updated\" date.\n\nWe encourage users to review this page periodically."
-      },
-      {
-        title: "16. Contact Us",
-        content: "If you have any questions regarding this Privacy Policy, you may contact us at:\n\nEmail: shengqiangwang666@gmail.com"
+        title: "12. Contact Us",
+        content: "If you have any questions regarding this Privacy Policy or advertising data practices, please contact us at:\n\nEmail: shengqiangwang666@gmail.com"
       }
     ]
   },
   terms: {
     title: "Terms of Service",
-    lastUpdated: "Last Updated: 2026-07-10",
+    lastUpdated: "Last Updated: 2026-07-23",
     sections: [
       {
         title: "1. Acceptance of Terms",
@@ -152,22 +136,18 @@ export default {
       },
       {
         title: "4. User Conduct",
-        content: "You agree to use this service in compliance with all applicable laws. You may not use this service to process content that:\n- Infringes upon the copyright or intellectual property of others.\n- Contains illegal, pornographic, violent, or hate-promoting material.\n- Violates any other local or international laws and regulations.\n\nAs a local tool, we cannot monitor the content you process, but if we discover any abuse of this service for illegal activities, we reserve the right to terminate your access."
+        content: "You agree to use this service in compliance with all applicable laws. You may not use this service to process content that:\n- Infringes upon the copyright or intellectual property of others.\n- Contains illegal, pornographic, violent, or hate-promoting material.\n- Violates any other local or international laws and regulations."
       },
       {
-        title: "5. Disclaimer of Warranties",
-        content: "**Provided \"As Is\"**: The service is provided on an \"as is\" and \"as available\" basis without any warranties, express or implied. We do not guarantee that the service will be uninterrupted, error-free, or meet all your specific requirements.\n\n**Risk of Data Loss**: Because processing happens in browser memory, any unsaved data will be lost if your browser crashes, reloads unexpectedly, or runs out of memory. You are responsible for backing up your original files and downloading your results promptly. We are not liable for any data loss, corruption, or resulting business interruption."
+        title: "5. Disclaimer & Third-Party Advertisements",
+        content: "**Provided \"As Is\"**: The service is provided on an \"as is\" and \"as available\" basis without any warranties, express or implied. We do not guarantee that the service will be uninterrupted or error-free.\n\n**Risk of Data Loss**: Because processing happens in browser memory, any unsaved data will be lost if your browser crashes or reloads unexpectedly. You are responsible for backing up your original files.\n\n**Third-Party Links and Ads**: This service displays advertisements provided by third-party vendors such as Google AdSense to maintain free operation. Third-party ad content is not directly controlled by us, and interaction with third-party sites is governed by their respective privacy policies and terms."
       },
       {
-        title: "6. Third-Party Links and Advertisements",
-        content: "This service may contain links to third-party websites or display a minimal amount of non-intrusive advertisements to maintain basic operations. These links and ads are not under our control, and we are not responsible for their content, privacy policies, or practices."
-      },
-      {
-        title: "7. Modifications to Terms",
+        title: "6. Modifications to Terms",
         content: "We reserve the right to modify or update these Terms of Service at any time. Modified terms will become effective immediately upon posting. Your continued use of the service signifies your acceptance of the revised terms."
       },
       {
-        title: "8. Contact Information",
+        title: "7. Contact Information",
         content: "If you have any questions about these Terms of Service, you can contact us at:\n\nEmail: shengqiangwang666@gmail.com"
       }
     ]

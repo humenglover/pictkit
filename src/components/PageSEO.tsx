@@ -1,6 +1,7 @@
 import { SITE_NAME } from '@/constants/site';
 import { Helmet } from "react-helmet-async"
 import { useTranslation } from "react-i18next"
+import { articles, getCategoryLabel } from "@/data/articles"
 
 // Auto-resolve from runtime (browser) or env (SSR/build)
 const SITE_URL = (typeof window !== 'undefined' ? window.location.origin : '') || (typeof import.meta !== 'undefined' ? (import.meta as any).env?.VITE_SITE_URL : '') || 'https://pictkit.com'
@@ -57,8 +58,32 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
   const canonicalUrl = `${SITE_URL}${currentPath}`
   const imageUrl = ogImage || `${SITE_URL}/seo/${lang}/${seoKey}.png`
 
+  // ----- Article pages get unique metadata from their own content -----
+  const articleMatch = currentPath.match(/^\/[a-z]{2}\/resources\/([^/]+)/)
+  const currentArticle = articleMatch
+    ? articles.find((a) => a.slug === articleMatch[1])
+    : undefined
+
+  if (currentArticle) {
+    title = currentArticle.title[lang]
+    description = currentArticle.excerpt[lang]
+    keywords = [...currentArticle.tags, getCategoryLabel(currentArticle.category, lang)]
+  }
+
   // ----- JSON-LD schema -----
-  const jsonLd = {
+  const jsonLd = currentArticle ? {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: title,
+    description: description,
+    url: canonicalUrl,
+    datePublished: currentArticle.date,
+    dateModified: currentArticle.date,
+    inLanguage: lang,
+    author: { "@type": "Person", name: lang === "zh" ? "PictKit 团队" : "PictKit Team" },
+    publisher: { "@type": "Organization", name: SITE_NAME },
+    mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
+  } : {
     "@context": "https://schema.org",
     "@type": "WebApplication",
     name: title,
@@ -86,7 +111,7 @@ export default function PageSEO({ seoKey, ogImage }: PageSEOProps) {
       <link rel="canonical" href={canonicalUrl} />
 
       {/* Open Graph / Facebook */}
-      <meta property="og:type" content="website" />
+      <meta property="og:type" content={currentArticle ? "article" : "website"} />
       <meta property="og:url" content={canonicalUrl} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />

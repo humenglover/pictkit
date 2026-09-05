@@ -43,12 +43,14 @@ export default {
     ],
     whatIs: 'Use Cases',
     whatIsDesc1: 'Batch color-grade photography or product shots to ensure a consistent visual style.',
-    whatIsDesc2: 'Or create stylized assets with unique textures, like vintage film or blurred backgrounds.',
+    whatIsDesc2: 'Or create stylized assets with unique textures, like vintage film, warm portraits, or blurred backgrounds. The same filter stack can be reused across a batch to keep product photos and social media visuals consistent.',
     features: [
       { title: '10 Core Base Filters', desc: 'Includes brightness, contrast, saturation, temperature, vignette, noise, etc., offering maximum creative freedom.' },
       { title: 'Real-time GPU Acceleration', desc: 'Utilizes Canvas pixel-level computation. Slide parameters and see real-time previews without waiting for rendering.' },
       { title: 'Wide Format Support', desc: 'Import PNG, JPG, WebP, or paste from your clipboard. Transparency is fully preserved.' },
-      { title: 'One-click Batch Export', desc: 'Apply your custom stack to the entire queue and download them all packaged automatically.' }
+      { title: 'One-click Batch Export', desc: 'Apply your custom stack to the entire queue and download them all packaged automatically.' },
+      { title: 'Preset Layering', desc: 'Start with a preset, then add or remove individual filters to fine-tune the look instead of starting from scratch.' },
+      { title: 'Transparency Preservation', desc: 'Keep transparent areas intact when exporting PNG or WebP, which is important for stickers, logos, and UI assets.' }
     ]
   }
 }

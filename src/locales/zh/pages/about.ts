@@ -37,5 +37,15 @@ export default {
     radix: { name: "Radix UI", category: "组件库", desc: "无障碍基础组件" },
     lucide: { name: "Lucide React", category: "图标", desc: "现代矢量图标集" },
   },
-  contact: "联系我们"
+  contact: {
+    title: "联系与项目信息",
+    desc: "PictKit 是一个独立的隐私优先项目。如果你有问题、功能建议或反馈，可以直接联系维护者。",
+    emailTitle: "支持邮箱",
+    emailDesc: "用于提问、反馈问题和功能建议。",
+    email: "shengqiangwang666@gmail.com",
+    feedbackTitle: "反馈与更新",
+    feedbackDesc: "我们会阅读每一条消息，并持续在资源中心发布内容更新。",
+    legalTitle: "隐私与服务条款",
+    legalDesc: "了解你的数据如何处理，以及使用 PictKit 需要遵守的条款。",
+  }
 }

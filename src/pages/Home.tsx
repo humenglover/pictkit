@@ -3,16 +3,14 @@ import { useState, useEffect, useRef } from "react"
 import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import {
-  Minimize2, Maximize2, Scissors, RefreshCw,
-  Wand2, Droplets, SlidersHorizontal, Palette, Pipette,
-  QrCode, ScanLine, FileImage, Image, Layers, SquareDashed,
-  GitCompare, MessageSquare, PenLine, Monitor,
-  Grid3X3, SplitSquareHorizontal,
-  Search, Shield, Check, Lock, Zap, ArrowRight, ChevronDown, ArrowDown
+  Search, Shield, Check, Lock, Zap, ArrowRight, ChevronDown, ArrowDown,
+  Minimize2, RefreshCw, Wand2, Monitor, FileImage
 } from "lucide-react"
 import { cn } from "@/utils"
 import ParticleBackground from "@/components/ParticleBackground"
 import ToolsConstellation from "@/components/ToolsConstellation"
+import { ALL_TOOLS } from "@/data/tools"
+import { articles, getCategoryLabel } from "@/data/articles"
 
 // ------------------------------
 // Animations & Hooks
@@ -53,32 +51,6 @@ export function RevealSection({ children, className, delay = 0 }: { children: Re
   )
 }
 
-
-export const ALL_TOOLS = [
-  { toolKey: "compressImage", path: "/compress-image", Icon: Minimize2, group: "basicOps", tags: ["compress", "jpg", "png", "webp", "size", "reduce", "压缩", "缩小", "体积", "瘦身", "yashuo", "suoxiao", "tiji"] },
-  { toolKey: "resizeImage", path: "/resize-image", Icon: Maximize2, group: "basicOps", tags: ["resize", "scale", "width", "height", "dimension", "尺寸", "大小", "Zoom", "改变大小", "chicun", "daxiao", "suofang"] },
-  { toolKey: "transformImage", path: "/transform-image", Icon: Scissors, group: "basicOps", tags: ["crop", "rotate", "flip", "canvas", "transform", "trim", "裁剪", "旋转", "翻转", "剪裁", "caijian", "xuanzhuan", "fanzhuan"] },
-  { toolKey: "convertImage", path: "/convert-image", Icon: RefreshCw, group: "basicOps", tags: ["convert", "format", "png", "jpeg", "webp", "ico", "转换", "格式", "zhuanhuan", "geshi"] },
-  { toolKey: "imageFilters", path: "/image-filters", Icon: Wand2, group: "filterAdjust", tags: ["filter", "effect", "vintage", "film", "sepia", "preset", "滤镜", "特效", "胶片", "风格", "lvjing", "texiao", "jiaopian"] },
-  { toolKey: "blurImage", path: "/blur-image", Icon: Droplets, group: "filterAdjust", tags: ["blur", "gaussian", "mosaic", "motion", "模糊", "Mosaic", "高斯模糊", "打码", "mohu", "masaike", "dama"] },
-  { toolKey: "adjustImage", path: "/color-adjust", Icon: SlidersHorizontal, group: "filterAdjust", tags: ["color", "adjust", "brightness", "contrast", "saturation", "hue", "调色", "亮度", "对比度", "饱和度", "tiaose", "liangdu", "duibidu"] },
-  { toolKey: "colorPicker", path: "/color-picker", Icon: Pipette, group: "filterAdjust", tags: ["color", "picker", "hex", "rgb", "eyedropper", "取色", "吸管", "颜色", "色彩", "quse", "xiguan", "yanse", "secai"] },
-  { toolKey: "paletteGenerator", path: "/palette-generator", Icon: Palette, group: "filterAdjust", tags: ["palette", "color", "extract", "css", "tailwind", "色板", "配色", "提取", "主色调", "seban", "peise", "tiqu", "zhusediao"] },
-  { toolKey: "addWatermark", path: "/watermark", Icon: PenLine, group: "markInfo", tags: ["watermark", "text", "stamp", "logo", "水印", "Text", "印章", "防盗", "shuiyin", "wenzhi", "fangdao"] },
-  { toolKey: "annotateImage", path: "/annotate-image", Icon: PenLine, group: "markInfo", tags: ["annotate", "arrow", "text", "mark", "draw", "批注", "Arrow", "Brush", "标注", "涂鸦", "pizhu", "jiantou", "huabi", "biaozhu"] },
-  { toolKey: "memeGenerator", path: "/meme-generator", Icon: MessageSquare, group: "markInfo", tags: ["meme", "text", "sticker", "caption", "表情包", "搞笑", "加字", "作图", "biaoqingbao", "gaoxiao", "jiazi", "zuotu"] },
-  { toolKey: "imageCompare", path: "/image-compare", Icon: GitCompare, group: "markInfo", tags: ["compare", "before", "after", "slider", "diff", "对比", "比较", "差异", "找茬", "duibi", "bijiao", "chayi", "zhaocha"] },
-  { toolKey: "exifViewer", path: "/exif-viewer", Icon: Monitor, group: "markInfo", tags: ["exif", "metadata", "camera", "gps", "lens", "查看", "Info", "参数", "属性", "chakan", "xinxi", "canshu", "shuxing"] },
-  { toolKey: "removeMetadata", path: "/remove-metadata", Icon: Shield, group: "markInfo", tags: ["metadata", "exif", "gps", "privacy", "strip", "清除", "隐私", "元数据", "位置", "安全", "qingchu", "yinsi", "weizhi"] },
-  { toolKey: "roundedBorder", path: "/rounded-border", Icon: SquareDashed, group: "basicOps", tags: ["round", "corner", "border", "frame", "radius", "Border Radius", "Border", "倒角", "yuanjiao", "biankuang"] },
-  { toolKey: "photoFrame", path: "/photo-frame", Icon: Layers, group: "combineConvert", tags: ["frame", "photo", "polaroid", "film", "template", "相框", "拍立得", "套壳", "模板", "xiangkuang", "pailide", "taoke"] },
-  { toolKey: "collageMaker", path: "/collage-maker", Icon: Grid3X3, group: "combineConvert", tags: ["collage", "grid", "layout", "merge", "拼图", "拼接", "网格", "长图", "pintu", "pinjie", "wangge", "changtu"] },
-  { toolKey: "splitImage", path: "/split-image", Icon: SplitSquareHorizontal, group: "combineConvert", tags: ["split", "cut", "tile", "grid", "divide", "分割", "切图", "九宫格", "切块", "fenge", "qietu", "jiugongge", "qiekuai"] },
-  { toolKey: "qrGenerator", path: "/qr-generator", Icon: QrCode, group: "combineConvert", tags: ["qr", "qrcode", "generate", "logo", "svg", "二维码", "生成", "扫码", "erweima", "shengcheng", "saoma"] },
-  { toolKey: "qrDecoder", path: "/qr-decoder", Icon: ScanLine, group: "combineConvert", tags: ["qr", "decode", "scan", "read", "barcode", "二维码", "解码", "识别", "解析", "条形码", "jiema", "shibie", "jiexi"] },
-  { toolKey: "svgConverter", path: "/svg-converter", Icon: FileImage, group: "combineConvert", tags: ["svg", "convert", "vector", "png", "webp", "矢量", "转换", "转码", "shiliao", "zhuanhuan", "zhuanma"] },
-  { toolKey: "faviconGenerator", path: "/favicon-generator", Icon: Image, group: "combineConvert", tags: ["favicon", "ico", "icon", "html", "图标", "网站", "生成", "tubiao", "wangzhan", "shengcheng"] },
-]
 
 const POPULAR_KEYS = [
   "compressImage", "resizeImage", "transformImage", "convertImage",
@@ -385,6 +357,61 @@ export default function Home() {
         </RevealSection>
       </section>
 
+      {/* Featured Articles & Guides */}
+      <section className="py-24 bg-bg-base border-t border-border-default">
+        <div className="max-w-6xl mx-auto px-4">
+          <RevealSection>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-blue mb-2 block">
+                  {i18n.language === 'zh' ? '知识库与技术指南' : 'Guides & Insights'}
+                </span>
+                <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+                  {i18n.language === 'zh' ? '精选文章与深度教程' : 'Featured Guides & Articles'}
+                </h2>
+              </div>
+              <Link
+                to={lp("/resources")}
+                className="mt-4 sm:mt-0 inline-flex items-center gap-2 text-sm font-bold text-blue hover:underline"
+              >
+                {i18n.language === 'zh' ? '查看全部 25+ 篇教程' : 'View all 25+ articles'} <ArrowRight size={16} />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {articles.slice(0, 4).map((art) => {
+                const title = art.title[i18n.language === 'zh' ? 'zh' : 'en'] || art.title.en;
+                const excerpt = art.excerpt[i18n.language === 'zh' ? 'zh' : 'en'] || art.excerpt.en;
+                const catLabel = getCategoryLabel(art.category, i18n.language === 'zh' ? 'zh' : 'en');
+                return (
+                  <Link
+                    key={art.slug}
+                    to={lp(`/resources/${art.slug}`)}
+                    className="p-6 rounded-2xl border border-border-default bg-bg-surface hover:border-blue/50 hover:shadow-md transition-all flex flex-col justify-between group"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-secondary mb-3">
+                        <span className="font-semibold text-blue">{catLabel}</span>
+                        <time dateTime={art.date}>{art.date}</time>
+                      </div>
+                      <h3 className="font-bold text-primary text-base mb-2 group-hover:text-blue transition-colors line-clamp-2">
+                        {title}
+                      </h3>
+                      <p className="text-xs text-secondary leading-relaxed line-clamp-3 mb-4">
+                        {excerpt}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold text-blue inline-flex items-center gap-1 mt-auto">
+                      {i18n.language === 'zh' ? '阅读全文' : 'Read more'} →
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </RevealSection>
+        </div>
+      </section>
+
       {/* FAQ FAQ */}
       <section className="py-32 bg-bg-surface border-t border-border-default">
         <div className="max-w-3xl mx-auto px-4">
@@ -441,6 +468,7 @@ export default function Home() {
             <div>
               <h4 className="font-bold text-primary mb-6 uppercase text-xs tracking-widest">{t('home.footer.resources', 'Resources与帮助')}</h4>
               <ul className="space-y-4 text-sm text-secondary font-medium">
+                <li><Link to={lp("/resources")} className="hover:text-blue transition-colors font-semibold text-primary">{t('nav.resources', '文章与教程')}</Link></li>
                 <li><Link to={lp("/manual")} className="hover:text-blue transition-colors">{t('home.footer.manual', 'Quick Start Guide')}</Link></li>
                 <li><a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-blue transition-colors">{t('home.footer.changelog', 'Changelog')}</a></li>
                 <li><a href="mailto:shengqiangwang666@gmail.com" className="hover:text-blue transition-colors">{t('home.footer.feedback', 'Submit Feedback')}</a></li>

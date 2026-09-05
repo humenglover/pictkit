@@ -59,7 +59,7 @@ export default {
   },
   article: {
     introTitle: 'Tool Overview',
-    introDesc: 'Generate QR codes 100% locally. No data is ever uploaded to any server, ensuring your absolute privacy.',
+    introDesc: 'Generate QR codes 100% locally for URLs, text, Wi-Fi networks, vCards, email, phone numbers, and SMS messages. No data is ever uploaded to any server, and the generated code updates in real time as you type.',
     badges: ['100% Local', 'Multi-format Export', 'Real-time Preview', 'High Error Correction'],
     principle: 'Purely local generation for privacy protection',
     howToUse: 'FAQ',
@@ -71,12 +71,14 @@ export default {
     ],
     whatIs: 'Use Cases',
     whatIsDesc1: 'A simple scan can trigger a variety of convenient actions.',
-    whatIsDesc2: 'Beyond just opening URLs, QR codes can seamlessly integrate with your device\'s native functions.',
+    whatIsDesc2: 'Beyond just opening URLs, QR codes can seamlessly integrate with your device\'s native functions. A well-designed code with the right error correction level can be scanned from posters, business cards, menus, and product packaging.',
     features: [
       { title: 'Wi-Fi Sharing', desc: 'Allow guests to join your network instantly by scanning, avoiding complex verbal password dictation.' },
       { title: 'vCard Exchange', desc: 'At conferences or meetings, others can scan your code to save your contact details directly to their phonebook.' },
       { title: 'Direct Email/SMS', desc: 'Scanning automatically opens the mail or messaging app with the recipient and predefined message already filled in.' },
-      { title: 'Vector Printing', desc: 'Download a lossless SVG file for your print shop to avoid jagged edges or pixelation.' }
+      { title: 'Vector Printing', desc: 'Download a lossless SVG file for your print shop to avoid jagged edges or pixelation.' },
+      { title: 'Custom Colors', desc: 'Apply brand colors to the QR modules while keeping enough contrast for reliable scanning.' },
+      { title: 'High Error Correction', desc: 'Choose Q or H error correction so the code stays scannable even with a logo overlay or minor damage.' }
     ]
   }
 }

@@ -1,13 +1,15 @@
 import { SITE_NAME } from '@/constants/site';
+import { Link } from "react-router-dom"
 import { useTranslation } from "react-i18next"
-import { Shield, Zap, Palette, Code2, ServerOff } from "lucide-react"
+import { Shield, Zap, Palette, Code2, ServerOff, Mail, MessageSquare, FileText } from "lucide-react"
 import ParticleBackground from "@/components/ParticleBackground"
 import TechConstellation from "@/components/TechConstellation"
 import { RevealSection } from "@/pages/Home"
 import { cn } from "@/utils"
 
 export default function About() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lp = (path: string) => `/${i18n.language}${path}`
 
   return (
     <div className="min-h-screen bg-bg-base transition-colors duration-300 selection:bg-blue/30">
@@ -119,6 +121,69 @@ export default function About() {
         <RevealSection delay={300}>
           <TechConstellation />
         </RevealSection>
+      </section>
+
+      {/* ------------------------------
+          CONTACT & PROJECT INFO
+      ------------------------------ */}
+      <section className="relative max-w-6xl mx-auto px-4 pt-16 pb-20 border-t border-border-default">
+        <RevealSection className="text-center mb-10">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+            {t("pages.about.contact.title", "Contact & Project Info")}
+          </h2>
+          <p className="mt-3 text-base md:text-lg text-secondary font-medium max-w-2xl mx-auto leading-relaxed">
+            {t("pages.about.contact.desc", "PictKit is an independent, privacy-first project.")}
+          </p>
+        </RevealSection>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+          <RevealSection delay={0} className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
+            <div className="w-12 h-12 rounded-xl bg-blue/10 text-blue flex items-center justify-center mb-5">
+              <Mail size={22} />
+            </div>
+            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
+              {t("pages.about.contact.emailTitle", "Support Email")}
+            </h3>
+            <p className="text-secondary text-sm leading-relaxed mb-4">
+              {t("pages.about.contact.emailDesc", "For questions, bugs, and feature requests.")}
+            </p>
+            <a
+              href={`mailto:${t("pages.about.contact.email")}`}
+              className="text-blue font-bold text-sm break-all hover:underline"
+            >
+              {t("pages.about.contact.email")}
+            </a>
+          </RevealSection>
+
+          <RevealSection delay={120} className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
+            <div className="w-12 h-12 rounded-xl bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center mb-5">
+              <MessageSquare size={22} />
+            </div>
+            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
+              {t("pages.about.contact.feedbackTitle", "Feedback & Updates")}
+            </h3>
+            <p className="text-secondary text-sm leading-relaxed">
+              {t("pages.about.contact.feedbackDesc", "We read every message and publish regular content updates.")}
+            </p>
+          </RevealSection>
+
+          <RevealSection delay={240} className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
+            <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center mb-5">
+              <FileText size={22} />
+            </div>
+            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
+              {t("pages.about.contact.legalTitle", "Privacy & Terms")}
+            </h3>
+            <p className="text-secondary text-sm leading-relaxed mb-4">
+              {t("pages.about.contact.legalDesc", "Review how your data is handled.")}
+            </p>
+            <div className="flex flex-wrap gap-3 text-sm font-bold">
+              <Link to={lp("/privacy")} className="text-blue hover:underline">{t("nav.privacy", "Privacy Policy")}</Link>
+              <Link to={lp("/terms")} className="text-blue hover:underline">{t("nav.terms", "Terms of Service")}</Link>
+              <Link to={lp("/resources")} className="text-blue hover:underline">{t("nav.resources", "Resources")}</Link>
+            </div>
+          </RevealSection>
+        </div>
       </section>
 
     </div>

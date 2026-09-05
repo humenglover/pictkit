@@ -2,7 +2,7 @@ import { useState, useMemo, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Link, useLocation } from "react-router-dom"
 import { Search, X } from "lucide-react"
-import { ALL_TOOLS } from "@/pages/Home"
+import { ALL_TOOLS } from "@/data/tools"
 
 // Event target to open search globally
 export const openGlobalSearch = () => window.dispatchEvent(new Event("open-global-search"))

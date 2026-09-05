@@ -21,7 +21,7 @@ export default {
   clearAll: 'Clear List',
   article: {
     introTitle: "Tool Intro",
-    introDesc: "An online privacy and security tool that strips all hidden metadata from your images with a single click. It completely removes GPS coordinates, device models, shooting times, and other EXIF data.",
+    introDesc: "An online privacy and security tool that strips all hidden metadata from your images with a single click. It completely removes GPS coordinates, device models, shooting times, and other EXIF data. Because the file is processed locally in your browser, your original photo never leaves your device.",
     badges: ["Privacy Protection", "Batch Processing", "Lossless Quality"],
     principle: "The tool reads image files locally in your browser and uses image processing algorithms to strip away the file header structures containing metadata (like EXIF, XMP, IPTC), rewriting it as a clean image. Since there's no pixel re-encoding involved, your image quality remains 100% intact.",
     howToUse: "How to Use",
@@ -33,10 +33,12 @@ export default {
     ],
     whatIs: "Why Remove Metadata?",
     whatIsDesc1: "When you take a photo with a smartphone, it automatically records the shooting time, location (precise GPS coordinates), and device model directly into the file. This is known as EXIF metadata.",
-    whatIsDesc2: "When sharing original photos on social networks, forums, or with strangers:",
+    whatIsDesc2: "When sharing original photos on social networks, forums, or with strangers, metadata can reveal more than you intend. Removing it is especially important for photos taken at home or at work, screenshots of documents, and images shared as email attachments.",
     features: [
       { title: "Prevent Privacy Leaks", desc: "Anyone could extract your exact home or work location from an original photo. Removing metadata completely eliminates this risk." },
-      { title: "Reduce File Size", desc: "Some DSLR metadata or embedded thumbnails take up noticeable space. Removing them slightly reduces file sizes." }
+      { title: "Reduce File Size", desc: "Some DSLR metadata or embedded thumbnails take up noticeable space. Removing them slightly reduces file sizes." },
+      { title: "Batch Privacy Scan", desc: "Upload a group of photos and see which files contain metadata before deciding whether to clean the whole batch." },
+      { title: "Lossless Cleaning", desc: "Metadata is removed without re-encoding the visible pixels, so the cleaned image keeps its original quality." }
     ]
   }
 }

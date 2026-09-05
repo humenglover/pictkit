@@ -48,7 +48,7 @@ export default {
   },
   article: {
     introTitle: 'Tool Overview',
-    introDesc: 'An online image annotation tool supporting brush, text, arrows, shapes, and mosaic blur. All editing is done locally in your browser — no upload needed. Perfect for screenshot annotation, design reviews, and teaching demos.',
+    introDesc: 'An online image annotation tool supporting brush, text, arrows, shapes, and mosaic blur. All editing is done locally in your browser — no upload needed. Perfect for screenshot annotation, design reviews, and teaching demos. You can zoom into details, adjust stroke width and opacity, and export a clean PNG or JPEG that keeps text sharp.',
     principle: '100% Local Processing: This tool uses the Fabric.js Canvas engine to render and edit images locally in your browser. All text and shape objects are created and managed client-side. Your images are never uploaded to any server.',
     howToUse: 'Step-by-Step Guide',
     steps: [
@@ -59,12 +59,14 @@ export default {
     ],
     whatIs: 'Privacy Guaranteed & Use Cases',
     whatIsDesc1: 'Are my images uploaded to a server? Absolutely not. This tool is entirely client-side. There is no server involved, and you can even use this tool offline. Your sensitive photos remain completely private.',
-    whatIsDesc2: 'Image annotation is the process of adding marks, notes, and graphics to images. Annotation tools help you communicate visually:',
+    whatIsDesc2: 'Image annotation is the process of adding marks, notes, and graphics to images. Annotation tools help you communicate visually. They are especially useful for bug reports, design reviews, teaching materials, and documentation.',
     features: [
       { title: 'Screenshot annotation', desc: 'Circle key areas, add arrows, and blur sensitive info before sharing.' },
       { title: 'Design review', desc: 'Annotate UI issues directly on mockups for developers to understand instantly.' },
       { title: 'Teaching', desc: 'Mark key points on educational images to make concepts clearer.' },
-      { title: 'Documentation', desc: 'Add text labels and callouts to diagrams or interface mockups.' }
+      { title: 'Documentation', desc: 'Add text labels and callouts to diagrams or interface mockups.' },
+      { title: 'Export quality', desc: 'Export in PNG or JPEG with configurable size and quality so screenshots stay readable after sharing.' },
+      { title: 'Zoom and refine', desc: 'Zoom into the image to place arrows and text precisely, then fine-tune the position before export.' }
     ]
   },
 }

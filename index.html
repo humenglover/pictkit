@@ -6,52 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- ═══════════════════════════════════════════
-         PRIMARY META — fallback before React mounts.
-         Runtime SEO is handled by PageSEO component
-         via react-helmet-async (see src/components/PageSEO.tsx).
-         ═══════════════════════════════════════════ -->
-
-    <title>PictKit - Free Online Image Editor & Tools</title>
-    <meta name="description" content="Free online image editor and toolbox. Features include image compression, format conversion, cropping, filters, watermarks, QR code generator, SVG conversion, and dozens of other tools. Runs locally in your browser to protect your privacy." lang="en" />
-    <meta name="keywords" content="PictKit, image editor, online image tools, image compressor, format converter, free photo editor, privacy safe" />
-
-    <!-- ═══════════════════════════════════════════
-         CANONICAL & HREFLANG — static fallback for /
-         ═══════════════════════════════════════════ -->
-
-    <link rel="canonical" href="https://pictkit.com/zh/" />
-
-    <!-- Hreflang alternates for homepage (SPA runtime will override per-page) -->
-    <link rel="alternate" hrefLang="zh" href="https://pictkit.com/zh/" />
-    <link rel="alternate" hrefLang="en" href="https://pictkit.com/en/" />
-    <link rel="alternate" hrefLang="x-default" href="https://pictkit.com/zh/" />
-
-    <!-- ═══════════════════════════════════════════
-         OPEN GRAPH — static fallback for social crawlers
-         ═══════════════════════════════════════════ -->
-
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="PictKit" />
-    <meta property="og:title" content="PictKit - 免费在线图片处理工具" />
-    <meta property="og:description" content="免费在线图片处理工具箱。压缩、转换、裁剪、滤镜、水印、二维码生成，全部在浏览器本地完成。" />
-    <meta property="og:url" content="https://pictkit.com/zh/" />
-    <meta property="og:image" content="https://pictkit.com/seo/zh/home.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:locale" content="zh_CN" />
-    <meta property="og:locale:alternate" content="en_US" />
-
-    <!-- ═══════════════════════════════════════════
-         TWITTER CARD
-         ═══════════════════════════════════════════ -->
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="PictKit - 免费在线图片处理工具" />
-    <meta name="twitter:description" content="浏览器本地处理，无需上传，保护隐私的在线PictKit。" />
-    <meta name="twitter:image" content="https://pictkit.com/seo/zh/home.png" />
-
-    <!-- ═══════════════════════════════════════════
          SEARCH ENGINES
          ═══════════════════════════════════════════ -->
 
@@ -88,40 +42,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-    <!-- ═══════════════════════════════════════════
-         STRUCTURED DATA — static fallback (JSON-LD)
-         ═══════════════════════════════════════════ -->
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-HL7L2HEE3F"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "PictKit",
-        "alternateName": "PictKit",
-        "url": "https://pictkit.com/zh/",
-        "description": "免费在线图片处理工具箱。压缩、转换、裁剪、编辑图片，全部在浏览器本地完成。",
-        "applicationCategory": "Multimedia",
-        "operatingSystem": "Any",
-        "browserRequirements": "Requires a modern browser with JavaScript enabled",
-        "inLanguage": ["zh", "en"],
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD"
-        },
-        "featureList": [
-          "Image Compression",
-          "Image Resize",
-          "Format Conversion",
-          "Image Filters",
-          "QR Code Generator",
-          "SVG Converter",
-          "Favicon Generator",
-          "Color Picker",
-          "EXIF Viewer",
-          "Privacy Protection"
-        ]
-      }
+      gtag('config', 'G-HL7L2HEE3F');
     </script>
 
     <!-- Google AdSense -->
@@ -131,7 +59,7 @@
   <body>
     <noscript>
       <div style="text-align:center;padding:40px;font-family:system-ui,sans-serif">
-        <h1>PictKit / PictKit</h1>
+        <p style="font-size:1.2rem;font-weight:600">PictKit</p>
         <p>请启用 JavaScript 以使用此工具 / Please enable JavaScript to use this tool.</p>
       </div>
     </noscript>

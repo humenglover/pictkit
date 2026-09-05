@@ -62,12 +62,14 @@ export default {
     ],
     whatIs: 'Privacy Guaranteed & Use Cases',
     whatIsDesc1: 'Are my images uploaded to a server? Absolutely not. This tool is entirely client-side. There is no server involved, and you can even use this tool offline. Your sensitive photos remain completely private.',
-    whatIsDesc2: 'Image Comparison is a crucial step in any image processing workflow. Common use cases include:',
+    whatIsDesc2: 'Image Comparison is a crucial step in any image processing workflow. Common use cases include checking compression artifacts, verifying color accuracy, reviewing retouching results, and confirming that converted files still look correct at the intended display size.',
     features: [
       { title: 'Compression Quality', desc: 'Evaluate the balance between file size reduction and visual loss after compressing images.' },
       { title: 'Retouching Display', desc: 'Showcase before-and-after effects of color correction or skin retouching.' },
       { title: 'Format Conversion', desc: 'Check if converting from PNG to WebP or JPEG introduced any color shifts or artifacting.' },
       { title: 'Upscaling Validation', desc: 'Compare the original low-res image against the AI-upscaled version to check for clarity improvements.' }
+      ,{ title: 'Pixel-Level Zoom', desc: 'Zoom into the same area of both images to inspect edges, text, and noise where quality differences are most visible.' }
+      ,{ title: 'Export for Reports', desc: 'Export the side-by-side or slider comparison as a single image for documentation, QA reports, or client reviews.' }
     ]
   },
 }

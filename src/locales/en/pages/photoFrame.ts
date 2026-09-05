@@ -85,12 +85,12 @@ export default {
   hot: "Popular",
   article: {
     introTitle: "Polaroid & Art Frames Guide",
-    introDesc: "Instantly add beautiful polaroid, film, or minimal borders to your photos. You can even swap out the background and type text directly on the frame. Give your photos a cinematic and artistic vibe in seconds.",
+    introDesc: "Instantly add beautiful polaroid, film, or minimal borders to your photos. You can even swap out the background, adjust the frame width, and type text directly on the frame. Give your photos a cinematic and artistic vibe in seconds while keeping every file on your device.",
     principle: "Privacy Protection: Pixkit processes your images entirely on your local device. Your files are NEVER uploaded to any cloud server, ensuring 100% privacy.",
     howToUse: "How to Use",
     whatIs: "FAQ",
     whatIsDesc1: "Want to make gorgeous retro photos? Check this out:",
-    whatIsDesc2: "",
+    whatIsDesc2: "The right frame can make a photo feel finished, add a personal touch, or keep a collection visually consistent. Use simple frames for portfolios and product shots, or use playful polaroid and film styles for personal and social media photos.",
     badges: ["No Upload", "Local Processing", "Rich Templates", "Custom Text"],
     steps: [
       { title: "Step 1. Upload Photo", desc: "Drag your original photo into the dashed box, and the tool will automatically apply the first frame template for you." },
@@ -102,6 +102,8 @@ export default {
       { title: "What is the 'Blur BG' template?", desc: "If you pick a 'Blur BG' template, we'll take your original photo, enlarge it, blur it, and place it behind the frame. This creates a beautifully unified color palette." },
       { title: "Can I adjust how wide the frame is?", desc: "Yes! In the 'Settings' tab, there is a 'Frame Width' slider. You can freely adjust how thick the white border is. If you mess it up, just click 'Reset'." },
       { title: "Will my original photo be compressed or uploaded?", desc: "Absolutely not. Everything runs locally in your browser. You don't have to worry about privacy leaks, and your original photo's quality remains intact." },
+      { title: "Template Library", desc: "Choose from minimal solids, blurred backgrounds, vintage film, wedding, travel, baby, and holiday frames to match the mood of the photo." },
+      { title: "Batch Consistency", desc: "Apply the same frame style to multiple photos so a collection, product set, or social media series looks cohesive." }
     ],
   },
 }

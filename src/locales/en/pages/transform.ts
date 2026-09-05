@@ -61,12 +61,12 @@ export default {
   help: "Help",
   article: {
     introTitle: "Image Crop & Rotate Guide",
-    introDesc: "Your all-in-one tool for cropping, rotating, and flipping images. Whether you need to fix a crooked photo, crop a perfect square for an avatar, or mirror an image, do it effortlessly in your browser.",
+    introDesc: "Your all-in-one tool for cropping, rotating, and flipping images. Whether you need to fix a crooked photo, crop a perfect square for an avatar, or mirror an image, do it effortlessly in your browser. Free crop, preset ratios, and batch processing are all included.",
     principle: "Privacy Protection: Pixkit processes your images entirely on your local device. Your files are NEVER uploaded to any cloud server, ensuring 100% privacy.",
     howToUse: "How to Use",
     whatIs: "FAQ",
     whatIsDesc1: "Not sure how to use the tools? Here is a quick guide:",
-    whatIsDesc2: "",
+    whatIsDesc2: "Cropping and rotating are common steps before publishing photos, creating thumbnails, or preparing images for social media. Preset ratios help you produce consistent dimensions, while free crop gives you complete control over the final frame.",
     badges: ["No Upload", "Local Processing", "Free Crop", "Batch Process"],
     steps: [
       { title: "Step 1. Upload Images", desc: "No software needed. Drag and drop your images into the box, or click to upload." },
@@ -78,6 +78,8 @@ export default {
       { title: "Can I crop freely without a fixed ratio?", desc: "Yes! Select 'Free Crop' on the right panel, and you can drag any corner of the crop box to frame exactly what you want." },
       { title: "Will the final image size change after cropping?", desc: "Yes. Cropping essentially 'cuts off' unwanted parts, so the downloaded image dimensions will change based on your crop box." },
       { title: "Will my original files be modified?", desc: "Not at all. Everything runs entirely within your browser's memory. It generates a new formatted file for you to download, leaving your original image untouched." },
+      { title: "Preset Ratios", desc: "Use 1:1, 4:3, 16:9, and other common ratios for avatars, thumbnails, banners, and social media posts." },
+      { title: "Batch Processing", desc: "Apply the same crop or rotation to a group of images and download the results together." }
     ],
   },
 }

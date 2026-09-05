@@ -128,7 +128,7 @@ export default function QrGenerator() {
   ]
 
   return (
-    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base md:overflow-hidden overflow-y-auto custom-scrollbar w-full">
       
       {/* Mobile Header (Only visible on small screens) */}
       <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
@@ -142,7 +142,7 @@ export default function QrGenerator() {
       </div>
 
       {/* Left Sidebar - Settings */}
-      <div className="flex flex-col w-full md:w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 flex-1 md:flex-none overflow-hidden">
+      <div className="flex flex-col w-full md:w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10 md:flex-none overflow-visible md:overflow-hidden">
         {/* Tabs (Wrapped Pills) */}
         <div className="p-3 sm:p-4 border-b border-border-default bg-transparent shrink-0">
           <div className="flex flex-wrap gap-2">
@@ -169,7 +169,7 @@ export default function QrGenerator() {
         </div>
 
         {/* Settings Form */}
-        <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-bg-subtle/50">
+        <div className="md:flex-1 md:overflow-y-auto p-4 custom-scrollbar bg-bg-subtle/50">
           
           {/* Content Inputs */}
           <div className="space-y-4">
@@ -303,14 +303,14 @@ export default function QrGenerator() {
       <div 
         ref={previewRef}
         className={cn(
-          "flex-none md:flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base flex pb-20 md:pb-8",
+          "flex-none md:flex-1 md:overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base flex pb-20 md:pb-8",
           !generatedContent ? "flex-col items-center" : "justify-center items-start"
         )}
       >
         
         {!generatedContent ? (
           <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-            <div className="w-full border-2 border-dashed border-border-default rounded-3xl flex flex-col items-center justify-center py-16 px-8 bg-white dark:bg-bg-surface shadow-sm mb-16">
+            <div className="hidden md:flex w-full border-2 border-dashed border-border-default rounded-3xl flex-col items-center justify-center py-16 px-8 bg-white dark:bg-bg-surface shadow-sm mb-16">
               <ImageIcon size={48} className="text-blue mb-4 opacity-80" />
               <h3 className="text-xl font-bold text-primary mb-2">{t('pages.qrGenerator.empty.title', 'Start Generating')}</h3>
               <p className="text-sm text-tertiary text-center max-w-md">{t('pages.qrGenerator.empty.desc', 'Select a type on the left panel and input content to preview your QR code here in real time.')}</p>

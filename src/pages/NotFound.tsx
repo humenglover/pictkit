@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft } from 'lucide-react'
+import { Helmet } from 'react-helmet-async'
 import NotFoundImg from '@/assets/404.png'
 
 export default function NotFound() {
@@ -8,6 +9,9 @@ export default function NotFound() {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center min-h-[60vh]">
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <div className="mb-6 pointer-events-none select-none drop-shadow-sm hover:scale-105 transition-transform duration-500 ease-out animate-roll-in">
         <img src={NotFoundImg} alt="404 Not Found" className="w-64 md:w-80 h-auto object-contain" />
       </div>

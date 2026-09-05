@@ -141,11 +141,13 @@ export default {
     ],
     whatIs: "What is EXIF?",
     whatIsDesc1: "EXIF (Exchangeable Image File Format) is a set of metadata automatically embedded into image files by digital cameras and smartphones when taking photos. It acts as the 'digital fingerprint' of the photograph.",
-    whatIsDesc2: "EXIF typically contains the following important information:",
+    whatIsDesc2: "EXIF typically contains the following important information: camera model, lens and focal length, aperture, shutter speed, ISO, flash settings, timestamp, and GPS coordinates when location services are enabled.",
     features: [
       { title: "Device Information", desc: "The brand and model of the camera or phone, and sometimes even the OS version." },
       { title: "Shooting Parameters", desc: "Photographic technical data such as aperture, shutter speed, ISO, focal length, and flash usage." },
-      { title: "GPS Location", desc: "Exact latitude and longitude coordinates when the photo was taken, sometimes including altitude and direction. This data is critical for privacy." }
+      { title: "GPS Location", desc: "Exact latitude and longitude coordinates when the photo was taken, sometimes including altitude and direction. This data is critical for privacy." },
+      { title: "XMP and IPTC", desc: "Additional metadata from editing software and photographers, including copyright, keywords, and caption information." },
+      { title: "JSON and CSV Export", desc: "Export the parsed metadata as structured JSON or CSV so you can audit it, archive it, or use it in other tools." }
     ]
   }
 }

@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as echarts from 'echarts';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   Layers, Code2, Wrench, Paintbrush, Route, Sparkles,
@@ -45,13 +44,20 @@ export default function TechConstellation() {
   const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!chartRef.current) return;
+    if (!chartRef.current) return
+    let disposed = false
+    let chart: any = null
+    let handleResize: (() => void) | null = null
 
-    // Initialize ECharts instance
-    const chart = echarts.init(chartRef.current, 'dark', { renderer: 'canvas' });
+    void (async () => {
+      const echarts = await import('echarts')
+      if (disposed || !chartRef.current) return
 
-    // Prepare ECharts nodes with SVG Data URIs for icons
-    const nodes = TECH_IDS.map((tech) => {
+      // Initialize ECharts instance
+      chart = echarts.init(chartRef.current, 'dark', { renderer: 'canvas' });
+
+      // Prepare ECharts nodes with SVG Data URIs for icons
+      const nodes = TECH_IDS.map((tech) => {
       const isCore = tech.level === 0;
       const isPrimary = tech.level === 1;
       
@@ -109,8 +115,8 @@ export default function TechConstellation() {
       };
     });
 
-    // Prepare ECharts links
-    const links = EDGES.map((edge) => {
+      // Prepare ECharts links
+      const links = EDGES.map((edge) => {
       const pseudoRandom = (edge.source + edge.target) / 30; // Deterministic random-like curve
       return {
         source: TECH_IDS[edge.source].id,
@@ -127,8 +133,8 @@ export default function TechConstellation() {
       };
     });
 
-    // Set ECharts Option
-    const option: any = {
+      // Set ECharts Option
+      const option: any = {
       backgroundColor: 'transparent',
       tooltip: { show: false },
       animationDurationUpdate: 1500,
@@ -163,17 +169,19 @@ export default function TechConstellation() {
       ]
     };
 
-    chart.setOption(option);
+      chart.setOption(option);
 
-    const handleResize = () => {
-      chart.resize();
-    };
+      handleResize = () => {
+        chart.resize();
+      };
 
-    window.addEventListener('resize', handleResize);
+      window.addEventListener('resize', handleResize);
+    })()
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      chart.dispose();
+      disposed = true
+      if (handleResize) window.removeEventListener('resize', handleResize)
+      if (chart) chart.dispose()
     };
   }, [t]); // Re-render if language changes
 

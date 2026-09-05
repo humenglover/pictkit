@@ -50,9 +50,9 @@ export function ToolArticleBody({ toolKey }: { toolKey: string }) {
           <span className="w-1.5 h-6 bg-green-500 rounded-full"></span>
           {t(`${baseKey}.howToUse`)}
         </h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="flex md:grid md:grid-cols-2 gap-4 overflow-x-auto custom-scrollbar pb-6 snap-x snap-mandatory">
           {Array.isArray(steps) && steps.map((step, idx) => (
-            <div key={idx} className="p-5 bg-bg-surface border border-border-default rounded-xl shadow-sm hover:shadow-md transition-shadow">
+            <div key={idx} className="shrink-0 w-[85%] md:w-auto snap-start p-5 bg-bg-surface border border-border-default rounded-xl shadow-sm hover:shadow-md transition-shadow">
               <div className="flex items-center gap-3 mb-2">
                 <div className="w-6 h-6 rounded-full bg-green-muted text-green flex items-center justify-center font-bold text-sm shrink-0">
                   {idx + 1}

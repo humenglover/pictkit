@@ -34,7 +34,18 @@ export default function TermsOfService() {
                   ul: ({node, ...props}) => <ul className="list-disc pl-5 mb-3 space-y-1" {...props} />,
                   li: ({node, ...props}) => <li {...props} />,
                   strong: ({node, ...props}) => <strong className="font-bold text-primary" {...props} />,
-                  blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-blue pl-4 py-1 my-3 text-secondary italic bg-bg-muted rounded-r-md" {...props} />
+                  blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-blue pl-4 py-1 my-3 text-secondary italic bg-bg-muted rounded-r-md" {...props} />,
+                  a: ({node, href, children, ...props}) => (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue underline underline-offset-2 hover:opacity-80 transition-opacity font-medium"
+                      {...props}
+                    >
+                      {children}
+                    </a>
+                  )
                 }}
               >
                 {section.content}

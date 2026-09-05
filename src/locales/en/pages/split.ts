@@ -41,7 +41,7 @@ export default {
   downloadSlice: "Download Slice",
   article: {
     introTitle: "Grid Maker & Image Splitter Guide",
-    introDesc: "Instantly slice a single image into a perfect 3x3 grid for Instagram, or split long infographics into smaller chunks for faster loading.",
+    introDesc: "Instantly slice a single image into a perfect 3x3 grid for Instagram, or split long infographics into smaller chunks for faster loading. You can choose a custom grid, drag the split lines to adjust the cut, and export all slices as a ZIP file.",
     badges: ["No Upload", "Drag to Split", "ZIP Export", "100% Local"],
     principle: "Privacy First: Pixkit's image splitter runs entirely on your device. Your images are NEVER uploaded to any cloud server, keeping your data completely safe.",
     howToUse: "How to Use",
@@ -53,11 +53,13 @@ export default {
     ],
     whatIs: "FAQ",
     whatIsDesc1: "Check out these tips to get the best out of the splitter:",
-    whatIsDesc2: "",
+    whatIsDesc2: "Splitting is useful for Instagram grids, large banners that should load in pieces, long screenshots, and printing projects. Custom rows and columns let you control exactly how the image is divided instead of relying on a fixed preset.",
     features: [
       { title: "How do I make a giant Instagram grid?", desc: "Upload a square image, click the '3x3 Grid' preset on the left, and download the ZIP. When you upload them to Instagram, make sure to post them in sequence (from 1 to 9) so they stitch together perfectly on your profile." },
       { title: "How to split a really long e-commerce image?", desc: "Choose 'Horizontal Split' on the left, and increase the number of parts based on how tall your image is. Slicing long images helps your website load much faster." },
-      { title: "What does the Border setting do?", desc: "If you want to add a white frame around every single sliced chunk (great for aesthetic layouts or printing), turn on 'Add Border'." }
+      { title: "What does the Border setting do?", desc: "If you want to add a white frame around every single sliced chunk (great for aesthetic layouts or printing), turn on 'Add Border'." },
+      { title: "Custom Grids", desc: "Set the number of rows and columns manually for layouts that do not fit the built-in presets." },
+      { title: "Drag to Adjust", desc: "Move the split lines on the preview to choose exactly where each slice starts and ends." }
     ]
   }
 }

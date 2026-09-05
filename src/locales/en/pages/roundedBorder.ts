@@ -19,12 +19,12 @@ export default {
   help: "Help",
   article: {
     introTitle: "Rounded Corners & Border Guide",
-    introDesc: "Effortlessly add rounded corners, borders, and shadows to your images. Perfect for creating round avatars, polaroid-style frames, or giving your screenshots a 3D pop.",
+    introDesc: "Effortlessly add rounded corners, borders, and shadows to your images. Perfect for creating round avatars, polaroid-style frames, or giving your screenshots a 3D pop. You can control each corner independently, choose solid or dashed borders, and add padding for a finished frame look.",
     principle: "Privacy Protection: Pixkit processes your images entirely on your local device. Your files are NEVER uploaded to any cloud server, ensuring 100% privacy.",
     howToUse: "How to Use",
     whatIs: "FAQ",
     whatIsDesc1: "Not sure how to get the best results? Check this out:",
-    whatIsDesc2: "",
+    whatIsDesc2: "Rounded corners are widely used in product thumbnails, profile pictures, UI screenshots, and social media cards. A consistent corner radius and border style can make a set of images look more polished and professional.",
     badges: ["No Upload", "Local Processing", "Rich Borders", "3D Shadows"],
     steps: [
       { title: "Step 1. Upload Images", desc: "No software needed. Drag and drop your images into the box, or click to upload." },
@@ -36,6 +36,8 @@ export default {
       { title: "What is Padding?", desc: "Padding adds blank space between your image and the border. By tweaking padding and background color, you can easily create a 'Polaroid' or 'Art Frame' effect." },
       { title: "Inside vs. Outside Border?", desc: "'Inside' borders overlay the edge of your image without changing its overall size. 'Outside' borders grow outwards, making the final downloaded image slightly larger." },
       { title: "Why is my shadow background white instead of transparent?", desc: "To preserve the semi-transparent drop shadow, make sure you select PNG as your output format. JPEG doesn't support transparency and will fill the background with white." },
+      { title: "Independent Corners", desc: "Round only one corner or give each corner a different radius when the image needs an asymmetric design." },
+      { title: "Batch Framing", desc: "Apply the same corner radius, border, padding, and shadow to many images at once so the whole set looks consistent." }
     ],
   },
 }

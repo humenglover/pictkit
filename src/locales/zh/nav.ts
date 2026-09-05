@@ -19,5 +19,6 @@ export default {
   resources: "资源",
   privacy: "隐私政策",
   about: "关于",
-  theme: "主题"
+  theme: "主题",
+  openMenuHint: "点我展开更多"
 }

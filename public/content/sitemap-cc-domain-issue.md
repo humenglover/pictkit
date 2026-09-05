@@ -1,84 +1,90 @@
----
+# Google Search Console Sitemap Issues: A Practical Debugging Guide
 
-## The Problem
+When Google Search Console reports that it cannot fetch your sitemap, the problem can come from the server, the sitemap file, the domain, or Google's own indexing behavior. This guide walks through the most common causes and how to debug them systematically.
 
-I launched PictKit on a `.cc` domain and everything seemed fine — the site loaded, the sitemap validated, Bing indexed it without issues. But when I submitted `sitemap.xml` to Google Search Console, it kept showing **"Couldn't fetch"** — no matter what I tried.
+## Common Symptoms
 
-This was puzzling because:
+Search Console may show:
 
-- The sitemap URL was accessible in a browser ✅
-- The XML format was valid ✅
-- Bing Webmaster Tools fetched it successfully ✅
-- Curl with Googlebot user-agent returned 200 OK ✅
+- "Couldn't fetch" for `sitemap.xml`
+- A sitemap with zero indexed URLs
+- Pages submitted in the sitemap but not discovered
+- A sitemap that succeeds after a long delay for no clear reason
 
-Yet Google Search Console stubbornly refused to read it.
+## Debugging Checklist
 
----
+### 1. Check the Sitemap URL
 
-## The Rabbit Hole
+Open the sitemap URL in a normal browser and confirm that it returns valid XML. Check for:
 
-Over the next few hours, I tried **everything** the internet suggested:
+- Correct URL and domain
+- No trailing slash mismatch
+- No uppercase/lowercase issues
+- No redirect loops
 
-### Attempt 1: Check the Format
-Validated the XML against the sitemap schema. Added Google's image namespace (`xmlns:image`), switched to full locale hreflang codes (`zh-CN` / `en-US`), reordered elements. **No change.**
+### 2. Check robots.txt
 
-### Attempt 2: Subdirectory Workaround
-Some forum posts mentioned that `.cc` domains have a known bug where GSC can't fetch sitemaps at the root. The fix? Put it in a subdirectory like `/sitemap/sitemap.xml`. Did that. **Still "Couldn't fetch."**
+The `Sitemap:` line should match the actual URL. Make sure robots.txt is not blocking Googlebot from the sitemap.
 
-### Attempt 3: The Double-Slash Trick
-Another post suggested submitting the URL with double slashes and a trailing slash: `https://domain.cc//sitemap.xml/`. Tried it — GSC changed from "Couldn't fetch" to "Success," but found **0 URLs**. Turns out the trailing slash made Cloudflare's SPA redirect kick in, serving HTML instead of XML.
+### 3. Check Server Response
 
-### Attempt 4: Alternative Formats
-Generated `atom.xml` (Atom feed) and `baidusitemap.xml` — different formats, different filenames, hoping to bypass whatever parser bug Google had. **All failed.**
+The sitemap should return HTTP 200, not a login page, error page, or soft-404. Confirm that compression does not break the XML for crawlers.
 
-### Attempt 5: Uppercase Extension
-A fellow developer's tip: change `.xml` to `.XML`. Added Cloudflare redirect rules to serve the lowercase file for uppercase requests. **Same result.**
+### 4. Submit in Search Console
 
-### Attempt 6: Cloudflare Settings
-Checked Bot Fight Mode, Security Level, WAF rules. Nothing was blocking Googlebot. The CF-RAY headers confirmed requests were passing through.
+Use the Sitemaps report to submit the exact URL. If the domain has both `www` and non-`www` versions, submit the canonical version.
 
----
+### 5. Check Domain-Specific Issues
 
-## The Realization
+Some country-code top-level domains have historically had higher rates of sitemap fetching failures in Search Console. If the file and server are correct but the problem persists, test the same sitemap on a different domain or use the URL Inspection tool to request indexing for individual pages.
 
-After hours of debugging, the pattern became clear: **this only happens on `.cc` domains**. My other site on `.com` had zero issues with the same sitemap format. Multiple community reports confirmed it — `.cc` TLDs have a persistent, unresolved bug with Google's sitemap fetcher.
+## Fixes to Try
 
-It's not your code. It's not your server. It's not Cloudflare. **It's Google.**
+- Use `https://example.com/sitemap.xml` with no duplicate slash.
+- Verify the sitemap contains only URLs on the same domain.
+- Remove invalid URLs and keep the sitemap under the recommended size.
+- Resubmit and wait several days before retesting.
+- If a domain consistently fails, consider migrating to a more standard TLD and setting up redirects.
 
----
+## How to Prevent Future Issues
 
-## The Solution
+- Generate sitemaps automatically after deploys.
+- Validate the sitemap in an XML validator.
+- Monitor Search Console reports after changes.
+- Keep robots.txt and sitemap paths consistent.
 
-I bought a `.com` domain instead.
+## Prevention Checklist
 
-```
-pixkit.cc  →  pictkit.com
-```
+- Generate the sitemap automatically after every deploy.
+- Validate the XML before publishing.
+- Keep all URLs on the same canonical domain.
+- Remove invalid or redirected URLs from the sitemap.
+- Monitor Search Console after domain or hosting changes.
 
-Re-submitted the exact same `sitemap.xml` — **instant green checkmark.** 31 URLs discovered immediately.
+Most sitemap issues are caused by small configuration mistakes. A consistent generation and validation process prevents them from becoming long-term indexing problems.
 
----
+## When to Consider a Different Domain
 
-## Lessons Learned
+If the sitemap file and server are correct but the problem persists for weeks, test the same sitemap on a different domain. A small test deployment or a subdomain can help you confirm whether the issue is domain-specific. If the test succeeds, the original domain may be worth replacing, especially when search traffic depends on reliable sitemap discovery.
 
-1. **Don't use `.cc` domains** if you care about Google indexing. The sitemap bug is real and there's no reliable workaround.
+When troubleshooting, compare the response headers of the failing sitemap with a known working sitemap. Differences in status code, redirect target, or compression can reveal whether the problem is on the server or in the sitemap file itself.
 
-2. **Trust Bing as a sanity check.** If Bing can fetch your sitemap but Google can't, the problem is on Google's side — not yours.
+## FAQ
 
-3. **Stop debugging after the second failed workaround.** I wasted hours trying double slashes, uppercase extensions, format changes, and alternative filenames. None of them work consistently for `.cc` domains.
+**How long should I wait after submitting a sitemap?**
+Google may take several days to process a new sitemap. Avoid resubmitting every day.
 
-4. **`.com` just works.** It's boring advice, but for SEO-critical projects, a `.com` domain eliminates an entire category of mysterious Google bugs.
+**Does Search Console always report failures?**
+No. A sitemap can be processed without appearing in reports, so check the URL Inspection tool for individual pages.
 
-5. **Write it down.** This article exists so the next developer stuck on a `.cc` sitemap issue doesn't waste an afternoon going down the same rabbit hole.
+**Can a redirect cause a sitemap fetch failure?**
+Yes. Redirects can prevent the sitemap from being processed if they are not configured correctly.
 
----
+**Should I use a sitemap index?**
+For large sites, yes. For small sites, a single sitemap is usually simpler.
 
-## Quick Fix Checklist
+## Further Reading
 
-If you're facing this right now:
-
-1. ✅ Verify the sitemap loads in a browser
-2. ✅ Submit it to Bing Webmaster Tools (if Bing works, your sitemap is fine)
-3. ❌ Don't bother with the double-slash trick — it returns HTML, not XML
-4. ❌ Don't bother with `atom.xml` or `baidusitemap.xml` — same bug applies
-5. ✅ **Buy a `.com` domain.** It's the only fix that actually works.
+- [Google Search Console Help: Sitemaps](https://support.google.com/webmasters/answer/156184)
+- [Google: Build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- [Google: URL Inspection tool](https://support.google.com/webmasters/answer/9012289)

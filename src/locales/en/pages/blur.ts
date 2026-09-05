@@ -42,12 +42,14 @@ export default {
     ],
     whatIs: 'Use Cases',
     whatIsDesc1: 'Add creative effects to photography, like motion blur (speeding cars) or radial blur (vortex effect).',
-    whatIsDesc2: 'Use box/gaussian blur to mask private information, or surface blur for quick skin smoothing without losing edge details.',
+    whatIsDesc2: 'Use box or Gaussian blur to mask private information such as faces, addresses, and license plates. Surface blur is also useful for quick skin smoothing without losing edge details. For product photos, motion blur can suggest speed, while radial blur draws attention to the center of the frame.',
     features: [
       { title: '6 Professional Blurs', desc: 'Includes Gaussian, Motion, Radial, Box, Surface, and Tilt-Shift blurs for all creative needs.' },
       { title: 'Real-time Preview', desc: 'Slide parameters and see real-time previews. Use the "Compare" button to toggle before/after.' },
       { title: 'Surface Blur (Skin Smoothing)', desc: 'An edge-preserving intelligent blur algorithm, perfect for quick portrait retouching.' },
-      { title: 'One-click Batch Export', desc: 'Apply your custom blur settings to the entire queue and download them all packaged automatically.' }
+      { title: 'One-click Batch Export', desc: 'Apply your custom blur settings to the entire queue and download them all packaged automatically.' },
+      { title: 'Privacy Blur', desc: 'Blur sensitive areas before sharing screenshots, documents, or photos that contain personal information.' },
+      { title: 'Consistent Batch Results', desc: 'Apply the same strength and blur type across a set of images so the final collection looks uniform.' }
     ]
   }
 }

@@ -97,12 +97,12 @@ export default {
   },
   article: {
     introTitle: 'Pro SVG Editor Guide',
-    introDesc: 'Paste your SVG code or drag files directly. See changes in real-time, compress sizes effortlessly, tweak colors, and export as PNG.',
+    introDesc: 'Paste your SVG code or drag files directly. See changes in real-time, compress sizes effortlessly, tweak colors, and export as PNG or WebP. The editor keeps the code and canvas in sync, so you can work visually without switching tools.',
     principle: '100% Local Engine: This tool utilizes your browser\'s native SVG engine to bidirectionally sync your code with the visual preview. Every edit, compression, and export happens on your device. Zero server uploads, total privacy.',
     howToUse: 'How to Use',
     whatIs: 'FAQ',
     whatIsDesc1: 'Not sure where to start? Check these tips:',
-    whatIsDesc2: '',
+    whatIsDesc2: 'SVG is the standard choice for icons, logos, and interface graphics because it scales cleanly and stays editable. A live code-and-canvas workflow makes it faster to experiment with colors, paths, and export sizes.',
     badges: ['Two-way Sync', 'Deep Compression', 'HD PNG Export', '100% Local'],
     steps: [
       { title: 'Step 1. Import Graphic', desc: 'Paste raw SVG code using Ctrl+V, click URL to fetch an online icon, or pick a preset from the Icon Library.' },
@@ -114,6 +114,8 @@ export default {
       { title: 'Are there any keyboard shortcuts?', desc: 'Yes! We support native design tool shortcuts:\n- Hold Ctrl + Mouse Wheel: Free zoom on canvas\n- Ctrl + Plus/Minus: Precise zoom in/out\n- Ctrl + 0: Instantly reset zoom to 150%' },
       { title: 'Are the code and canvas really synced?', desc: 'Absolutely! If you click "Rotate 90°" or "Flip Horizontal" in the transform menu, the path data in your code is automatically recalculated and updated.' },
       { title: 'Why is the compression rate so high sometimes?', desc: 'Design apps (like Illustrator or Figma) often inject massive amounts of useless metadata, trailing decimals, and empty layer groups into SVGs. Our optimization engines strip all of that away, leaving just the pure paths.' },
+      { title: 'Icon Library', desc: 'Start from a preset icon library when you need a quick vector asset, then adjust the colors and export it.' },
+      { title: 'HD PNG Export', desc: 'Export at 1x, 2x, or higher resolution for sharp icons and illustrations on retina displays.' },
     ],
   },
   mobile: {

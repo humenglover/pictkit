@@ -1,205 +1,146 @@
-## Why Can Images Be Compressed?
+# Image Compression Deep Dive: Formats, Tradeoffs, and Workflow
 
-Over the years, slow-loading images have been the bane of web development. A perfectly good page can be dragged down to a crawl by a handful of uncompressed photos. Eventually I discovered PictKit's image compression tool — and it turned out to be exactly what I needed.
+Image compression is one of the highest-impact performance tasks on the web. Understanding the main formats and their tradeoffs helps you make better decisions than simply lowering a quality slider. This guide explains how compression works, when each format is useful, and how to build a repeatable workflow.
 
-Let's start with the basics: why can images be compressed at all? It's a lot like organizing a closet.
+## The Two Kinds of Compression
 
-If your closet is stuffed with identical white T-shirts, you can pull out the duplicates and just leave a note saying how many were there — that's **removing redundancy**. Or those old sweaters with a bit of pilling — if you don't look closely you barely notice, so you might as well toss them — that's **discarding imperceptible detail**. Image compression does exactly this: either removes truly duplicate information, or simplifies details your eyes can barely distinguish.
+**Lossless compression** rewrites image data more efficiently without removing pixels. It is safe for screenshots, logos, and text-heavy graphics, but savings are limited, often between 5% and 30%.
 
----
+**Lossy compression** removes visual information that is hard to notice, then re-encodes the image. It can reduce file size by 50-90%, but aggressive settings can create artifacts such as blocking, color banding, or blurry edges.
 
-## Lossy vs Lossless: Two Fundamentally Different Paths
+## Main Formats
 
-This naturally divides into two approaches: **lossless** and **lossy** compression.
+| Format | Type | Transparency | Typical use |
+|---|---|---|---|
+| JPEG | Lossy | No | Photos, camera exports |
+| PNG | Lossless | Yes | Screenshots, logos, UI assets |
+| WebP | Both | Yes | Web images |
+| AVIF | Both | Yes | High-efficiency web images |
 
-### Lossless Compression
+WebP and AVIF use more advanced prediction and coding methods than JPEG, which is why they can deliver similar quality at a smaller size.
 
-Lossless means packaging the file as-is — when you unpack it, you get back exactly what went in. The core idea: encode data smarter, not delete anything.
+## What Affects the Result
 
-- **Compression ratio**: typically only 20%–30% size reduction
-- **Use cases**: Medical imaging, design source files, technical drawings — any scenario requiring pixel-perfect fidelity
-- **Common formats**: PNG (DEFLATE algorithm), lossless WebP
+The final quality depends on more than the codec:
 
-### Lossy Compression
+- **Resolution**: a 4000px-wide image used at 1200px wastes bandwidth.
+- **Source quality**: compressing an already compressed image adds artifacts.
+- **Content**: smooth gradients and fine textures respond differently to compression.
+- **Quality setting**: even the best codec can look bad at an extreme setting.
 
-Lossy compression is far more aggressive. It directly blurs or merges color nuances and high-frequency textures you're unlikely to notice.
+## A Repeatable Compression Workflow
 
-- **Compression ratio**: can reach 90% or even 95%
-- **Use cases**: Web images, social media sharing, photo storage
-- **Common formats**: JPEG, lossy WebP, AVIF
+1. Start from the highest-quality source file available.
+2. Resize to the maximum size the image will be displayed.
+3. Choose the format based on content and browser support.
+4. Set a quality value and compare the result with the original.
+5. Adjust until the visual difference is acceptable.
+6. Save the optimized file separately from the original.
 
-> 💡 **How PictKit handles it**: The tool automatically chooses the path based on your output format — JPEG always goes lossy, PNG tries to stay faithful but uses clever tricks where it can.
+## Measuring Compression
 
----
+File size is only one part of the equation. Check:
 
-## JPEG and mozjpeg: New Life for an Old Format
+- Visible artifacts at normal viewing size
+- Loading time on a throttled connection
+- Color accuracy if the image has brand colors
+- Text and edge sharpness for screenshots and graphics
 
-JPEG — a format we love and hate in equal measure. It compresses well, but push it too hard and you get a mess of artifacts.
+## Metadata and Privacy
 
-Then the folks at Mozilla developed the **mozjpeg** algorithm — same visual quality, but measurably smaller files than standard JPEG encoding. Its tricks include:
+Compression tools may also remove EXIF and other metadata. This is usually desirable for privacy, but photographers who need to preserve camera information should keep a separate original file.
 
-- Smarter quantization table selection
-- Progressive scan optimization
-- Better chroma subsampling strategies
+## Compression Review Checklist
 
-PictKit's compression feature uses mozjpeg under the hood. Tweak the quality setting and the file size plummets while your eyes see no difference.
+- Start from the highest-quality source available.
+- Resize to the maximum display size before compressing.
+- Choose the format based on content and browser support.
+- Compare the result with the original at normal viewing size.
+- Check edges, text, and gradients for visible artifacts.
+- Keep the original file so the optimized version can be regenerated later.
 
-### Progressive JPEG
+Following the same checklist for every image makes compression decisions more predictable and keeps quality consistent across a site.
 
-There's also a small but important trick — **Progressive JPEG**.
+## Understanding Compression Metrics
 
-Images load as a blurry outline first, then gradually sharpen. This noticeably improves perceived performance, especially on slow connections — users see *something* instead of a blank white space. PictKit outputs progressive JPEGs when the option is enabled.
+File size is the most visible metric, but it does not tell the whole story. The useful metrics are:
 
-| Feature | Baseline JPEG | Progressive JPEG |
-|---|---|---|
-| Loading | Top-to-bottom, line by line | Blurry preview → sharp |
-| UX | Blank space while loading | Content emerges gradually |
-| File size | Slightly larger | Usually smaller |
-| Decode overhead | Low | Slightly higher |
+- **File size**: how much data the file contains.
+- **Quality**: how close the compressed result is to the original.
+- **Encoding time**: how long it takes to produce the file.
+- **Decoding time**: how much effort the browser spends to display it.
+- **Compatibility**: which browsers and devices can render the format.
 
----
+A format can produce a small file but take too long to encode for an interactive editor. It can also produce excellent quality but lack support on older devices. Evaluating all five metrics together gives a more accurate picture than file size alone.
 
-## WebP and AVIF: The Next Generation
+## Codec Comparison in Practice
 
-**WebP** and **AVIF** might sound like alien code names, but they deliver where it counts.
+JPEG is still the most compatible format for photos. Its main weakness is visible artifacts at high compression and a lack of transparency. WebP improves on both by supporting lossless and lossy modes with transparency. AVIF often produces the smallest files but can be slower to encode and has narrower support.
 
-### WebP
+For a real project, test the same source image through each codec at several quality levels. Compare the visual result at normal viewing size and at 100% zoom. A format that looks good at 1200px may show banding or blur at 200% zoom, which matters for high-quality print work.
 
-WebP has been around for years. Its core advantages:
+## Recommended Settings by Use Case
 
-- Photo files ~**18%–25%** smaller than JPEG
-- Supports **transparency** — does the job of both JPEG and PNG
-- Supports animation, producing files less than half the size of equivalent GIFs
-- Excellent browser support (all major browsers)
+- **Website photos**: WebP or AVIF, quality 75-85, resized to the maximum display width.
+- **Product images**: WebP quality 80-90, with a PNG version only when transparency is needed.
+- **Screenshots and UI assets**: PNG or lossless WebP to keep text sharp.
+- **Email attachments**: JPEG quality 85 for photos, PNG for graphics with text.
+- **Archives**: keep the original files and generate optimized versions separately.
 
-### AVIF
+These settings are starting points. The right value depends on the image and the platform, so always inspect the result.
 
-AVIF is even more impressive. At equivalent quality, files can be **70% smaller** than JPEG — more aggressive than WebP.
+## Common Artifacts and How to Avoid Them
 
-- Based on the AV1 video codec, extremely efficient
-- Supports HDR and wide color gamut
-- Supports transparency
-- Slightly limited compatibility (older systems may not recognize it; modern browsers do)
+Common compression artifacts include blocking, banding, blur, and color shifts. Blocking appears as visible squares in smooth areas. Banding appears as visible steps in gradients. Blur appears when fine detail is removed. Color shifts can appear when the color profile is not preserved.
 
-> 📊 **Real-world test**: A 3MB landscape photo became under 1MB as AVIF, with virtually no visible detail loss when zoomed in.
+To avoid them, start from the best source file, use a reasonable quality setting, and check gradients and edges before publishing. Avoid compressing a file that has already been compressed, because artifacts accumulate.
 
-PictKit lets you choose: go AVIF for maximum compression, or WebP for reliability — one click to switch between them.
+## A Step-by-Step Workflow Example
 
----
+Suppose you have a 24-megapixel JPEG from a camera that is 6000 pixels wide and 6MB in size.
 
-## PNG's Hidden Trick: Palette Optimization
+1. Resize the image to 1920 pixels wide, the maximum size it will be displayed.
+2. Export a WebP at quality 75 and quality 85, and an AVIF at quality 70.
+3. Compare the three files at normal viewing size and at 100% zoom.
+4. Choose the file with the best balance of size and visible quality.
+5. Apply the same settings to the rest of the batch.
+6. Keep the original file for future edits.
 
-Many assume PNG is a lossless-only format, but it has clever tricks up its sleeve.
+In this example, the resized WebP is often 80-90% smaller than the original JPEG, with no visible difference at normal screen sizes.
 
-**Palette (indexed color) mode**: If an image only uses two or three hundred colors, there's no need to store full RGB values for every pixel. Build a color lookup table and store only an index number per pixel:
+## Quality Settings by Output
 
-- Each pixel goes from 3 bytes (RGB) to 1 byte (index)
-- File size can drop by half or more
-- **Still genuinely lossless!**
+- **Thumbnails**: quality 60-70 is usually enough because the image is small.
+- **Social media**: quality 80-90 keeps the result clean after platform re-encoding.
+- **Hero images**: quality 80-85 for WebP and AVIF, with a JPEG fallback when needed.
+- **Print**: keep the highest practical quality and avoid aggressive lossy compression.
 
-I use PNG for all my screenshots, UI mockups, and logos. When PictKit encounters such images, it automatically applies palette optimization — powered under the hood by Sharp's built-in pngquant logic. The compression is blazing fast.
+The same file can have different optimal settings depending on where it is used. Store the original and generate output-specific versions.
 
-> 📊 **Real-world test**: A 1.9MB screenshot compressed to ~400KB with zero visible quality change. Processing in batch with PictKit feels *so* much better than uploading one at a time to some online service.
+## Batch Compression Strategy
 
----
+For a batch of images, start with a small sample that represents different types of content. Apply the candidate settings, inspect the results, and then process the full batch. Keep filenames consistent and verify that the output folder contains the expected number of files. Batch processing is efficient only when the settings are validated first.
 
-## Sharp: The Heart of the Compression Engine
+## Metadata and Privacy
 
-I have to give **Sharp** its own moment in the spotlight.
+Compression tools may strip EXIF and other metadata. This is often desirable for privacy, but it matters for photographers who need to preserve camera information. Keep a separate original file when metadata must be retained, and use a cleaned copy for publishing.
 
-It's the go-to image processing library in the Node.js ecosystem, powered by **libvips** under the hood — written in C++, and absurdly fast.
+## FAQ
 
-| Dimension | Sharp | Traditional Image Libraries |
-|---|---|---|
-| Speed | Extremely fast (C++ native) | Slower |
-| Memory | Low (streaming) | High (full decode in memory) |
-| Large images | Stream: read → process → write | Risk of OOM |
-| Cross-platform | Mac / Linux / Windows | Depends on implementation |
+**What is the best quality setting?**
+There is no universal number. Quality 75-85 is a common starting point for WebP and JPEG, but the right value depends on the image and use case.
 
-PictKit's entire compression engine runs on top of Sharp:
+**Can I compress without visible loss?**
+For most photos, moderate lossy compression is visually indistinguishable at normal sizes. For graphics with text or sharp edges, use lossless formats.
 
-- JPEG compression? Tune mozjpeg parameters
-- PNG optimization? Palette + quantization
-- WebP / AVIF? Natively supported
-- Resize, strip metadata? All in one pipeline
+**Why does a small image still have a large file size?**
+The image may contain complex textures, or it may already be highly optimized. Resolution reduction usually has a larger effect than quality changes.
 
----
+**Does PictKit upload my images?**
+No. All processing happens locally in the browser.
 
-## Metadata Stripping: Free Compression Gains
+## Further Reading
 
-Metadata removal doesn't get much attention, but it adds up.
-
-A photo taken on your phone contains:
-
-- GPS coordinates (latitude and longitude)
-- Capture timestamp
-- Device model
-- Aperture, shutter speed, ISO
-- **A small embedded thumbnail**
-
-All this junk can total **tens of kilobytes** per image. A few hundred photos means several megabytes of pure waste.
-
-PictKit's **Remove Metadata** tool has a toggle switch — flip it on and all this gets cleaned out:
-
-- **Keep**: Image orientation flag, resolution
-- **Strip**: GPS, EXIF, embedded thumbnails, camera parameters, software comments…
-
-Removing just the thumbnail alone saves **10–30KB per image**. For image-heavy websites, this is free compression you'd be foolish to skip.
-
----
-
-## Parallel Processing: Unleashing Multi-Core CPUs
-
-Parallel processing was a feature I built for my own sanity.
-
-Online compression tools made me wait forever to process a hundred images. PictKit's compression tool runs locally in your browser, leveraging Web Workers to fire on all cylinders:
-
-- **100 images, 10 minutes → just over 1 minute**
-- Image compression is embarrassingly parallel — processing sequentially is just wasteful
-
----
-
-## Smart Format Selection
-
-PictKit's compression tool picks the right format for the right content:
-
-| Image Type | Auto-Selection | Why |
-|---|---|---|
-| Photos, landscapes, portraits | JPEG / lossy WebP / AVIF | Complex colors; lossy compression is imperceptible |
-| Screenshots, icons, line art | PNG + palette mode | Sharp edges; lossless for fidelity |
-| Animated images | Animated WebP | Less than half the size of GIF |
-
-Users can manually lock a specific format, but most of the time the automatic mode just works.
-
----
-
-## AI Compression: The Road Ahead
-
-A final thought on the horizon: **AI-powered compression** is emerging.
-
-It goes beyond simply deleting information — it can:
-
-- Understand image subject matter
-- Protect what you actually care about: faces, text edges, fine details
-- Aggressively compress backgrounds and secondary textures
-- Even hallucinate missing pixels (generative inpainting)
-
-PictKit hasn't integrated these capabilities yet. Training and inference are too resource-intensive, and real-time performance matters. But the day someone shrinks a lightweight model small enough, PictKit will be right there — the temptation of shaving off another few dozen percent with zero visible difference? No developer can resist that.
-
----
-
-## Wrapping Up
-
-At the end of the day, image compression is all about being stingy with every byte:
-
-1. **Cut the redundancy** — duplicate information, unnecessary color depth
-2. **Cut what your eyes ignore** — high-frequency textures, chroma details
-3. **Cut the junk metadata** — EXIF, thumbnails, GPS coordinates
-
-Achieving 95% compression without trashing image quality is just a matter of combining these techniques well.
-
-If slow-loading images ever drive you up the wall, give PictKit's [Compress Image](/en/compress-image) tool a try — when it comes to the actual compression work, it delivers.
-
----
-
-> 🛠️ **PictKit Image Compressor** is built on Sharp + libvips, supporting mozjpeg, WebP, AVIF, PNG palette optimization, progressive JPEG, metadata stripping, and batch parallel processing. All operations happen locally in your browser — images are never uploaded to any server. Check out the full toolkit at [PictKit](https://pictkit.app).
+- [Web.dev: Image optimization](https://web.dev/learn/images)
+- [MDN: Image file type guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)
+- [AVIF specification](https://aomediacodec.github.io/av1-avif/)

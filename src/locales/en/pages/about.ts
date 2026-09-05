@@ -37,5 +37,15 @@ export default {
     radix: { name: "Radix UI", category: "Component", desc: "Accessible primitive components" },
     lucide: { name: "Lucide React", category: "Iconography", desc: "Modern vector icon set" },
   },
-  contact: "Contact Us"
+  contact: {
+    title: "Contact & Project Info",
+    desc: "PictKit is an independent, privacy-first project. If you have questions, feature requests, or feedback, contact the maintainer directly.",
+    emailTitle: "Support Email",
+    emailDesc: "For questions, bugs, and feature requests.",
+    email: "shengqiangwang666@gmail.com",
+    feedbackTitle: "Feedback & Updates",
+    feedbackDesc: "We read every message and publish regular content updates in the Resource Center.",
+    legalTitle: "Privacy & Terms",
+    legalDesc: "Review how your data is handled and the terms for using PictKit.",
+  }
 }

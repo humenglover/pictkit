@@ -1,5 +1,5 @@
 import { SITE_NAME } from '@/constants/site';
-import { useState, useRef, useEffect, Suspense } from "react"
+import { useState, useRef, useEffect, Suspense, lazy } from "react"
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom"
 import { useTranslation } from "react-i18next"
 import { Menu, X, ChevronDown, ChevronRight, Search, Sun, Moon, Languages } from "lucide-react"
@@ -10,6 +10,9 @@ import i18n from "@/locales/i18n"
 import GlobalSearchModal, { openGlobalSearch } from "@/components/GlobalSearchModal"
 import { PictKitLogo } from "@/components/PictKitLogo"
 import CookieConsent from "@/components/CookieConsent"
+import { ALL_TOOLS } from "@/data/tools"
+
+const Resources = lazy(() => import("@/pages/Resources"))
 
 // 5 semantic categories, distributed across 2 mega-menu columns
 const NAV_CATEGORIES = [
@@ -204,6 +207,59 @@ function MegaMenu() {
   )
 }
 
+// ── Mobile Nav Hint (Hand-drawn arrow for homepage) ──────────────────────────────────
+function MobileNavHint() {
+  const { t } = useTranslation()
+  const location = useLocation()
+  const currentLang = i18n.language
+  
+  // Only show on home page (exact match for /, /zh, /en, /zh/, /en/)
+  const isHome = location.pathname === '/' || location.pathname === `/${currentLang}` || location.pathname === `/${currentLang}/`;
+  
+  if (!isHome) return null;
+
+  return (
+    <div className="absolute top-[46px] right-[32px] md:hidden pointer-events-none flex flex-col items-center z-50 mt-1">
+      <svg 
+        width="60" 
+        height="60" 
+        viewBox="0 0 100 100" 
+        className="text-blue/90 drop-shadow-sm ml-6"
+      >
+        <path 
+          d="M 20 90 C 10 60, 40 40, 60 60 C 80 80, 50 100, 40 80 C 30 60, 50 30, 80 10" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="3.5" 
+          strokeLinecap="round" 
+          strokeLinejoin="round" 
+          className="animate-[draw_1s_ease-out_forwards]"
+          strokeDasharray="250"
+          strokeDashoffset="250"
+        />
+        <path 
+          d="M 65 5 L 80 10 L 70 25" 
+          fill="none" 
+          stroke="currentColor" 
+          strokeWidth="3.5" 
+          strokeLinecap="round" 
+          strokeLinejoin="round"
+          className="animate-[draw_0.3s_ease-out_forwards]"
+          strokeDasharray="40"
+          strokeDashoffset="40"
+          style={{ animationDelay: '1s' }}
+        />
+      </svg>
+      <div className="font-caveat text-blue/90 text-[16px] font-bold tracking-wide -rotate-[6deg] mt-1 opacity-0 animate-[fade-in_0.5s_ease-out_forwards] [animation-delay:1.3s] whitespace-nowrap">
+        {t('nav.openMenuHint')}
+      </div>
+      <style>{`
+        @keyframes draw { to { stroke-dashoffset: 0; } }
+      `}</style>
+    </div>
+  )
+}
+
 // ── Mobile Drawer (mobile slide-out drawer) ────────────────────────────────────────────────
 function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useTranslation()
@@ -373,18 +429,29 @@ export default function AppLayout() {
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const isWorkspaceTool = /\/(photo-frame|compress-image)$/.test(location.pathname)
+  const currentTool = ALL_TOOLS.find(tool => location.pathname === localizePath(tool.path))
 
   const [scrolled, setScrolled] = useState(false)
+  const isResourcesPage = location.pathname.match(/^\/[a-z]{2}\/resources\/?$/) !== null;
 
-  // Scroll handler for main container to trigger sticky nav styling
+  useEffect(() => {
+    const handleNavScroll = (e: Event) => {
+      const customEvent = e as CustomEvent<boolean>;
+      setScrolled(customEvent.detail);
+    };
+    window.addEventListener('nav-scroll', handleNavScroll);
+    return () => window.removeEventListener('nav-scroll', handleNavScroll);
+  }, []);
+
+  // Scroll handler for main container to trigger sticky nav styling (for standard pages)
   const handleScroll = (e: React.UIEvent<HTMLElement>) => {
     setScrolled(e.currentTarget.scrollTop > 20)
   }
 
-  // Scroll to top on route change
+  // Scroll restoration on route change
   useEffect(() => {
     if (mainRef.current) {
-      mainRef.current.scrollTop = 0
+      mainRef.current.scrollTop = 0;
     }
   }, [location.pathname])
 
@@ -432,6 +499,8 @@ export default function AppLayout() {
               <Menu size={22} />
             </button>
           </div>
+          {/* Hand-drawn hint for mobile home page */}
+          <MobileNavHint />
         </div>
 
         {/* ================= Desktop navigation layout ================= */}
@@ -505,17 +574,35 @@ export default function AppLayout() {
         onScroll={handleScroll}
         className={cn(
           "relative flex-1 flex flex-col w-full min-h-0 scroll-smooth",
-          isWorkspaceTool ? "overflow-hidden" : "overflow-y-auto custom-scrollbar"
+          isWorkspaceTool ? "overflow-hidden" : "overflow-y-auto custom-scrollbar overscroll-none"
         )}
       >
-        <Suspense fallback={
-          <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] text-secondary gap-4 animate-in fade-in duration-500 delay-150 fill-mode-both">
-            <div className="w-8 h-8 rounded-full border-4 border-blue/20 border-t-blue animate-spin"></div>
-            <span className="text-sm font-medium tracking-wide">Loading...</span>
+        {currentTool && (
+          <h1 className="sr-only">{t(`tools.${currentTool.toolKey}`)}</h1>
+        )}
+
+        {/* Resources page is rendered only on its own route to avoid duplicate headings */}
+        {isResourcesPage && (
+          <div className="w-full h-full flex-shrink-0 flex flex-col">
+            <Suspense fallback={null}>
+              <Resources />
+            </Suspense>
           </div>
-        }>
-          <Outlet />
-        </Suspense>
+        )}
+
+        {/* Other pages via Outlet */}
+        {!isResourcesPage && (
+          <div className="w-full flex-1 flex flex-col min-h-0">
+            <Suspense fallback={
+              <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] text-secondary gap-4 animate-in fade-in duration-500 delay-150 fill-mode-both">
+                <div className="w-8 h-8 rounded-full border-4 border-blue/20 border-t-blue animate-spin"></div>
+                <span className="text-sm font-medium tracking-wide">Loading...</span>
+              </div>
+            }>
+              <Outlet />
+            </Suspense>
+          </div>
+        )}
       </main>
     </div>
   )

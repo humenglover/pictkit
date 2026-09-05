@@ -6,6 +6,7 @@ import toolsDesc from "./tools/desc"
 import seo from "./tools/seo"
 import pages from "./pages"
 import docs from "./docs"
+import resources from "./resources"
 
 const zh = {
   nav,
@@ -16,6 +17,7 @@ const zh = {
   seo,
   pages,
   docs,
+  resources,
 }
 
 export default zh

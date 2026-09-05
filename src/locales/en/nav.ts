@@ -19,5 +19,6 @@ export default {
   resources: "Resources",
   privacy: "Privacy Policy",
   about: "About",
-  theme: "Theme"
+  theme: "Theme",
+  openMenuHint: "Tap for more"
 }

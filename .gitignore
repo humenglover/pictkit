@@ -28,3 +28,4 @@ dist-ssr
 # Claude / AI agents
 .claude/
 .agents/
+test_slug.mjs

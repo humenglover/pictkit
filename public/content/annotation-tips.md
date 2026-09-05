@@ -1,69 +1,77 @@
+# Image Annotation Tips: How to Communicate Clearly with Screenshots
 
----
+Annotations turn a screenshot into an explanation. Arrows, boxes, text labels, and blur help you point out exactly what changed, where a problem is, or what someone should look at next. Used well, they make bug reports clearer, design feedback more precise, and tutorials easier to follow.
 
-## Why Annotate Images?
+## When to Use Annotations
 
-A well-annotated screenshot communicates in seconds what 200 words of text cannot. Image annotation is the most efficient way to provide visual feedback.
+Annotations are most useful when a screenshot alone would be ambiguous:
 
-### Common Use Cases:
+- **Bug reports**: circle the broken element and describe the expected behavior.
+- **Design reviews**: call out spacing, contrast, or layout issues.
+- **Documentation**: highlight the button or setting being described.
+- **Teaching**: draw attention to the important part of a complex screen.
 
-- 🐛 **Bug reports**: Circle problem areas and annotate specific steps
-- 📝 **Design reviews**: Mark up UI mockups with revision notes
-- 📚 **Teaching**: Highlight key points in educational materials
-- 🔒 **Privacy**: Blur sensitive information (phone numbers, addresses)
-- 💬 **Social sharing**: Add fun text and stickers to photos
+## Choosing the Right Annotation Tools
 
----
+Most annotation tools provide the same basic elements. The key is knowing when to use each one.
 
-## Core Annotation Tools
+| Tool | Best for |
+|---|---|
+| Arrow | Showing direction or pointing to a specific element |
+| Rectangle / circle | Highlighting an area without obscuring it |
+| Text | Adding a short explanation or label |
+| Brush | Freehand notes, but easy to overuse |
+| Blur / mosaic | Hiding sensitive information such as names, keys, or addresses |
 
-### 1. Arrow
+A good rule is to use the simplest tool that communicates the point. Too many arrows and colors make the image harder to read.
 
-The most common tool — use arrows to point and guide attention.
+## How to Annotate an Image with PictKit
 
-- Choose contrasting colors
-- Line width 2-4px is ideal
-- Point from edges toward the target
+1. Open the [image annotator](https://pictkit.com/annotate-image) and upload a screenshot.
+2. Select a tool from the sidebar: arrow, rectangle, text, brush, or mosaic.
+3. Adjust the color and size so the annotation is visible but not overpowering.
+4. Add text labels with short, specific wording.
+5. Blur any sensitive information before exporting.
+6. Download the annotated image in PNG or JPEG.
 
-### 2. Rectangle
+![PictKit annotation workspace](/content/images/articles/annotation-user-2.png)
 
-Use rectangles to highlight areas of interest.
+Because the annotation is kept on a separate layer, you can move, resize, or delete marks before exporting. This makes it easy to correct mistakes without starting over.
 
-- Red or yellow for high visibility
-- Semi-transparent fill at 10-20%
-- Rounded corners (4-8px) look friendlier
+## Best Practices for Clear Annotations
 
-### 3. Text
+- **Use one accent color**: red or blue is usually enough.
+- **Keep labels short**: a label such as "Overlap" is clearer than a paragraph.
+- **Place arrows consistently**: point to the exact edge of the element you mean.
+- **Blur before sharing**: hide emails, tokens, addresses, and personal data first.
+- **Add context in the message**: the annotation marks the location; the message explains the issue.
 
-Add explanatory labels.
+## Protecting Sensitive Information
 
-- 18-24px font size for readability
-- Add stroke for visibility against any background
-- Use clean fonts like Inter or Arial
+Screenshots often contain data that should not be shared. Before exporting:
 
-### 4. Brush
+1. Review the image for emails, usernames, tokens, or addresses.
+2. Apply mosaic or blur over those areas.
+3. Confirm the blurred area is large enough to hide the content.
 
-Freehand drawing for quick, informal annotation.
+Processing locally in the browser means the screenshot never needs to be uploaded to a server.
 
-- Bright colors work best
-- Line width 3-5px
-- Great for rough markup
+## FAQ
 
-### 5. Mosaic / Blur
+**What format should I export?**
+PNG is best for screenshots with text and sharp edges. JPEG is acceptable when file size matters and there is little text.
 
-Cover sensitive information.
+**Can I edit an annotation after drawing it?**
+Yes. PictKit keeps annotations as separate objects, so you can select, move, resize, and change their color before export.
 
-- Phone numbers, ID numbers, addresses
-- Blur strength 15-30
-- Block size 20-40px
+**How do I make an arrow point precisely?**
+Zoom into the screenshot before placing the arrow, then position it close to the element. A short arrow is usually more precise than a long one.
 
----
+**Do I need to annotate every screenshot?**
+No. Annotate only when it saves the reader time. A clean screenshot with a short caption is often enough.
 
-## Best Practices
+## Further Reading
 
-1. **Less is more**: Only annotate what's necessary
-2. **Consistent colors**: Stick to 2-3 colors per image
-3. **Respect whitespace**: Don't cover critical content
-4. **Export clean**: Use PNG for sharp text
-
-> **Pro tip**: A single annotated screenshot is often more effective than a 1000-word email.
+- [Nielsen Norman Group: Screenshots in documentation](https://www.nngroup.com/articles/screenshots-in-documentation/)
+- [Google Material Design: Communication and feedback](https://m3.material.io/)
+- [Web Content Accessibility Guidelines](https://www.w3.org/WAI/standards-guidelines/wcag/)
