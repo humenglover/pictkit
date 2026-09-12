@@ -80,6 +80,22 @@ const UI_TEXT = {
     publishedOn: '发布于',
     tags: '标签',
     coreTools: '核心图片工具',
+    coreToolsDesc: '直接打开常用工具，所有图片均在浏览器本地处理。',
+    coreToolLinks: [
+      { path: 'compress-image', label: '图片压缩', desc: '降低图片体积，保持清晰度' },
+      { path: 'resize-image', label: '图片缩放', desc: '调整图片尺寸和分辨率' },
+      { path: 'convert-image', label: '格式转换', desc: '转换 JPG、PNG、WebP 等格式' },
+      { path: 'image-filters', label: '图片滤镜', desc: '添加胶片和风格化效果' },
+      { path: 'remove-metadata', label: '清除元数据', desc: '移除 EXIF 和 GPS 隐私信息' },
+      { path: 'watermark', label: '添加水印', desc: '添加文字或图片水印' },
+      { path: 'qr-generator', label: '二维码生成', desc: '生成高清二维码图片' },
+      { path: 'collage-maker', label: '照片拼图', desc: '将多张图片合成为网格布局' },
+    ],
+    faq: [
+      { question: '图片会上传到服务器吗？', answer: '不会。图片处理完全在浏览器本地完成，原始文件不会上传或保存到服务器。' },
+      { question: '支持哪些图片格式？', answer: '支持 JPG、PNG、WebP、GIF 等常见格式，部分工具还支持 SVG 和 ICO。' },
+      { question: '这些图片工具免费吗？', answer: '是的，核心图片处理功能可以免费使用。' },
+    ],
     featuredArticles: '精选文章与深度指南',
     featuredArticlesDesc: '由 PictKit 团队整理的图片处理、压缩优化与设计实用指南。',
     viewAllArticles: '浏览全部教程与文章',
@@ -100,6 +116,22 @@ const UI_TEXT = {
     publishedOn: 'Published on',
     tags: 'Tags',
     coreTools: 'Core Image Tools',
+    coreToolsDesc: 'Open a popular tool directly. All image processing happens locally in your browser.',
+    coreToolLinks: [
+      { path: 'compress-image', label: 'Image Compressor', desc: 'Reduce file size while preserving clarity' },
+      { path: 'resize-image', label: 'Image Resizer', desc: 'Change image dimensions and resolution' },
+      { path: 'convert-image', label: 'Format Converter', desc: 'Convert JPG, PNG, WebP, and more' },
+      { path: 'image-filters', label: 'Image Filters', desc: 'Apply cinematic and creative effects' },
+      { path: 'remove-metadata', label: 'Metadata Remover', desc: 'Remove EXIF and GPS privacy data' },
+      { path: 'watermark', label: 'Watermark Tool', desc: 'Add text or image watermarks' },
+      { path: 'qr-generator', label: 'QR Code Generator', desc: 'Generate high-resolution QR images' },
+      { path: 'collage-maker', label: 'Photo Collage Maker', desc: 'Combine photos into grid layouts' },
+    ],
+    faq: [
+      { question: 'Are my images uploaded to a server?', answer: 'No. Image processing happens entirely in your browser. Original files are never uploaded or stored on a server.' },
+      { question: 'Which image formats are supported?', answer: 'We support common formats including JPG, PNG, WebP, and GIF. Some tools also support SVG and ICO.' },
+      { question: 'Are these image tools free?', answer: 'Yes. The core image processing features are free to use.' },
+    ],
     featuredArticles: 'Featured Guides & Articles',
     featuredArticlesDesc: 'Practical guides and deep dives on image compression, format conversion, and visual design.',
     viewAllArticles: 'View All Tutorials & Articles',
@@ -430,6 +462,31 @@ for (const langObj of LANGS) {
   <link rel="alternate" hreflang="x-default" href="${SITE_URL}/zh" />
   `
 
+  const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebApplication',
+        name: ui.homeTitle,
+        description: ui.homeDesc,
+        url: pageUrl,
+        applicationCategory: 'MultimediaApplication',
+        operatingSystem: 'Any',
+        browserRequirements: 'Requires a modern browser with JavaScript enabled',
+        inLanguage: langObj.locale,
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      },
+      {
+        '@type': 'FAQPage',
+        mainEntity: ui.faq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer },
+        })),
+      },
+    ],
+  }).replace(/</g, '\\u003c')
+
   const rootBody = `
   <div class="min-h-screen bg-bg-base text-primary flex flex-col font-sans">
     <header class="border-b border-border-default/60 bg-bg-surface/80 backdrop-blur sticky top-0 z-40 px-6 py-3.5">
@@ -464,6 +521,20 @@ for (const langObj of LANGS) {
         </div>
       </section>
 
+      <!-- Core tools with crawlable internal links -->
+      <section class="mt-8 py-12 border-t border-border-default/60" aria-labelledby="core-tools-title">
+        <h2 id="core-tools-title" class="text-2xl font-extrabold text-primary">${ui.coreTools}</h2>
+        <p class="text-sm text-secondary mt-1 mb-8">${ui.coreToolsDesc}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${ui.coreToolLinks.map((tool) => `
+            <a href="/${lang}/${tool.path}" class="p-5 rounded-2xl border border-border-default bg-bg-surface hover:border-blue/50 transition-all">
+              <h3 class="font-bold text-primary mb-2">${escapeHtml(tool.label)}</h3>
+              <p class="text-xs text-secondary leading-relaxed">${escapeHtml(tool.desc)}</p>
+            </a>
+          `).join('')}
+        </div>
+      </section>
+
       <!-- Featured Articles Section for immediate publisher content -->
       <section class="mt-16 py-12 border-t border-border-default/60">
         <div class="flex items-center justify-between mb-8">
@@ -479,6 +550,18 @@ for (const langObj of LANGS) {
           ${featuredHtml}
         </div>
       </section>
+
+      <section class="mt-16 py-12 border-t border-border-default/60" aria-labelledby="faq-title">
+        <h2 id="faq-title" class="text-2xl font-extrabold text-primary mb-6">${ui.faqTitle}</h2>
+        <div class="max-w-3xl space-y-5">
+          ${ui.faq.map((item) => `
+            <details class="border-b border-border-default/60 pb-5">
+              <summary class="font-bold text-primary cursor-pointer">${escapeHtml(item.question)}</summary>
+              <p class="text-sm text-secondary leading-relaxed mt-3">${escapeHtml(item.answer)}</p>
+            </details>
+          `).join('')}
+        </div>
+      </section>
     </main>
 
     <footer class="border-t border-border-default/60 bg-bg-surface py-10 mt-20 text-center text-xs text-secondary">
@@ -488,7 +571,7 @@ for (const langObj of LANGS) {
   `
 
   let pageHtml = templateHtml
-  pageHtml = pageHtml.replace('</head>', `${metaHead}\n</head>`)
+  pageHtml = pageHtml.replace('</head>', `${metaHead}\n  <script type="application/ld+json">${jsonLd}</script>\n</head>`)
   pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${rootBody}</div>`)
 
   const targetDir = path.resolve(distDir, lang)
