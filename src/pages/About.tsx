@@ -6,7 +6,6 @@ import ParticleBackground from "@/components/ParticleBackground"
 import TechConstellation from "@/components/TechConstellation"
 import { RevealSection } from "@/pages/Home"
 import { cn } from "@/utils"
-import { AdsterraBanner } from "@/components/AdsterraBanner"
 
 export default function About() {
   const { t, i18n } = useTranslation()
@@ -24,9 +23,6 @@ export default function About() {
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight">
             {t("pages.about.title", "About Image Tools")}
           </h1>
-
-          {/* Adsterra Native Banner (1 row 4 ads) */}
-          <AdsterraBanner className="!my-2 w-full" />
 
           <p className="text-lg md:text-xl text-secondary max-w-xl mx-auto font-medium leading-relaxed">
             {t("pages.about.subtitle", "Explore, build, and redefine browser-based image processing. Seamless, secure, and blazingly fast.")}

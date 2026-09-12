@@ -1,7 +1,6 @@
 import { X, Info, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils'
-import { AdsterraBanner } from '@/components/AdsterraBanner'
 
 interface ToolArticleDialogProps {
   open: boolean
@@ -9,7 +8,7 @@ interface ToolArticleDialogProps {
   toolKey: string // e.g. "collage"
 }
 
-export function ToolArticleBody({ toolKey, showAd = true }: { toolKey: string; showAd?: boolean }) {
+export function ToolArticleBody({ toolKey }: { toolKey: string }) {
   const { t } = useTranslation()
   const baseKey = `pages.${toolKey}.article`
 
@@ -20,9 +19,6 @@ export function ToolArticleBody({ toolKey, showAd = true }: { toolKey: string; s
 
   return (
     <div className="w-full max-w-4xl mx-auto space-y-10">
-      {/* Adsterra Native Banner (1 row 4 ads) placed at the top */}
-      {showAd && <AdsterraBanner className="!my-0 !mb-8" />}
-
       {/* 1. Tool Intro */}
       <section>
         <h3 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
@@ -132,7 +128,7 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
 
         {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
-          <ToolArticleBody toolKey={toolKey} showAd={false} />
+          <ToolArticleBody toolKey={toolKey} />
         </div>
       </div>
     </div>

@@ -11,7 +11,6 @@ import Zoom from "react-medium-image-zoom"
 import "react-medium-image-zoom/dist/styles.css"
 import { articles, getCategoryLabel } from "@/data/articles"
 import { cn } from "@/utils"
-import { AdsterraBanner } from "@/components/AdsterraBanner"
 
 const LABELS: Record<string, { back: string; browse: string; notFound: string; loadFail: string }> = {
   zh: { back: '返回资源中心', browse: '浏览更多文章', notFound: '文章未找到', loadFail: '加载失败' },
@@ -140,9 +139,6 @@ export default function ArticlePage() {
             <span className="flex items-center gap-1"><Tag size={14} />{getCategoryLabel(article.category, lang)}</span>
           </div>
         </div>
-
-        {/* Adsterra Native Banner (1 row 4 ads) */}
-        <AdsterraBanner className="!my-6" />
 
         <article className={cn(
           "prose prose-sm sm:prose-base lg:prose-lg max-w-none break-words w-full overflow-hidden",

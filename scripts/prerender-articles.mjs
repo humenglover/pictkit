@@ -274,12 +274,6 @@ for (const article of articles) {
             </div>
           </header>
 
-          <!-- Adsterra Native Banner (1 row 4 ads) -->
-          <div class="my-6 w-full flex flex-col items-center justify-center">
-            <div id="container-d5d07584af917387be14bcebd65245e9"></div>
-            <script async="async" data-cfasync="false" src="https://pl31226281.profitableratecpmnetwork.com/d5d07584af917387be14bcebd65245e9/invoke.js"></script>
-          </div>
-
           <div class="prose dark:prose-invert max-w-none text-primary leading-relaxed space-y-4">
             ${articleHtml}
           </div>
