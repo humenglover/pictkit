@@ -1,155 +1,156 @@
-import { SITE_NAME } from '@/constants/site';
 export default {
   seo: {
     manual: {
-      title: "User Guide - Free Online Image Tools Tutorial | PictKit",
-      description: "Complete user guide for Image Tools. Learn how to compress, convert, resize, and crop images. Master pipeline workflow and all available tools with step-by-step instructions.",
-      keywords: ["user guide", "tutorial", "image tools guide", "documentation", "help manual", "how to use", "image processing tutorial"],
+      title: "User Guide - How to Use PictKit Browser Image Tools | PictKit",
+      description:
+        "Complete guide to PictKit's 19 local browser image tools: supported formats, performance tips for high-resolution photos, keyboard shortcuts, and how client-side processing keeps your files private.",
+      keywords: ["PictKit guide", "online image tools manual", "browser photo editor help"],
     },
     privacy: {
       title: "Privacy Policy | PictKit",
-      description: "Image Tools privacy policy. Learn about our privacy-first architecture: all images processed locally, never uploaded to servers, zero data collection. Full GDPR and CCPA compliance.",
-      keywords: ["privacy policy", "data protection", "GDPR compliance", "CCPA", "information security", "privacy statement", "data privacy"],
+      description:
+        "PictKit Privacy Policy: all images are processed locally inside your browser and never uploaded to servers. Full disclosure of cookies, Google AdSense opt-out controls, and GDPR/CCPA user rights.",
+      keywords: ["PictKit privacy policy", "local image processing privacy", "GDPR", "CCPA", "Google AdSense"],
     },
     terms: {
       title: "Terms of Service | PictKit",
-      description: "Image Tools terms of service. Understand the rules, rights, and obligations when using our free online image processing tools. Legal agreements and disclaimers.",
-      keywords: ["terms of service", "terms and conditions", "user agreement", "legal terms", "disclaimer", "copyright", "service agreement"],
+      description:
+        "PictKit Terms of Service explaining client-side image processing, user copyright ownership, acceptable use rules, disclaimers, and third-party advertising disclosures.",
+      keywords: ["PictKit terms of service", "user agreement", "copyright ownership", "disclaimer"],
     },
     about: {
-      title: "About PictKit - Browser-Based Image Toolkit | PictKit",
-      description: "About Image Tools. Learn about the development team, project background, and WebAssembly-powered architecture behind this free online image processing toolkit.",
-      keywords: ["about", "image tools", "development team", "WebAssembly", "image processing", "open source tools", "project info"],
+      title: "About PictKit - Privacy-First Browser Image Toolkit | PictKit",
+      description:
+        "Learn why we built PictKit as a 100% client-side image toolkit with 19 free tools. Zero server uploads, transparent architecture, and calm, fast tools for photographers, designers, and developers.",
+      keywords: ["about PictKit", "client-side image tools", "privacy-first photo editor"],
     },
   },
   manual: {
-    title: "Manual",
-    lastUpdated: "Last Updated: 2026-07-09",
+    title: "User Guide",
+    lastUpdated: "Last Updated: 2026-12-15",
     sections: [
       {
-        title: "1. Introduction",
-        content: "Welcome to our local image processing tool. This tool is a browser-based online image processing platform designed to provide a fast, secure, and efficient image editing experience.\n\nAll image uploading, processing, and exporting are completed entirely within your local browser. Your images are never uploaded to any server, nor is your image content saved, maximizing your data security and privacy.\n\nThis tool is suitable for common image processing tasks such as image compression, format conversion, resizing, cropping, and applying filters. It also supports multi-step pipeline processing, allowing you to complete multiple consecutive operations at once to improve workflow efficiency."
+        title: "1. Overview",
+        content:
+          "Welcome to PictKit (pictkit.com). PictKit is a collection of 19 free, browser-based image processing tools engineered to run entirely on your own device.\n\nEvery file you open is decoded, edited, and exported locally in browser memory. Nothing is uploaded to a remote server, and no copy of your image is ever stored by us.",
       },
       {
-        title: "2. Core Features",
-        content: "Our platform mainly provides two categories of tools.\n\n**Image Pipeline (Workflow)**\nPipeline tools allow you to chain multiple image processing steps into a complete workflow.\n\nFor example:\n> Compress Image → Resize → Crop → Apply Filter → Export\n\nEach processing step retains its history, so you can continue adding new tools or go back and modify previous parameters, achieving a continuous and efficient image editing experience.\n\nCurrently supported features: Image Compress, Image Resize, Image Crop, Image Rotate, Format Convert, Image Filters, Add Watermark, and more are continuously updated...\n\n**Utility Tools (Utilities)**\nIn addition to pipeline tools, we also provide several standalone tools for one-off image processing tasks, such as: QR Code Generator, Color Picker, Palette Generator, Image Compare, EXIF Viewer, SVG Converter, etc.\n\nThese tools typically do not need to enter the pipeline and can be used directly."
+        title: "2. All 19 Tools at a Glance",
+        content:
+          "PictKit organizes its 19 standalone tools into four practical groups:\n\n**Basic Ops (4)**\n- Compress Image (batch JPG, PNG, WebP compression & exact KB target size)\n- Resize Image (exact pixels, percentage, max long/short edge with aspect lock)\n- Crop & Rotate (free or locked ratios, 90° rotation, horizontal/vertical flip)\n- Rounded Corners & Border (corner radius, circle avatars, borders, padding & shadows)\n\n**Filter & Adjust (4)**\n- Blur & Pixelate (Gaussian blur, mosaic censor, tilt-shift, motion & radial blur)\n- Photo Color Adjustment (real-time brightness, contrast, exposure, highlights, shadows, saturation & warmth)\n- Image Color Picker (11×11 pixel magnifier, HEX/RGB/HSL/CMYK & WCAG contrast)\n- Palette Generator (extract 3–12 dominant colors, Tailwind/CSS tokens & color-blindness preview)\n\n**Mark & Info (5)**\n- Image Annotation (drag-to-draw arrows, rectangles, circles, lines, freehand pen, text & layers)\n- EXIF Viewer (inspect camera model, lens, aperture, shutter, ISO, timestamps & GPS)\n- Remove Metadata (batch strip EXIF & GPS location data without re-compressing)\n- Add Watermark (custom text, logo & diagonal tiled copyright watermarks)\n- Image Compare (interactive split slider & side-by-side diff view)\n\n**Combine & Convert (6)**\n- QR Code Decoder (scan uploaded or pasted QR screenshots locally with batch history)\n- QR Code Generator (live preview for URL, text, Wi-Fi, vCard, email & phone; PNG/SVG export)\n- Photo Collage Maker (2–25 photo grid templates plus vertical/horizontal long-image stitching)\n- Split Image (3×3 grid presets, custom rows/columns & draggable split lines)\n- SVG Editor & Converter (split code/preview, transform, minify & 1x–4x PNG export)\n- Favicon Generator (square crop, browser tab mockup & full 16px–512px PNG/ICO/manifest ZIP)",
       },
       {
-        title: "3. How to Use",
-        content: "Using this tool usually takes only four steps.\n\n**Step 1: Select a Tool**\nAfter entering the homepage, select the image processing tool you need. Different tools offer different processing capabilities; choose freely based on your actual needs.\n\n**Step 2: Import Images**\nWe support multiple import methods:\n- Click the upload button to select images\n- Drag and drop images directly into the upload area\n- Paste images from the clipboard (Ctrl+V)\n- Batch upload multiple images\n\nCommon image formats are supported, such as: JPG / JPEG, PNG, WebP, AVIF, etc.\n\n**Step 3: Adjust Processing Parameters**\nDepending on the selected tool, adjust the parameters in the sidebar settings panel.\nAll modifications will update the preview in real-time, without the need to re-upload the image.\n\n**Step 4: Preview and Export**\nOnce processing is complete, you can view the results in the preview area.\nFeatures supported: Original vs. Processed image comparison, slider preview, downloading a single image, and batch downloading all processed results as a ZIP."
+        title: "3. Getting Started",
+        content:
+          "**Step 1: Pick a Tool**\nOpen any tool from the top navigation menu, homepage index, or quick search (Ctrl/Cmd + K).\n\n**Step 2: Load Images**\nClick to browse, drag and drop files directly onto the canvas, or paste from your clipboard with Ctrl+V.\n\n**Step 3: Adjust & Export**\nTune settings in the desktop left inspector or mobile bottom dock with instant live preview, then export straight to your device.",
       },
       {
-        title: "4. Image Pipeline Instructions",
-        content: "The pipeline mode allows you to continuously execute multiple image processing steps.\n\nOriginal Image → Compress Image → Resize → Crop Image → Export Image\n\nEach step saves the current processing result. You can:\n- Add a new processing step\n- Modify the parameters of an existing step\n- Reuse the same tool multiple times\n- Continue editing at any time\n\nThe pipeline does not overwrite the original image; all processing generates new results based on the current step."
+        title: "4. Privacy & Local Execution",
+        content:
+          "Because PictKit runs strictly inside your browser:\n- Images and EXIF metadata are never transmitted to any server\n- We have no technical access to inspect, store, or analyze your files\n- Closing or refreshing the tab clears all in-memory images automatically, so remember to download your final export first",
       },
       {
-        title: "5. Data Security & Privacy",
-        content: "This tool operates purely on a browser-side processing model.\n\nThis means:\n- Images are not uploaded to servers\n- Your image content is not saved\n- Your image data is not analyzed\n- Your files are not shared with third parties\n\nAll image processing is completed within your local browser. Once you refresh or close the page, the relevant data will be automatically cleared from memory (unless you manually download and save it)."
+        title: "5. Formats & Performance Tips",
+        content:
+          "- Common input formats: JPG / JPEG, PNG, WebP, SVG (varies by tool)\n- Common output formats: JPG, PNG, WebP, SVG, ICO, and batch ZIP archives\n- For smooth performance on large photos, keep individual files under 30–50 MB and batches under 20–50 images\n- Modern versions of Chrome, Edge, Safari, and Firefox provide the fastest Canvas and Web Worker throughput",
       },
       {
-        title: "6. Supported File Formats",
-        content: "Depending on the tool, the following mainstream image formats are supported:\n- Import: JPEG, PNG, WebP, AVIF, SVG, etc.\n- Export: JPEG, PNG, WebP, ICO, etc.\n\nThe formats supported by different tools may vary slightly; please refer to the specific tool interface."
+        title: "6. Support & Feedback",
+        content:
+          "Found a bug or have a suggestion? Reach out anytime:\n\nEmail: shengqiangwang666@gmail.com",
       },
-      {
-        title: "7. Performance Recommendations",
-        content: "To get the best experience, we recommend:\n- A single image should not exceed 50 MB\n- Batch processing should be limited to 20 images at a time\n- Use the latest version of Chrome, Edge, Firefox, or Safari\n- Processing large images will consume more browser memory and CPU resources\n\nProcessing speed depends entirely on your device's hardware performance, not your network speed. If the browser lags during processing, you can appropriately reduce the number of images processed simultaneously."
-      },
-      {
-        title: "8. FAQ (Frequently Asked Questions)",
-        content: "**Why is the processing speed slow?**\nAll image processing is done on your local device, so the processing speed mainly depends on your CPU, browser performance, image resolution, and the number of images. The larger the image, the longer the processing time.\n\n**Why is there little change in file size after compression?**\nSome images have already undergone high compression, leaving limited room for further reduction. Different image content, formats, and quality settings also affect the final result.\n\n**Why do images disappear after closing the page?**\nImages are only stored in your browser's memory and are not saved automatically. Please download your processing results in time before closing the page.\n\n**Do I need to log in to use it?**\nAll local tools are completely free to use without logging in."
-      },
-      {
-        title: "9. Technical Support",
-        content: "If you encounter any problems during use, please contact us via email.\n\nWe will continue to optimize the tool features to provide you with a more stable and efficient image processing experience.\n\nContact Email: shengqiangwang666@gmail.com"
-      }
-    ]
+    ],
   },
   privacy: {
     title: "Privacy Policy",
-    lastUpdated: "Last Updated: 2026-07-23",
+    lastUpdated: "Last Updated: 2026-12-15",
     sections: [
       {
         title: "1. Introduction",
-        content: "Welcome to Image Tools (\"we\", \"our\", or \"the Service\").\n\nYour privacy is extremely important to us. We adopt a \"client-side privacy-first\" architecture: **your images and files are never uploaded to our servers**, and all image processing operations are performed locally within your browser.\n\nTo keep our service free and support ongoing technical maintenance, we partner with third-party advertising providers (such as Google AdSense). This Privacy Policy explains how information is handled, how cookies are used, and your rights regarding personalized advertising."
+        content:
+          "Welcome to PictKit (https://pictkit.com, \"we\", \"our\", or \"the Service\").\n\nPictKit is built on a strict local-first architecture: **the images and files you open in our tools are never uploaded to our servers**. All decoding, editing, and exporting happen locally inside your browser.\n\nTo keep PictKit free and sustainably maintained, we may display advertisements through third-party partners (such as Google AdSense) and measure aggregate site traffic. This Privacy Policy explains how cookies, anonymous technical logs, and advertising preferences work.",
       },
       {
-        title: "2. Scope & Compliance",
-        content: "This Privacy Policy applies to all users worldwide accessing or using our website and services. It is designed to comply with applicable data protection and privacy regulations, including:\n- General Data Protection Regulation (GDPR)\n- UK GDPR\n- California Consumer Privacy Act (CCPA) / California Privacy Rights Act (CPRA)\n- Personal Information Protection and Electronic Documents Act (PIPEDA)\n- Google AdSense Publisher Policies & Required Disclosures."
+        title: "2. Scope & Legal Compliance",
+        content:
+          "This Privacy Policy applies to all visitors worldwide using pictkit.com and is designed to align with applicable data protection laws and publisher standards, including:\n- European Union General Data Protection Regulation (GDPR) & UK GDPR\n- California Consumer Privacy Act (CCPA) / California Privacy Rights Act (CPRA)\n- Personal Information Protection and Electronic Documents Act (PIPEDA)\n- Google AdSense Publisher Policies and required privacy disclosures",
       },
       {
-        title: "3. Image & File Data Security",
-        content: "We strictly uphold our local processing commitment:\n- **No Uploads**: Your images, files, and EXIF metadata are processed entirely in local memory and are never uploaded to any remote server.\n- **No Storage**: We do not store, analyze, copy, or share your image content.\n- **No Access**: Neither we nor any third party have technical capability to access or inspect the images you process."
+        title: "3. Zero-Upload Image Handling",
+        content:
+          "- **No Uploads**: Your photos, screenshots, QR images, and EXIF metadata remain strictly in your device's browser memory.\n- **No Storage**: We do not store, log, inspect, or share any image you process.\n- **Zero Access**: Neither PictKit nor any third party can view the contents of your local files.",
       },
       {
-        title: "4. Cookies & Local Storage",
-        content: "We may use cookies and browser storage technologies (such as LocalStorage and SessionStorage) on your device:\n- **Essential & Preference Cookies**: Used to save your UI language, theme preference, and recent tool settings for an improved experience.\n- **Advertising & Analytics Cookies**: Third-party vendors (including Google) use cookies to serve ads based on your visits to this website or other sites on the Internet."
+        title: "4. Cookies & Local Browser Storage",
+        content:
+          "We use lightweight cookies and browser LocalStorage for two purposes:\n- **Essential & Preference Storage**: Remembering your language (English/Chinese), light or dark theme, cookie consent choice, and local-only QR decoder history stored solely on your device.\n- **Advertising & Analytics Cookies**: Third-party vendors, including Google, may use cookies to serve relevant ads based on prior visits to this site or other websites across the Internet.",
       },
       {
         title: "5. Google AdSense & Third-Party Advertising",
-        content: "This website displays advertisements provided by **Google AdSense** and its advertising partners. Please review the following disclosures regarding ad cookies and personalized advertising:\n\n- **Third-Party Cookie Serving**: Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites on the Internet.\n- **Role of Advertising Cookies**: Google's use of advertising cookies (such as the DoubleClick / DART cookie) enables it and its partners to serve ads to users based on their visit to our site and/or other sites on the Internet.\n- **Opting Out of Personalized Advertising**:\n  - You may opt out of personalized advertising by visiting [Google Ads Settings](https://adssettings.google.com/).\n  - Alternatively, you can opt out of a third-party vendor's use of cookies for personalized advertising by visiting [www.aboutads.info](https://www.aboutads.info) or [Your Online Choices](https://www.youronlinechoices.com/).\n- To learn more about how Google collects and processes data, please visit [Google Privacy & Terms](https://policies.google.com/technologies/ads)."
+        content:
+          "PictKit may serve advertisements provided by **Google AdSense** and its certified advertising partners:\n\n- **Third-Party Vendors**: Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to pictkit.com or other websites.\n- **Google Advertising Cookies**: Google's use of advertising cookies (such as the DoubleClick / DART cookie) enables it and its partners to serve ads to users based on their visit to this site and/or other sites on the Internet.\n- **Opting Out of Personalized Ads**:\n  - You can opt out of personalized advertising anytime by visiting [Google Ads Settings](https://adssettings.google.com/).\n  - You may also opt out of third-party vendors' personalized ad cookies via [www.aboutads.info](https://www.aboutads.info) or, in Europe, [Your Online Choices](https://www.youronlinechoices.com/).\n- For details on how Google uses information from partner sites, please review [Google Privacy & Terms](https://policies.google.com/technologies/ads).",
       },
       {
-        title: "6. Third-Party Services & Analytics",
-        content: "In addition to ad services, this website may integrate basic web analytics tools (such as Google Analytics) to understand traffic patterns and usage trends. These services may collect non-personally identifiable information (such as IP address, browser type, operating system, pages visited, and duration). This data is used solely to enhance website performance."
+        title: "6. Edge Logs & Analytics",
+        content:
+          "Static hosting infrastructure (Cloudflare Pages) and aggregate analytics may process non-personally identifiable technical metrics (such as browser type, viewport size, referrer, and response latency) strictly to prevent abuse, diagnose outages, and improve page speed.",
       },
       {
-        title: "7. Your Rights (GDPR)",
-        content: "If you reside within the European Economic Area (EEA) or the UK, you have rights regarding your personal data, including the right to access, rectify, erase, restrict processing, and opt out of personalized advertising.\n\nSince we do not collect or store your images or personally identifiable files, file deletion requests are not applicable to local image processing. For advertising cookies, you can decline cookies via browser settings or withdraw consent via Google Ads Settings."
+        title: "7. EEA & UK Rights (GDPR)",
+        content:
+          "If you reside in the European Economic Area (EEA) or the United Kingdom, you have the right to access, rectify, erase, or restrict processing of personal data and to withdraw consent for advertising cookies at any time via our cookie consent banner, your browser settings, or Google Ads Settings.",
       },
       {
         title: "8. California Privacy Rights (CCPA / CPRA)",
-        content: "California residents have specific rights regarding personal information:\n- We **do not sell** your personal information or image data.\n- Under CCPA/CPRA, third-party advertising cookies may be categorized as cross-context behavioral advertising. California users can opt out of personalized ads by visiting [Google Ads Settings](https://adssettings.google.com/) or enabling Global Privacy Control (GPC) / Do Not Track (DNT) signals in their browser."
+        content:
+          "- PictKit **does not sell** your personal information or image data.\n- Where third-party advertising cookies may be treated as cross-context behavioral advertising, California residents can opt out at any time through [Google Ads Settings](https://adssettings.google.com/) or by enabling Global Privacy Control (GPC) signals in their browser.",
       },
       {
         title: "9. Children's Privacy",
-        content: "Our Service is not directed toward children under the age of 13 (or the applicable minimum age in your jurisdiction). We do not knowingly collect personal information from children."
+        content:
+          "PictKit is not directed to children under 13 (or the applicable minimum age in your jurisdiction), and we do not knowingly collect personal information from children.",
       },
       {
-        title: "10. Data Security & Retention",
-        content: "Because your image processing happens strictly inside your browser, traditional cloud storage security risks are eliminated. Locally saved preferences remain on your device until you clear browser data."
+        title: "10. Updates & Contact",
+        content:
+          "We may revise this Privacy Policy as our tools or applicable regulations evolve. Any changes will appear on this page with an updated effective date.\n\nIf you have questions about this Privacy Policy or data compliance, please contact us at:\nEmail: shengqiangwang666@gmail.com",
       },
-      {
-        title: "11. Changes to This Privacy Policy",
-        content: "We may update this Privacy Policy from time to time to reflect changes in our service or legal requirements. Updated versions will be posted on this page with a revised \"Last Updated\" date."
-      },
-      {
-        title: "12. Contact Us",
-        content: "If you have any questions regarding this Privacy Policy or advertising data practices, please contact us at:\n\nEmail: shengqiangwang666@gmail.com"
-      }
-    ]
+    ],
   },
   terms: {
     title: "Terms of Service",
-    lastUpdated: "Last Updated: 2026-07-23",
+    lastUpdated: "Last Updated: 2026-12-15",
     sections: [
       {
         title: "1. Acceptance of Terms",
-        content: "Welcome to Image Tools. By accessing and using this website and its services, you indicate that you have read, understood, and agreed to be bound by these Terms of Service and our Privacy Policy.\n\nIf you do not agree with any part of these terms, please do not use our services."
+        content:
+          "Welcome to PictKit (https://pictkit.com). By accessing or using our website, image tools, or guides, you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree, please discontinue use of the site.",
       },
       {
-        title: "2. Description of Service",
-        content: "This website provides a suite of browser-based image processing tools, including but not limited to compression, conversion, cropping, and filtering.\n\n**Client-Side Processing**: Our core services rely on your browser's local computing power. This means your images are never uploaded to our servers for processing. Because all operations happen on your device, processing speed and capabilities are limited by your hardware and browser."
+        title: "2. Service Description",
+        content:
+          "PictKit provides 19 free, browser-based image processing tools (compress, resize, crop/rotate, rounded border, blur, color adjustment, color picker, palette generator, annotation, EXIF viewer, metadata remover, watermark, image compare, QR decoder/generator, collage, split, SVG editor, and favicon generator) along with educational guides.\n\nBecause all processing executes locally on your device, performance and maximum supported image dimensions depend on your browser and hardware.",
       },
       {
-        title: "3. Intellectual Property",
-        content: "The design, source code, interface, logo, and all other original content of this website are protected by intellectual property laws and may not be copied, modified, or used for commercial purposes without explicit permission.\n\n**User Content**: You retain full ownership of any images and content you process using our services. Since the service runs locally, we do not acquire, claim, or store copyright over any content you process."
+        title: "3. Intellectual Property & User Content",
+        content:
+          "- **Site Property**: PictKit's interface design, source code, branding, and original editorial guides are protected by applicable intellectual property laws and may not be mirrored or commercially redistributed without permission.\n- **Your Files**: You retain 100% ownership and copyright over every image you process with PictKit. Because your files never leave your device, we make no claim to, nor store any copy of, your content.",
       },
       {
-        title: "4. User Conduct",
-        content: "You agree to use this service in compliance with all applicable laws. You may not use this service to process content that:\n- Infringes upon the copyright or intellectual property of others.\n- Contains illegal, pornographic, violent, or hate-promoting material.\n- Violates any other local or international laws and regulations."
+        title: "4. Acceptable Use",
+        content:
+          "You agree to use PictKit lawfully and not to process material that infringes third-party copyrights or violates applicable laws, nor to disrupt site availability through automated abuse.",
       },
       {
-        title: "5. Disclaimer & Third-Party Advertisements",
-        content: "**Provided \"As Is\"**: The service is provided on an \"as is\" and \"as available\" basis without any warranties, express or implied. We do not guarantee that the service will be uninterrupted or error-free.\n\n**Risk of Data Loss**: Because processing happens in browser memory, any unsaved data will be lost if your browser crashes or reloads unexpectedly. You are responsible for backing up your original files.\n\n**Third-Party Links and Ads**: This service displays advertisements provided by third-party vendors such as Google AdSense to maintain free operation. Third-party ad content is not directly controlled by us, and interaction with third-party sites is governed by their respective privacy policies and terms."
+        title: "5. Disclaimers & Third-Party Ads",
+        content:
+          "- **Provided \"As Is\"**: PictKit is offered free of charge on an \"as is\" and \"as available\" basis without express or implied warranties of uninterrupted operation or fitness for a particular commercial purpose.\n- **Local Backup Responsibility**: Because editing occurs in browser memory, refreshing or closing a tab clears unsaved work. Always keep backups of original files and download exports promptly.\n- **Third-Party Advertising**: PictKit may display advertisements from third-party networks such as Google AdSense. External sites and ad destinations are governed by their own terms and privacy policies.",
       },
       {
-        title: "6. Modifications to Terms",
-        content: "We reserve the right to modify or update these Terms of Service at any time. Modified terms will become effective immediately upon posting. Your continued use of the service signifies your acceptance of the revised terms."
+        title: "6. Changes & Contact",
+        content:
+          "We may update these Terms of Service from time to time; updates take effect upon posting on this page.\n\nQuestions regarding these terms may be sent to:\nEmail: shengqiangwang666@gmail.com",
       },
-      {
-        title: "7. Contact Information",
-        content: "If you have any questions about these Terms of Service, you can contact us at:\n\nEmail: shengqiangwang666@gmail.com"
-      }
-    ]
-  }
-}
+    ],
+  },
+};

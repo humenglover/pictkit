@@ -62,7 +62,7 @@ export default {
     q3: "Is there a file size limit?",
     a3: "No hard limit—it depends on your device's available memory. Single images up to ~50MB work smoothly.",
     q4: "Is it free to use?",
-    a4: "Yes. All 20 tools are free to use with no account required."
+    a4: "Yes. All 19 tools are free to use with no account required."
   },
   privacyCards: {
     secure: {
@@ -80,12 +80,12 @@ export default {
   },
   brandName: SITE_NAME,
   footer: {
-    desc: "Make professional image processing easier than ever!<br/>No more switching between tools. Get everything done right in your browser.",
-    coreTools: "Core Tools",
-    compress: "Smart Compression",
-    convert: "Lossless Conversion",
-    filters: "Cinematic Filters",
-    metadata: "Privacy Cleaning",
+    desc: "19 browser-based image tools that run locally on your device. No uploads, no sign-up.",
+    coreTools: "Popular Tools",
+    compress: "Compress Image",
+    convert: "Resize Image",
+    filters: "Color Adjustment",
+    metadata: "Remove Metadata",
     resources: "Resources",
     manual: "Quick Start Guide",
     changelog: "Changelog",
@@ -96,8 +96,8 @@ export default {
     rights: "All rights reserved."
   },
   seo: {
-    title: `${SITE_NAME} - Free Online Image Processing Toolkit`,
-    description: "Free online image editing toolkit. Compress, convert, resize, crop and edit images. QR generator, SVG converter, and dozens more tools. All processing in your browser - no upload, complete privacy.",
-    keywords: ["image tools", "image editor", "online image tools", "image compressor", "photo editor", "free image tools", "online photo editor"],
+    title: `${SITE_NAME} - Free Online Image Editor & Browser Photo Tools`,
+    description: "19 free browser-based image tools: compress, resize, crop, blur, adjust color, pick HEX, annotate screenshots, view or strip EXIF, watermark, scan/generate QR codes, collage, split, SVG, and favicon. 100% local, zero uploads.",
+    keywords: ["PictKit", "free online image editor", "browser photo tools", "image compressor", "online image annotation", "exif viewer", "qr decoder", "local image tools"],
   },
 }
