@@ -20,7 +20,6 @@ export const ALL_TOOLS = [
   { toolKey: "exifViewer", path: "/exif-viewer", Icon: Monitor, group: "markInfo", tags: ["exif", "metadata", "camera", "gps", "lens", "查看", "Info", "参数", "属性", "chakan", "xinxi", "canshu", "shuxing"] },
   { toolKey: "removeMetadata", path: "/remove-metadata", Icon: Shield, group: "markInfo", tags: ["metadata", "exif", "gps", "privacy", "strip", "清除", "隐私", "元数据", "位置", "安全", "qingchu", "yinsi", "weizhi"] },
   { toolKey: "roundedBorder", path: "/rounded-border", Icon: SquareDashed, group: "basicOps", tags: ["round", "corner", "border", "frame", "radius", "Border Radius", "Border", "倒角", "yuanjiao", "biankuang"] },
-  { toolKey: "photoFrame", path: "/photo-frame", Icon: Layers, group: "combineConvert", tags: ["frame", "photo", "polaroid", "film", "template", "相框", "拍立得", "套壳", "模板", "xiangkuang", "pailide", "taoke"] },
   { toolKey: "collageMaker", path: "/collage-maker", Icon: Grid3X3, group: "combineConvert", tags: ["collage", "grid", "layout", "merge", "拼图", "拼接", "网格", "长图", "pintu", "pinjie", "wangge", "changtu"] },
   { toolKey: "splitImage", path: "/split-image", Icon: SplitSquareHorizontal, group: "combineConvert", tags: ["split", "cut", "tile", "grid", "divide", "分割", "切图", "九宫格", "切块", "fenge", "qietu", "jiugongge", "qiekuai"] },
   { toolKey: "qrGenerator", path: "/qr-generator", Icon: QrCode, group: "combineConvert", tags: ["qr", "qrcode", "generate", "logo", "svg", "二维码", "生成", "扫码", "erweima", "shengcheng", "saoma"] },

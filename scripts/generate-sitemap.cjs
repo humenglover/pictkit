@@ -53,7 +53,6 @@ const PAGES = [
   { path: "color-adjust", priority: "0.75", file: "src/legacy-pages/ColorAdjustPage.tsx" },
   { path: "palette-generator", priority: "0.75", file: "src/legacy-pages/PaletteGenerator.tsx" },
   { path: "image-compare", priority: "0.7", file: "src/legacy-pages/ImageCompare.tsx" },
-  { path: "photo-frame", priority: "0.7", file: "src/legacy-pages/PhotoFrame.tsx" },
   { path: "resources", priority: "0.8", file: "src/data/articles.ts" },
   { path: "about", priority: "0.5", file: "src/app/[lang]/about/page.tsx" },
   { path: "manual", priority: "0.5", file: "src/app/[lang]/manual/page.tsx" },

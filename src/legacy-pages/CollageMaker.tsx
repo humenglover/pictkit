@@ -792,33 +792,54 @@ export default function CollageMaker() {
   const activeRects = currentLayouts[layoutIndex] || currentLayouts[0]
 
 
+  const [mobileSheet, setMobileSheet] = useState<'layout' | 'style' | 'export' | null>(null)
+  const [desktopTab, setDesktopTab] = useState<'layout' | 'style' | 'export'>('layout')
+
   const renderLayoutContent = () => (
-    <div className="flex flex-col h-full">
-      <div className="p-4 border-b border-border-default flex gap-2 shrink-0">
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
         <button
+          type="button"
           onClick={() => setMode('grid')}
-          className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", mode === 'grid' ? "bg-bg-muted text-primary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}
+          className={cn(
+            "h-7 rounded-lg text-[12px] font-medium transition-all",
+            mode === 'grid'
+              ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+              : "text-secondary hover:text-primary"
+          )}
         >
           {t('pages.collage.layout')}
         </button>
         <button
+          type="button"
           onClick={() => setMode('long')}
-          className={cn("flex-1 py-2 text-sm font-medium rounded-lg transition-all", mode === 'long' ? "bg-bg-muted text-primary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}
+          className={cn(
+            "h-7 rounded-lg text-[12px] font-medium transition-all",
+            mode === 'long'
+              ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+              : "text-secondary hover:text-primary"
+          )}
         >
           {t('pages.collage.longImage')}
         </button>
       </div>
 
       {mode === 'grid' && (
-        <div className="p-4 flex-1 overflow-y-auto">
-          <div className="flex gap-2 mb-4 items-center flex-wrap">
-            {[2, 3, 4, 5, 6].map(num => (
+        <div className="space-y-3">
+          <div className="flex gap-1.5 items-center flex-wrap">
+            {[2, 3, 4, 5, 6].map((num) => (
               <button
                 key={num}
-                onClick={() => { setImageCount(num); setLayoutIndex(0) }}
+                type="button"
+                onClick={() => {
+                  setImageCount(num);
+                  setLayoutIndex(0);
+                }}
                 className={cn(
-                  "w-8 h-8 shrink-0 flex items-center justify-center rounded-md text-sm font-medium transition-all",
-                  imageCount === num ? "bg-primary text-primary-foreground" : "text-secondary hover:bg-bg-subtle hover:text-primary"
+                  "w-8 h-8 shrink-0 flex items-center justify-center rounded-xl text-[12.5px] font-semibold transition-colors",
+                  imageCount === num
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
                 )}
               >
                 {num}
@@ -826,38 +847,42 @@ export default function CollageMaker() {
             ))}
             <div className="relative shrink-0">
               <button
-                onMouseDown={() => setShowMoreMenu(prev => !prev)}
+                type="button"
+                onMouseDown={() => setShowMoreMenu((prev) => !prev)}
                 onBlur={() => setShowMoreMenu(false)}
                 className={cn(
-                  "w-14 h-8 flex items-center justify-center gap-1 rounded-md text-sm font-medium transition-all focus:outline-none",
-                  imageCount >= 7 ? "bg-primary text-primary-foreground" : "bg-bg-subtle text-secondary hover:text-primary",
-                  showMoreMenu && imageCount < 7 && "bg-bg-muted"
+                  "h-8 px-2.5 flex items-center justify-center gap-1 rounded-xl text-[12.5px] font-semibold transition-colors focus:outline-none",
+                  imageCount >= 7
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
                 )}
               >
                 {imageCount >= 7 ? imageCount : "7+"}
-                <ChevronDown size={12} className={cn("transition-transform", showMoreMenu && "rotate-180", imageCount >= 7 ? "opacity-100" : "opacity-60")} />
+                <ChevronDown size={12} className={cn("transition-transform", showMoreMenu && "rotate-180")} />
               </button>
 
-              {/* Custom Popover Dropdown (Opens Downward) */}
               <div
                 className={cn(
-                  "absolute top-full right-0 mt-1 w-20 max-h-48 overflow-y-auto bg-white dark:bg-bg-surface border border-border-default rounded-lg shadow-xl z-50 transition-all origin-top-right scrollbar-thin",
+                  "absolute top-full right-0 mt-1 w-20 max-h-48 overflow-y-auto bg-white dark:bg-[#1c1c1e] ring-1 ring-black/10 dark:ring-white/15 rounded-xl shadow-xl z-50 transition-all origin-top-right",
                   showMoreMenu ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible"
                 )}
               >
                 <div className="py-1">
-                  {Array.from({ length: 19 }, (_, i) => i + 7).map(n => (
+                  {Array.from({ length: 19 }, (_, i) => i + 7).map((n) => (
                     <button
                       key={n}
+                      type="button"
                       onMouseDown={(e) => {
-                        e.preventDefault() // prevent blur
-                        setImageCount(n)
-                        setLayoutIndex(0)
-                        setShowMoreMenu(false)
+                        e.preventDefault();
+                        setImageCount(n);
+                        setLayoutIndex(0);
+                        setShowMoreMenu(false);
                       }}
                       className={cn(
-                        "w-full px-3 py-2 text-sm text-center font-medium transition-colors",
-                        imageCount === n ? "text-blue bg-blue/10" : "text-secondary hover:text-primary hover:bg-bg-subtle"
+                        "w-full px-3 py-1.5 text-[12.5px] text-center font-medium transition-colors",
+                        imageCount === n
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                       )}
                     >
                       {n}
@@ -868,23 +893,31 @@ export default function CollageMaker() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-2">
             {currentLayouts.map((layout, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => setLayoutIndex(i)}
                 className={cn(
-                  "aspect-square border-2 hover:border-blue/50 focus:border-blue bg-bg-subtle dark:bg-[#2a2a2e] rounded-lg p-1.5 transition-all relative overflow-hidden",
-                  layoutIndex === i ? "border-blue" : "border-transparent"
-                )}>
+                  "aspect-square border-2 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-xl p-1 transition-all relative overflow-hidden",
+                  layoutIndex === i
+                    ? "border-[#1d1d1f] dark:border-white"
+                    : "border-transparent hover:border-black/20 dark:hover:border-white/20"
+                )}
+              >
                 {layout.map((rect, j) => (
-                  <div key={j} style={{
-                    position: 'absolute',
-                    left: `calc(${rect.x}% + 4px)`,
-                    top: `calc(${rect.y}% + 4px)`,
-                    width: `calc(${rect.w}% - 8px)`,
-                    height: `calc(${rect.h}% - 8px)`,
-                  }} className="bg-white dark:bg-[#48484a] rounded-sm shadow-sm" />
+                  <div
+                    key={j}
+                    style={{
+                      position: "absolute",
+                      left: `calc(${rect.x}% + 3px)`,
+                      top: `calc(${rect.y}% + 3px)`,
+                      width: `calc(${rect.w}% - 6px)`,
+                      height: `calc(${rect.h}% - 6px)`,
+                    }}
+                    className="bg-white dark:bg-[#48484a] rounded-sm shadow-sm"
+                  />
                 ))}
               </button>
             ))}
@@ -893,46 +926,56 @@ export default function CollageMaker() {
       )}
 
       {mode === 'long' && (
-        <div className="p-4 flex-1 overflow-y-auto">
-          <div className="flex gap-2">
-            <button
-              onClick={() => setLongDirection('vertical')}
-              className={cn(
-                "flex-1 py-2 text-sm font-medium rounded-lg transition-all",
-                longDirection === 'vertical' ? "bg-primary text-primary-foreground shadow-sm" : "bg-bg-subtle text-secondary hover:text-primary hover:bg-bg-muted"
-              )}
-            >
-              {t('pages.collage.vertical' as any, 'Vertical')}
-            </button>
-            <button
-              onClick={() => setLongDirection('horizontal')}
-              className={cn(
-                "flex-1 py-2 text-sm font-medium rounded-lg transition-all",
-                longDirection === 'horizontal' ? "bg-primary text-primary-foreground shadow-sm" : "bg-bg-subtle text-secondary hover:text-primary hover:bg-bg-muted"
-              )}
-            >
-              {t('pages.collage.horizontal' as any, 'Horizontal')}
-            </button>
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setLongDirection('vertical')}
+            className={cn(
+              "h-9 rounded-xl text-[12.5px] font-medium transition-colors",
+              longDirection === 'vertical'
+                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+            )}
+          >
+            {t('pages.collage.vertical' as any, '竖向长图')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setLongDirection('horizontal')}
+            className={cn(
+              "h-9 rounded-xl text-[12.5px] font-medium transition-colors",
+              longDirection === 'horizontal'
+                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+            )}
+          >
+            {t('pages.collage.horizontal' as any, '横向长图')}
+          </button>
         </div>
       )}
     </div>
-  )
+  );
 
   const renderStyleContent = () => (
-    <div className="p-5 space-y-8 overflow-y-auto h-full md:h-auto">
+    <div className="space-y-4">
       {mode === 'grid' && (
-        <div>
-          <h3 className="text-sm font-semibold text-primary mb-3">{t('pages.collage.canvasSettings')}</h3>
-          <div className="grid grid-cols-3 md:grid-cols-2 xl:grid-cols-3 gap-2">
-            {['1:1', '3:4', '9:16', '4:3', '16:9'].map(ratio => (
+        <div className="space-y-2">
+          <span className="text-[12px] font-medium text-secondary">
+            {t('pages.collage.canvasSettings')}
+          </span>
+          <div className="grid grid-cols-5 gap-1.5">
+            {['1:1', '3:4', '9:16', '4:3', '16:9'].map((ratio) => (
               <button
                 key={ratio}
+                type="button"
                 onClick={() => setAspectRatio(ratio)}
                 className={cn(
-                  "py-2 text-xs font-medium rounded-md transition-all",
-                  aspectRatio === ratio ? "bg-primary text-primary-foreground" : "text-secondary hover:text-primary bg-bg-subtle hover:bg-bg-muted"
-                )}>
+                  "h-8 text-[11.5px] font-medium rounded-xl transition-colors",
+                  aspectRatio === ratio
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                )}
+              >
                 {ratio}
               </button>
             ))}
@@ -940,172 +983,314 @@ export default function CollageMaker() {
         </div>
       )}
 
-      <div>
-        <h3 className="text-sm font-semibold text-primary mb-3">{t('pages.collage.styleSettings')}</h3>
-        <div className="space-y-5">
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-secondary shrink-0">{t(`pages.collage.padding`)}</span>
-            <input type="range" min="0" max="100" value={padding} onChange={e => setPadding(Number(e.target.value))} className="flex-1 accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer" />
-            <span className="text-xs text-primary w-8 text-right">{padding}px</span>
+      <div className="space-y-3.5">
+        <div className="space-y-1">
+          <div className="flex justify-between text-[12px]">
+            <span className="text-secondary">{t('pages.collage.padding')}</span>
+            <span className="font-semibold tabular-nums">{padding}px</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-secondary shrink-0">{t(`pages.collage.spacing`)}</span>
-            <input type="range" min="0" max="100" value={spacing} onChange={e => setSpacing(Number(e.target.value))} className="flex-1 accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer" />
-            <span className="text-xs text-primary w-8 text-right">{spacing}px</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={padding}
+            onChange={(e) => setPadding(Number(e.target.value))}
+            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          />
+        </div>
+        <div className="space-y-1">
+          <div className="flex justify-between text-[12px]">
+            <span className="text-secondary">{t('pages.collage.spacing')}</span>
+            <span className="font-semibold tabular-nums">{spacing}px</span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-secondary shrink-0">{t(`pages.collage.radius`)}</span>
-            <input type="range" min="0" max="50" value={radius} onChange={e => setRadius(Number(e.target.value))} className="flex-1 accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer" />
-            <span className="text-xs text-primary w-8 text-right">{radius}px</span>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={spacing}
+            onChange={(e) => setSpacing(Number(e.target.value))}
+            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          />
+        </div>
+        <div className="space-y-1">
+          <div className="flex justify-between text-[12px]">
+            <span className="text-secondary">{t('pages.collage.radius')}</span>
+            <span className="font-semibold tabular-nums">{radius}px</span>
           </div>
+          <input
+            type="range"
+            min="0"
+            max="50"
+            value={radius}
+            onChange={(e) => setRadius(Number(e.target.value))}
+            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          />
+        </div>
 
-          <div className="flex items-center gap-3 mt-4">
-            <span className="text-xs text-secondary shrink-0">{t('pages.collage.background')}</span>
-            <div className="flex gap-2">
-              {['#ffffff', '#000000', '#34C759', '#FF9500', 'transparent'].map(color => (
-                <button
-                  key={color}
-                  onClick={() => setBgColor(color)}
-                  className={cn(
-                    "w-6 h-6 rounded-md shadow-sm border transition-all",
-                    bgColor === color ? "border-blue scale-110" : "border-border-default",
-                    color === 'transparent' ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]" : ""
-                  )}
-                  style={color !== 'transparent' ? { backgroundColor: color } : {}}
-                />
-              ))}
-            </div>
+        <div className="space-y-1.5">
+          <span className="text-[12px] text-secondary">{t('pages.collage.background')}</span>
+          <div className="flex gap-2.5 items-center px-1.5 py-1.5">
+            {['#ffffff', '#f5f5f7', '#1d1d1f', '#000000', 'transparent'].map((color) => (
+              <button
+                key={color}
+                type="button"
+                onClick={() => setBgColor(color)}
+                className={cn(
+                  "w-6 h-6 rounded-full border border-black/15 transition-shadow shrink-0",
+                  bgColor === color && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white",
+                  color === 'transparent'
+                    ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]"
+                    : ""
+                )}
+                style={color !== 'transparent' ? { backgroundColor: color } : {}}
+                aria-label={color}
+              />
+            ))}
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 
   const renderExportContent = () => (
-    <div className="p-5 space-y-8 overflow-y-auto h-full md:h-auto">
-      <div>
-        <h3 className="text-sm font-semibold text-primary mb-3">{t('pages.collage.exportSettings')}</h3>
-        <div className="grid grid-cols-4 gap-2 mb-6">
-          {['normal', 'standard', 'hd', 'uhd'].map(size => (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <span className="text-[12px] font-medium text-secondary">
+          {t('pages.collage.exportSettings')}
+        </span>
+        <div className="grid grid-cols-4 gap-1.5">
+          {['normal', 'standard', 'hd', 'uhd'].map((sz) => (
             <button
-              key={size}
-              onClick={() => setExportSize(size)}
+              key={sz}
+              type="button"
+              onClick={() => setExportSize(sz)}
               className={cn(
-                "py-2 text-[10px] sm:text-xs font-medium rounded-md transition-all flex flex-col items-center gap-1",
-                exportSize === size ? "bg-primary text-primary-foreground" : "text-secondary hover:text-primary bg-bg-subtle hover:bg-bg-muted"
-              )}>
-              <span>{t(`pages.collage.size.${size}` as any)}</span>
+                "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
+                exportSize === sz
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+              )}
+            >
+              {t(`pages.collage.size.${sz}` as any)}
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3 mb-6">
-          <span className="text-xs text-secondary w-10">{t('pages.collage.quality')}</span>
-          <input type="range" min="1" max="100" value={exportQuality} onChange={e => setExportQuality(Number(e.target.value))} className="flex-1 accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer" />
-          <span className="text-xs text-primary w-10 text-right">{exportQuality}%</span>
-        </div>
-        <div className="grid grid-cols-3 gap-2">
-          {['JPG', 'PNG', 'WebP'].map(fmt => (
-            <button
-              key={fmt}
-              onClick={() => setExportFormat(fmt)}
-              className={cn(
-                "py-2 text-xs font-medium rounded-md transition-all",
-                exportFormat === fmt ? "bg-primary text-primary-foreground" : "text-secondary hover:text-primary bg-bg-subtle hover:bg-bg-muted"
-              )}>
-              {fmt}
-            </button>
-          ))}
-        </div>
+      </div>
 
-        {/* Mobile Help + Download Buttons */}
-        <div className="md:hidden mt-8 pt-6 border-t border-border-default flex gap-3 items-center">
-          <button onClick={() => setShowArticle(true)} className="p-3 text-secondary hover:text-blue rounded-xl bg-bg-subtle hover:bg-blue/10 transition-colors flex items-center justify-center border border-border-default" title={t('pages.collage.article.introTitle', 'Help')}>
-            <HelpCircle size={20} />
-          </button>
-          <button
-            onClick={handleClear}
-            className="p-3 text-secondary hover:text-red rounded-xl bg-bg-subtle hover:bg-red/10 transition-colors flex items-center justify-center border border-border-default">
-            <Trash2 size={20} />
-          </button>
-          <button
-            onClick={handleDownload}
-            className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue text-white text-sm font-bold rounded-xl shadow-md hover:opacity-90 transition-opacity">
-            <Download size={18} />
-            {t('pages.collage.download')}
-          </button>
+      <div className="space-y-1">
+        <div className="flex justify-between text-[12px]">
+          <span className="text-secondary">{t('pages.collage.quality')}</span>
+          <span className="font-semibold tabular-nums">{exportQuality}%</span>
         </div>
+        <input
+          type="range"
+          min="1"
+          max="100"
+          value={exportQuality}
+          onChange={(e) => setExportQuality(Number(e.target.value))}
+          className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+        />
+      </div>
+
+      <div className="grid grid-cols-3 gap-1.5">
+        {['JPG', 'PNG', 'WebP'].map((fmt) => (
+          <button
+            key={fmt}
+            type="button"
+            onClick={() => setExportFormat(fmt)}
+            className={cn(
+              "h-8 rounded-xl text-[12px] font-medium transition-colors",
+              exportFormat === fmt
+                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+            )}
+          >
+            {fmt}
+          </button>
+        ))}
       </div>
     </div>
-  )
+  );
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+      <input
+        type="file"
+        ref={fileInputRef}
+        multiple
+        accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+      <input
+        type="file"
+        ref={cellFileInputRef}
+        accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff"
+        className="hidden"
+        onChange={handleCellFileChange}
+      />
 
-      {/* Desktop Left Sidebar (Layout) */}
-      <div className="hidden md:flex flex-col w-[260px] lg:w-[300px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        {renderLayoutContent()}
-      </div>
-
-      {/* Main Canvas Area */}
-      <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden">
-        {/* Hidden File Input */}
-        <input
-          type="file"
-          ref={fileInputRef}
-          multiple
-          accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-
-        {/* Canvas Toolbar (Desktop) */}
-        <div className="absolute top-4 right-4 hidden md:flex items-center gap-2 z-10">
-          <button
-            onClick={() => setShowArticle(true)}
-            className="flex items-center justify-center w-8 h-8 bg-white dark:bg-bg-surface text-secondary hover:text-blue rounded-lg border border-border-default shadow-sm transition-all"
-            title={t('pages.collage.article.introTitle', 'Tool Instructions')}
-          >
-            <HelpCircle size={18} />
-          </button>
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-bg-surface text-secondary hover:text-primary text-sm font-medium rounded-lg border border-border-default shadow-sm transition-all hover:border-border-strong">
-            <Upload size={16} />
-            {t('pages.collage.selectImages')}
-          </button>
-          {images.length > 0 && (
+      {/* LEFT Desktop Apple macOS Inspector (Always visible on md+) */}
+      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            {t('tools.collageMaker', '照片拼图')}
+          </span>
+          <div className="flex items-center gap-0.5 shrink-0">
             <button
-              onClick={handleClear}
-              className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-bg-surface text-secondary hover:text-red text-sm font-medium rounded-lg border border-border-default shadow-sm transition-all hover:border-red/30">
-              <Trash2 size={16} />
-              {t('pages.collage.clear')}
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+              title={t('pages.collage.selectImages')}
+            >
+              <Upload className="w-3.5 h-3.5" />
             </button>
-          )}
-          <button
-            onClick={handleDownload}
-            className="flex items-center gap-2 px-4 py-1.5 bg-primary text-primary-foreground text-sm font-medium rounded-lg shadow-sm hover:opacity-90 transition-opacity">
-            <Download size={16} />
-            {t('pages.collage.download')}
-          </button>
+            {images.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                title={t('pages.collage.clear')}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowArticle(true)}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+              title="Help"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
-        {/* The Canvas Workspace */}
-        <div ref={canvasContainerRef} className={cn("flex-1", images.length === 0 ? "overflow-y-auto custom-scrollbar" : "overflow-hidden", images.length > 0 && mode === 'grid' ? "flex items-center justify-center p-4 sm:p-6" : images.length > 0 ? "p-4 sm:p-6 flex flex-col items-center justify-start" : "")}>
+        {/* Segmented Tabs */}
+        <div className="px-4 pt-3 pb-2 shrink-0">
+          <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+            {(
+              [
+                { id: 'layout' as const, label: t('pages.collage.tabs.layout') },
+                { id: 'style' as const, label: t('pages.collage.tabs.style') },
+                { id: 'export' as const, label: t('pages.collage.tabs.export') },
+              ]
+            ).map((tb) => (
+              <button
+                key={tb.id}
+                type="button"
+                onClick={() => setDesktopTab(tb.id)}
+                className={cn(
+                  "h-7 rounded-lg text-[12px] font-medium transition-all",
+                  desktopTab === tb.id
+                    ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                    : "text-secondary hover:text-primary"
+                )}
+              >
+                {tb.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-3">
+          {desktopTab === 'layout' && renderLayoutContent()}
+          {desktopTab === 'style' && renderStyleContent()}
+          {desktopTab === 'export' && renderExportContent()}
+        </div>
+
+        {images.length > 0 && (
+          <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
+            <button
+              type="button"
+              onClick={handleDownload}
+              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t('pages.collage.download')} ({exportFormat})</span>
+            </button>
+          </div>
+        )}
+      </aside>
+
+      {/* RIGHT Main Canvas Stage */}
+      <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
+        {/* Mobile Top Strip (when images loaded) */}
+        {images.length > 0 && (
+          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white">
+              {images.length} 张 · {mode === 'grid' ? aspectRatio : t('pages.collage.longImage')}
+            </span>
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+                aria-label="Add photos"
+              >
+                <ImagePlus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+                aria-label="Clear"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowArticle(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+                aria-label="Help"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Canvas Workspace */}
+        <div
+          ref={canvasContainerRef}
+          className={cn(
+            "flex-1 min-h-0",
+            images.length === 0
+              ? "overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base"
+              : mode === 'grid'
+              ? "overflow-hidden flex items-center justify-center p-4 sm:p-6 bg-[#f5f5f7] dark:bg-[#121214]"
+              : "overflow-hidden p-4 sm:p-6 flex flex-col items-center justify-start bg-[#f5f5f7] dark:bg-[#121214]"
+          )}
+        >
           {images.length === 0 ? (
-            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-              <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group">
-                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
-                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.compress.dropHere')}</h3>
-                <p className="text-sm text-tertiary text-center">{t('pages.collage.autoLayoutHint')}</p>
-              </div>
+            <div className="w-full max-w-2xl mx-auto">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
+              >
+                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+                  <Upload size={22} strokeWidth={1.85} />
+                </div>
+                <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                  {t('pages.collage.selectImages', '选择多张图片开始拼图')}
+                </div>
+                <div className="text-[12.5px] text-secondary max-w-sm">
+                  {t('pages.collage.autoLayoutHint', '支持 2–25 张网格拼图与长图拼接，自动匹配布局')}
+                </div>
+              </button>
               <ToolArticleBody toolKey="collage" />
             </div>
           ) : mode === 'long' ? (
             <div
               className={cn(
-                "relative shadow-md transition-all custom-scrollbar flex mx-auto",
-                longDirection === 'vertical' ? "overflow-y-auto overflow-x-hidden" : "overflow-x-auto overflow-y-hidden",
-                bgColor === 'transparent' ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]" : ""
+                "relative shadow-md transition-all flex mx-auto",
+                longDirection === 'vertical'
+                  ? "overflow-y-auto overflow-x-hidden"
+                  : "overflow-x-auto overflow-y-hidden",
+                bgColor === 'transparent'
+                  ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]"
+                  : ""
               )}
               style={{
                 flexDirection: longDirection === 'vertical' ? 'column' : 'row',
@@ -1117,18 +1302,40 @@ export default function CollageMaker() {
                 <div
                   key={i}
                   draggable
-                  onDragStart={(e) => { e.stopPropagation(); handleCellDragStart(e, i) }}
-                  onDragOver={(e) => { e.stopPropagation(); handleCellDragOver(e) }}
-                  onDrop={(e) => { e.stopPropagation(); handleCellDrop(e, i) }}
+                  onDragStart={(e) => {
+                    e.stopPropagation();
+                    handleCellDragStart(e, i);
+                  }}
+                  onDragOver={(e) => {
+                    e.stopPropagation();
+                    handleCellDragOver(e);
+                  }}
+                  onDrop={(e) => {
+                    e.stopPropagation();
+                    handleCellDrop(e, i);
+                  }}
                   className="shrink-0 cursor-grab relative group"
                   style={{
                     width: longDirection === 'vertical' ? '100%' : 'auto',
                     height: longDirection === 'vertical' ? 'auto' : '100%',
                   }}
                 >
-                  <img src={img} className="pointer-events-none block" style={{ width: longDirection === 'vertical' ? '100%' : 'auto', height: longDirection === 'vertical' ? 'auto' : '100%', objectFit: 'contain' }} alt="" />
+                  <img
+                    src={img}
+                    className="pointer-events-none block"
+                    style={{
+                      width: longDirection === 'vertical' ? '100%' : 'auto',
+                      height: longDirection === 'vertical' ? 'auto' : '100%',
+                      objectFit: 'contain',
+                    }}
+                    alt=""
+                  />
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleRemoveImage(i) }}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleRemoveImage(i);
+                    }}
                     className="absolute top-2 right-2 w-6 h-6 bg-black/60 hover:bg-red text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10"
                   >
                     <X size={14} />
@@ -1142,13 +1349,15 @@ export default function CollageMaker() {
               onClick={() => setSelectedCell(null)}
               className={cn(
                 "relative shadow-md overflow-hidden transition-all",
-                bgColor === 'transparent' ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]" : ""
+                bgColor === 'transparent'
+                  ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]"
+                  : ""
               )}
               style={{
                 width: `${canvasSize.w}px`,
                 height: `${canvasSize.h}px`,
                 backgroundColor: bgColor !== 'transparent' ? bgColor : undefined,
-                padding: `${padding}px`
+                padding: `${padding}px`,
               }}
             >
               <div className="relative w-full h-full">
@@ -1156,11 +1365,26 @@ export default function CollageMaker() {
                   <div
                     key={i}
                     draggable={!!images[i]}
-                    onDragStart={(e) => { e.stopPropagation(); handleCellDragStart(e, i) }}
-                    onDragOver={(e) => { e.stopPropagation(); handleCellDragOver(e) }}
-                    onDrop={(e) => { e.stopPropagation(); handleCellDrop(e, i) }}
-                    onClick={(e) => { e.stopPropagation(); setSelectedCell(i) }}
-                    onDoubleClick={(e) => { e.stopPropagation(); handleCellDoubleClick(i) }}
+                    onDragStart={(e) => {
+                      e.stopPropagation();
+                      handleCellDragStart(e, i);
+                    }}
+                    onDragOver={(e) => {
+                      e.stopPropagation();
+                      handleCellDragOver(e);
+                    }}
+                    onDrop={(e) => {
+                      e.stopPropagation();
+                      handleCellDrop(e, i);
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedCell(i);
+                    }}
+                    onDoubleClick={(e) => {
+                      e.stopPropagation();
+                      handleCellDoubleClick(i);
+                    }}
                     className="group/cell"
                     style={{
                       position: 'absolute',
@@ -1169,30 +1393,28 @@ export default function CollageMaker() {
                       width: `${rect.w}%`,
                       height: `${rect.h}%`,
                       padding: `${spacing / 2}px`,
-                      cursor: images[i] ? 'grab' : 'pointer'
+                      cursor: images[i] ? 'grab' : 'pointer',
                     }}
                   >
-                    <div className="relative w-full h-full" style={{
-                      borderRadius: `${radius}px`,
-                      overflow: 'hidden',
-                      backgroundColor: 'rgba(0,0,0,0.05)',
-                      outline: selectedCell === i ? '3px solid #007AFF' : 'none',
-                      outlineOffset: '-1px'
-                    }}>
+                    <div
+                      className="relative w-full h-full"
+                      style={{
+                        borderRadius: `${radius}px`,
+                        overflow: 'hidden',
+                        backgroundColor: 'rgba(0,0,0,0.05)',
+                        outline: selectedCell === i ? '2px solid #1d1d1f' : 'none',
+                        outlineOffset: '-1px',
+                      }}
+                    >
                       {images[i] ? (
-                        <>
-                          <img src={images[i]} className="w-full h-full object-cover block pointer-events-none" alt={`Collage cell ${i}`} />
-                          {/* Hover overlay with hint */}
-                          <div className="absolute inset-0 bg-black/0 group-hover/cell:bg-black/30 transition-all flex items-center justify-center opacity-0 group-hover/cell:opacity-100">
-                            <span className="text-white text-[10px] sm:text-xs font-medium bg-black/50 px-2 py-1 rounded-md backdrop-blur-sm">
-                              {t('pages.collage.doubleClickHint' as any)}
-                            </span>
-                          </div>
-                        </>
+                        <img
+                          src={images[i]}
+                          className="w-full h-full object-cover block pointer-events-none"
+                          alt={`Collage cell ${i}`}
+                        />
                       ) : (
-                        <div
-                          className="w-full h-full flex flex-col items-center justify-center text-secondary cursor-pointer hover:bg-black/5 transition-colors">
-                          <ImagePlus size={24} className="opacity-40" />
+                        <div className="w-full h-full flex flex-col items-center justify-center text-secondary cursor-pointer hover:bg-black/5 transition-colors">
+                          <ImagePlus size={20} className="opacity-40" />
                         </div>
                       )}
                     </div>
@@ -1203,53 +1425,59 @@ export default function CollageMaker() {
           )}
         </div>
 
-        {/* Cell File Input (hidden) */}
-        <input
-          type="file"
-          ref={cellFileInputRef}
-          accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff"
-          className="hidden"
-          onChange={handleCellFileChange}
-        />
-
-        {/* Image Picker Modal */}
+        {/* Image Picker Modal (SOLID OPAQUE) */}
         {pickerForCell !== null && (
-          <div className="absolute inset-0 bg-black/40 z-50 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setPickerForCell(null)}>
-            <div className="bg-white dark:bg-bg-surface rounded-xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden" onClick={e => e.stopPropagation()}>
-              {/* Header */}
-              <div className="flex items-center justify-between px-5 py-4 border-b border-border-default">
-                <h3 className="text-base font-bold text-primary">{t('pages.collage.pickImage' as any)}</h3>
-                <button onClick={() => setPickerForCell(null)} className="p-1.5 hover:bg-bg-subtle rounded-md text-secondary hover:text-primary transition-colors">
-                  <X size={18} />
+          <div
+            className="fixed inset-0 bg-black/45 z-50 flex items-center justify-center p-4"
+            onClick={() => setPickerForCell(null)}
+          >
+            <div
+              className="bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+                <h3 className="text-[15px] font-semibold text-primary">
+                  {t('pages.collage.pickImage' as any)}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setPickerForCell(null)}
+                  className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center text-secondary"
+                >
+                  <X size={16} />
                 </button>
               </div>
-
-              {/* Upload New Button */}
-              <div className="px-5 py-3 border-b border-border-default">
+              <div className="px-5 py-3 border-b border-black/[0.06] dark:border-white/[0.08]">
                 <button
+                  type="button"
                   onClick={() => cellFileInputRef.current?.click()}
-                  className="w-full flex items-center justify-center gap-2 py-3 border-2 border-dashed border-border-strong rounded-lg text-sm font-medium text-secondary hover:text-primary hover:border-primary hover:bg-bg-subtle transition-all">
-                  <Upload size={18} />
+                  className="w-full h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] flex items-center justify-center gap-2 text-[13px] font-medium text-primary"
+                >
+                  <Upload size={15} />
                   {t('pages.collage.uploadNew' as any)}
                 </button>
               </div>
-
-              {/* Image Pool Grid */}
               {images.length > 0 && (
                 <div className="px-5 py-3">
-                  <p className="text-xs text-secondary font-medium mb-3">{t('pages.collage.fromPool' as any)}</p>
                   <div className="grid grid-cols-4 gap-2 max-h-[40vh] overflow-y-auto">
-                    {images.map((img, i) => img && (
-                      <button
-                        key={i}
-                        onClick={() => assignImageToCell(pickerForCell, img)}
-                        className={cn(
-                          "aspect-square rounded-lg overflow-hidden border-2 hover:border-blue transition-all",
-                          images[pickerForCell] === img ? "border-blue ring-2 ring-blue/20" : "border-border-default"
-                        )}>
-                        <img src={img} className="w-full h-full object-cover" alt="" />
-                      </button>
-                    ))}
+                    {images.map(
+                      (img, i) =>
+                        img && (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => assignImageToCell(pickerForCell, img)}
+                            className={cn(
+                              "aspect-square rounded-xl overflow-hidden border-2 transition-all",
+                              images[pickerForCell] === img
+                                ? "border-[#1d1d1f] dark:border-white"
+                                : "border-transparent"
+                            )}
+                          >
+                            <img src={img} className="w-full h-full object-cover" alt="" />
+                          </button>
+                        )
+                    )}
                   </div>
                 </div>
               )}
@@ -1257,11 +1485,11 @@ export default function CollageMaker() {
           </div>
         )}
 
-        {/* Bottom Thumbnail Bar */}
+        {/* Compact Thumbnail Strip (when images loaded) */}
         {images.length > 0 && (
-          <div className="h-20 md:h-24 bg-white dark:bg-bg-surface border-t border-border-default shrink-0 flex items-center px-4 overflow-x-auto gap-3 scrollbar-thin">
+          <div className="h-16 shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] flex items-center px-3 overflow-x-auto gap-2 no-scrollbar">
             {images.map((img, i) => {
-              const inUse = mode === 'long' ? true : i < activeRects.length
+              const inUse = mode === 'long' ? true : i < activeRects.length;
               return (
                 <div
                   key={i}
@@ -1270,104 +1498,114 @@ export default function CollageMaker() {
                   onDragOver={handleDragOver}
                   onDrop={(e) => handleDrop(e, i)}
                   className={cn(
-                    "relative w-16 h-16 shrink-0 rounded-md overflow-hidden cursor-move transition-all group shadow-sm",
-                    inUse ? "border-2 border-blue ring-2 ring-blue/20" : "border border-border-strong opacity-70 hover:opacity-100"
+                    "relative w-11 h-11 shrink-0 rounded-xl overflow-hidden cursor-move group",
+                    inUse
+                      ? "ring-2 ring-[#1d1d1f] dark:ring-white"
+                      : "opacity-60"
                   )}
                 >
-                  <img src={img} className="w-full h-full object-cover pointer-events-none" />
-
-                  {/* In-Use Badge */}
-                  {inUse && (
-                    <div className="absolute top-0 left-0 bg-blue text-white text-[9px] font-bold px-1.5 py-0.5 rounded-br-md">
-                      {i + 1}
-                    </div>
-                  )}
-
-                  {/* Remove Button */}
+                  <img src={img} className="w-full h-full object-cover pointer-events-none" alt="" />
                   <button
+                    type="button"
                     onClick={(e) => {
-                      e.stopPropagation()
-                      handleRemoveImage(i)
+                      e.stopPropagation();
+                      handleRemoveImage(i);
                     }}
-                    className="absolute top-1 right-1 w-5 h-5 bg-black/60 hover:bg-red text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute top-0.5 right-0.5 w-4 h-4 bg-black/70 text-white rounded-full flex items-center justify-center"
                   >
-                    <X size={12} />
+                    <X size={10} />
                   </button>
                 </div>
-              )
+              );
             })}
-
             <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-16 h-16 shrink-0 rounded-md border-2 border-dashed border-border-strong flex flex-col items-center justify-center text-secondary hover:text-primary hover:border-primary hover:bg-bg-subtle transition-all"
+              className="w-11 h-11 shrink-0 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] flex items-center justify-center text-secondary hover:text-primary"
             >
-              <ImagePlus size={20} />
+              <ImagePlus size={16} />
             </button>
+          </div>
+        )}
+
+        {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
+        {images.length > 0 && (
+          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+            <div className="flex items-center gap-2 h-11">
+              <button
+                type="button"
+                onClick={() => setMobileSheet('layout')}
+                className="h-10 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>{t('pages.collage.tabs.layout')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileSheet('style')}
+                className="h-10 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
+                <span>{t('pages.collage.tabs.style')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t('pages.collage.download')}</span>
+              </button>
+            </div>
           </div>
         )}
       </div>
 
-      {/* Desktop Right Sidebar (Settings) */}
-      <div className="hidden md:flex flex-col w-[260px] lg:w-[300px] shrink-0 bg-white dark:bg-bg-surface border-l border-border-default z-10">
-        <div className="flex-1 overflow-y-auto">
-          {mode === 'grid' && renderStyleContent()}
-          {mode === 'grid' && (
-            <div className="px-5">
-              <div className="h-[1px] bg-border-default my-2" />
+      {/* Mobile Solid Opaque Bottom Sheet */}
+      {mobileSheet && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheet(null)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[78dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'layout' as const, label: t('pages.collage.tabs.layout') },
+                    { id: 'style' as const, label: t('pages.collage.tabs.style') },
+                    { id: 'export' as const, label: t('pages.collage.tabs.export') },
+                  ]
+                ).map((tb) => (
+                  <button
+                    key={tb.id}
+                    type="button"
+                    onClick={() => setMobileSheet(tb.id)}
+                    className={cn(
+                      "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
+                      mobileSheet === tb.id
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
+                    )}
+                  >
+                    {tb.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileSheet(null)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-          )}
-          {renderExportContent()}
-        </div>
-      </div>
-
-      {/* Mobile Bottom Navigation & Drawers */}
-      {images.length > 0 ? (
-        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 h-[38vh]">
-          {/* Render content based on active tab */}
-          <div className="flex-1 overflow-hidden relative">
-            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'layout' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-              {renderLayoutContent()}
-            </div>
-            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'style' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-              {renderStyleContent()}
-            </div>
-            <div className={cn("absolute inset-0 transition-opacity duration-200", activeTab === 'export' ? "opacity-100 z-10" : "opacity-0 pointer-events-none")}>
-              {renderExportContent()}
-            </div>
-          </div>
-
-          {/* Tab Buttons */}
-          <div className="flex items-center p-1 border-t border-border-default bg-bg-subtle shrink-0">
-            {[
-              { id: 'layout', label: t('pages.collage.tabs.layout'), icon: LayoutGrid },
-              ...(mode === 'grid' ? [{ id: 'style', label: t('pages.collage.tabs.style'), icon: AlignVerticalJustifyCenter }] : []),
-              { id: 'export', label: t('pages.collage.tabs.export'), icon: Download },
-            ].map(tab => {
-              const Icon = tab.icon
-              const isActive = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={cn(
-                    "flex-1 flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors rounded-md",
-                    isActive ? "text-primary bg-white dark:bg-bg-surface shadow-sm" : "text-secondary hover:text-primary"
-                  )}
-                >
-                  <Icon size={18} className={isActive ? "text-blue" : "text-secondary"} />
-                  {tab.label}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      ) : (
-        <div className="md:hidden border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-20">
-          <div className="px-4 py-3">
-            <button onClick={() => fileInputRef.current?.click()} className="w-full flex items-center justify-center gap-2 py-3 bg-blue text-white rounded-xl shadow-md font-bold hover:opacity-90 transition-opacity">
-              <Upload size={18} />
-              {t('pages.collage.selectImages')}
-            </button>
+            {mobileSheet === 'layout' && renderLayoutContent()}
+            {mobileSheet === 'style' && renderStyleContent()}
+            {mobileSheet === 'export' && renderExportContent()}
           </div>
         </div>
       )}

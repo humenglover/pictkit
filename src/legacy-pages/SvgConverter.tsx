@@ -535,324 +535,356 @@ export default function SvgConverter() {
     }
   }
 
-  // UI Components
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
+
   const renderTopToolbar = () => (
-    <div className="flex flex-wrap items-center justify-between p-2 border-b border-border-default bg-white dark:bg-bg-surface shrink-0 gap-2">
-      
-      {/* Group 1: Actions - Simplified for mobile */}
-      <div className="hidden md:flex items-center gap-1 md:gap-1.5 shrink-0">
-        <button 
-          onClick={() => fileInputRef.current?.click()}
-          className="flex items-center justify-center p-2 md:px-3 md:py-1.5 bg-blue hover:opacity-90 text-white text-xs md:text-sm font-bold rounded-lg transition-all shadow-sm"
-        >
-          <Upload size={14} className="md:w-4 md:h-4" /> 
-          <span className="hidden sm:inline ml-1 md:ml-1.5">{t('pages.svgConverter.upload')}</span>
-        </button>
-                <button onClick={() => setShowUrlPrompt(true)} disabled={isLoading} className={cn(
-                  "flex items-center justify-center p-2 md:px-3 md:py-1.5 bg-white dark:bg-bg-surface border border-border-default text-primary text-xs md:text-sm font-medium rounded-lg transition-colors shadow-sm",
-                  isLoading ? "opacity-50 cursor-not-allowed" : "hover:bg-bg-subtle"
-                )}>
-                  <LinkIcon size={14} className="md:w-4 md:h-4" /> 
-                  <span className="hidden sm:inline ml-1 md:ml-1.5">{isLoading ? 'Loading...' : 'URL'}</span>
-                </button>
-        <button 
-          onClick={() => setShowLibrary(true)} 
-          className="flex items-center justify-center p-2 md:px-3 md:py-1.5 bg-white dark:bg-bg-surface border border-border-default hover:bg-bg-subtle text-primary text-xs md:text-sm font-medium rounded-lg transition-colors shadow-sm"
-        >
-          <Library size={14} className="md:w-4 md:h-4" /> 
-          <span className="hidden sm:inline ml-1 md:ml-1.5">{t('pages.svgConverter.library')}</span>
-        </button>
-        <button onClick={() => setShowArticle(true)} className="flex items-center justify-center p-2 md:px-3 md:py-1.5 bg-white dark:bg-bg-surface border border-border-default hover:bg-bg-subtle text-tertiary hover:text-blue text-xs md:text-sm rounded-lg transition-colors shadow-sm"><HelpCircle size={14} /></button>
+    <div className="h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] bg-bg-base flex items-center justify-between gap-2">
+      {/* View Mode Segmented Control */}
+      <div className="flex items-center p-0.5 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] shrink-0">
+        {(
+          [
+            { id: 'preview' as const, icon: Eye, label: t('pages.svgConverter.toolbar.preview') },
+            { id: 'split' as const, icon: SplitSquareHorizontal, label: t('pages.svgConverter.toolbar.split') },
+            { id: 'code' as const, icon: Code2, label: t('pages.svgConverter.toolbar.code') },
+          ]
+        ).map((vm) => (
+          <button
+            key={vm.id}
+            type="button"
+            disabled={!svgCode}
+            onClick={() => setViewMode(vm.id)}
+            className={cn(
+              "h-7 px-2.5 rounded-md text-[11.5px] font-medium flex items-center gap-1 transition-all",
+              !svgCode
+                ? "opacity-30 cursor-not-allowed"
+                : viewMode === vm.id
+                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                : "text-secondary hover:text-primary"
+            )}
+          >
+            <vm.icon size={13} />
+            <span className="hidden sm:inline">{vm.label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Group 2: View Modes - Hidden on mobile */}
-      <div className="hidden md:flex items-center bg-bg-muted rounded-lg p-1 shrink-0">
-        <button 
-          disabled={!svgCode} 
-          onClick={() => setViewMode('preview')}
-          className={cn("flex items-center justify-center p-1.5 md:px-3 md:py-1 rounded-md text-xs font-bold transition-all", !svgCode ? "opacity-30 cursor-not-allowed" : viewMode === 'preview' ? "bg-white shadow-sm text-primary" : "text-secondary hover:text-primary")}
+      {/* History + Zoom + Background */}
+      <div className="flex items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onClick={handleUndo}
+          disabled={historyIndex <= 0}
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+          aria-label="Undo"
         >
-          <Eye size={14} /> <span className="hidden md:inline ml-1.5">{t('pages.svgConverter.toolbar.preview')}</span>
+          <Undo2 size={14} />
         </button>
-        <button 
-          disabled={!svgCode} 
-          onClick={() => setViewMode('split')}
-          className={cn("flex items-center justify-center p-1.5 md:px-3 md:py-1 rounded-md text-xs font-bold transition-all", !svgCode ? "opacity-30 cursor-not-allowed" : viewMode === 'split' ? "bg-white shadow-sm text-primary" : "text-secondary hover:text-primary")}
+        <button
+          type="button"
+          onClick={handleRedo}
+          disabled={historyIndex >= history.length - 1}
+          className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+          aria-label="Redo"
         >
-          <SplitSquareHorizontal size={14} /> <span className="hidden md:inline ml-1.5">{t('pages.svgConverter.toolbar.split')}</span>
+          <Redo2 size={14} />
         </button>
-        <button 
-          disabled={!svgCode} 
-          onClick={() => setViewMode('code')}
-          className={cn("flex items-center justify-center p-1.5 md:px-3 md:py-1 rounded-md text-xs font-bold transition-all", !svgCode ? "opacity-30 cursor-not-allowed" : viewMode === 'code' ? "bg-white shadow-sm text-primary" : "text-secondary hover:text-primary")}
-        >
-          <Code2 size={14} /> <span className="hidden md:inline ml-1.5">{t('pages.svgConverter.toolbar.code')}</span>
-        </button>
-      </div>
 
-      {/* Group 3: History & Zoom & BG - Simplified for mobile */}
-      <div className="flex items-center justify-between w-full md:w-auto shrink-0 ml-auto gap-1 md:gap-2">
-        <div className="flex items-center gap-0.5 md:gap-1">
-          <button onClick={handleUndo} disabled={historyIndex <= 0} className={cn("p-1 md:p-1.5 rounded-md transition-colors", historyIndex <= 0 ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Undo2 size={14} className="md:w-4 md:h-4" /></button>
-          <button onClick={handleRedo} disabled={historyIndex >= history.length - 1} className={cn("p-1 md:p-1.5 rounded-md transition-colors", historyIndex >= history.length - 1 ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Redo2 size={14} className="md:w-4 md:h-4" /></button>
+        <div className="hidden sm:flex items-center gap-0.5 border-l border-black/[0.08] dark:border-white/[0.1] pl-1.5 ml-1">
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={handleZoomOut}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+          >
+            <ZoomOut size={14} />
+          </button>
+          <span className="text-[11.5px] font-medium tabular-nums w-9 text-center text-secondary">
+            {zoom}%
+          </span>
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={handleZoomIn}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+          >
+            <ZoomIn size={14} />
+          </button>
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={handleZoomReset}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+            title={t('pages.svgConverter.toolbar.reset')}
+          >
+            <Maximize size={13} />
+          </button>
         </div>
-        
-        <div className="flex items-center gap-0.5 md:gap-1">
-          <button disabled={!svgCode} onClick={handleZoomOut} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><ZoomOut size={14} className="md:w-4 md:h-4" /></button>
-          <span className={cn("text-[10px] md:text-xs font-medium w-8 md:w-10 text-center", !svgCode && "opacity-30")}>{zoom}%</span>
-          <button disabled={!svgCode} onClick={handleZoomIn} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><ZoomIn size={14} className="md:w-4 md:h-4" /></button>
-          <button disabled={!svgCode} onClick={handleZoomReset} className={cn("p-1 md:p-1.5 rounded-md transition-colors hidden sm:block", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : "text-secondary hover:text-primary hover:bg-bg-subtle")} title={t('pages.svgConverter.toolbar.reset')}><Maximize size={14} className="md:w-4 md:h-4" /></button>
+
+        <div className="hidden sm:flex items-center gap-0.5 border-l border-black/[0.08] dark:border-white/[0.1] pl-1.5 ml-1">
+          {(
+            [
+              { id: 'grid' as const, icon: Grid },
+              { id: 'light' as const, icon: Sun },
+              { id: 'dark' as const, icon: Moon },
+            ]
+          ).map((bg) => (
+            <button
+              key={bg.id}
+              type="button"
+              disabled={!svgCode}
+              onClick={() => setBgMode(bg.id)}
+              className={cn(
+                "w-7 h-7 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30",
+                bgMode === bg.id
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "text-secondary hover:text-primary"
+              )}
+            >
+              <bg.icon size={13} />
+            </button>
+          ))}
         </div>
-        
-        <div className="hidden sm:flex items-center gap-1">
-          <button disabled={!svgCode} onClick={() => setBgMode('grid')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'grid' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Grid size={14} className="md:w-4 md:h-4" /></button>
-          <button disabled={!svgCode} onClick={() => setBgMode('light')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'light' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Sun size={14} className="md:w-4 md:h-4" /></button>
-          <button disabled={!svgCode} onClick={() => setBgMode('dark')} className={cn("p-1 md:p-1.5 rounded-md transition-colors", !svgCode ? "opacity-30 cursor-not-allowed text-secondary" : bgMode === 'dark' ? "text-blue bg-orange10" : "text-secondary hover:text-primary hover:bg-bg-subtle")}><Moon size={14} className="md:w-4 md:h-4" /></button>
-        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowArticle(true)}
+          className="md:hidden w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary"
+          aria-label="Help"
+        >
+          <HelpCircle size={15} />
+        </button>
       </div>
     </div>
   )
 
   const renderEmptyState = () => (
-    <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center bg-transparent">
-      <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-        <div 
+    <div className="flex-1 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
+      <div className="w-full max-w-2xl mx-auto">
+        <div
           onClick={() => fileInputRef.current?.click()}
-          className="w-full border-2 border-dashed border-border-default hover:border-orange50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group"
+          className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-12"
         >
-          <Code2 size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
-          <h3 className="text-xl font-bold text-primary mb-2">{t('pages.svgConverter.upload')} / URL / {t('pages.svgConverter.library')}</h3>
-          <p className="text-sm text-tertiary text-center mb-6">{t('pages.svgConverter.empty.desc')}</p>
-          
-          <div className="flex items-center gap-4">
-             <button 
-               onClick={(e) => { e.stopPropagation(); setShowUrlPrompt(true) }} 
-               className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-bg-base border border-border-default rounded-xl shadow-sm hover:border-blue transition-colors text-sm font-bold text-primary"
-             >
-               <LinkIcon size={16} /> URL
-             </button>
-             <button 
-               onClick={(e) => { e.stopPropagation(); setShowLibrary(true) }} 
-               className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-bg-base border border-border-default rounded-xl shadow-sm hover:border-blue transition-colors text-sm font-bold text-primary"
-             >
-               <Library size={16} /> {t('pages.svgConverter.library')}
-             </button>
+          <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+            <Code2 size={22} strokeWidth={1.85} />
+          </div>
+          <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+            {t('pages.svgConverter.upload')} / URL / {t('pages.svgConverter.library')}
+          </div>
+          <div className="text-[12.5px] text-secondary max-w-sm mb-5">
+            {t('pages.svgConverter.empty.desc')}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowUrlPrompt(true);
+              }}
+              className="h-9 px-4 rounded-full bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
+            >
+              <LinkIcon size={14} /> URL
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowLibrary(true);
+              }}
+              className="h-9 px-4 rounded-full bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
+            >
+              <Library size={14} /> {t('pages.svgConverter.library')}
+            </button>
           </div>
         </div>
-        
+
         <ToolArticleBody toolKey="svgConverter" />
       </div>
     </div>
   )
 
-  // Sidebar States
-  const [activePanels, setActivePanels] = useState<string[]>(['transform', 'optimize', 'export'])
-  const togglePanel = (panel: string) => {
-    setActivePanels(prev => prev.includes(panel) ? prev.filter(p => p !== panel) : [...prev, panel])
-  }
-
-  // Transform States
-  const renderSidebarContent = () => (
-    <div className="flex-1 flex flex-col h-full bg-[#FAFAFA] dark:bg-bg-surface">
-      {/* Transform Panel */}
-      <div className="border-b border-border-default">
-        <button 
-          onClick={() => togglePanel('transform')}
-          className="flex items-center justify-between w-full p-4 hover:bg-bg-subtle transition-colors group"
+  const ControlsContent = () => (
+    <div className="space-y-5">
+      {/* Quick Sources */}
+      <div className="grid grid-cols-3 gap-1.5">
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
         >
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <Settings size={16} /> {t('pages.svgConverter.transform.title')}
-          </div>
-          <span className="text-secondary opacity-50 group-hover:opacity-100 transition-opacity">
-            {activePanels.includes('transform') ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </span>
+          <Upload size={13} />
+          <span>上传</span>
         </button>
-        {activePanels.includes('transform') && (
-          <div className="px-4 pb-4 space-y-4">
-            <div className="space-y-2">
-              <label className="text-xs text-secondary">{t('pages.svgConverter.transform.rotate')}</label>
-              <div className="grid grid-cols-3 gap-2">
-                <button disabled={!svgCode} onClick={() => handleTransform('rotate90')} className={cn("py-1.5 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}><RotateCw size={12}/> 90°</button>
-                <button disabled={!svgCode} onClick={() => handleTransform('rotate180')} className={cn("py-1.5 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}>180°</button>
-                <button disabled={!svgCode} onClick={() => handleTransform('rotate270')} className={cn("py-1.5 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}>270°</button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <label className="text-xs text-secondary">{t('pages.svgConverter.transform.flip')}</label>
-              <div className="grid grid-cols-2 gap-2">
-                <button disabled={!svgCode} onClick={() => handleTransform('flipH')} className={cn("py-1.5 border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "bg-white dark:bg-bg-base border-border-default hover:border-blue hover:text-blue")}><FlipHorizontal size={12}/> {t('pages.svgConverter.transform.flipH')}</button>
-                <button disabled={!svgCode} onClick={() => handleTransform('flipV')} className={cn("py-1.5 border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "bg-white dark:bg-bg-base border-border-default hover:border-blue hover:text-blue")}><FlipVertical size={12}/> {t('pages.svgConverter.transform.flipV')}</button>
-              </div>
-            </div>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => setShowUrlPrompt(true)}
+          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
+        >
+          <LinkIcon size={13} />
+          <span>URL</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setShowLibrary(true)}
+          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
+        >
+          <Library size={13} />
+          <span>图标库</span>
+        </button>
       </div>
 
-      {/* Optimize Panel */}
-      <div className="border-b border-border-default">
-        <button 
-          onClick={() => togglePanel('optimize')}
-          className="flex items-center justify-between w-full p-4 hover:bg-bg-subtle transition-colors group"
-        >
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <CheckCircle size={16} /> {t('pages.svgConverter.optimize.title')}
-          </div>
-          <span className="text-secondary opacity-50 group-hover:opacity-100 transition-opacity">
-            {activePanels.includes('optimize') ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-          </span>
-        </button>
-        {activePanels.includes('optimize') && (
-          <div className="px-4 pb-4 space-y-4">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-secondary">{t('pages.svgConverter.optimize.original')}</span>
-              <span className="text-primary font-mono">{originalSvg.length || svgCode.length} B</span>
-            </div>
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-secondary">{t('pages.svgConverter.optimize.current')}</span>
-              <span className={cn("font-mono font-medium", optimizedCode && originalSvg && optimizedCode.length < originalSvg.length ? "text-green-500" : "text-primary")}>
-                {svgCode.length} B
-                {optimizedCode && originalSvg && optimizedCode.length < originalSvg.length && (
-                  <span className="ml-2 text-green-500">
-                    (-{((1 - svgCode.length / originalSvg.length) * 100).toFixed(1)}%)
-                  </span>
-                )}
-              </span>
-            </div>
-            
-            <div className="space-y-2 pt-2">
-              <label className="text-xs text-secondary">{t('pages.svgConverter.optimize.mode')}</label>
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => setOptimizeMode('safe')}
-                  className={cn(
-                    "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
-                    optimizeMode === 'safe' 
-                      ? "bg-orange10 text-blue border-orange20" 
-                      : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                  )}
-                >
-                  {t('pages.svgConverter.optimize.modeSafe')}
-                </button>
-                <button 
-                  onClick={() => setOptimizeMode('aggressive')}
-                  className={cn(
-                    "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
-                    optimizeMode === 'aggressive' 
-                      ? "bg-orange10 text-blue border-orange20" 
-                      : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                  )}
-                >
-                  {t('pages.svgConverter.optimize.modeAggressive')}
-                </button>
-              </div>
-            </div>
-            
-            <button 
+      {/* Transform */}
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-3">
+        <span className="text-[12px] font-medium text-secondary block">
+          {t('pages.svgConverter.transform.title')}
+        </span>
+        <div className="grid grid-cols-3 gap-1.5">
+          {(['rotate90', 'rotate180', 'rotate270'] as const).map((op, i) => (
+            <button
+              key={op}
+              type="button"
               disabled={!svgCode}
-              onClick={handleOptimize}
-              className={cn(
-                "w-full py-2 rounded-lg text-sm font-bold shadow-sm flex justify-center items-center gap-2 transition-all",
-                !svgCode 
-                  ? "bg-bg-muted text-secondary cursor-not-allowed" 
-                  : isOptimizing
-                  ? "bg-orange70 text-white cursor-wait"
-                  : "bg-blue hover:opacity-90 text-white"
-              )}
+              onClick={() => handleTransform(op)}
+              className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
             >
-              <CheckCircle size={14} /> 
-              {isOptimizing ? 'Optimizing...' : t('pages.svgConverter.optimize.btnOptimize')}
+              <RotateCw size={12} /> {(i + 1) * 90}°
             </button>
-            
-            <div className="grid grid-cols-2 gap-2 pt-4 border-t border-border-default">
-              <button 
-                disabled={!svgCode}
-                onClick={handleCopySVG} 
-                className={cn(
-                  "py-2 border rounded-lg text-xs font-medium transition-colors flex justify-center items-center gap-2",
-                  !svgCode
-                    ? "bg-bg-muted text-secondary border-border-default cursor-not-allowed"
-                    : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                )}
-              >
-                <Code2 size={12} /> {optimizedCode ? 'Copy optimized' : t('pages.svgConverter.optimize.copySvg')}
-              </button>
-              <button 
-                disabled={!svgCode || !optimizedCode || !originalSvg}
-                onClick={() => {
-                  if (originalSvg) {
-                    setSvgCode(originalSvg)
-                    setOptimizedCode('')
-                    pushToHistory(originalSvg)
-                    toast.success(t('pages.svgConverter.optimize.restored'))
-                  }
-                }}
-                className={cn(
-                  "py-2 border rounded-lg text-xs font-medium transition-colors flex justify-center items-center gap-2",
-                  (!svgCode || !optimizedCode || !originalSvg)
-                    ? "bg-bg-muted text-secondary border-border-default cursor-not-allowed"
-                    : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                )}
-              >
-                {t('pages.svgConverter.optimize.copyOriginal')}
-              </button>
-            </div>
-          </div>
-        )}
+          ))}
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={() => handleTransform('flipH')}
+            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
+          >
+            <FlipHorizontal size={12} /> {t('pages.svgConverter.transform.flipH')}
+          </button>
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={() => handleTransform('flipV')}
+            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
+          >
+            <FlipVertical size={12} /> {t('pages.svgConverter.transform.flipV')}
+          </button>
+        </div>
       </div>
 
-      {/* Export Panel */}
-      <div className="border-b border-border-default">
-        <button 
-          onClick={() => togglePanel('export')}
-          className="flex items-center justify-between w-full p-4 hover:bg-bg-subtle transition-colors group"
-        >
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <Upload size={16} className="rotate-180" /> {t('pages.svgConverter.export.title')}
-          </div>
-          <span className="text-secondary opacity-50 group-hover:opacity-100 transition-opacity">
-            {activePanels.includes('export') ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+      {/* Optimize */}
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-3">
+        <div className="flex items-center justify-between text-[12px]">
+          <span className="font-medium text-secondary">{t('pages.svgConverter.optimize.title')}</span>
+          <span className="font-mono text-[11.5px] text-primary">
+            {svgCode.length} B
+            {optimizedCode && originalSvg && optimizedCode.length < originalSvg.length && (
+              <span className="ml-1 text-green-600">
+                (-{((1 - svgCode.length / originalSvg.length) * 100).toFixed(0)}%)
+              </span>
+            )}
           </span>
+        </div>
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+          <button
+            type="button"
+            onClick={() => setOptimizeMode('safe')}
+            className={cn(
+              "h-7 rounded-lg text-[11.5px] font-medium transition-all",
+              optimizeMode === 'safe'
+                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                : "text-secondary"
+            )}
+          >
+            {t('pages.svgConverter.optimize.modeSafe')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setOptimizeMode('aggressive')}
+            className={cn(
+              "h-7 rounded-lg text-[11.5px] font-medium transition-all",
+              optimizeMode === 'aggressive'
+                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                : "text-secondary"
+            )}
+          >
+            {t('pages.svgConverter.optimize.modeAggressive')}
+          </button>
+        </div>
+        <button
+          type="button"
+          disabled={!svgCode || isOptimizing}
+          onClick={handleOptimize}
+          className="w-full h-9 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5"
+        >
+          <CheckCircle size={13} />
+          {isOptimizing ? '优化中...' : t('pages.svgConverter.optimize.btnOptimize')}
         </button>
-        {activePanels.includes('export') && (
-          <div className="px-4 pb-4 space-y-6">
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-secondary">{t('pages.svgConverter.export.exportPng')}</label>
-              <div className="flex gap-2">
-                <select value={exportScale} onChange={(e) => setExportScale(Number(e.target.value))} className="flex-1 text-xs p-2 bg-white dark:bg-bg-base border border-border-default rounded-lg outline-none focus:border-blue">
-                  <option value={1}>1x</option>
-                  <option value={2}>2x</option>
-                  <option value={4}>4x</option>
-                </select>
-                <select value={exportBg} onChange={(e) => setExportBg(e.target.value)} className="flex-1 text-xs p-2 bg-white dark:bg-bg-base border border-border-default rounded-lg outline-none focus:border-blue">
-                  <option value="transparent">{t('pages.svgConverter.export.bgTransparent')}</option>
-                  <option value="white">{t('pages.svgConverter.export.bgWhite')}</option>
-                  <option value="black">{t('pages.svgConverter.export.bgBlack')}</option>
-                </select>
-              </div>
-              <button onClick={handleExportPNG} disabled={!svgCode || isExporting} className={cn(
-                "w-full py-2 border rounded-lg text-sm font-medium transition-colors flex justify-center items-center gap-2",
-                !svgCode || isExporting
-                  ? "bg-bg-muted text-secondary border-border-default cursor-not-allowed"
-                  : "bg-white dark:bg-bg-base border-border-strong hover:border-blue hover:text-blue"
-              )}>
-                <Upload size={14} className="rotate-180" /> 
-                {isExporting ? 'Exporting...' : t('pages.svgConverter.export.btnExportPng')}
-              </button>
-            </div>
-          </div>
-        )}
+        <div className="grid grid-cols-2 gap-1.5">
+          <button
+            type="button"
+            disabled={!svgCode}
+            onClick={handleCopySVG}
+            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-primary disabled:opacity-40"
+          >
+            {t('pages.svgConverter.optimize.copySvg')}
+          </button>
+          <button
+            type="button"
+            disabled={!svgCode || !optimizedCode || !originalSvg}
+            onClick={() => {
+              if (originalSvg) {
+                setSvgCode(originalSvg);
+                setOptimizedCode('');
+                pushToHistory(originalSvg);
+                toast.success(t('pages.svgConverter.optimize.restored'));
+              }
+            }}
+            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-primary disabled:opacity-40"
+          >
+            还原原码
+          </button>
+        </div>
       </div>
 
-      <div className="p-4 mt-auto">
-        <button disabled={!svgCode} onClick={handleDownloadSVG} className="w-full py-3 bg-blue hover:opacity-90 disabled:bg-bg-muted disabled:text-secondary text-white font-bold rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
-          <Upload size={16} className="rotate-180" /> {t('pages.svgConverter.export.downloadSvg')}
+      {/* Export PNG */}
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-2.5">
+        <span className="text-[12px] font-medium text-secondary block">
+          {t('pages.svgConverter.export.exportPng')}
+        </span>
+        <div className="grid grid-cols-2 gap-1.5">
+          <select
+            value={exportScale}
+            onChange={(e) => setExportScale(Number(e.target.value))}
+            className="h-8 px-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] text-primary outline-none"
+          >
+            <option value={1}>1x</option>
+            <option value={2}>2x</option>
+            <option value={4}>4x</option>
+          </select>
+          <select
+            value={exportBg}
+            onChange={(e) => setExportBg(e.target.value)}
+            className="h-8 px-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] text-primary outline-none"
+          >
+            <option value="transparent">{t('pages.svgConverter.export.bgTransparent')}</option>
+            <option value="white">{t('pages.svgConverter.export.bgWhite')}</option>
+            <option value="black">{t('pages.svgConverter.export.bgBlack')}</option>
+          </select>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportPNG}
+          disabled={!svgCode || isExporting}
+          className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1.5"
+        >
+          <Upload size={13} className="rotate-180" />
+          {isExporting ? '导出中...' : t('pages.svgConverter.export.btnExportPng')}
         </button>
       </div>
     </div>
   )
 
   return (
-    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
       <Toaster position="top-center" />
       <input
         type="file"
@@ -864,320 +896,238 @@ export default function SvgConverter() {
         className="hidden"
       />
 
-      {/* Desktop Left Sidebar */}
-      <div className="hidden md:flex flex-col w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        <div className="flex-1 overflow-y-auto custom-scrollbar">
-          {renderSidebarContent()}
+      {/* LEFT Desktop Apple macOS Inspector */}
+      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            {t('tools.svgConverter', 'SVG 编辑器')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowArticle(true)}
+            className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+            title="Help"
+          >
+            <HelpCircle className="w-4 h-4" />
+          </button>
         </div>
-      </div>
 
-      <div 
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <ControlsContent />
+        </div>
+
+        {svgCode && (
+          <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadSVG}
+              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+            >
+              <Upload size={15} className="rotate-180" />
+              <span>{t('pages.svgConverter.export.downloadSvg')}</span>
+            </button>
+          </div>
+        )}
+      </aside>
+
+      {/* RIGHT Main Workspace */}
+      <div
         {...getRootProps()}
         className={cn(
-          "flex-1 flex flex-col relative bg-white dark:bg-bg-surface overflow-hidden outline-none transition-all",
-          isDragActive && "ring-4 ring-orange500 ring-opacity-50 bg-orange50 dark:bg-orange950"
+          "flex-1 flex flex-col relative bg-bg-base overflow-hidden outline-none min-h-0 min-w-0",
+          isDragActive && "ring-2 ring-inset ring-[#1d1d1f]"
         )}
       >
-        {renderTopToolbar()}
+        {svgCode && renderTopToolbar()}
 
-        <div className="flex-1 flex overflow-hidden relative">
-           {svgCode ? (
-             <div className="flex-1 flex w-full h-full">
-                {/* SVG Code View */}
-                {(viewMode === 'split' || viewMode === 'code') && (
-                  <div className={cn("flex flex-col border-r border-border-default bg-[#1e1e1e] text-[#d4d4d4] font-mono text-sm overflow-hidden", viewMode === 'split' ? "w-1/2" : "w-full")}>
-                    <div className="flex items-center justify-between px-4 py-2 border-b border-[#2d2d2d] bg-[#252526]">
-                      <span className="text-xs font-medium text-white/70">SVG Source</span>
-                      <div className="flex gap-2">
-                        <button className="text-xs text-white/50 hover:text-white transition-colors flex items-center gap-1">
-                          <Code2 size={12} /> {t('pages.svgConverter.code.copy')}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="flex-1 w-full h-full bg-[#1e1e1e] overflow-auto custom-scrollbar relative">
-                      <Editor
-                        value={svgCode}
-                        onValueChange={(code) => {
-                          setSvgCode(code)
-                          // Clear optimization state on edit
-                          if (optimizedCode) {
-                            setOptimizedCode('')
-                          }
-                        }}
-                        highlight={code => Prism.highlight(code, Prism.languages.markup, 'markup')}
-                        padding={16}
-                        className="font-mono text-sm min-h-full"
-                        style={{
-                          fontFamily: '"Fira Code", "JetBrains Mono", monospace',
-                          minHeight: '100%',
-                          width: '100%'
-                        }}
-                      />
-                    </div>
-                  </div>
-                )}
-                
-                {/* Visual Preview View */}
-                {(viewMode === 'split' || viewMode === 'preview') && (
-                  <div className={cn(
-                    "flex-1 flex flex-col items-center justify-center overflow-auto relative p-4 custom-scrollbar",
-                    bgMode === 'light' ? "bg-white" : bgMode === 'dark' ? "bg-black" : ""
+        <div className="flex-1 flex overflow-hidden relative min-h-0">
+          {svgCode ? (
+            <div className="flex-1 flex w-full h-full min-h-0">
+              {(viewMode === 'split' || viewMode === 'code') && (
+                <div
+                  className={cn(
+                    "flex flex-col border-r border-black/[0.08] bg-[#1e1e1e] text-[#d4d4d4] font-mono text-sm overflow-hidden",
+                    viewMode === 'split' ? "w-1/2" : "w-full"
                   )}
-                  style={bgMode === 'grid' ? {
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23000' fill-opacity='0.05' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23000' fill-opacity='0.1' d='M0 0h1v16H0zm0 0h16v1H0z'/%3E%3C/svg%3E")`
-                  } : {}}
-                  >
-                    <div 
-                      className="transition-transform origin-center flex items-center justify-center text-primary"
-                      style={{ transform: `scale(${zoom / 100})` }}
-                      dangerouslySetInnerHTML={{ __html: sanitizedSVG }}
+                >
+                  <div className="flex items-center justify-between px-4 py-2 border-b border-[#2d2d2d] bg-[#252526]">
+                    <span className="text-xs font-medium text-white/70">SVG Source</span>
+                    <button
+                      type="button"
+                      onClick={handleCopySVG}
+                      className="text-xs text-white/60 hover:text-white transition-colors flex items-center gap-1"
+                    >
+                      <Code2 size={12} /> {t('pages.svgConverter.code.copy')}
+                    </button>
+                  </div>
+                  <div className="flex-1 w-full h-full bg-[#1e1e1e] overflow-auto relative">
+                    <Editor
+                      value={svgCode}
+                      onValueChange={(code) => {
+                        setSvgCode(code)
+                        if (optimizedCode) setOptimizedCode('')
+                      }}
+                      highlight={(code) => Prism.highlight(code, Prism.languages.markup, 'markup')}
+                      padding={16}
+                      className="font-mono text-sm min-h-full"
+                      style={{
+                        fontFamily: '"Fira Code", "JetBrains Mono", monospace',
+                        minHeight: '100%',
+                        width: '100%',
+                      }}
                     />
                   </div>
-                )}
-             </div>
-           ) : (
-             renderEmptyState()
-           )}
+                </div>
+              )}
+
+              {(viewMode === 'split' || viewMode === 'preview') && (
+                <div
+                  className={cn(
+                    "flex-1 flex flex-col items-center justify-center overflow-auto relative p-4",
+                    bgMode === 'light' ? "bg-white" : bgMode === 'dark' ? "bg-[#121214]" : "bg-[#f5f5f7] dark:bg-[#121214]"
+                  )}
+                  style={
+                    bgMode === 'grid'
+                      ? {
+                          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23000' fill-opacity='0.04' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23000' fill-opacity='0.08' d='M0 0h1v16H0zm0 0h16v1H0z'/%3E%3C/svg%3E")`,
+                        }
+                      : {}
+                  }
+                >
+                  <div
+                    className="transition-transform origin-center flex items-center justify-center text-primary"
+                    style={{ transform: `scale(${zoom / 100})` }}
+                    dangerouslySetInnerHTML={{ __html: sanitizedSVG }}
+                  />
+                </div>
+              )}
+            </div>
+          ) : (
+            renderEmptyState()
+          )}
         </div>
+
+        {/* Mobile Fixed-Height Bottom Dock */}
+        {svgCode && (
+          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+            <div className="flex items-center gap-2 h-11">
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(true)}
+                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>工具与优化</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadSVG}
+                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Upload size={15} className="rotate-180" />
+                <span>{t('pages.svgConverter.export.downloadSvg')}</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-
-
-      {/* Mobile Bottom Navigation */}
-      {svgCode && (
-        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20">
-          <div className="overflow-y-auto custom-scrollbar h-[35vh]">
-            {mobileTab === 'canvas' && (
-              <div className="p-4 space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
-                  <Maximize2 size={16} /> {t('pages.svgConverter.mobile.canvas', 'Canvas Actions')}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <button onClick={() => fileInputRef.current?.click()} className="flex flex-col items-center justify-center gap-2 p-4 bg-orange10 hover:bg-orange20 text-blue font-bold rounded-xl transition-colors">
-                    <Upload size={20} /> <span className="text-xs">{t('pages.svgConverter.upload')}</span>
-                  </button>
-                  <button onClick={() => setShowUrlPrompt(true)} className="flex flex-col items-center justify-center gap-2 p-4 bg-bg-subtle hover:bg-bg-muted text-primary font-bold rounded-xl border border-border-default transition-colors">
-                    <LinkIcon size={20} /> <span className="text-xs">URL</span>
-                  </button>
-                  <button onClick={() => setShowLibrary(true)} className="flex flex-col items-center justify-center gap-2 p-4 bg-bg-subtle hover:bg-bg-muted text-primary font-bold rounded-xl border border-border-default transition-colors">
-                    <Library size={20} /> <span className="text-xs">{t('pages.svgConverter.library')}</span>
-                  </button>
-                  <button onClick={() => setShowArticle(true)} className="flex flex-col items-center justify-center gap-2 p-4 bg-bg-subtle hover:bg-bg-muted text-secondary hover:text-blue font-bold rounded-xl border border-border-default transition-colors">
-                    <HelpCircle size={20} /> <span className="text-xs">Help</span>
-                  </button>
-                </div>
-              </div>
-            )}
-            {mobileTab === 'transform' && (
-              <div className="p-4 space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
-                  <Settings size={16} /> {t('pages.svgConverter.transform.title')}
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs text-secondary">{t('pages.svgConverter.transform.rotate')}</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    <button disabled={!svgCode} onClick={() => handleTransform('rotate90')} className={cn("py-2 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}><RotateCw size={12}/> 90°</button>
-                    <button disabled={!svgCode} onClick={() => handleTransform('rotate180')} className={cn("py-2 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}>180°</button>
-                    <button disabled={!svgCode} onClick={() => handleTransform('rotate270')} className={cn("py-2 bg-white dark:bg-bg-base border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "border-border-default hover:border-blue hover:text-blue")}>270°</button>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-xs text-secondary">{t('pages.svgConverter.transform.flip')}</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button disabled={!svgCode} onClick={() => handleTransform('flipH')} className={cn("py-2 border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "bg-white dark:bg-bg-base border-border-default hover:border-blue hover:text-blue")}><FlipHorizontal size={12}/> {t('pages.svgConverter.transform.flipH')}</button>
-                    <button disabled={!svgCode} onClick={() => handleTransform('flipV')} className={cn("py-2 border rounded-lg text-xs transition-colors flex items-center justify-center gap-1", !svgCode ? "opacity-50 cursor-not-allowed border-border-default text-secondary" : "bg-white dark:bg-bg-base border-border-default hover:border-blue hover:text-blue")}><FlipVertical size={12}/> {t('pages.svgConverter.transform.flipV')}</button>
-                  </div>
-                </div>
-              </div>
-            )}
-            {mobileTab === 'optimize' && (
-              <div className="p-4 space-y-4">
-                <div className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
-                  <CheckCircle size={16} /> {t('pages.svgConverter.optimize.title')}
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-secondary">{t('pages.svgConverter.optimize.original')}</span>
-                  <span className="text-primary font-mono">{originalSvg.length || svgCode.length} B</span>
-                </div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-secondary">{t('pages.svgConverter.optimize.current')}</span>
-                  <span className={cn("font-mono font-medium", optimizedCode && originalSvg && optimizedCode.length < originalSvg.length ? "text-green-500" : "text-primary")}>
-                    {svgCode.length} B
-                    {optimizedCode && originalSvg && optimizedCode.length < originalSvg.length && (
-                      <span className="ml-2 text-green-500">
-                        (-{((1 - svgCode.length / originalSvg.length) * 100).toFixed(1)}%)
-                      </span>
-                    )}
-                  </span>
-                </div>
-                
-                <div className="pt-4 space-y-3 border-t border-border-default">
-                  <label className="text-xs text-secondary">{t('pages.svgConverter.optimize.mode')}</label>
-                  <div className="flex gap-2">
-                    <button 
-                      onClick={() => setOptimizeMode('safe')}
-                      className={cn(
-                        "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
-                        optimizeMode === 'safe' 
-                          ? "bg-orange10 text-blue border-orange20" 
-                          : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                      )}
-                    >
-                      Standard
-                    </button>
-                    <button 
-                      onClick={() => setOptimizeMode('aggressive')}
-                      className={cn(
-                        "flex-1 py-1.5 px-3 border rounded-lg text-xs font-medium transition-colors",
-                        optimizeMode === 'aggressive' 
-                          ? "bg-orange10 text-blue border-orange20" 
-                          : "bg-white dark:bg-bg-base border-border-default hover:bg-bg-subtle"
-                      )}
-                    >
-                      Aggressive
-                    </button>
-                  </div>
-                </div>
-                
-              <button 
-                disabled={!svgCode}
-                onClick={handleOptimize}
-                className={cn(
-                  "w-full py-2 rounded-lg text-sm font-bold shadow-sm flex justify-center items-center gap-2 transition-all mt-4",
-                  !svgCode 
-                    ? "bg-bg-muted text-secondary cursor-not-allowed" 
-                    : isOptimizing
-                    ? "bg-orange70 text-white cursor-wait"
-                    : "bg-blue hover:opacity-90 text-white"
-                )}
-              >
-                <CheckCircle size={14} /> 
-                {isOptimizing ? 'Optimizing...' : t('pages.svgConverter.optimize.btnOptimize')}
-              </button>
-              </div>
-            )}
-            {mobileTab === 'export' && (
-               <div className="p-4 space-y-4">
-                 <div className="flex items-center gap-2 text-sm font-bold text-primary mb-4">
-                   <Upload size={16} className="rotate-180" /> {t('pages.svgConverter.export.title')}
-                 </div>
-                 
-                 <div className="space-y-3">
-                   <label className="text-xs font-bold text-secondary">{t('pages.svgConverter.export.exportPng')}</label>
-                   <div className="flex gap-2">
-                     <select value={exportScale} onChange={(e) => setExportScale(Number(e.target.value))} className="flex-1 text-xs p-2 bg-white dark:bg-bg-base border border-border-default rounded-lg outline-none focus:border-blue">
-                       <option value={1}>1x</option>
-                       <option value={2}>2x</option>
-                       <option value={4}>4x</option>
-                     </select>
-                     <select value={exportBg} onChange={(e) => setExportBg(e.target.value)} className="flex-1 text-xs p-2 bg-white dark:bg-bg-base border border-border-default rounded-lg outline-none focus:border-blue">
-                       <option value="transparent">{t('pages.svgConverter.export.bgTransparent')}</option>
-                       <option value="white">{t('pages.svgConverter.export.bgWhite')}</option>
-                       <option value="black">{t('pages.svgConverter.export.bgBlack')}</option>
-                     </select>
-                   </div>
-                   <button onClick={handleExportPNG} disabled={!svgCode || isExporting} className={cn(
-                     "w-full py-2 border rounded-lg text-sm font-medium transition-colors flex justify-center items-center gap-2",
-                     !svgCode || isExporting
-                       ? "bg-bg-muted text-secondary border-border-default cursor-not-allowed"
-                       : "bg-white dark:bg-bg-base border-border-strong hover:border-blue hover:text-blue"
-                   )}>
-                     <Upload size={14} className="rotate-180" /> 
-                     {isExporting ? 'Exporting...' : t('pages.svgConverter.export.btnExportPng')}
-                   </button>
-                 </div>
-                 
-                 <div className="pt-4 mt-4 border-t border-border-default">
-                   <button disabled={!svgCode} onClick={handleDownloadSVG} className="w-full py-3 bg-blue hover:opacity-90 disabled:bg-bg-muted disabled:text-secondary text-white font-bold rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
-                     <Upload size={16} className="rotate-180" /> {t('pages.svgConverter.export.downloadSvg')}
-                   </button>
-                 </div>
-               </div>
-            )}
-          </div>
-        
-        <div className="flex items-center p-1 border-t border-border-default bg-bg-subtle shrink-0" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
-          {[
-            { id: 'canvas', icon: Maximize2 },
-            { id: 'transform', icon: Settings },
-            { id: 'optimize', icon: CheckCircle },
-            { id: 'export', icon: Upload },
-          ].map(tab => {
-            const Icon = tab.icon
-            const isActive = mobileTab === tab.id
-            return (
+      {/* Mobile Solid Opaque Controls Sheet */}
+      {mobileSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] font-semibold">{t('tools.svgConverter', 'SVG 工具')}</span>
               <button
-                key={tab.id}
-                onClick={() => setMobileTab(tab.id as MobileTab)}
-                className={cn(
-                  "flex-1 flex flex-col items-center gap-0.5 py-2 text-[10px] font-medium transition-colors rounded-md",
-                  isActive ? "text-blue bg-white dark:bg-bg-surface shadow-sm" : "text-secondary hover:text-primary"
-                )}
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
               >
-                <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+                <X className="w-4 h-4" />
               </button>
-            )
-          })}
-        </div>
+            </div>
+            <ControlsContent />
+          </div>
         </div>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="svgConverter" />
 
-      {/* Icon Library Modal */}
+      {/* Icon Library Modal (SOLID OPAQUE) */}
       {showLibrary && (
-        <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl max-h-[85vh] bg-[#f8f9fa] dark:bg-bg-base rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-4 bg-white dark:bg-bg-surface border-b border-border-default shrink-0">
-              <div className="flex items-center gap-2 text-primary font-bold">
-                <Grid size={18} /> {t('pages.svgConverter.libraryModal.title')}
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setShowLibrary(false)}
+        >
+          <div
+            className="w-full max-w-4xl max-h-[85vh] bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
+              <div className="flex items-center gap-2 text-primary font-semibold text-[15px]">
+                <Grid size={17} /> {t('pages.svgConverter.libraryModal.title')}
               </div>
-              <button onClick={() => setShowLibrary(false)} className="p-1.5 text-secondary hover:text-primary rounded-lg hover:bg-bg-subtle transition-colors">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setShowLibrary(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center text-secondary"
+              >
+                <X size={16} />
               </button>
             </div>
-            
-            <div className="p-4 bg-white dark:bg-bg-surface border-b border-border-default shrink-0">
+
+            <div className="p-4 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
               <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-                <input 
-                  type="text" 
+                <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" />
+                <input
+                  type="text"
                   value={librarySearch}
                   onChange={(e) => {
                     setLibrarySearch(e.target.value)
                     setLibraryLimit(30)
                   }}
-                  placeholder={t('pages.svgConverter.libraryModal.search')} 
-                  className="w-full pl-9 pr-4 py-2.5 bg-bg-subtle border border-border-default rounded-xl text-sm outline-none focus:border-blue transition-colors" 
+                  placeholder={t('pages.svgConverter.libraryModal.search')}
+                  className="w-full pl-9 pr-4 py-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-full text-sm outline-none"
                 />
-              </div>
-              <div className="text-right text-xs text-secondary mt-2">
-                {t('pages.svgConverter.libraryModal.results', { count: POPULAR_ICONS.filter(name => name.includes(librarySearch.toLowerCase())).length })}
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
-              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-3">
-                {POPULAR_ICONS
-                  .filter(name => name.includes(librarySearch.toLowerCase()))
+            <div className="flex-1 overflow-y-auto p-4">
+              <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">
+                {POPULAR_ICONS.filter((name) => name.includes(librarySearch.toLowerCase()))
                   .slice(0, libraryLimit)
-                  .map(name => (
-                  <button
-                    key={name}
-                    onClick={() => handleLoadPreset(name)}
-                    className="flex flex-col items-center justify-center gap-2 aspect-square rounded-xl bg-white dark:bg-bg-surface border border-border-default hover:border-blue hover:text-blue text-primary transition-all group shadow-sm hover:shadow-md"
-                  >
-                    <img src={`/icons/svg/${name}.svg`} alt={name} className="w-6 h-6 opacity-80 group-hover:opacity-100 transition-opacity" style={{ filter: 'var(--tw-invert, invert(0))' }} />
-                    <span className="text-[10px] text-secondary group-hover:text-blue text-center px-1 truncate w-full">{name}</span>
-                  </button>
-                ))}
+                  .map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => handleLoadPreset(name)}
+                      className="flex flex-col items-center justify-center gap-2 aspect-square rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-black/10 dark:hover:bg-white/10 text-primary transition-colors"
+                    >
+                      <img
+                        src={`/icons/svg/${name}.svg`}
+                        alt={name}
+                        className="w-6 h-6 opacity-80"
+                        style={{ filter: 'var(--tw-invert, invert(0))' }}
+                      />
+                      <span className="text-[10px] text-secondary text-center px-1 truncate w-full">
+                        {name}
+                      </span>
+                    </button>
+                  ))}
               </div>
-              
-              {POPULAR_ICONS.filter(name => name.includes(librarySearch.toLowerCase())).length > libraryLimit && (
-                <div className="py-8 flex justify-center">
-                  <button 
-                    onClick={() => setLibraryLimit(l => l + 30)}
-                    className="px-6 py-2 bg-white dark:bg-bg-surface border border-border-default rounded-full text-sm font-bold text-primary hover:text-blue hover:border-blue shadow-sm transition-all"
+
+              {POPULAR_ICONS.filter((name) => name.includes(librarySearch.toLowerCase())).length > libraryLimit && (
+                <div className="py-6 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setLibraryLimit((l) => l + 30)}
+                    className="h-9 px-6 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold"
                   >
                     {t('pages.svgConverter.libraryModal.loadMore')}
                   </button>
@@ -1188,46 +1138,56 @@ export default function SvgConverter() {
         </div>
       )}
 
-      {/* URL Input Modal */}
+      {/* URL Input Modal (SOLID OPAQUE) */}
       {showUrlPrompt && (
-        <div className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-white dark:bg-bg-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between p-4 border-b border-border-default">
-              <div className="flex items-center gap-2 text-primary font-bold">
-                <LinkIcon size={18} /> {t('pages.svgConverter.urlModal.title')}
+        <div
+          className="fixed inset-0 z-[100] bg-black/50 flex items-center justify-center p-4"
+          onClick={() => setShowUrlPrompt(false)}
+        >
+          <div
+            className="w-full max-w-md bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <div className="flex items-center gap-2 text-primary font-semibold text-[15px]">
+                <LinkIcon size={17} /> {t('pages.svgConverter.urlModal.title')}
               </div>
-              <button onClick={() => setShowUrlPrompt(false)} className="p-1.5 text-secondary hover:text-primary rounded-lg hover:bg-bg-subtle transition-colors">
-                <X size={18} />
+              <button
+                type="button"
+                onClick={() => setShowUrlPrompt(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center text-secondary"
+              >
+                <X size={16} />
               </button>
             </div>
-            <div className="p-6 space-y-4">
-              <p className="text-sm text-secondary">
-                {t('pages.svgConverter.urlModal.desc')}
-              </p>
+            <div className="p-5 space-y-4">
+              <p className="text-[13px] text-secondary">{t('pages.svgConverter.urlModal.desc')}</p>
               <input
                 type="text"
                 autoFocus
                 placeholder={t('pages.svgConverter.urlModal.placeholder')}
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleLoadFromURL() }}
-                className="w-full px-4 py-3 bg-bg-subtle border border-border-default rounded-xl text-sm outline-none focus:border-blue focus:ring-2 focus:ring-orange20 transition-all"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleLoadFromURL()
+                }}
+                className="w-full px-4 py-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-xl text-sm outline-none"
               />
-              <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => setShowUrlPrompt(false)} className="px-5 py-2 text-sm font-medium text-secondary hover:bg-bg-subtle rounded-xl transition-colors">
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowUrlPrompt(false)}
+                  className="h-9 px-4 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[13px] font-medium text-secondary"
+                >
                   {t('pages.svgConverter.urlModal.cancel')}
                 </button>
-                <button 
-                  onClick={handleLoadFromURL} 
+                <button
+                  type="button"
+                  onClick={handleLoadFromURL}
                   disabled={!urlInput || isLoading}
-                  className={cn(
-                    "px-5 py-2 text-sm font-bold rounded-xl transition-colors shadow-sm",
-                    !urlInput || isLoading
-                      ? "bg-orange50 text-white cursor-not-allowed"
-                      : "bg-blue hover:opacity-90 text-white"
-                  )}
+                  className="h-9 px-5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold disabled:opacity-40"
                 >
-                  {isLoading ? 'Loading...' : t('pages.svgConverter.urlModal.load')}
+                  {isLoading ? '加载中...' : t('pages.svgConverter.urlModal.load')}
                 </button>
               </div>
             </div>

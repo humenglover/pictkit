@@ -146,10 +146,14 @@
 /en/favicon /en/favicon-generator 301
 /en/favicon/ /en/favicon-generator 301
 
-/zh/frame /zh/photo-frame 301
-/zh/frame/ /zh/photo-frame 301
-/en/frame /en/photo-frame 301
-/en/frame/ /en/photo-frame 301
+/zh/photo-frame /zh/rounded-border 301
+/zh/photo-frame/ /zh/rounded-border 301
+/en/photo-frame /en/rounded-border 301
+/en/photo-frame/ /en/rounded-border 301
+/zh/frame /zh/rounded-border 301
+/zh/frame/ /zh/rounded-border 301
+/en/frame /en/rounded-border 301
+/en/frame/ /en/rounded-border 301
 
 /zh/split /zh/split-image 301
 /zh/split/ /zh/split-image 301
@@ -230,8 +234,8 @@
 /palette-generator/ /en/palette-generator 301
 /palette /en/palette-generator 301
 /palette/ /en/palette-generator 301
-/photo-frame /en/photo-frame 301
-/photo-frame/ /en/photo-frame 301
+/photo-frame /en/rounded-border 301
+/photo-frame/ /en/rounded-border 301
 /qr-decoder /en/qr-decoder 301
 /qr-decoder/ /en/qr-decoder 301
 /qr-generator /en/qr-generator 301

@@ -271,326 +271,386 @@ export default function FaviconGenerator() {
     saveAs(content, 'favicon_package.zip')
   }
 
-  return (
-    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
-      {/* Mobile Header (Only visible on small screens) */}
-      <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
-        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-          <ImageIcon size={16} className="text-blue" />
-          {t('pages.faviconGenerator.title', 'Favicon Generator')}
-        </h2>
-        <button onClick={() => setShowArticle(true)} className="p-1.5 text-secondary hover:text-blue hover:bg-blue/10 rounded-lg transition-colors">
-          <Info size={18} />
-        </button>
-      </div>
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
-      {/* Left Sidebar - Settings */}
-      <div className={cn(
-        "w-full md:w-[260px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-border-default z-10",
-        !image ? "hidden md:flex flex-col md:h-full min-h-0" : (mobileTab === 'preview' ? 'hidden md:flex flex-col md:h-full' : 'flex flex-col flex-1 md:h-full min-h-0')
-      )}>
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 custom-scrollbar">
-          
-          <div className="space-y-4">
-            {image && (
-               <div className="space-y-4">
-                 <div className="bg-bg-subtle border border-border-default rounded-xl p-4 flex flex-col justify-center items-center overflow-hidden gap-4">
-                   <ReactCrop
-                     crop={crop}
-                     onChange={c => setCrop(c)}
-                     onComplete={c => setCompletedCrop(c)}
-                     aspect={1}
-                     className="max-h-[300px]"
-                   >
-                     <img 
-                       ref={imgRef}
-                       src={image} 
-                       alt="Crop me" 
-                       className="max-h-[300px] w-auto mx-auto pointer-events-none" 
-                       crossOrigin="anonymous"
-                       onLoad={(e) => {
-                         const { width, height } = e.currentTarget
-                         setCrop(centerCrop(makeAspectCrop({ unit: '%', width: 90 }, 1, width, height), width, height))
-                       }}
-                     />
-                   </ReactCrop>
-
-                   {/* Live Mini Preview */}
-                   {previewUrl && (
-                     <div className="w-full flex items-center justify-between p-3 bg-white dark:bg-bg-base rounded-lg border border-border-default shadow-sm mt-2">
-                        <div className="flex items-center gap-3">
-                          <img src={previewUrl} className="w-8 h-8 rounded-sm object-contain" alt="Preview 32x32" />
-                          <div className="flex flex-col justify-center">
-                            <span className="text-sm font-bold text-primary">{t('pages.faviconGenerator.settings.livePreview')}</span>
-                          </div>
-                        </div>
-                        <div className="flex items-end gap-2 bg-bg-subtle p-2 rounded border border-border-default">
-                          <img src={previewUrl} className="w-6 h-6 rounded-sm object-contain shadow-sm bg-white" alt="24x24" />
-                          <img src={previewUrl} className="w-4 h-4 rounded-sm object-contain shadow-sm bg-white" alt="16x16" />
-                        </div>
-                     </div>
-                   )}
-                 </div>
-                 <button onClick={handleClear} className="w-full py-2.5 text-sm font-medium text-secondary border border-border-default rounded-lg hover:bg-bg-subtle transition-colors flex items-center justify-center gap-2">
-                   <Trash2 size={16} /> {t('pages.faviconGenerator.upload.reselect')}
-                 </button>
-               </div>
-            )}
-          </div>
-
-          <hr className="border-border-default" />
-
-          {/* Settings */}
-          <div className="space-y-6">
-            <h3 className="text-base font-bold text-primary">{t('pages.faviconGenerator.settings.title')}</h3>
-            
-            {/* Shape & Padding */}
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-secondary">{t('pages.faviconGenerator.settings.shape')}</label>
-                <div className="flex bg-transparent border border-border-default rounded-lg p-1">
-                  {(['square', 'rounded', 'circle'] as ShapeType[]).map(s => (
-                    <button
-                      key={s}
-                      onClick={() => setShape(s)}
-                      className={cn(
-                        "flex-1 py-1.5 text-xs font-medium rounded-md transition-colors",
-                        shape === s ? "bg-bg-subtle text-primary shadow-sm border border-border-default" : "text-secondary hover:text-primary"
-                      )}
-                    >
-                      {s === 'square' ? t('pages.faviconGenerator.settings.shapeSquare') : s === 'rounded' ? t('pages.faviconGenerator.settings.shapeRounded') : t('pages.faviconGenerator.settings.shapeCircle')}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-medium text-secondary flex justify-between">
-                  <span>{t('pages.faviconGenerator.settings.padding')}</span>
-                  <span className="text-primary">{padding}%</span>
-                </label>
-                <input 
-                  type="range" 
-                  min="0" max="40" 
-                  value={padding} 
-                  onChange={(e) => setPadding(Number(e.target.value))}
-                  className="w-full h-2 bg-border-default rounded-lg appearance-none cursor-pointer accent-blue mt-2"
-                />
-              </div>
-            </div>
-
-            {/* Background */}
-            <div className="space-y-3">
-              <label className="text-xs font-medium text-secondary">{t('pages.faviconGenerator.settings.bgEffect')}</label>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => setBgEffect('transparent')}
-                  className={cn(
-                    "w-10 h-10 rounded-full border-2 flex items-center justify-center text-secondary transition-all",
-                    bgEffect === 'transparent' ? "border-blue text-blue" : "border-border-default bg-bg-subtle hover:border-border-strong"
-                  )}
-                  title="Transparent"
-                >
-                  <div className="w-6 h-6 rounded-full bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhD/o8Bf4B1MDHg1EAaNAaOASZcIowBWA3EQ4OwwtGwgM7AAABtqCg/qR5w9QAAAABJRU5ErkJggg==')]"></div>
-                </button>
-                <div className="flex items-center gap-2 p-1 bg-transparent border border-border-default rounded-full h-10 px-2 transition-all cursor-pointer hover:border-border-strong focus-within:border-blue">
-                   <div 
-                    className="w-6 h-6 rounded-full border border-border-default shadow-sm cursor-pointer" 
-                    style={{ backgroundColor: bgColor }}
-                    onClick={() => { setBgEffect('solid'); document.getElementById('bg-color-picker')?.click() }}
-                   />
-                   <input 
-                    id="bg-color-picker"
-                    type="color" 
-                    value={bgColor} 
-                    onChange={(e) => { setBgColor(e.target.value); setBgEffect('solid') }} 
-                    className="sr-only" 
-                   />
-                   <span className="text-xs font-mono uppercase text-secondary mr-2">{bgColor}</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-        
-        <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
-          <button 
-            onClick={downloadAll}
-            disabled={!image}
-            className="w-full py-3 bg-blue hover:bg-blue-600 disabled:bg-bg-muted disabled:text-secondary disabled:cursor-not-allowed text-white rounded-xl font-bold shadow-lg shadow-blue/20 transition-all active:scale-[0.98] flex justify-center items-center gap-2"
+  const SettingsPanel = () => (
+    <div className="space-y-5">
+      {image && (
+        <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-3 flex flex-col items-center gap-3 overflow-hidden">
+          <ReactCrop
+            crop={crop}
+            onChange={(c) => setCrop(c)}
+            onComplete={(c) => setCompletedCrop(c)}
+            aspect={1}
+            className="max-h-[220px]"
           >
-            <FileArchive size={18} />
-            {t('pages.faviconGenerator.download.all')}
-          </button>
+            <img
+              ref={imgRef}
+              src={image}
+              alt="Crop"
+              className="max-h-[220px] w-auto mx-auto pointer-events-none"
+              crossOrigin="anonymous"
+              onLoad={(e) => {
+                const { width, height } = e.currentTarget;
+                setCrop(
+                  centerCrop(
+                    makeAspectCrop({ unit: "%", width: 90 }, 1, width, height),
+                    width,
+                    height
+                  )
+                );
+              }}
+            />
+          </ReactCrop>
+        </div>
+      )}
+
+      {/* Shape */}
+      <div className="space-y-1.5">
+        <span className="text-[12px] font-medium text-secondary">
+          {t("pages.faviconGenerator.settings.shape")}
+        </span>
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+          {(["square", "rounded", "circle"] as ShapeType[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setShape(s)}
+              className={cn(
+                "h-7 rounded-lg text-[11.5px] font-medium transition-all",
+                shape === s
+                  ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                  : "text-secondary hover:text-primary"
+              )}
+            >
+              {s === "square"
+                ? t("pages.faviconGenerator.settings.shapeSquare")
+                : s === "rounded"
+                ? t("pages.faviconGenerator.settings.shapeRounded")
+                : t("pages.faviconGenerator.settings.shapeCircle")}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Right Content - Preview or Empty State */}
-      <div className={cn(
-        "flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar bg-bg-base",
-        image && mobileTab === 'edit' ? 'hidden md:flex' : 'flex'
-      )}>
-        
+      {/* Padding */}
+      <div className="space-y-1">
+        <div className="flex justify-between text-[12px]">
+          <span className="text-secondary">{t("pages.faviconGenerator.settings.padding")}</span>
+          <span className="font-semibold tabular-nums">{padding}%</span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="40"
+          value={padding}
+          onChange={(e) => setPadding(Number(e.target.value))}
+          className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+        />
+      </div>
+
+      {/* Background */}
+      <div className="space-y-1.5">
+        <span className="text-[12px] font-medium text-secondary">
+          {t("pages.faviconGenerator.settings.bgEffect")}
+        </span>
+        <div className="flex items-center gap-2.5 px-1.5 py-1.5">
+          <button
+            type="button"
+            onClick={() => setBgEffect("transparent")}
+            className={cn(
+              "w-7 h-7 rounded-full border border-black/15 flex items-center justify-center transition-shadow",
+              bgEffect === "transparent" && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+            )}
+            title="Transparent"
+          >
+            <span className="w-5 h-5 rounded-full bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhD/o8Bf4B1MDHg1EAaNAaOASZcIowBWA3EQ4OwwtGwgM7AAABtqCg/qR5w9QAAAABJRU5ErkJggg==')]" />
+          </button>
+          <label
+            className={cn(
+              "flex items-center gap-2 px-2.5 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer transition-shadow",
+              bgEffect === "solid" && "ring-2 ring-[#1d1d1f] dark:ring-white"
+            )}
+          >
+            <input
+              type="color"
+              value={bgColor}
+              onChange={(e) => {
+                setBgColor(e.target.value);
+                setBgEffect("solid");
+              }}
+              className="w-4 h-4 rounded-full cursor-pointer border-0 bg-transparent p-0"
+            />
+            <span className="text-[11.5px] font-mono uppercase">{bgColor}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
+      {/* Hidden offscreen canvas always available for preview generation */}
+      <canvas ref={canvasRef} className="hidden" />
+
+      {/* LEFT Desktop Apple macOS Inspector */}
+      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            {t("tools.faviconGenerator", "Favicon 生成")}
+          </span>
+          <div className="flex items-center gap-0.5 shrink-0">
+            {image && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                title={t("pages.faviconGenerator.upload.reselect")}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowArticle(true)}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+              title="Help"
+            >
+              <Info className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <SettingsPanel />
+        </div>
+
+        {image && (
+          <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
+            <button
+              type="button"
+              onClick={downloadAll}
+              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+            >
+              <FileArchive className="w-4 h-4" />
+              <span>{t("pages.faviconGenerator.download.all")}</span>
+            </button>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(["PNG", "ICO", "SVG"] as DownloadFormat[]).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => downloadFormat(fmt)}
+                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                >
+                  {fmt}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* RIGHT Main Workspace */}
+      <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
+        {image && (
+          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white">
+              {t("tools.faviconGenerator", "Favicon 生成")}
+            </span>
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+                aria-label="Clear"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowArticle(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary"
+                aria-label="Help"
+              >
+                <Info className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {!image ? (
-          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center w-full">
-            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-              <div 
+          <div className="flex-1 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
+            <div className="w-full max-w-2xl mx-auto">
+              <div
                 {...getRootProps()}
                 className={cn(
-                  "w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-8 transition-all group",
-                  isDragActive && "border-blue bg-blue/5"
+                  "emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-4",
+                  isDragActive && "ring-2 ring-[#1d1d1f]"
                 )}
               >
                 <input {...getInputProps()} />
-                <ImageIcon size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
-                <h3 className="text-xl font-bold text-primary mb-2">
-                  {t('pages.faviconGenerator.empty.title', 'Generate Favicon')}
-                </h3>
-                <p className="text-sm text-tertiary text-center max-w-md">
-                  {t('pages.faviconGenerator.empty.desc', 'Drag your logo here to instantly generate website icons for all devices')}
-                </p>
+                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+                  <ImageIcon size={22} strokeWidth={1.85} />
+                </div>
+                <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                  {t("pages.faviconGenerator.empty.title", "选择或拖入 Logo 生成 Favicon")}
+                </div>
+                <div className="text-[12.5px] text-secondary max-w-sm">
+                  {t("pages.faviconGenerator.empty.desc", "一键生成 16px–512px 全尺寸网站图标与 manifest 压缩包")}
+                </div>
               </div>
 
-              <div className="flex gap-2 w-full max-w-md mb-16" onClick={e => e.stopPropagation()}>
+              <div className="flex gap-2 w-full mb-12" onClick={(e) => e.stopPropagation()}>
                 <div className="relative flex-1">
-                  <LinkIcon size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-                  <input 
-                    type="text" 
+                  <LinkIcon size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary" />
+                  <input
+                    type="text"
                     value={urlInput}
-                    onChange={e => setUrlInput(e.target.value)}
-                    placeholder={t('pages.faviconGenerator.settings.urlPlaceholder', 'Enter website URL to fetch icon')}
-                    className="w-full pl-10 pr-3 py-3 bg-transparent border border-border-default rounded-xl text-sm focus:border-blue outline-none transition-colors"
-                    onKeyDown={e => e.key === 'Enter' && handleFetchUrl()}
+                    onChange={(e) => setUrlInput(e.target.value)}
+                    placeholder={t("pages.faviconGenerator.settings.urlPlaceholder", "或输入网址提取网站图标 (如 apple.com)")}
+                    className="w-full h-10 pl-9 pr-3 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-full text-[13px] text-primary placeholder:text-secondary/60 outline-none"
+                    onKeyDown={(e) => e.key === "Enter" && handleFetchUrl()}
                   />
                 </div>
-                <button 
-                  onClick={handleFetchUrl} 
+                <button
+                  type="button"
+                  onClick={handleFetchUrl}
                   disabled={!urlInput || isFetching}
-                  className="px-6 py-3 bg-bg-subtle border border-border-default hover:border-border-strong hover:bg-bg-muted text-primary rounded-xl text-sm font-bold disabled:opacity-50 transition-colors shrink-0 flex items-center gap-2"
+                  className="h-10 px-5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold disabled:opacity-40 shrink-0"
                 >
-                  {isFetching ? t('pages.faviconGenerator.settings.fetching') : t('pages.faviconGenerator.settings.fetch')}
+                  {isFetching
+                    ? t("pages.faviconGenerator.settings.fetching")
+                    : t("pages.faviconGenerator.settings.fetch")}
                 </button>
               </div>
+
               <ToolArticleBody toolKey="faviconGenerator" />
             </div>
           </div>
         ) : (
-        <div className="w-full max-w-4xl space-y-6 mx-auto">
-          <div className="bg-white dark:bg-bg-surface p-4 sm:p-6 lg:p-8 rounded-2xl border border-border-default shadow-sm space-y-8">
-            
-            <div className="flex items-center justify-between border-b border-border-default pb-3">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-primary">{t('pages.faviconGenerator.preview.title')}</h2>
-                <button onClick={() => setShowArticle(true)} className="text-secondary hover:text-blue transition-colors rounded-full hover:bg-blue/10 p-1">
-                  <Info size={16} />
-                </button>
-              </div>
-              {image && (
-                <button onClick={handleClear} className="text-sm text-secondary hover:text-red-500 transition-colors flex items-center gap-1">
-                  <Trash2 size={14} /> {t('pages.qrGenerator.preview.clear')}
-                </button>
-              )}
-            </div>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#f5f5f7] dark:bg-[#121214]">
+            <div className="w-full max-w-2xl mx-auto space-y-4">
+              {/* Browser Tab Mockup */}
+              <div className="rounded-[24px] bg-white dark:bg-[#1c1c1e] p-5 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] space-y-5">
+                <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white block">
+                  {t("pages.faviconGenerator.preview.title")}
+                </span>
 
-            {/* Browser Tab Preview */}
-            <div className="w-full max-w-md mx-auto">
-              <div className="bg-[#DEE1E6] dark:bg-[#1C1D1F] p-2 rounded-t-xl flex items-end gap-2 overflow-hidden shadow-sm">
-                 <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-[#28292A] rounded-t-lg min-w-[200px] border-b-2 border-blue relative">
-                    {image ? (
-                      <canvas ref={canvasRef} className="w-4 h-4 rounded-sm" />
-                    ) : (
-                      <div className="w-4 h-4 bg-bg-subtle rounded-sm" />
-                    )}
-                    <span className="text-xs font-medium text-primary">My Website</span>
-                    <div className="absolute right-2 text-secondary hover:bg-bg-subtle rounded-full p-0.5"><X size={12}/></div>
-                 </div>
-                 <div className="w-8 h-8 flex items-center justify-center text-secondary mb-1">
-                    <div className="w-4 h-4 rounded-full border border-current" />
-                 </div>
-              </div>
-              <div className="h-4 bg-white dark:bg-[#28292A] border border-[#DEE1E6] border-t-0 shadow-sm" />
-            </div>
-
-            {/* Multi-Size Previews */}
-            <div className="space-y-4">
-               <h3 className="text-sm font-bold text-primary">{t('pages.faviconGenerator.preview.multiSize')}</h3>
-               <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 gap-4 p-6 bg-transparent border border-border-default rounded-xl">
-                  {sizes.filter(s => s <= 192).map(size => (
-                    <div key={size} className="flex flex-col items-center gap-3">
-                       <div 
-                         className="flex items-center justify-center bg-bg-subtle shadow-inner rounded overflow-hidden bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhD/o8Bf4B1MDHg1EAaNAaOASZcIowBWA3EQ4OwwtGwgM7AAABtqCg/qR5w9QAAAABJRU5ErkJggg==')]"
-                         style={{ width: Math.min(size, 80), height: Math.min(size, 80) }}
-                       >
-                         {image && previewUrl ? (
-                           <img 
-                             src={previewUrl} 
-                             alt={`Favicon ${size}x${size}`}
-                             className="w-full h-full object-contain"
-                           />
-                         ) : (
-                           <ImageIcon className="text-secondary opacity-30" size={Math.min(size/2, 24)} />
-                         )}
-                       </div>
-                       <span className="text-xs font-medium text-secondary">{size}x{size}</span>
+                <div className="w-full max-w-md mx-auto">
+                  <div className="bg-[#e5e5ea] dark:bg-[#2c2c2e] px-2 pt-2 rounded-t-xl flex items-end gap-2">
+                    <div className="flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-[#1c1c1e] rounded-t-lg min-w-[180px] relative">
+                      {previewUrl ? (
+                        <img src={previewUrl} className="w-4 h-4 rounded-sm object-contain" alt="Tab icon" />
+                      ) : (
+                        <div className="w-4 h-4 bg-[#f5f5f7] rounded-sm" />
+                      )}
+                      <span className="text-[12px] font-medium text-primary">PictKit</span>
+                      <X size={11} className="ml-auto text-secondary" />
                     </div>
-                  ))}
-               </div>
-            </div>
+                  </div>
+                  <div className="h-3 bg-white dark:bg-[#1c1c1e] border border-[#e5e5ea] dark:border-[#2c2c2e] border-t-0 rounded-b-lg" />
+                </div>
 
-            {/* Downloads */}
-            {image && (
-              <div className="space-y-3 pt-4 border-t border-border-default">
-                <h3 className="text-sm font-bold text-primary">{t('pages.faviconGenerator.download.title')}</h3>
-                <p className="text-xs text-secondary">{t('pages.faviconGenerator.download.desc')}</p>
-                <div className="grid grid-cols-3 gap-3">
-                  <button onClick={() => downloadFormat('PNG')} className="py-2.5 bg-transparent hover:bg-bg-subtle border border-border-default hover:border-border-strong rounded-xl text-sm font-medium text-primary transition-colors flex justify-center items-center gap-2">
-                    <ImageIcon size={14} className="text-blue" /> PNG
-                  </button>
-                  <button onClick={() => downloadFormat('ICO')} className="py-2.5 bg-transparent hover:bg-bg-subtle border border-border-default hover:border-border-strong rounded-xl text-sm font-medium text-primary transition-colors flex justify-center items-center gap-2">
-                    <FileArchive size={14} className="text-purple-500" /> ICO
-                  </button>
-                  <button onClick={() => downloadFormat('SVG')} className="py-2.5 bg-transparent hover:bg-bg-subtle border border-border-default hover:border-border-strong rounded-xl text-sm font-medium text-primary transition-colors flex justify-center items-center gap-2">
-                    <LinkIcon size={14} className="text-green-500" /> SVG
-                  </button>
+                {/* Multi-size grid */}
+                <div className="grid grid-cols-4 gap-3 pt-2">
+                  {sizes
+                    .filter((s) => s <= 192)
+                    .map((sz) => (
+                      <div key={sz} className="flex flex-col items-center gap-2">
+                        <div
+                          className="flex items-center justify-center rounded-xl overflow-hidden bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhD/o8Bf4B1MDHg1EAaNAaOASZcIowBWA3EQ4OwwtGwgM7AAABtqCg/qR5w9QAAAABJRU5ErkJggg==')] ring-1 ring-black/[0.06]"
+                          style={{ width: Math.min(sz, 64), height: Math.min(sz, 64) }}
+                        >
+                          {previewUrl && (
+                            <img
+                              src={previewUrl}
+                              alt={`Favicon ${sz}x${sz}`}
+                              className="w-full h-full object-contain"
+                            />
+                          )}
+                        </div>
+                        <span className="text-[11px] font-mono text-secondary">{sz}px</span>
+                      </div>
+                    ))}
                 </div>
               </div>
-            )}
-            
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Mobile Fixed-Height Bottom Dock */}
+        {image && (
+          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+            <div className="flex items-center gap-2 h-11">
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(true)}
+                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>裁剪与样式</span>
+              </button>
+              <button
+                type="button"
+                onClick={downloadAll}
+                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              >
+                <FileArchive className="w-4 h-4" />
+                <span>{t("pages.faviconGenerator.download.all")}</span>
+              </button>
+            </div>
+          </div>
         )}
       </div>
 
-      {/* Mobile Tab Navigation (Fixed at bottom) */}
-      {image && (
-        <div className="md:hidden flex border-t border-border-default bg-white dark:bg-bg-surface shrink-0 mt-auto">
-          <button
-            className={cn(
-              "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
-              mobileTab === 'edit' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
-            )}
-            onClick={() => setMobileTab('edit')}
+      {/* Mobile Solid Opaque Settings Sheet */}
+      {mobileSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
           >
-            <Settings size={16} /> {t('pages.faviconGenerator.settings.title')}
-          </button>
-          <button
-            className={cn(
-              "flex-1 py-4 text-sm font-bold transition-colors flex items-center justify-center gap-2",
-              mobileTab === 'preview' ? "text-blue border-t-2 border-blue bg-blue/5 -mt-px" : "text-secondary"
-            )}
-            onClick={() => setMobileTab('preview')}
-          >
-            <Eye size={16} /> {t('pages.faviconGenerator.preview.title')}
-          </button>
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] font-semibold">
+                {t("pages.faviconGenerator.settings.title")}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <SettingsPanel />
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+              {(["PNG", "ICO", "SVG"] as DownloadFormat[]).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => {
+                    downloadFormat(fmt);
+                    setMobileSheetOpen(false);
+                  }}
+                  className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
+                >
+                  下载 {fmt}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
 
-      <ToolArticleDialog 
-        open={showArticle} 
-        onClose={() => setShowArticle(false)} 
-        toolKey="faviconGenerator" 
+      <ToolArticleDialog
+        open={showArticle}
+        onClose={() => setShowArticle(false)}
+        toolKey="faviconGenerator"
       />
     </div>
-  )
+  );
 }

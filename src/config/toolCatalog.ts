@@ -101,7 +101,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "watermark",
     ogImage: "addWatermark",
     priority: 0.8,
-    relatedSlugs: ["annotate-image", "blur-image", "photo-frame"],
+    relatedSlugs: ["annotate-image", "blur-image", "rounded-border"],
   },
   {
     slug: "rounded-border",
@@ -110,7 +110,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "roundedBorder",
     ogImage: "roundedImage",
     priority: 0.8,
-    relatedSlugs: ["photo-frame", "transform-image", "collage-maker"],
+    relatedSlugs: ["transform-image", "collage-maker", "watermark"],
   },
   {
     slug: "remove-metadata",
@@ -128,7 +128,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "paletteGenerator",
     ogImage: "paletteGenerator",
     priority: 0.75,
-    relatedSlugs: ["color-picker", "color-adjust", "photo-frame"],
+    relatedSlugs: ["color-picker", "color-adjust", "rounded-border"],
   },
   {
     slug: "image-compare",
@@ -167,22 +167,13 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     relatedSlugs: ["svg-converter", "compress-image", "resize-image"],
   },
   {
-    slug: "photo-frame",
-    toolKey: "photoFrame",
-    seoKey: "photoFrame",
-    pageLocaleKey: "photoFrame",
-    ogImage: "photoFrame",
-    priority: 0.7,
-    relatedSlugs: ["rounded-border", "collage-maker", "watermark"],
-  },
-  {
     slug: "collage-maker",
     toolKey: "collageMaker",
     seoKey: "collageMaker",
     pageLocaleKey: "collage",
     ogImage: "collageMaker",
     priority: 0.8,
-    relatedSlugs: ["split-image", "photo-frame", "rounded-border"],
+    relatedSlugs: ["split-image", "rounded-border", "transform-image"],
   },
   {
     slug: "split-image",

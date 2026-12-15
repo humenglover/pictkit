@@ -260,26 +260,34 @@ export default function SplitImage() {
     }
   }
 
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
+
   const renderPreviewContent = () => {
     if (!image) {
       return (
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center">
-          <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-            <div
+        <div className="flex-1 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
+          <div className="w-full max-w-2xl mx-auto">
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-16 transition-all group"
+              className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
             >
-              <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
-              <h3 className="text-xl font-bold text-primary mb-2">{t('pages.split.uploadHint')}</h3>
-              <p className="text-sm text-tertiary text-center">{t('pages.split.uploadDesc')}</p>
-            </div>
+              <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+                <Upload size={22} strokeWidth={1.85} />
+              </div>
+              <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                {t('pages.split.uploadHint')}
+              </div>
+              <div className="text-[12.5px] text-secondary max-w-sm">
+                {t('pages.split.uploadDesc')}
+              </div>
+            </button>
             <ToolArticleBody toolKey="split" />
           </div>
         </div>
       )
     }
 
-    // Use CSS Grid with custom track sizes + draggable split line overlays
     const rowTracks = effectiveHSplits.length > 0
       ? (() => { const s: number[] = []; let p = 0; for (const v of effectiveHSplits) { s.push(v - p); p = v } s.push(100 - p); return s })()
       : [100]
@@ -289,28 +297,18 @@ export default function SplitImage() {
 
     return (
       <div className="flex-1 flex flex-col min-h-0 w-full relative">
-        <div className="absolute top-4 right-16 z-20 flex items-center gap-2">
-          <button
-            onClick={handleClear}
-            className="flex items-center gap-2 px-4 py-2 text-sm font-bold text-secondary hover:text-red hover:bg-red/10 bg-white dark:bg-bg-surface border border-border-default rounded-xl transition-colors shadow-sm"
-          >
-            <X size={16} />
-            {t('pages.split.clear')}
-          </button>
-        </div>
-
         {/* Image Canvas Container */}
-        <div className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden p-6 sm:p-12 lg:p-16 bg-bg-subtle">
+        <div className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden p-4 sm:p-8 lg:p-12 bg-[#f5f5f7] dark:bg-[#121214]">
           <div className="relative max-w-full max-h-full flex shadow-lg">
-            {/* Hidden spacer SVG to enforce aspect ratio */}
             <img
               src={`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${originalSize.w + gap * (activeCols - 1)}' height='${originalSize.h + gap * (activeRows - 1)}'%3E%3C/svg%3E`}
               className="max-w-full max-h-full pointer-events-none opacity-0 block"
               alt=""
             />
 
-            {/* Grid overlay + split lines */}
-            <div ref={previewGridRef} className="absolute inset-0 grid"
+            <div
+              ref={previewGridRef}
+              className="absolute inset-0 grid"
               style={{
                 gridTemplateColumns: colTracks.map(s => `${s}fr`).join(' '),
                 gridTemplateRows: rowTracks.map(s => `${s}fr`).join(' '),
@@ -348,13 +346,14 @@ export default function SplitImage() {
                           objectFit: 'fill',
                         }}
                       />
-                      <div className="absolute inset-0 z-10 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <div className="absolute inset-0 z-10 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <button
+                          type="button"
                           onClick={(ev) => { ev.stopPropagation(); handleSingleDownload(r, c); }}
-                          className="bg-white text-primary p-3 rounded-full shadow-xl hover:scale-110 active:scale-95 transition-transform"
+                          className="bg-white text-[#1d1d1f] p-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-transform"
                           title={t('pages.split.downloadSlice')}
                         >
-                          <Download size={18} className="text-blue" />
+                          <Download size={16} />
                         </button>
                       </div>
                     </div>
@@ -363,20 +362,20 @@ export default function SplitImage() {
               )}
             </div>
 
-            {/* Draggable split line overlays (outside grid, positioned by percentage) */}
+            {/* Draggable split line overlays (Monochrome) */}
             {activeRows > 1 && effectiveHSplits.map((pos, i) => {
               const isActive = dragSession?.axis === 'h' && dragSession?.index === i
               return (
                 <div
                   key={`hline-${i}`}
                   className={cn("absolute left-0 right-0 z-20 cursor-row-resize touch-none group", isActive && "z-30")}
-                  style={{ top: `calc(${pos}% + ${gap * (i + 0.5)}px)`, transform: 'translateY(-50%)', height: 14 }}
+                  style={{ top: `calc(${pos}% + ${gap * (i + 0.5)}px)`, transform: 'translateY(-50%)', height: 18 }}
                   onMouseDown={(e) => startDrag(e, 'h', i)}
                   onTouchStart={(e) => startDrag(e, 'h', i)}
                 >
-                  <div className={cn("absolute left-2 right-2 top-1/2 -translate-y-1/2 h-0.5 transition-colors", isActive ? "bg-primary" : "bg-blue/60 group-hover:bg-blue")} />
-                  <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-all flex items-center justify-center", isActive ? "bg-primary scale-125" : "bg-blue group-hover:scale-110")}>
-                    <div className="w-1 h-1 rounded-full bg-white/80" />
+                  <div className={cn("absolute left-2 right-2 top-1/2 -translate-y-1/2 h-0.5 transition-colors", isActive ? "bg-[#1d1d1f] dark:bg-white" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
+                  <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-transform flex items-center justify-center bg-[#1d1d1f]", isActive && "scale-125")}>
+                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </div>
                 </div>
               )
@@ -387,13 +386,13 @@ export default function SplitImage() {
                 <div
                   key={`vline-${i}`}
                   className={cn("absolute top-0 bottom-0 z-20 cursor-col-resize touch-none group", isActive && "z-30")}
-                  style={{ left: `calc(${pos}% + ${gap * (i + 0.5)}px)`, transform: 'translateX(-50%)', width: 14 }}
+                  style={{ left: `calc(${pos}% + ${gap * (i + 0.5)}px)`, transform: 'translateX(-50%)', width: 18 }}
                   onMouseDown={(e) => startDrag(e, 'v', i)}
                   onTouchStart={(e) => startDrag(e, 'v', i)}
                 >
-                  <div className={cn("absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-0.5 transition-colors", isActive ? "bg-primary" : "bg-blue/60 group-hover:bg-blue")} />
-                  <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-all flex items-center justify-center", isActive ? "bg-primary scale-125" : "bg-blue group-hover:scale-110")}>
-                    <div className="w-1 h-1 rounded-full bg-white/80" />
+                  <div className={cn("absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-0.5 transition-colors", isActive ? "bg-[#1d1d1f] dark:bg-white" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
+                  <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-transform flex items-center justify-center bg-[#1d1d1f]", isActive && "scale-125")}>
+                    <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </div>
                 </div>
               )
@@ -401,275 +400,213 @@ export default function SplitImage() {
           </div>
         </div>
 
-        {/* Info Grid Footer */}
-        <div className="hidden md:grid shrink-0 grid-cols-2 md:grid-cols-5 gap-0 border-t border-border-default bg-white dark:bg-bg-surface text-xs">
-           <div className="px-4 py-3 border-r border-border-default flex flex-col justify-center">
-             <div className="text-secondary mb-1 flex items-center gap-1"><Info size={12}/>{t('pages.split.originalSize')}</div>
-             <div className="text-primary font-mono font-bold truncate">{originalSize.w} × {originalSize.h}</div>
-           </div>
-           <div className="px-4 py-3 border-r border-border-default flex flex-col justify-center">
-             <div className="text-secondary mb-1">{t('pages.split.sliceDimensions')}</div>
-             <div className="text-primary font-mono font-bold truncate">
-               {hasCustomSplits
-                 ? `${Math.round((vPartitions[1] - vPartitions[0]) / 100 * originalSize.w)} × ${Math.round((hPartitions[1] - hPartitions[0]) / 100 * originalSize.h)}`
-                 : `${sliceW} × ${sliceH}`
-               }
-               {hasCustomSplits && <span className="text-[10px] text-amber-500 ml-1">~</span>}
-             </div>
-           </div>
-           <div className="px-4 py-3 border-r border-border-default flex flex-col justify-center">
-             <div className="text-secondary mb-1">{t('pages.split.splitCount')}</div>
-             <div className="text-primary font-bold truncate">
-               {t('pages.split.partsCount', { count: totalParts })}
-               {hasCustomSplits && <span className="text-[10px] text-blue ml-1">Custom</span>}
-             </div>
-           </div>
-           <div className="px-4 py-3 border-r border-border-default flex flex-col justify-center">
-             <div className="text-secondary mb-1">{t('pages.split.outputFormat')}</div>
-             <div className="text-primary font-bold truncate">{exportFormat}</div>
-           </div>
-           <div className="px-4 py-3 flex flex-col justify-center">
-             <div className="text-secondary mb-1">{t('pages.split.quality')}</div>
-             <div className="text-primary font-bold truncate">{exportQuality}%</div>
-           </div>
+        {/* Desktop Compact Info Bar */}
+        <div className="hidden md:flex h-10 shrink-0 px-4 border-t border-black/[0.06] dark:border-white/[0.08] bg-bg-base items-center justify-between text-[12px] text-secondary">
+          <span>
+            {originalSize.w} × {originalSize.h} → {sliceW} × {sliceH}
+            {hasCustomSplits ? ' (~)' : ''}
+          </span>
+          <span className="font-medium text-[#1d1d1f] dark:text-white">
+            {t('pages.split.partsCount', { count: totalParts })} · {exportFormat} {exportQuality}%
+          </span>
         </div>
       </div>
     )
   }
 
-  const sidebar = (
-      <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-        <div className="flex-1 p-5 space-y-8">
-          
-          {/* Presets */}
-          <div>
-            <h3 className="text-sm font-bold text-primary mb-3 flex items-center gap-2">
-              <Wand2 size={16} className="text-primary" />
-              {t('pages.split.presets')}
-            </h3>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { r: 3, c: 3, label: t('pages.split.preset3x3') },
-                { r: 2, c: 3, label: t('pages.split.preset2x3') },
-                { r: 1, c: 3, label: t('pages.split.preset1x3') },
-              ].map(p => (
-                <button
-                  key={p.label}
-                  onClick={() => applyPreset(p.r, p.c)}
-                  className="py-2 text-[11px] font-bold text-secondary bg-bg-subtle hover:text-primary hover:bg-border-default rounded-lg border border-border-default transition-colors"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="h-[1px] bg-border-default my-4" />
-
-          {/* Split Mode */}
-          <div>
-            <h3 className="text-sm font-bold text-primary mb-4 flex items-center gap-2">
-              <LayoutGrid size={16} className="text-primary" />
-              {t('pages.split.splitOptions')}
-            </h3>
-            <div className="grid grid-cols-3 gap-2 mt-2">
-              {[
-                { id: 'grid', icon: LayoutGrid, label: t('pages.split.gridSplit') },
-                { id: 'horizontal', icon: SquareSplitHorizontal, label: t('pages.split.horizontalSplit') },
-                { id: 'vertical', icon: SquareSplitVertical, label: t('pages.split.verticalSplit') },
-              ].map(m => {
-                const Icon = m.icon
-                const isActive = mode === m.id
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => switchMode(m.id as SplitMode)}
-                    className={cn(
-                      "py-3 flex flex-col items-center justify-center gap-2 rounded-xl transition-all border outline-none",
-                      isActive
-                        ? "bg-white dark:bg-bg-surface text-primary border-primary shadow-sm"
-                        : "bg-bg-subtle text-secondary border-transparent hover:border-border-strong hover:text-primary"
-                    )}
-                  >
-                    <Icon size={18} className={isActive ? "opacity-100" : "opacity-60"} />
-                    <span className="text-[10px] md:text-[11px] font-bold">{m.label}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Split Parameters */}
-          <div>
-            <div className="text-xs text-secondary font-bold mb-5 uppercase tracking-wider">{t('pages.split.splitParams')}</div>
-            <div className="space-y-6">
-              {(mode === 'grid' || mode === 'horizontal') && (
-                <div>
-                  <div className="flex justify-between text-xs mb-3">
-                    <span className="font-semibold text-primary">{t('pages.split.horizontalParts')}</span>
-                    <span className="text-blue font-bold px-2 py-0.5 bg-blue/10 rounded">{rows}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="20"
-                    value={rows}
-                    onChange={e => { setRows(Number(e.target.value)); setHSplits(null) }}
-                    className="w-full accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer"
-                  />
-                </div>
+  const ControlsPanel = () => (
+    <div className="space-y-5">
+      {/* Presets */}
+      <div className="space-y-2">
+        <span className="text-[12px] font-medium text-secondary">{t('pages.split.presets')}</span>
+        <div className="grid grid-cols-3 gap-1.5">
+          {[
+            { r: 3, c: 3, label: t('pages.split.preset3x3') },
+            { r: 2, c: 3, label: t('pages.split.preset2x3') },
+            { r: 1, c: 3, label: t('pages.split.preset1x3') },
+          ].map(p => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => applyPreset(p.r, p.c)}
+              className={cn(
+                "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
+                mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
               )}
-              {(mode === 'grid' || mode === 'vertical') && (
-                <div>
-                  <div className="flex justify-between text-xs mb-3">
-                    <span className="font-semibold text-primary">{t('pages.split.verticalParts')}</span>
-                    <span className="text-blue font-bold px-2 py-0.5 bg-blue/10 rounded">{cols}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="20"
-                    value={cols}
-                    onChange={e => { setCols(Number(e.target.value)); setVSplits(null) }}
-                    className="w-full accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer"
-                  />
-                </div>
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Mode */}
+      <div className="space-y-2">
+        <span className="text-[12px] font-medium text-secondary">{t('pages.split.splitOptions')}</span>
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+          {[
+            { id: 'grid' as const, label: t('pages.split.gridSplit') },
+            { id: 'horizontal' as const, label: t('pages.split.horizontalSplit') },
+            { id: 'vertical' as const, label: t('pages.split.verticalSplit') },
+          ].map(m => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => switchMode(m.id)}
+              className={cn(
+                "h-7 rounded-lg text-[11.5px] font-medium transition-all",
+                mode === m.id
+                  ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                  : "text-secondary hover:text-primary"
               )}
-              
-              {/* Preview Gap slider */}
-              <div>
-                <div className="flex justify-between text-xs mb-3">
-                  <span className="font-semibold text-primary">{t('pages.split.previewGap')}</span>
-                  <span className="text-blue font-bold px-2 py-0.5 bg-blue/10 rounded">{gap}px</span>
-                </div>
-                <input
-                  type="range"
-                  min="0"
-                  max="40"
-                  value={gap}
-                  onChange={e => setGap(Number(e.target.value))}
-                  className="w-full accent-blue h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer"
-                />
-              </div>
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Sliders */}
+      <div className="space-y-3.5 border-t border-black/[0.06] dark:border-white/[0.08] pt-4">
+        {(mode === 'grid' || mode === 'horizontal') && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-[12px]">
+              <span className="text-secondary">{t('pages.split.horizontalParts')}</span>
+              <span className="font-semibold tabular-nums">{rows}</span>
             </div>
+            <input
+              type="range"
+              min="1"
+              max="20"
+              value={rows}
+              onChange={e => { setRows(Number(e.target.value)); setHSplits(null) }}
+              className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            />
           </div>
-
-          <div className="h-[1px] bg-border-default my-4" />
-
-          {/* Border Settings */}
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-sm font-bold text-primary">{t('pages.split.borderSettings')}</span>
+        )}
+        {(mode === 'grid' || mode === 'vertical') && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-[12px]">
+              <span className="text-secondary">{t('pages.split.verticalParts')}</span>
+              <span className="font-semibold tabular-nums">{cols}</span>
             </div>
-            <div className="flex items-center justify-between bg-bg-subtle p-3 rounded-xl border border-border-default">
-              <span className="text-xs font-semibold text-primary">{t('pages.split.addBorder')}</span>
-              <button
-                onClick={() => setAddBorder(!addBorder)}
-                className={cn(
-                  "w-10 h-6 rounded-full transition-colors relative focus:outline-none",
-                  addBorder ? "bg-blue" : "bg-border-strong"
-                )}
-              >
-                <div className={cn(
-                  "absolute top-1 w-4 h-4 rounded-full bg-white transition-all shadow-sm",
-                  addBorder ? "left-5" : "left-1"
-                )} />
-              </button>
-            </div>
-            
-            {addBorder && (
-              <div className="mt-4 space-y-5 p-4 bg-bg-subtle/50 rounded-xl border border-border-default">
-                <div>
-                  <div className="flex justify-between text-xs mb-3">
-                    <span className="font-medium text-secondary">{t('pages.split.borderWidth')}</span>
-                    <span className="font-mono text-primary font-bold">{borderWidth}px</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="100"
-                    value={borderWidth}
-                    onChange={e => setBorderWidth(Number(e.target.value))}
-                    className="w-full accent-blue h-1.5 bg-border-strong rounded-lg appearance-none cursor-pointer"
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-secondary">{t('pages.split.borderColor')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono text-secondary uppercase bg-white dark:bg-bg-surface px-1.5 py-0.5 rounded border border-border-default">{borderColor}</span>
-                    <input
-                      type="color"
-                      value={borderColor}
-                      onChange={e => setBorderColor(e.target.value)}
-                      className="w-7 h-7 rounded-full overflow-hidden cursor-pointer border-2 border-border-default p-0 flex shrink-0"
-                    />
-                  </div>
-                </div>
-              </div>
+            <input
+              type="range"
+              min="1"
+              max="20"
+              value={cols}
+              onChange={e => { setCols(Number(e.target.value)); setVSplits(null) }}
+              className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            />
+          </div>
+        )}
+        <div className="space-y-1">
+          <div className="flex justify-between text-[12px]">
+            <span className="text-secondary">{t('pages.split.previewGap')}</span>
+            <span className="font-semibold tabular-nums">{gap}px</span>
+          </div>
+          <input
+            type="range"
+            min="0"
+            max="40"
+            value={gap}
+            onChange={e => setGap(Number(e.target.value))}
+            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          />
+        </div>
+      </div>
+
+      {/* Border Toggle */}
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span className="text-[12px] font-medium text-secondary">{t('pages.split.addBorder')}</span>
+          <button
+            type="button"
+            onClick={() => setAddBorder(!addBorder)}
+            className={cn(
+              "w-10 h-6 rounded-full transition-colors relative",
+              addBorder ? "bg-[#1d1d1f] dark:bg-white" : "bg-black/15 dark:bg-white/15"
             )}
-          </div>
-
-          <div className="h-[1px] bg-border-default my-4" />
-
-          {/* Output Settings */}
-          <div>
-            <h3 className="text-sm font-bold text-primary mb-4">{t('pages.split.outputSettings')}</h3>
-            <div className="flex gap-3">
-              <div className="flex-1 space-y-2">
-                <div className="text-[11px] text-secondary font-bold uppercase tracking-wide flex items-center justify-between">{t('pages.split.outputFormat')}</div>
-                <select
-                  value={exportFormat}
-                  onChange={e => setExportFormat(e.target.value)}
-                  className="w-full bg-white dark:bg-bg-surface border border-border-default rounded-xl px-3 py-2.5 text-xs text-primary font-medium outline-none focus:border-blue shadow-sm"
-                >
-                  <option value="PNG">PNG</option>
-                  <option value="JPG">JPG</option>
-                  <option value="WebP">WebP</option>
-                </select>
-              </div>
-              <div className="flex-1 space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-[11px] text-secondary font-bold uppercase tracking-wide">{t('pages.split.quality')}</span>
-                  <span className="text-[11px] font-mono font-bold text-primary bg-bg-muted px-1.5 py-0.5 rounded border border-border-subtle">{exportQuality}%</span>
-                </div>
-                <div className="h-[34px] flex items-center bg-white dark:bg-bg-surface border border-border-default rounded-xl px-3 shadow-sm">
-                  <input
-                    type="range"
-                    min="1"
-                    max="100"
-                    value={exportQuality}
-                    onChange={e => setExportQuality(Number(e.target.value))}
-                    className="w-full accent-black dark:accent-white h-1.5 bg-bg-muted rounded-lg appearance-none cursor-pointer"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
+          >
+            <div
+              className={cn(
+                "absolute top-1 w-4 h-4 rounded-full transition-all shadow-sm",
+                addBorder ? "left-5 bg-white dark:bg-[#1d1d1f]" : "left-1 bg-white"
+              )}
+            />
+          </button>
         </div>
 
-      </div>
-  )
-
-  const sidebarFooter = (
-    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-20 shadow-[0_-4px_12px_rgba(0,0,0,0.02)]">
-      <button
-        disabled={!image}
-        onClick={handleDownloadAll}
-        className={cn(
-          "w-full py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-md outline-none",
-          image
-            ? "bg-primary text-white hover:opacity-90 active:scale-[0.98]"
-            : "bg-bg-muted text-secondary cursor-not-allowed shadow-none"
+        {addBorder && (
+          <div className="space-y-3 p-3 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05]">
+            <div className="space-y-1">
+              <div className="flex justify-between text-[11.5px]">
+                <span className="text-secondary">{t('pages.split.borderWidth')}</span>
+                <span className="font-semibold tabular-nums">{borderWidth}px</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="100"
+                value={borderWidth}
+                onChange={e => setBorderWidth(Number(e.target.value))}
+                className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11.5px] text-secondary">{t('pages.split.borderColor')}</span>
+              <input
+                type="color"
+                value={borderColor}
+                onChange={e => setBorderColor(e.target.value)}
+                className="w-6 h-6 rounded-full cursor-pointer border-0 bg-transparent p-0"
+              />
+            </div>
+          </div>
         )}
-      >
-        <Download size={18} />
-        {t('pages.split.downloadZip')}
-      </button>
+      </div>
+
+      {/* Format & Quality */}
+      <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-3">
+        <div className="grid grid-cols-3 gap-1.5">
+          {['PNG', 'JPG', 'WebP'].map(fmt => (
+            <button
+              key={fmt}
+              type="button"
+              onClick={() => setExportFormat(fmt)}
+              className={cn(
+                "h-8 rounded-xl text-[12px] font-medium transition-colors",
+                exportFormat === fmt
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+              )}
+            >
+              {fmt}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-1">
+          <div className="flex justify-between text-[12px]">
+            <span className="text-secondary">{t('pages.split.quality')}</span>
+            <span className="font-semibold tabular-nums">{exportQuality}%</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="100"
+            value={exportQuality}
+            onChange={e => setExportQuality(Number(e.target.value))}
+            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          />
+        </div>
+      </div>
     </div>
   )
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
+    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
       <input
         type="file"
         ref={fileInputRef}
@@ -678,42 +615,169 @@ export default function SplitImage() {
         className="hidden"
       />
 
-      {/* Desktop Left Sidebar (Settings) */}
-      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-            <SquareSplitVertical size={16} className="text-blue" />
-            {t('tools.splitImage', 'Split')}
-          </h2>
-          <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue transition-colors rounded-full"><HelpCircle size={15} /></button>
+      {/* LEFT Desktop Apple macOS Inspector */}
+      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            {t('tools.splitImage', '图片切割')}
+          </span>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+              title={t('pages.split.uploadHint')}
+            >
+              <Upload className="w-3.5 h-3.5" />
+            </button>
+            {image && (
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                title={t('pages.split.clear')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowArticle(true)}
+              className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+              title="Help"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-        {sidebar}
-        {sidebarFooter}
-      </div>
 
-      {/* Main Canvas Area */}
-      <div className="flex-1 flex flex-col relative bg-white dark:bg-bg-base overflow-hidden z-0">
+        <div className="flex-1 overflow-y-auto px-4 py-4">
+          <ControlsPanel />
+        </div>
+
         {image && (
-          <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
-            <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-              <SquareSplitVertical size={16} className="text-blue" />
-              {t('tools.splitImage')}
-            </h2>
-            <div className="flex items-center gap-2">
-              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
+          <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadAll}
+              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t('pages.split.downloadZip')} ({totalParts})</span>
+            </button>
+          </div>
+        )}
+      </aside>
+
+      {/* RIGHT Main Workspace */}
+      <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
+        {image && (
+          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white tabular-nums">
+              {activeRows}×{activeCols} · {totalParts} 张
+            </span>
+            <div className="flex items-center gap-0.5">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary"
+                aria-label="Upload"
+              >
+                <Upload className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={handleClear}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+                aria-label="Clear"
+              >
+                <X className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowArticle(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary"
+                aria-label="Help"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
             </div>
           </div>
         )}
+
         {renderPreviewContent()}
-        
-        {/* Mobile Settings Sidebar */}
+
+        {/* Mobile Fixed-Height Bottom Dock */}
         {image && (
-          <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 max-h-[40vh]">
-            {sidebar}
-            {sidebarFooter}
+          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+              {[
+                { r: 3, c: 3, label: '3×3' },
+                { r: 2, c: 3, label: '2×3' },
+                { r: 1, c: 3, label: '1×3' },
+                { r: 2, c: 2, label: '2×2' },
+              ].map(p => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => applyPreset(p.r, p.c)}
+                  className={cn(
+                    "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 transition-colors",
+                    mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits
+                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                      : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-2 h-11">
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(true)}
+                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                <span>参数</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadAll}
+                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t('pages.split.downloadZip')}</span>
+              </button>
+            </div>
           </div>
         )}
       </div>
+
+      {/* Mobile Solid Opaque Settings Sheet */}
+      {mobileSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[14px] font-semibold">{t('pages.split.splitOptions')}</span>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <ControlsPanel />
+          </div>
+        </div>
+      )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="split" />
     </div>

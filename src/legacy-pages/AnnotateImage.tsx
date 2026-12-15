@@ -1459,16 +1459,16 @@ export default function AnnotateImage() {
 
           {/* Mobile Quick Floating Pill (Color + Size + 1-tap Delete — SOLID OPAQUE, zero dock jitter) */}
           {showMobileQuickPill && (
-            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-white dark:bg-[#1c1c1e] shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 py-0.5">
+            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#1c1c1e] shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-1.5 py-1.5">
                 {QUICK_COLORS.map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setConfig((p) => ({ ...p, color: c }))}
                     className={cn(
-                      "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-transform",
-                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white scale-110"
+                      "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-shadow",
+                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
                     )}
                     style={{ backgroundColor: c }}
                     aria-label={c}
