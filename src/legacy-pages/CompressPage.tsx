@@ -1127,11 +1127,6 @@ export default function CompressPage() {
             ========================================================== */
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
               <div className="w-full max-w-2xl mx-auto">
-                <div className="text-center mb-6">
-                  <h2 className="text-[22px] sm:text-[26px] font-semibold text-primary tracking-[-0.025em] leading-tight">
-                    {t("tools.compressImage", isZh ? "图片压缩" : "Compress Image")}
-                  </h2>
-                </div>
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
