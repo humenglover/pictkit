@@ -246,14 +246,13 @@ export function buildToolMetadata(lang: Locale, slug: string): Metadata {
   });
 }
 
-export function getToolClientSlice(lang: Locale, pageLocaleKey: string) {
+export function getToolClientSlice(lang: Locale, _pageLocaleKey?: string) {
   const dict = getDictionary(lang);
   return {
     common: dict.common,
     tools: dict.tools,
     desc: dict.desc,
-    pages: {
-      [pageLocaleKey]: (dict.pages as Record<string, unknown>)[pageLocaleKey] ?? {},
-    },
+    nav: dict.nav,
+    pages: dict.pages,
   };
 }
