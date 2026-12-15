@@ -15,8 +15,9 @@ export function DocumentHeadAssets() {
     <>
       <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
       <link rel="icon" type="image/x-icon" href="/logo.ico" />
-      <meta name="theme-color" content="#3b82f6" media="(prefers-color-scheme: light)" />
-      <meta name="theme-color" content="#1e293b" media="(prefers-color-scheme: dark)" />
+      <meta name="google-adsense-account" content="ca-pub-8411665379717170" />
+      <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-HL7L2HEE3F" />
       <script
