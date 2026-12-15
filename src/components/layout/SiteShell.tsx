@@ -149,6 +149,7 @@ function MegaMenu({
                         <Link
                           key={tool.path}
                           href={localize(tool.path)}
+                          prefetch={false}
                           className={cn(
                             "flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-[8px] transition-colors group/item",
                             isActive ? "bg-blue/10" : "hover:bg-bg-subtle"
@@ -279,7 +280,7 @@ function MobileDrawer({
         )}
       >
         <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
-          <Link href={`/${lang}`} onClick={onClose} className="flex items-center gap-2">
+          <Link href={`/${lang}`} prefetch={false} onClick={onClose} className="flex items-center gap-2">
             <img
               src="/images/logo.png"
               alt="PictKit"
@@ -308,6 +309,7 @@ function MobileDrawer({
                 <Link
                   key={tool.path}
                   href={localize(tool.path)}
+                  prefetch={false}
                   className={cn(
                     "flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]",
                     isActive
@@ -376,6 +378,7 @@ function MobileDrawer({
                           <Link
                             key={tool.path}
                             href={localize(tool.path)}
+                            prefetch={false}
                             className={cn(
                               "px-3 py-2 rounded-xl transition-colors font-semibold text-[12px]",
                               isActive
@@ -432,6 +435,7 @@ function MobileDrawer({
                 <Link
                   key={item.path}
                   href={`/${lang}${item.path}`}
+                  prefetch={false}
                   className={cn(
                     "w-full flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]",
                     isActive
@@ -502,7 +506,7 @@ export function SiteShell({
       >
         {/* Mobile Nav */}
         <div className="md:hidden flex items-center justify-between w-full">
-          <Link href={`/${lang}`} className="flex items-center gap-2 shrink-0">
+          <Link href={`/${lang}`} prefetch={false} className="flex items-center gap-2 shrink-0">
             <img
               src="/images/logo.png"
               alt="PictKit"
@@ -536,6 +540,7 @@ export function SiteShell({
           <div className="flex items-center gap-10">
             <Link
               href={`/${lang}`}
+              prefetch={false}
               className="flex items-center gap-2.5 shrink-0 group"
             >
               <img
@@ -561,6 +566,7 @@ export function SiteShell({
                   <Link
                     key={item.path}
                     href={`/${lang}${item.path}`}
+                    prefetch={false}
                     className={cn(
                       "px-4 py-2 text-[15px] font-semibold transition-colors rounded-full",
                       isActive

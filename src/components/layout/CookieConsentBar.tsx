@@ -103,6 +103,7 @@ export function CookieConsentBar({
                 {labels.desc}{" "}
                 <Link
                   href={`/${lang}/privacy`}
+                  prefetch={false}
                   className="text-blue font-semibold hover:underline whitespace-nowrap"
                 >
                   {labels.privacyPolicy} →

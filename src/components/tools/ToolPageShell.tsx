@@ -109,7 +109,7 @@ export function ToolPageShell({
               aria-label="Breadcrumb"
               className="hidden sm:flex items-center gap-1 text-xs text-secondary shrink-0"
             >
-              <Link href={lp("")} className="hover:text-blue transition-colors">
+              <Link href={lp("")} prefetch={false} className="hover:text-blue transition-colors">
                 {lang === "zh" ? "首页" : "Home"}
               </Link>
               <ChevronRight size={13} className="text-secondary/50" />
@@ -241,6 +241,7 @@ export function ToolPageShell({
                   <Link
                     key={rel.slug}
                     href={lp(`/${rel.slug}`)}
+                    prefetch={false}
                     className="group flex flex-col p-5 rounded-2xl bg-bg-surface border border-border-default hover:border-blue/40 hover:shadow-md transition-all"
                   >
                     <h3 className="font-bold text-primary text-base mb-1.5 group-hover:text-blue transition-colors">

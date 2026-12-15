@@ -347,6 +347,7 @@ export default async function HomePage({
             </div>
             <Link
               href={lp("/resources")}
+              prefetch={false}
               className="mt-4 sm:mt-0 inline-flex items-center gap-2 text-sm font-bold text-blue hover:underline"
             >
               {lang === "zh" ? "查看全部 25+ 篇教程" : "View all 25+ articles"}{" "}
@@ -359,6 +360,7 @@ export default async function HomePage({
               <Link
                 key={art.slug}
                 href={lp(`/resources/${art.slug}`)}
+                prefetch={false}
                 className="p-6 rounded-2xl border border-border-default bg-bg-surface hover:border-blue/50 hover:shadow-md transition-all flex flex-col justify-between group"
               >
                 <div>
@@ -417,22 +419,38 @@ export default async function HomePage({
               </h4>
               <ul className="space-y-4 text-sm text-secondary font-medium">
                 <li>
-                  <Link href={lp("/compress-image")} className="hover:text-blue transition-colors">
+                  <Link
+                  href={lp("/compress-image")}
+                  prefetch={false}
+                  className="hover:text-blue transition-colors"
+                >
                     {home.footer.compress}
                   </Link>
                 </li>
                 <li>
-                  <Link href={lp("/convert-image")} className="hover:text-blue transition-colors">
+                  <Link
+                  href={lp("/convert-image")}
+                  prefetch={false}
+                  className="hover:text-blue transition-colors"
+                >
                     {home.footer.convert}
                   </Link>
                 </li>
                 <li>
-                  <Link href={lp("/image-filters")} className="hover:text-blue transition-colors">
+                  <Link
+                  href={lp("/image-filters")}
+                  prefetch={false}
+                  className="hover:text-blue transition-colors"
+                >
                     {home.footer.filters}
                   </Link>
                 </li>
                 <li>
-                  <Link href={lp("/remove-metadata")} className="hover:text-blue transition-colors">
+                  <Link
+                  href={lp("/remove-metadata")}
+                  prefetch={false}
+                  className="hover:text-blue transition-colors"
+                >
                     {home.footer.metadata}
                   </Link>
                 </li>
@@ -447,13 +465,14 @@ export default async function HomePage({
                 <li>
                   <Link
                     href={lp("/resources")}
+                    prefetch={false}
                     className="hover:text-blue transition-colors font-semibold text-primary"
                   >
                     {dict.nav.resources}
                   </Link>
                 </li>
                 <li>
-                  <Link href={lp("/manual")} className="hover:text-blue transition-colors">
+                  <Link href={lp("/manual")} prefetch={false} className="hover:text-blue transition-colors">
                     {home.footer.manual}
                   </Link>
                 </li>
@@ -484,12 +503,12 @@ export default async function HomePage({
               </h4>
               <ul className="space-y-4 text-sm text-secondary font-medium">
                 <li>
-                  <Link href={lp("/privacy")} className="hover:text-blue transition-colors">
+                  <Link href={lp("/privacy")} prefetch={false} className="hover:text-blue transition-colors">
                     {home.footer.privacyPolicy}
                   </Link>
                 </li>
                 <li>
-                  <Link href={lp("/terms")} className="hover:text-blue transition-colors">
+                  <Link href={lp("/terms")} prefetch={false} className="hover:text-blue transition-colors">
                     {home.footer.termsOfService}
                   </Link>
                 </li>
