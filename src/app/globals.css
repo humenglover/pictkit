@@ -118,6 +118,56 @@
   /* 阴影 */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, .08);
+
+  /* Emil Kowalski custom easing curves */
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Tactile press feedback & compositor-only motion utilities */
+.emil-press {
+  transition: transform 140ms var(--ease-out-strong), background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease;
+}
+.emil-press:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .emil-tile:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes emilFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.emil-enter {
+  animation: emilFadeUp 340ms var(--ease-out-strong) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emil-enter {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .emil-press,
+  .emil-tile {
+    transition: opacity 150ms ease, background-color 150ms ease !important;
+    transform: none !important;
+  }
+}
+
+:root {
   --shadow-lg: 0 8px 24px rgba(0, 0, 0, .10);
   --shadow-xl: 0 16px 48px rgba(0, 0, 0, .12);
 

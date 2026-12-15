@@ -86,10 +86,10 @@ export function GlobalSearch({
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] sm:pt-[20vh] px-4">
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
         onClick={() => setOpen(false)}
       />
-      <div className="relative w-full max-w-2xl bg-bg-surface rounded-[24px] shadow-2xl overflow-hidden border border-border-default animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-2xl bg-bg-surface rounded-[20px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_48px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_24px_48px_-12px_rgba(0,0,0,0.55)] overflow-hidden">
         <div className="flex items-center px-6 h-[64px] border-b border-border-default bg-bg-surface">
           <Search className="w-5 h-5 text-secondary shrink-0" />
           <input

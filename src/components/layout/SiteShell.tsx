@@ -117,12 +117,13 @@ function MegaMenu({
       <div
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
+        style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
         className={cn(
-          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-bg-raised rounded-[20px] shadow-[0_24px_50px_rgba(0,0,0,0.08)] dark:shadow-[0_24px_50px_rgba(0,0,0,0.3)] border border-border-default overflow-hidden z-50",
-          "transition-all duration-200 transform origin-top-left",
+          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-bg-raised/95 backdrop-blur-xl rounded-[20px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_16px_40px_rgba(0,0,0,0.10)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden z-50",
+          "transition-[opacity,transform] origin-top-left",
           open
-            ? "opacity-100 translate-y-0 pointer-events-auto"
-            : "opacity-0 -translate-y-1 pointer-events-none"
+            ? "duration-200 opacity-100 scale-100 translate-y-0 pointer-events-auto"
+            : "duration-150 opacity-0 scale-[0.97] -translate-y-1 pointer-events-none"
         )}
       >
         <div className="grid grid-cols-[1fr_1fr]">
@@ -273,18 +274,20 @@ function MobileDrawer({
   return (
     <>
       <div
+        style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
         className={cn(
-          "fixed inset-0 bg-black/30 z-40 transition-opacity duration-300",
-          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          "fixed inset-0 bg-black/30 backdrop-blur-[2px] z-40 transition-opacity",
+          open ? "duration-300 opacity-100 pointer-events-auto" : "duration-200 opacity-0 pointer-events-none"
         )}
         onClick={onClose}
       />
 
       <aside
+        style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
         className={cn(
           "fixed top-0 left-0 h-[100dvh] w-[300px] bg-bg-surface z-50 shadow-2xl flex flex-col",
-          "transition-transform duration-300",
-          open ? "translate-x-0" : "-translate-x-full"
+          "transition-transform",
+          open ? "duration-[360ms] translate-x-0" : "duration-[240ms] -translate-x-full"
         )}
       >
         <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
@@ -508,11 +511,11 @@ export function SiteShell({
     <div className="h-[100dvh] overflow-hidden bg-bg-base text-primary flex flex-col font-sans transition-colors duration-200 relative">
       <header
         className={cn(
-          "sticky top-0 z-40 transition-all duration-300 shrink-0",
+          "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 shrink-0",
           "h-[56px] md:h-[64px] flex items-center px-4 md:px-8",
           scrolled
-            ? "bg-white/80 dark:bg-black/80 backdrop-blur-[20px] border-b border-border-default/50"
-            : "bg-transparent border-b-0"
+            ? "bg-white/75 dark:bg-black/75 backdrop-blur-[20px] backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.08]"
+            : "bg-transparent border-b border-transparent"
         )}
       >
         {/* Mobile Nav */}

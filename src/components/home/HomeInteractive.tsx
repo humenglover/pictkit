@@ -80,7 +80,7 @@ export function HeroSearchTrigger({
       <button
         type="button"
         onClick={openGlobalSearch}
-        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium transition-colors shadow-sm"
+        className="emil-press inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white text-sm font-medium shadow-[0_1px_2px_rgba(0,0,0,0.12)]"
       >
         <Search className="w-4 h-4" />
         <span>{placeholder}</span>
@@ -92,15 +92,15 @@ export function HeroSearchTrigger({
   }
   return (
     <div className="relative max-w-xl mx-auto w-full group">
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary/70 w-4 h-4 group-hover:text-blue transition-colors z-20" />
+      <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary/70 w-4 h-4 group-hover:text-blue transition-colors duration-150 z-20" />
       <button
         type="button"
         onClick={openGlobalSearch}
         className={cn(
-          "w-full pl-11 pr-4 h-[48px] sm:h-[52px] text-[15px] rounded-full text-left",
-          "bg-[#f5f5f7] dark:bg-white/[0.08] border border-transparent",
-          "hover:border-border-default hover:bg-bg-surface",
-          "transition-all duration-200 font-normal text-secondary relative z-10 flex items-center justify-between"
+          "emil-press w-full pl-11 pr-4 h-[48px] sm:h-[52px] text-[15px] rounded-full text-left",
+          "bg-[#f5f5f7] dark:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]",
+          "hover:bg-bg-surface",
+          "font-normal text-secondary relative z-10 flex items-center justify-between"
         )}
       >
         {placeholder}
@@ -119,34 +119,39 @@ export function HomeFaqAccordion({
 }) {
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   return (
-    <div className="bg-bg-base border border-border-default rounded-[32px] px-8 md:px-12 shadow-sm">
+    <div className="bg-bg-base rounded-[24px] px-6 sm:px-9 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.question} className="border-b border-border-default last:border-0">
+          <div key={item.question} className="border-b border-border-default/70 last:border-0">
             <button
               type="button"
               aria-expanded={isOpen}
-              className="w-full flex justify-between items-center py-6 text-left group"
+              className="w-full flex justify-between items-center py-5 text-left group"
               onClick={() => setOpenIdx(isOpen ? null : idx)}
             >
-              <span className="text-lg font-bold text-primary group-hover:text-blue transition-colors">
+              <span className="text-[16px] sm:text-[17px] font-semibold text-primary group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
                 {item.question}
               </span>
               <ChevronDown
+                size={18}
                 className={cn(
-                  "text-secondary transition-transform duration-300 shrink-0 ml-4",
+                  "text-secondary transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 ml-4",
                   isOpen && "rotate-180"
                 )}
               />
             </button>
             <div
               className={cn(
-                "overflow-hidden transition-all duration-300",
-                isOpen ? "max-h-60 pb-6 opacity-100" : "max-h-0 opacity-0"
+                "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
-              <p className="text-secondary leading-relaxed">{item.answer}</p>
+              <div className="overflow-hidden">
+                <p className="text-[14px] sm:text-[15px] text-secondary leading-relaxed pb-5">
+                  {item.answer}
+                </p>
+              </div>
             </div>
           </div>
         );
