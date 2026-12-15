@@ -451,7 +451,7 @@ export function ConvertImage() {
   // ── EMPTY STATE ──
   if (!images.length) {
     return (
-      <div className="flex flex-col flex-1 w-full bg-background">
+      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-background">
         <input
           ref={fileInputRef}
           type="file"
@@ -518,7 +518,7 @@ export function ConvertImage() {
     : t("pages.convert.converted");
 
   return (
-    <div className="flex flex-col flex-1 w-full h-[calc(100dvh-52px)] overflow-hidden bg-background">
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-background">
       <input
         ref={fileInputRef}
         type="file"
