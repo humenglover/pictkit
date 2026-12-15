@@ -1,568 +1,737 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react"
-import { useTranslation } from "react-i18next"
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Upload, Columns2, GripHorizontal, Zap, ArrowLeftRight,
-  ZoomIn, ZoomOut, RotateCcw, Download, Maximize2,
-  HelpCircle, FileImage, HardDrive, X
-} from "lucide-react"
-import { cn } from "@/utils"
-import { useTheme } from "@/contexts/ThemeContext"
-import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
+  Upload,
+  ArrowLeftRight,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Download,
+  HelpCircle,
+  SlidersHorizontal,
+  X,
+  Trash2,
+} from "lucide-react";
+import { cn } from "@/utils";
+import { useTheme } from "@/contexts/ThemeContext";
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
+import { saveAs } from "file-saver";
 
-type CompareMode = "side-by-side" | "slider" | "flicker"
-type AlignMode = "fit" | "original" | "synced"
+type CompareMode = "slider" | "side-by-side" | "flicker";
+type AlignMode = "fit" | "synced" | "original";
 
-/** Unified per-image state — no more state+ref split */
 interface ImageSlot {
-  info: {
-    file: File | null
-    width: number
-    height: number
-    size: number
-    format: string
-  }
-  /** Preview blob URL (retained until replaced) */
-  previewUrl: string
-  /** Loaded HTMLImageElement ready for canvas */
-  img: HTMLImageElement
+  name: string;
+  width: number;
+  height: number;
+  size: number;
+  format: string;
+  previewUrl: string;
+  img: HTMLImageElement;
 }
 
-const MAX_FILE_SIZE = 50 * 1024 * 1024 // 50 MB
-const MAX_PIXELS = 80_000_000 // 80 MP
+const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const fmtBytes = (b: number) =>
+  b >= 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b >= 1e3 ? `${(b / 1e3).toFixed(1)} KB` : `${b} B`;
 
 export default function ImageCompare() {
-  const { t } = useTranslation()
-  const { theme } = useTheme()
-  const [showArticle, setShowArticle] = useState(false)
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
+  const { theme } = useTheme();
 
-  const [slotA, setSlotA] = useState<ImageSlot | null>(null)
-  const [slotB, setSlotB] = useState<ImageSlot | null>(null)
+  const [slotA, setSlotA] = useState<ImageSlot | null>(null);
+  const [slotB, setSlotB] = useState<ImageSlot | null>(null);
+  const [mode, setMode] = useState<CompareMode>("slider");
+  const [alignMode, setAlignMode] = useState<AlignMode>("fit");
+  const [sliderPos, setSliderPos] = useState(50);
+  const [flickerShow, setFlickerShow] = useState(false);
+  const [flickerSpeed, setFlickerSpeed] = useState(500);
+  const [zoom, setZoom] = useState(1);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
-  const [mode, setMode] = useState<CompareMode>("slider")
-  const [alignMode, setAlignMode] = useState<AlignMode>("fit")
-  const [sliderPos, setSliderPos] = useState(50)
-  const [dragging, setDragging] = useState(false)
-  const [exportDir, setExportDir] = useState<"horizontal" | "vertical">("horizontal")
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const fileInputARef = useRef<HTMLInputElement>(null);
+  const fileInputBRef = useRef<HTMLInputElement>(null);
+  const slotARef = useRef<ImageSlot | null>(null);
+  const slotBRef = useRef<ImageSlot | null>(null);
+  const draggingSliderRef = useRef(false);
+  const panningRef = useRef({ active: false, lastX: 0, lastY: 0 });
 
-  const [flickerShow, setFlickerShow] = useState(false)
-  const [flickerSpeed, setFlickerSpeed] = useState(500)
-  const flickerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  useEffect(() => {
+    slotARef.current = slotA;
+  }, [slotA]);
+  useEffect(() => {
+    slotBRef.current = slotB;
+  }, [slotB]);
 
-  const [zoom, setZoom] = useState(1)
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 })
-  const [activeTab, setActiveTab] = useState<"upload" | "settings" | "info">("upload")
-
-  // Pinch state — stores starting values for smooth zoom toward center
-  const pinchRef = useRef({ active: false, dist0: 0, zoom0: 1, midX: 0, midY: 0, panX0: 0, panY0: 0 })
-  const panRef = useRef({ active: false, lastX: 0, lastY: 0 })
-
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const renderCanvasRef = useRef<() => void>(() => { })
-  const fileInputARef = useRef<HTMLInputElement>(null)
-  const fileInputBRef = useRef<HTMLInputElement>(null)
-
-  // ---- Cleanup on unmount ----
   useEffect(() => {
     return () => {
-      if (slotA?.previewUrl) URL.revokeObjectURL(slotA.previewUrl)
-      if (slotB?.previewUrl) URL.revokeObjectURL(slotB.previewUrl)
-      if (flickerRef.current) clearInterval(flickerRef.current)
-    }
-  }, [])
+      if (slotARef.current?.previewUrl) URL.revokeObjectURL(slotARef.current.previewUrl);
+      if (slotBRef.current?.previewUrl) URL.revokeObjectURL(slotBRef.current.previewUrl);
+    };
+  }, []);
 
-  // ---- Flicker interval (defensive) ----
   useEffect(() => {
-    if (flickerRef.current) clearInterval(flickerRef.current)
-    if (mode === "flicker" && slotA && slotB) {
-      flickerRef.current = setInterval(() => setFlickerShow(p => !p), flickerSpeed)
+    if (mode !== "flicker" || !slotA || !slotB) {
+      setFlickerShow(false);
+      return;
     }
-    if (mode !== "flicker") setFlickerShow(false)
-    return () => { if (flickerRef.current) clearInterval(flickerRef.current) }
-  }, [mode, flickerSpeed, slotA, slotB])
+    const id = window.setInterval(() => setFlickerShow((p) => !p), flickerSpeed);
+    return () => window.clearInterval(id);
+  }, [mode, flickerSpeed, slotA, slotB]);
 
-  // ---- Image loading (with EXIF fix via createImageBitmap) ----
   const loadImage = useCallback(async (file: File, side: "A" | "B") => {
-    // Size guard
-    if (file.size > MAX_FILE_SIZE) { alert(t("pages.imageCompare.fileTooBig", "File too large. Please select an image under 50MB")); return }
-    const previewUrl = URL.createObjectURL(file)
-    const img = new Image()
+    if (!file.type.startsWith("image/") || file.size > MAX_FILE_SIZE) return;
+    const previewUrl = URL.createObjectURL(file);
+    const img = new window.Image();
     try {
-      // Use createImageBitmap for correct EXIF orientation
-      const bitmap = await createImageBitmap(file, { imageOrientation: "from-image", premultiplyAlpha: "premultiply" })
-      // Also load the blob URL for preview display
-      await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = reject; img.src = previewUrl })
-      // Pixel guard
-      if (bitmap.width * bitmap.height > MAX_PIXELS) { alert(t("pages.imageCompare.imageTooBig", "Image resolution too high. Please use an image under 80 MP")); bitmap.close(); URL.revokeObjectURL(previewUrl); return }
-      bitmap.close()
-      const newSlot: ImageSlot = {
-        info: { file, width: img.width, height: img.height, size: file.size, format: file.type.replace("image/", "").toUpperCase() || "PNG" },
+      await new Promise<void>((resolve, reject) => {
+        img.onload = () => resolve();
+        img.onerror = reject;
+        img.src = previewUrl;
+      });
+      const slot: ImageSlot = {
+        name: file.name,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        size: file.size,
+        format: file.type.replace("image/", "").toUpperCase() || "PNG",
         previewUrl,
         img,
-      }
-      const setSlot = side === "A" ? setSlotA : setSlotB
-      setSlot((prev) => { if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl); return newSlot })
-    } catch { URL.revokeObjectURL(previewUrl) }
-  }, [t])
-
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>, side: "A" | "B") => {
-    if (e.target.files?.[0]) loadImage(e.target.files[0], side)
-    e.target.value = ""
-  }
-
-  // Paste
-  useEffect(() => {
-    const h = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items; if (!items) return
-      for (let i = 0; i < items.length; i++) { if (items[i].type.startsWith("image")) { const f = items[i].getAsFile(); if (f) { if (!slotA) loadImage(f, "A"); else if (!slotB) loadImage(f, "B"); } break } }
+      };
+      const setter = side === "A" ? setSlotA : setSlotB;
+      setter((prev) => {
+        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+        return slot;
+      });
+    } catch {
+      URL.revokeObjectURL(previewUrl);
     }
-    window.addEventListener("paste", h); return () => window.removeEventListener("paste", h)
-  }, [slotA, slotB, loadImage])
+  }, []);
 
-  // Swap — atomic (both state + refs update together now)
-  const swap = () => { setSlotA(slotB); setSlotB(slotA) }
-  const clearA = () => { if (slotA?.previewUrl) URL.revokeObjectURL(slotA.previewUrl); setSlotA(null) }
-  const clearB = () => { if (slotB?.previewUrl) URL.revokeObjectURL(slotB.previewUrl); setSlotB(null) }
+  const swap = () => {
+    setSlotA(slotB);
+    setSlotB(slotA);
+  };
 
-  // ---- Canvas rendering ----
-  const drawImgFit = useCallback((ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, cw: number, ch: number, z: number) => {
-    const iw = img.width; const ih = img.height
-    let scale: number
-    if (alignMode === "synced") {
-      // Use the smaller of the two images as the reference scale
-      const refW = slotA && slotB ? Math.min(slotA.info.width, slotB.info.width) : iw
-      const refH = slotA && slotB ? Math.min(slotA.info.height, slotB.info.height) : ih
-      const s = Math.min(cw / refW, ch / refH) * z
-      scale = s
-      const dw = iw * scale; const dh = ih * scale
-      ctx.drawImage(img, x + (cw - dw) / 2 + panRef2.current.x, y + (ch - dh) / 2 + panRef2.current.y, dw, dh)
-    } else if (alignMode === "original") {
-      scale = z
-      ctx.drawImage(img, x + (cw - iw * z) / 2 + panOffset.x, y + (ch - ih * z) / 2 + panOffset.y, iw * z, ih * z)
-    } else {
-      // "fit" — each image fills its area independently
-      scale = Math.min(cw / iw, ch / ih) * z
-      const dw = iw * scale, dh = ih * scale
-      ctx.drawImage(img, x + (cw - dw) / 2 + panRef2.current.x, y + (ch - dh) / 2 + panRef2.current.y, dw, dh)
-    }
-  }, [alignMode, slotA, slotB])
+  const clearAll = () => {
+    if (slotA?.previewUrl) URL.revokeObjectURL(slotA.previewUrl);
+    if (slotB?.previewUrl) URL.revokeObjectURL(slotB.previewUrl);
+    setSlotA(null);
+    setSlotB(null);
+    setZoom(1);
+    setPanOffset({ x: 0, y: 0 });
+  };
 
   const renderCanvas = useCallback(() => {
-    const canvas = canvasRef.current
-    const container = containerRef.current
-    if (!canvas || !container) return
-    const rect = container.getBoundingClientRect()
-    const w = rect.width; const h = rect.height
-    if (w <= 0 || h <= 0) return
-    const dpr = window.devicePixelRatio || 1
-    canvas.width = w * dpr; canvas.height = h * dpr
-    canvas.style.width = w + "px"; canvas.style.height = h + "px"
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container || !slotA || !slotB) return;
+    const rect = container.getBoundingClientRect();
+    const w = rect.width;
+    const h = rect.height;
+    if (w <= 0 || h <= 0) return;
 
-    // Checkerboard bg for transparent images — adapts to dark mode
-    const bgColor = theme === "dark" ? "#1a1a2e" : "#f0f0f0"
-    ctx.fillStyle = bgColor; ctx.fillRect(0, 0, w, h)
-    const tileSize = 14
-    const light = theme === "dark" ? "#252540" : "#e8e8e8"
-    const dark = theme === "dark" ? "#1e1e35" : "#d4d4d4"
-    for (let y = 0; y < h; y += tileSize)
-      for (let x = 0; x < w; x += tileSize)
-        ctx.fillStyle = ((x / tileSize | 0) + (y / tileSize | 0)) % 2 === 0 ? light : dark,
-          ctx.fillRect(x, y, tileSize, tileSize)
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (!slotA || !slotB) return
+    ctx.fillStyle = theme === "dark" ? "#121214" : "#f5f5f7";
+    ctx.fillRect(0, 0, w, h);
+
+    const drawFit = (img: HTMLImageElement, x: number, y: number, cw: number, ch: number) => {
+      const iw = img.naturalWidth;
+      const ih = img.naturalHeight;
+      let scale = Math.min(cw / iw, ch / ih) * zoom;
+      if (alignMode === "original") scale = zoom;
+      else if (alignMode === "synced") {
+        const refW = Math.min(slotA.width, slotB.width);
+        const refH = Math.min(slotA.height, slotB.height);
+        scale = Math.min(cw / refW, ch / refH) * zoom;
+      }
+      const dw = iw * scale;
+      const dh = ih * scale;
+      ctx.drawImage(img, x + (cw - dw) / 2 + panOffset.x, y + (ch - dh) / 2 + panOffset.y, dw, dh);
+    };
 
     if (mode === "side-by-side") {
-      const halfW = w / 2
-      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(halfW - 1, 0, 2, h)
-      ctx.font = "bold 11px system-ui, sans-serif"; ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.textAlign = "center"
-      const labelA = slotA.info.file?.name ? (slotA.info.file.name.length > 24 ? slotA.info.file.name.slice(0, 22) + "…" : slotA.info.file.name) : "A"
-      const labelB = slotB.info.file?.name ? (slotB.info.file.name.length > 24 ? slotB.info.file.name.slice(0, 22) + "…" : slotB.info.file.name) : "B"
-      ctx.fillText(labelA, halfW / 2, 22)
-      ctx.fillText(labelB, halfW + halfW / 2, 22)
-      drawImgFit(ctx, slotA.img, 0, 0, halfW, h, zoom)
-      drawImgFit(ctx, slotB.img, halfW, 0, halfW, h, zoom)
+      const half = w / 2;
+      drawFit(slotA.img, 0, 0, half, h);
+      drawFit(slotB.img, half, 0, half, h);
+      ctx.fillStyle = theme === "dark" ? "rgba(255,255,255,0.2)" : "rgba(0,0,0,0.15)";
+      ctx.fillRect(half - 0.5, 0, 1, h);
     } else if (mode === "slider") {
-      drawImgFit(ctx, slotB.img, 0, 0, w, h, zoom)
-      const clipX = (sliderPos / 100) * w
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, clipX, h); ctx.clip()
-      drawImgFit(ctx, slotA.img, 0, 0, w, h, zoom)
-      ctx.restore()
-      ctx.strokeStyle = "#3b82f6"; ctx.lineWidth = 2
-      ctx.beginPath(); ctx.moveTo(clipX, 0); ctx.lineTo(clipX, h); ctx.stroke()
-      const r = 13
-      ctx.fillStyle = "rgba(0,0,0,0.2)"; ctx.beginPath(); ctx.arc(clipX, h / 2, r + 2, 0, Math.PI * 2); ctx.fill()
-      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(clipX, h / 2, r, 0, Math.PI * 2); ctx.fill()
-      ctx.fillStyle = "#3b82f6"; ctx.beginPath(); ctx.arc(clipX, h / 2, 6, 0, Math.PI * 2); ctx.fill()
-    } else if (mode === "flicker") {
-      drawImgFit(ctx, flickerShow ? slotB.img : slotA.img, 0, 0, w, h, zoom)
-    }
-  }, [slotA, slotB, mode, sliderPos, zoom, flickerShow, alignMode, drawImgFit, theme])
+      drawFit(slotB.img, 0, 0, w, h);
+      const clipX = (sliderPos / 100) * w;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, clipX, h);
+      ctx.clip();
+      drawFit(slotA.img, 0, 0, w, h);
+      ctx.restore();
 
-  useEffect(() => { renderCanvasRef.current = renderCanvas; renderCanvas() }, [renderCanvas])
+      // Monochrome Apple divider + handle
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.shadowColor = "rgba(0,0,0,0.35)";
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(clipX, 0);
+      ctx.lineTo(clipX, h);
+      ctx.stroke();
+
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(clipX, h / 2, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#1d1d1f";
+      ctx.beginPath();
+      ctx.arc(clipX, h / 2, 4, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      drawFit(flickerShow ? slotB.img : slotA.img, 0, 0, w, h);
+    }
+  }, [slotA, slotB, mode, alignMode, sliderPos, zoom, panOffset, flickerShow, theme]);
+
   useEffect(() => {
-    const ro = new ResizeObserver(() => renderCanvas())
-    const el = containerRef.current
-    if (el) ro.observe(el)
-    window.addEventListener("resize", renderCanvas)
-    return () => { ro.disconnect(); window.removeEventListener("resize", renderCanvas) }
-  }, [renderCanvas])
+    const raf = requestAnimationFrame(renderCanvas);
+    return () => cancelAnimationFrame(raf);
+  }, [renderCanvas]);
 
-  // ---- Touch & Pointer events ----
-  const getTouchDist = (t1: Touch, t2: Touch) => { const dx = t1.clientX - t2.clientX; const dy = t1.clientY - t2.clientY; return Math.sqrt(dx * dx + dy * dy) }
-
-  // Wheel: only prevent default when zooming (Ctrl key)
   useEffect(() => {
-    const el = containerRef.current; if (!el) return
-    const handler = (e: WheelEvent) => {
-      if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(z => Math.max(0.1, Math.min(8, z + (e.deltaY > 0 ? -0.1 : 0.1)))) }
-    }
-    el.addEventListener("wheel", handler, { passive: false })
-    return () => el.removeEventListener("wheel", handler)
-  }, [])
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => renderCanvas());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [renderCanvas]);
 
-  // Touch: slider drag + pinch zoom + pan
-  // Use refs to keep current values accessible in stable event listener callbacks
-  const zoomRef = useRef(zoom); zoomRef.current = zoom
-  const panRef2 = useRef(panOffset); panRef2.current = panOffset
-  const modeRef = useRef(mode); modeRef.current = mode
-  const slotARef = useRef(slotA); slotARef.current = slotA
-  const slotBRef = useRef(slotB); slotBRef.current = slotB
-  const touchSliderRef = useRef(false)
+  const exportComparison = () => {
+    if (!slotA || !slotB) return;
+    const c = document.createElement("canvas");
+    const h = Math.max(slotA.height, slotB.height);
+    const wA = Math.round((slotA.width * h) / slotA.height);
+    const wB = Math.round((slotB.width * h) / slotB.height);
+    c.width = wA + wB + 4;
+    c.height = h;
+    const ctx = c.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(slotA.img, 0, 0, wA, h);
+    ctx.drawImage(slotB.img, wA + 4, 0, wB, h);
+    c.toBlob((blob) => {
+      if (blob) saveAs(blob, "image_comparison.png");
+    }, "image/png");
+  };
 
-  // Stable touch listener that's attached once, reads latest values via refs
-  useEffect(() => {
-    const el = containerRef.current; if (!el) return
-    const onTouchStart = (e: TouchEvent) => {
-      // Only handle touches when both images are loaded
-      if (!slotARef.current || !slotBRef.current) return
-      if (e.touches.length === 2) {
-        const t0 = e.touches[0], t1 = e.touches[1]
-        const rect = el.getBoundingClientRect()
-        const mx = (t0.clientX + t1.clientX) / 2 - rect.left
-        const my = (t0.clientY + t1.clientY) / 2 - rect.top
-        pinchRef.current = {
-          active: true,
-          dist0: getTouchDist(t0, t1),
-          zoom0: zoomRef.current,
-          midX: mx, midY: my,
-          panX0: panRef2.current.x, panY0: panRef2.current.y,
-        }
-        e.preventDefault()
-        return
-      }
-      if (e.touches.length === 1) {
-        if (modeRef.current === "slider") {
-          const rect = el.getBoundingClientRect()
-          const x = e.touches[0].clientX - rect.left
-          setSliderPos(Math.max(0, Math.min(100, (x / rect.width) * 100)))
-          touchSliderRef.current = true
-          e.preventDefault()
-          return
-        }
-        panRef.current = { active: true, lastX: e.touches[0].clientX, lastY: e.touches[0].clientY }
-      }
-    }
-    const onTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 2 && pinchRef.current.active) {
-        const p = pinchRef.current
-        const d = getTouchDist(e.touches[0], e.touches[1])
-        const newZoom = Math.max(0.1, Math.min(8, p.zoom0 * (d / p.dist0)))
-        // Zoom toward the midpoint — keep the point under fingers stationary
-        const ratio = newZoom / p.zoom0
-        const rect = el.getBoundingClientRect()
-        const newPanX = p.panX0 + (p.midX - rect.width / 2) * (1 - ratio)
-        const newPanY = p.panY0 + (p.midY - rect.height / 2) * (1 - ratio)
-        setZoom(newZoom)
-        panRef2.current = { x: newPanX, y: newPanY } // direct update for smoothness
-        setPanOffset({ x: newPanX, y: newPanY })     // sync to state
-        e.preventDefault()
-        return
-      }
-      if (touchSliderRef.current && e.touches.length === 1) {
-        const rect = el.getBoundingClientRect()
-        const x = e.touches[0].clientX - rect.left
-        setSliderPos(Math.max(0, Math.min(100, (x / rect.width) * 100)))
-        e.preventDefault()
-        return
-      }
-      if (e.touches.length === 1 && panRef.current.active) {
-        panRef2.current = {
-          x: panRef2.current.x + e.touches[0].clientX - panRef.current.lastX,
-          y: panRef2.current.y + e.touches[0].clientY - panRef.current.lastY,
-        }
-        panRef.current.lastX = e.touches[0].clientX; panRef.current.lastY = e.touches[0].clientY
-        renderCanvasRef.current()
-      }
-    }
-    const onTouchEnd = () => {
-      pinchRef.current.active = false; panRef.current.active = false; touchSliderRef.current = false
-      setPanOffset({ ...panRef2.current }) // sync final position to state
-    }
-    el.addEventListener("touchstart", onTouchStart, { passive: false })
-    el.addEventListener("touchmove", onTouchMove, { passive: false })
-    el.addEventListener("touchend", onTouchEnd)
-    return () => { el.removeEventListener("touchstart", onTouchStart); el.removeEventListener("touchmove", onTouchMove); el.removeEventListener("touchend", onTouchEnd) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [!!slotA && !!slotB]) // re-attach when container mounts/unmounts (hasImages changes)
+  const hasBoth = Boolean(slotA && slotB);
 
-  // Pointer: slider drag + mouse pan (Shift+drag)
-  const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === "touch") return // handled by touch events
-    const rect = (e.target as HTMLElement).closest("canvas")?.getBoundingClientRect()
-    if (!rect) return
-    if (e.shiftKey) { panRef.current = { active: true, lastX: e.clientX, lastY: e.clientY }; (e.target as HTMLElement).setPointerCapture(e.pointerId); return }
-    if (mode === "slider") { const x = e.clientX - rect.left; setSliderPos(Math.max(0, Math.min(100, (x / rect.width) * 100))); setDragging(true); (e.target as HTMLElement).setPointerCapture(e.pointerId) }
-  }
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (dragging && mode === "slider") { const rect = (e.target as HTMLElement).closest("canvas")?.getBoundingClientRect(); if (rect) setSliderPos(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))) }
-    if (panRef.current.active) {
-      panRef2.current = { x: panRef2.current.x + e.clientX - panRef.current.lastX, y: panRef2.current.y + e.clientY - panRef.current.lastY }
-      panRef.current.lastX = e.clientX; panRef.current.lastY = e.clientY
-      setPanOffset({ ...panRef2.current })
-    }
-  }
-  const onPointerUp = () => { setDragging(false); panRef.current.active = false }
-
-  // ---- Export ----
-  const exportComparison = useCallback(() => {
-    if (!slotA || !slotB) return
-    const iA = slotA.img, iB = slotB.img
-    const maxDim = 8192
-    try {
-      let cw: number, ch: number, drawA: () => void, drawB: () => void
-      if (exportDir === "horizontal") {
-        const h = Math.min(Math.max(iA.height, iB.height), maxDim)
-        const scaleA = h / Math.max(iA.height, 1)
-        const scaleB = h / Math.max(iB.height, 1)
-        const wA = Math.min(iA.width * scaleA, maxDim)
-        const wB = Math.min(iB.width * scaleB, maxDim)
-        cw = wA + wB; ch = h
-        drawA = () => { ctx!.drawImage(iA, 0, 0, wA, h) }
-        drawB = () => { ctx!.drawImage(iB, wA, 0, wB, h) }
-      } else {
-        const w = Math.min(Math.max(iA.width, iB.width), maxDim)
-        const scaleA = w / Math.max(iA.width, 1)
-        const scaleB = w / Math.max(iB.width, 1)
-        const hA = Math.min(iA.height * scaleA, maxDim)
-        const hB = Math.min(iB.height * scaleB, maxDim)
-        cw = w; ch = hA + hB
-        drawA = () => { ctx!.drawImage(iA, 0, 0, w, hA) }
-        drawB = () => { ctx!.drawImage(iB, 0, hA, w, hB) }
-      }
-      const c = document.createElement("canvas"); c.width = cw; c.height = ch
-      const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cw, ch)
-      drawA(); drawB()
-      c.toBlob(b => {
-        if (b) { const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `comparison_${exportDir}.png`; a.click(); URL.revokeObjectURL(u) }
-      }, "image/png")
-    } catch (_) { /* silently fail */ }
-  }, [slotA, slotB, exportDir])
-
-  const fmt = (b: number) => { if (b === 0) return "0 B"; const k = 1024, s = ["B", "KB", "MB", "GB"]; const i = Math.floor(Math.log(b) / Math.log(k)); return parseFloat((b / Math.pow(k, i)).toFixed(2)) + " " + s[i] }
-  const sizeDiff = slotA && slotB && slotA.info.size > 0 ? ((slotB.info.size - slotA.info.size) / slotA.info.size * 100) : null
-
-  // ---- Sub-components ----
-  const UploadSlot = ({ side, slot }: { side: "A" | "B", slot: ImageSlot | null }) => {
-    const isA = side === "A"; const ref = isA ? fileInputARef : fileInputBRef
-    return (
-      <div className="flex-1 w-full">
-        <div onClick={() => ref.current?.click()} className={cn("border-2 border-dashed rounded-2xl p-4 sm:p-5 text-center cursor-pointer transition-all group h-full flex flex-col items-center justify-center gap-2 sm:gap-3 min-h-[110px]", slot ? isA ? "border-green-200 bg-green-50/40 dark:bg-green-900/10" : "border-blue-200 bg-blue-50/40 dark:bg-blue-900/10" : "border-border-default hover:border-blue/50 hover:bg-bg-subtle bg-white dark:bg-bg-surface")}>
-          {slot ? (
-            <div className="flex flex-col gap-1.5 w-full">
-              <div className="relative w-full h-16 sm:h-20 rounded-lg overflow-hidden bg-white dark:bg-bg-surface border border-border-subtle">
-                <img src={slot.previewUrl} alt="" className="w-full h-full object-contain" />
-                <button onClick={(ev) => { ev.stopPropagation(); isA ? clearA() : clearB() }} className="absolute top-1 right-1 w-5 h-5 bg-black/40 text-white rounded-full flex items-center justify-center hover:bg-red-500 transition-colors"><X size={10} /></button>
+  const emptyStage = (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
+      <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {(["A", "B"] as const).map((side) => {
+            const slot = side === "A" ? slotA : slotB;
+            const ref = side === "A" ? fileInputARef : fileInputBRef;
+            return (
+              <div
+                key={side}
+                role="button"
+                tabIndex={0}
+                onClick={() => ref.current?.click()}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") ref.current?.click();
+                }}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (e.dataTransfer.files?.[0]) loadImage(e.dataTransfer.files[0], side);
+                }}
+                className="min-h-[210px] rounded-3xl border border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06] p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all overflow-hidden"
+              >
+                {slot ? (
+                  <>
+                    <img
+                      src={slot.previewUrl}
+                      alt={slot.name}
+                      className="max-h-[130px] rounded-xl object-contain mb-2"
+                    />
+                    <span className="text-[12px] font-medium text-[#1d1d1f] dark:text-white truncate max-w-full">
+                      {side}: {slot.name}
+                    </span>
+                    <span className="text-[11px] text-secondary tabular-nums">
+                      {slot.width} × {slot.height} · {fmtBytes(slot.size)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <div className="w-11 h-11 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 flex items-center justify-center mb-3">
+                      <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
+                    </div>
+                    <p className="text-[15px] font-semibold text-[#1d1d1f] dark:text-white">
+                      {side === "A"
+                        ? isZh
+                          ? "选择图 A（对比前）"
+                          : "Select Image A (Before)"
+                        : isZh
+                          ? "选择图 B（对比后）"
+                          : "Select Image B (After)"}
+                    </p>
+                    <p className="text-[12px] text-secondary mt-1">
+                      {isZh ? "点击或拖拽上传" : "Click or drop image"}
+                    </p>
+                  </>
+                )}
               </div>
-              <p className={cn("text-[11px] font-bold truncate max-w-[160px] sm:max-w-[200px] mx-auto", isA ? "text-green-600 dark:text-green-400" : "text-blue-600 dark:text-blue-400")} title={slot.info.file?.name}>{slot.info.file?.name}</p>
-              <p className="text-[10px] text-secondary">{slot.info.width}×{slot.info.height} · {fmt(slot.info.size)}</p>
-            </div>
-          ) : (
-            <>
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-bg-subtle flex items-center justify-center group-hover:scale-110 transition-transform text-secondary group-hover:text-blue"><Upload size={22} className="sm:w-6 sm:h-6" /></div>
-              <div><p className="text-xs sm:text-sm font-bold text-primary">{t("pages.imageCompare." + (isA ? "uploadA" : "uploadB"))}</p>
-                <p className="text-[10px] sm:text-xs text-secondary mt-0.5">{t("pages.imageCompare.uploadDesc")}</p></div>
-            </>
-          )}
+            );
+          })}
         </div>
-        <input type="file" ref={ref} accept="image/jpeg,image/png,image/webp,image/gif,image/avif" className="hidden" onChange={e => handleFile(e, side)} />
       </div>
-    )
-  }
 
-  const ModeButtons = () => (
-    <div>
-      <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSideBySide", "Compare Mode")}</label>
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
-        {[
-          { id: "side-by-side" as CompareMode, icon: Columns2, label: t("pages.imageCompare.modeSideBySide") },
-          { id: "slider" as CompareMode, icon: GripHorizontal, label: t("pages.imageCompare.modeSlider") },
-          { id: "flicker" as CompareMode, icon: Zap, label: t("pages.imageCompare.modeFlicker") },
-        ].map(m => (
-          <button key={m.id} onClick={() => setMode(m.id)} className={cn("py-2 flex flex-col items-center gap-0.5 rounded-xl border text-[10px] sm:text-[11px] font-bold transition-all", mode === m.id ? "bg-white dark:bg-bg-surface text-primary border-primary shadow-sm" : "bg-bg-subtle text-secondary border-transparent hover:border-border-strong")}><m.icon size={15} className={mode === m.id ? "opacity-100" : "opacity-50"} /> {m.label}</button>
-        ))}
+      <div className="w-full max-w-2xl mx-auto px-4 pb-16">
+        <ToolArticleBody toolKey="imageCompare" />
       </div>
     </div>
-  )
-
-  const SettingsContent = () => (
-    <div className="space-y-4">
-      {slotA && slotB && (
-        <button onClick={swap} className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-bg-subtle border border-border-default text-secondary hover:text-primary hover:border-border-strong font-bold text-xs transition-all"><ArrowLeftRight size={14} /> {t("pages.imageCompare.swapImages", "Swap Images")}</button>
-      )}
-      <ModeButtons />
-      <div>
-        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.modeSlider", "Align")}</label>
-        <div className="flex gap-1.5">
-          {[{ k: "fit" as AlignMode, l: "Fit" }, { k: "original" as AlignMode, l: "1:1" }, { k: "synced" as AlignMode, l: "Sync" }].map(m => (
-            <button key={m.k} onClick={() => setAlignMode(m.k)} className={cn("flex-1 py-1.5 rounded-lg text-[10px] font-bold transition-all border", alignMode === m.k ? "bg-white dark:bg-bg-surface text-primary border-primary" : "bg-bg-subtle text-secondary border-transparent hover:border-border-strong")}>{m.l}</button>
-          ))}
-        </div>
-      </div>
-      {mode === "flicker" && (
-        <div>
-          <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.flickerSpeed")}</label>
-          <div className="flex gap-1.5 sm:gap-2">
-            {[{ l: t("pages.imageCompare.slow"), ms: 2000 }, { l: t("pages.imageCompare.normal"), ms: 500 }, { l: t("pages.imageCompare.fast"), ms: 200 }].map(s => (
-              <button key={s.ms} onClick={() => setFlickerSpeed(s.ms)} className={cn("flex-1 py-1.5 rounded-lg text-[10px] sm:text-[11px] font-bold border transition-all", flickerSpeed === s.ms ? "bg-white dark:bg-bg-surface text-primary border-primary" : "bg-bg-subtle text-secondary border-transparent hover:border-border-strong")}>{s.l}</button>
-            ))}
-          </div>
-        </div>
-      )}
-      <div>
-        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.zoomIn", "Zoom")}</label>
-        <div className="flex gap-1.5 sm:gap-2">
-          <button onClick={() => setZoom(z => Math.max(0.1, z - 0.25))} className="flex-1 py-1.5 sm:py-2 bg-bg-subtle text-secondary hover:text-primary rounded-lg font-bold text-xs border border-border-default flex items-center justify-center gap-1"><ZoomOut size={13} /></button>
-          <span className="px-2 py-1.5 sm:py-2 bg-white dark:bg-bg-surface border border-border-default rounded-lg text-xs font-mono font-bold text-primary min-w-[44px] text-center">{Math.round(zoom * 100)}%</span>
-          <button onClick={() => setZoom(z => Math.min(8, z + 0.25))} className="flex-1 py-1.5 sm:py-2 bg-bg-subtle text-secondary hover:text-primary rounded-lg font-bold text-xs border border-border-default flex items-center justify-center gap-1"><ZoomIn size={13} /></button>
-        </div>
-        <button onClick={() => { setZoom(1); setPanOffset({ x: 0, y: 0 }) }} className="w-full mt-1.5 py-1.5 sm:py-2 rounded-lg bg-bg-subtle border border-border-default text-secondary hover:text-primary font-bold text-xs flex items-center justify-center gap-1"><RotateCcw size={12} /> {t("pages.imageCompare.zoomReset")}</button>
-      </div>
-      <div>
-        <label className="text-[10px] sm:text-xs font-bold text-secondary uppercase tracking-wider mb-1.5 block">{t("pages.imageCompare.exportComparison")}</label>
-        <div className="flex gap-1.5 sm:gap-2 mb-1.5">
-          <button onClick={() => setExportDir("horizontal")} className={cn("flex-1 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold border transition-all", exportDir === "horizontal" ? "bg-white dark:bg-bg-surface text-primary border-primary" : "bg-bg-subtle text-secondary border-transparent")}>{t("pages.imageCompare.horizontal")}</button>
-          <button onClick={() => setExportDir("vertical")} className={cn("flex-1 py-1.5 rounded-lg text-[10px] sm:text-xs font-bold border transition-all", exportDir === "vertical" ? "bg-white dark:bg-bg-surface text-primary border-primary" : "bg-bg-subtle text-secondary border-transparent")}>{t("pages.imageCompare.vertical")}</button>
-        </div>
-        <button disabled={!slotA || !slotB} onClick={exportComparison} className={cn("w-full py-2 sm:py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition-all", slotA && slotB ? "bg-primary text-white hover:opacity-90" : "bg-bg-muted text-secondary cursor-not-allowed")}><Download size={14} /> {t("pages.imageCompare.exportComparison")}</button>
-      </div>
-    </div>
-  )
-
-  const InfoContent = () => (
-    slotA && slotB ? (
-      <div className="space-y-1.5 text-[10px]">
-        <div className="grid grid-cols-3 text-secondary font-semibold px-1.5 pb-1"><span /><span className="text-green-600 dark:text-green-400">{t("pages.imageCompare.originalImage")}</span><span className="text-blue-600 dark:text-blue-400">{t("pages.imageCompare.compareImage")}</span></div>
-        {[
-          { k: "dimensions" as const, icon: Maximize2, a: `${slotA.info.width}×${slotA.info.height}`, b: `${slotB.info.width}×${slotB.info.height}` },
-          { k: "fileSize" as const, icon: HardDrive, a: fmt(slotA.info.size), b: fmt(slotB.info.size) },
-          { k: "format" as const, icon: FileImage, a: slotA.info.format, b: slotB.info.format },
-        ].map(r => (
-          <div key={r.k} className="grid grid-cols-3 items-center px-2 py-1.5 rounded-lg bg-bg-subtle">
-            <span className="text-secondary font-medium flex items-center gap-1"><r.icon size={9} />{t("pages.imageCompare." + r.k)}</span>
-            <span className="text-primary font-mono font-bold truncate text-[10px]">{r.a}</span>
-            <span className="text-primary font-mono font-bold truncate text-[10px]">{r.b}</span>
-          </div>
-        ))}
-        {sizeDiff !== null && (
-          <div className={cn("mt-2 p-2.5 rounded-xl text-center text-[11px] font-bold", sizeDiff < -1 ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400" : sizeDiff > 1 ? "bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400" : "bg-bg-subtle text-secondary")}>
-            {sizeDiff < -1 ? `↓ ${Math.abs(sizeDiff).toFixed(1)}%` : sizeDiff > 1 ? `↑ ${sizeDiff.toFixed(1)}%` : t("pages.imageCompare.noChange")}
-          </div>
-        )}
-      </div>
-    ) : <div className="p-6 text-center text-xs text-secondary">{t("pages.imageCompare.selectBoth", "Please upload two images")}</div>
-  )
-
-  // Regular function component — NOT memoized, always reflects latest state
-  const renderMobileTabs = () => {
-    const tabs = [
-      { k: "upload" as const, l: t("pages.imageCompare.tabUpload", "Upload") },
-      { k: "settings" as const, l: t("pages.imageCompare.tabSettings", "Settings") },
-      { k: "info" as const, l: t("pages.imageCompare.tabInfo", "Info") },
-    ]
-    return (
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20 h-[35vh]">
-        <div className="flex-1 overflow-y-auto custom-scrollbar" key="mobile-scroll-area">
-          {activeTab === "upload" && <div className="p-3 flex gap-3"><UploadSlot side="A" slot={slotA} /><UploadSlot side="B" slot={slotB} /></div>}
-          {activeTab === "settings" && <div className="p-3"><SettingsContent /></div>}
-          {activeTab === "info" && <div className="p-3"><InfoContent /></div>}
-        </div>
-        <div className="flex gap-1 p-2 border-t border-border-default shrink-0 bg-white dark:bg-bg-surface">
-          {tabs.map(tb => (
-            <button key={tb.k} onClick={() => setActiveTab(tb.k)} className={cn("flex-1 py-2 rounded-lg text-[11px] font-bold transition-all", activeTab === tb.k ? "bg-primary text-white shadow-sm" : "text-secondary hover:text-primary hover:bg-bg-subtle")}>{tb.l}</button>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  );
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
-      {/* Mobile Header */}
-      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
-        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-          <ArrowLeftRight size={16} className="text-blue" />
-          {t("pages.imageCompare.title", "Image Compare")}
-        </h2>
-        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
-          <HelpCircle size={15} />
-        </button>
-      </div>
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
+      <input
+        ref={fileInputARef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.[0]) loadImage(e.target.files[0], "A");
+          e.target.value = "";
+        }}
+      />
+      <input
+        ref={fileInputBRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.[0]) loadImage(e.target.files[0], "B");
+          e.target.value = "";
+        }}
+      />
 
-      {/* Desktop Left Sidebar */}
-      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          <div className="p-5 space-y-5">
-            <UploadSlot side="A" slot={slotA} />
-            <UploadSlot side="B" slot={slotB} />
-            <SettingsContent />
-            <InfoContent />
+      {/* Mobile Top Strip */}
+      {hasBoth && (
+        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <div className="flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={swap}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label="Swap"
+            >
+              <ArrowLeftRight className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setZoom(1);
+                setPanOffset({ x: 0, y: 0 });
+              }}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label="Reset zoom"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+              aria-label="Clear"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label="Help"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Main Canvas */}
-      <div className="flex-1 flex flex-col relative bg-bg-base min-h-0 z-0">
-        <button onClick={() => setShowArticle(true)} className="hidden md:flex absolute top-3 right-3 sm:top-4 sm:right-4 z-[100] items-center justify-center w-8 h-8 sm:w-9 sm:h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-primary rounded-full border border-border-default shadow-md transition-all"><HelpCircle size={18} className="sm:w-5 sm:h-5" /></button>
-        {slotA && slotB ? (
-          <div ref={containerRef} className="flex-1 relative overflow-hidden min-h-0" style={{ touchAction: "none" }}
-            onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
-            <canvas ref={canvasRef} className="absolute inset-0" />
-            {zoom !== 1 && <div className="absolute bottom-3 left-3 bg-black/60 text-white px-2.5 py-1 rounded-full text-[11px] font-mono font-bold backdrop-blur-sm">{Math.round(zoom * 100)}%</div>}
-            <div className="absolute top-3 left-3 bg-black/50 text-white px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold backdrop-blur-sm">{mode === "slider" ? "◀ A | B ▶" : mode === "flicker" ? "⚡ Flicker" : "|| Side/Side"}</div>
-          </div>
-        ) : (
-          <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
-            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-              <h3 className="text-xl font-bold text-primary mb-2 text-center">{t("pages.imageCompare.empty.title", "Image Compare")}</h3>
-              <p className="text-sm text-secondary text-center max-w-sm mb-8">{t("pages.imageCompare.empty.desc", "Upload two images to visually compare their quality, dimensions, and colors entirely locally.")}</p>
-
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 lg:gap-6 w-full max-w-lg lg:max-w-2xl mb-12">
-                <UploadSlot side="A" slot={slotA} />
-                <div className="hidden sm:flex items-center shrink-0"><ArrowLeftRight size={22} className="text-secondary/30" /></div>
-                <UploadSlot side="B" slot={slotB} />
-              </div>
-
-              <ToolArticleBody toolKey="imageCompare" />
+      {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+          <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              {t("tools.imageCompare", isZh ? "图片对比" : "Image Compare")}
+            </span>
+            <div className="flex items-center gap-0.5 shrink-0">
+              {hasBoth && (
+                <>
+                  <button
+                    type="button"
+                    onClick={swap}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                    title={isZh ? "交换 A / B" : "Swap A / B"}
+                  >
+                    <ArrowLeftRight className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                    title={isZh ? "清空" : "Clear"}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={t("pages.convert.help")}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
             </div>
           </div>
-        )}
-        {slotA && slotB && (
-          <div className="hidden md:flex shrink-0 border-t border-border-default bg-white dark:bg-bg-surface px-4 py-2 text-[11px] gap-4 items-center flex-wrap">
-            <span className="text-secondary font-semibold flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-500 shrink-0" />{slotA.info.width}×{slotA.info.height} · {fmt(slotA.info.size)} · {slotA.info.format}</span>
-            <span className="text-border-default">|</span>
-            <span className="text-secondary font-semibold flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" />{slotB.info.width}×{slotB.info.height} · {fmt(slotB.info.size)} · {slotB.info.format}</span>
-            {sizeDiff !== null && <><span className="text-border-default">|</span><span className={cn("font-bold", sizeDiff < -1 ? "text-green-600" : sizeDiff > 1 ? "text-red-600" : "text-secondary")}>{sizeDiff < -1 ? `↓ ${Math.abs(sizeDiff).toFixed(1)}%` : `↑ ${sizeDiff.toFixed(1)}%`}</span></>}
+
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+            {/* A & B Slots */}
+            <div className="grid grid-cols-2 gap-2">
+              {(["A", "B"] as const).map((side) => {
+                const slot = side === "A" ? slotA : slotB;
+                const ref = side === "A" ? fileInputARef : fileInputBRef;
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    onClick={() => ref.current?.click()}
+                    className="rounded-xl p-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-black/[0.06] text-left space-y-1.5"
+                  >
+                    <div className="text-[11px] font-semibold text-[#1d1d1f] dark:text-white">
+                      {side === "A" ? (isZh ? "图 A" : "Image A") : isZh ? "图 B" : "Image B"}
+                    </div>
+                    {slot ? (
+                      <>
+                        <img src={slot.previewUrl} alt={slot.name} className="w-full h-14 object-cover rounded-lg" />
+                        <div className="text-[10px] text-secondary tabular-nums truncate">
+                          {slot.width}×{slot.height} · {fmtBytes(slot.size)}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="h-14 rounded-lg border border-dashed border-black/15 dark:border-white/15 flex items-center justify-center text-[11px] text-secondary">
+                        + {isZh ? "上传" : "Upload"}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Compare Mode */}
+            <div className="space-y-2">
+              <span className="text-[12px] font-medium text-secondary">
+                {isZh ? "对比模式" : "Compare Mode"}
+              </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { k: "slider", zh: "滑块", en: "Slider" },
+                    { k: "side-by-side", zh: "并排", en: "Split" },
+                    { k: "flicker", zh: "闪烁", en: "Flicker" },
+                  ] as const
+                ).map((m) => (
+                  <button
+                    key={m.k}
+                    type="button"
+                    onClick={() => setMode(m.k)}
+                    className={cn(
+                      "h-8 rounded-xl text-[12px] font-medium transition-colors",
+                      mode === m.k
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                    )}
+                  >
+                    {isZh ? m.zh : m.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {mode === "flicker" && (
+              <div className="space-y-1.5">
+                <div className="flex justify-between text-[12px]">
+                  <span className="text-secondary">{isZh ? "闪烁间隔" : "Interval"}</span>
+                  <span className="font-semibold tabular-nums">{flickerSpeed}ms</span>
+                </div>
+                <input
+                  type="range"
+                  min={150}
+                  max={1500}
+                  step={50}
+                  value={flickerSpeed}
+                  onChange={(e) => setFlickerSpeed(Number(e.target.value))}
+                  className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                />
+              </div>
+            )}
+
+            {/* Align Mode */}
+            <div className="space-y-2">
+              <span className="text-[12px] font-medium text-secondary">
+                {isZh ? "对齐方式" : "Alignment"}
+              </span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { k: "fit", zh: "自适应", en: "Fit" },
+                    { k: "synced", zh: "同比例", en: "Synced" },
+                    { k: "original", zh: "原始像素", en: "1:1" },
+                  ] as const
+                ).map((a) => (
+                  <button
+                    key={a.k}
+                    type="button"
+                    onClick={() => setAlignMode(a.k)}
+                    className={cn(
+                      "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
+                      alignMode === a.k
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                    )}
+                  >
+                    {isZh ? a.zh : a.en}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Zoom */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="text-secondary">{isZh ? "画布缩放" : "Zoom"}</span>
+                <span className="font-semibold tabular-nums">{Math.round(zoom * 100)}%</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.25).toFixed(2)))}
+                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center"
+                >
+                  <ZoomOut className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setZoom(1);
+                    setPanOffset({ x: 0, y: 0 });
+                  }}
+                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium"
+                >
+                  100%
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(5, +(z + 0.25).toFixed(2)))}
+                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center"
+                >
+                  <ZoomIn className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {hasBoth && (
+            <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
+              <button
+                type="button"
+                onClick={exportComparison}
+                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              >
+                <Download className="w-4 h-4" />
+                <span>{isZh ? "导出并排对比图" : "Export Comparison PNG"}</span>
+              </button>
+            </div>
+          )}
+        </aside>
+
+        {/* RIGHT Main Stage */}
+        {!hasBoth ? (
+          emptyStage
+        ) : (
+          <div
+            ref={containerRef}
+            className="flex-1 min-h-0 relative overflow-hidden select-none touch-none bg-[#f5f5f7] dark:bg-[#121214]"
+            onPointerDown={(e) => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              if (!rect) return;
+              if (mode === "slider" && !e.shiftKey) {
+                draggingSliderRef.current = true;
+                setSliderPos(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+              } else {
+                panningRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+              }
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              const rect = containerRef.current?.getBoundingClientRect();
+              if (!rect) return;
+              if (draggingSliderRef.current) {
+                setSliderPos(Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100)));
+              } else if (panningRef.current.active) {
+                const dx = e.clientX - panningRef.current.lastX;
+                const dy = e.clientY - panningRef.current.lastY;
+                panningRef.current.lastX = e.clientX;
+                panningRef.current.lastY = e.clientY;
+                setPanOffset((p) => ({ x: p.x + dx, y: p.y + dy }));
+              }
+            }}
+            onPointerUp={() => {
+              draggingSliderRef.current = false;
+              panningRef.current.active = false;
+            }}
+          >
+            <canvas ref={canvasRef} className="block w-full h-full cursor-ew-resize" />
+            <span className="pointer-events-none absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#1d1d1f]/85 text-white text-[11px] font-medium">
+              A · {slotA!.format}
+            </span>
+            <span className="pointer-events-none absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#1d1d1f]/85 text-white text-[11px] font-medium">
+              B · {slotB!.format}
+            </span>
           </div>
         )}
       </div>
 
-      {slotA && slotB && renderMobileTabs()}
-      <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="imageCompare" />
+      {/* Mobile Fixed-Height Bottom Dock */}
+      {hasBoth && (
+        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+          <div className="flex items-center gap-1.5 h-9">
+            {(
+              [
+                { k: "slider", zh: "滑块对比", en: "Slider" },
+                { k: "side-by-side", zh: "并排对比", en: "Split" },
+                { k: "flicker", zh: "闪烁对比", en: "Flicker" },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.k}
+                type="button"
+                onClick={() => setMode(m.k)}
+                className={cn(
+                  "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
+                  mode === m.k
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                )}
+              >
+                {isZh ? m.zh : m.en}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2 h-11">
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{isZh ? "换图/选项" : "Options"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={exportComparison}
+              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isZh ? "导出对比图" : "Export PNG"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Options Sheet (SOLID OPAQUE) */}
+      {mobileSheetOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-semibold">{isZh ? "对比设置" : "Compare Options"}</span>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => fileInputARef.current?.click()}
+                className="h-10 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[13px] font-medium"
+              >
+                {isZh ? "更换图 A" : "Replace A"}
+              </button>
+              <button
+                type="button"
+                onClick={() => fileInputBRef.current?.click()}
+                className="h-10 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[13px] font-medium"
+              >
+                {isZh ? "更换图 B" : "Replace B"}
+              </button>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  { k: "fit", zh: "自适应", en: "Fit" },
+                  { k: "synced", zh: "同比例", en: "Synced" },
+                  { k: "original", zh: "原始像素", en: "1:1" },
+                ] as const
+              ).map((a) => (
+                <button
+                  key={a.k}
+                  type="button"
+                  onClick={() => setAlignMode(a.k)}
+                  className={cn(
+                    "h-9 rounded-xl text-[12px] font-medium",
+                    alignMode === a.k
+                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                      : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                  )}
+                >
+                  {isZh ? a.zh : a.en}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ToolArticleDialog toolKey="imageCompare" open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
-  )
+  );
 }

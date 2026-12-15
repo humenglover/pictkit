@@ -637,7 +637,7 @@ export default function MemeGenerator() {
           <button onClick={deleteSelected} disabled={!hasSelection} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-red hover:bg-red/10 disabled:opacity-30 flex items-center gap-0.5"><Trash2 size={12} />{t("pages.memeGenerator.deleteLayer")}</button>
           <span className="w-px h-3 bg-border-default mx-1" />
           <button onClick={() => setExportBg(exportBg === "white" ? "transparent" : "white")} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle">{exportBg === "white" ? t("pages.memeGenerator.whiteBg") : t("pages.memeGenerator.transparentBg")}</button>
-          <button onClick={() => exportImage("png")} className="px-2 py-1 rounded text-[10px] font-bold bg-blue text-white hover:opacity-90 flex items-center gap-0.5"><Download size={12} />{t("pages.memeGenerator.exportPng")}</button>
+          <button onClick={() => exportImage("png")} className="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] hover:opacity-90 flex items-center gap-1"><Download size={12} />{t("pages.memeGenerator.exportPng")}</button>
           <span className="w-px h-3 bg-border-default mx-0.5" />
           <button onClick={handleClear} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-red hover:bg-red/10 flex items-center gap-1"><X size={11} />{t("pages.memeGenerator.clear")}</button>
           <button onClick={() => setShowArticle(true)} className="ml-0.5 w-6 h-6 rounded-full flex items-center justify-center text-secondary hover:text-primary"><HelpCircle size={14} /></button>
@@ -646,7 +646,7 @@ export default function MemeGenerator() {
 
       {/* Main content row */}
       <div className="flex-1 flex flex-row min-h-0">
-        <div className="hidden md:flex flex-col w-[260px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">{renderSidebar()}</div>
+        <div className="hidden md:flex flex-col w-[296px] lg:w-[312px] shrink-0 bg-bg-base border-r border-black/[0.06] dark:border-white/[0.08] z-10">{renderSidebar()}</div>
 
         {/* Canvas Area */}
         <div className="flex-1 flex flex-col min-h-0 relative bg-bg-base">
@@ -660,15 +660,23 @@ export default function MemeGenerator() {
               <canvas ref={canvasRef} style={{ display: 'block' }} />
             </div>
             {!hasBgImage && (
-              <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
-                <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-                  <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue hover:bg-blue/5 transition-all rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm mb-8 group">
-                    <div className="w-16 h-16 bg-blue/10 text-blue rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                      <Upload size={32} />
+              <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
+                <div className="w-full max-w-2xl mx-auto">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
+                  >
+                    <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+                      <Upload size={22} strokeWidth={1.85} />
                     </div>
-                    <h3 className="text-xl font-bold text-primary mb-2">{t("pages.memeGenerator.empty.title", "Meme Generator")}</h3>
-                    <p className="text-sm text-secondary text-center max-w-sm">{t("pages.memeGenerator.empty.desc", "Upload an image or pick a template from the left to quickly create funny memes entirely locally.")}</p>
-                  </div>
+                    <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                      {t("pages.memeGenerator.empty.title", "Meme Generator")}
+                    </div>
+                    <div className="text-[12.5px] text-secondary max-w-sm">
+                      {t("pages.memeGenerator.empty.desc", "Upload an image or pick a template from the left to quickly create memes locally.")}
+                    </div>
+                  </button>
                   <ToolArticleBody toolKey="memeGenerator" />
                 </div>
               </div>

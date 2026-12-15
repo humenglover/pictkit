@@ -1,448 +1,590 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useDropzone } from 'react-dropzone'
-import { Upload, Trash2, Download, ShieldCheck, CheckCircle2, AlertTriangle, FileImage, Layers, HelpCircle } from 'lucide-react'
-import JSZip from 'jszip'
-import { saveAs } from 'file-saver'
-import exifr from 'exifr'
-import { cn } from '@/utils'
-import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDialog'
+import { useState, useCallback, useEffect, useRef, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Upload,
+  Trash2,
+  Download,
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  HelpCircle,
+  Plus,
+  Archive,
+  X,
+} from "lucide-react";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
+import exifr from "exifr";
+import { cn } from "@/utils";
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 
 interface FileItem {
-  id: string
-  file: File
-  preview: string
-  originalSize: number
-  newSize?: number
-  exifData?: any
-  status: 'pending' | 'processing' | 'done'
-  clearedBlob?: Blob
+  id: string;
+  file: File;
+  preview: string;
+  originalSize: number;
+  newSize?: number;
+  exifData?: Record<string, unknown> | null;
+  status: "pending" | "processing" | "done";
+  clearedBlob?: Blob;
+  exportMime?: string;
 }
 
+const MAX_FILES = 50;
+
+const fmtBytes = (b: number) =>
+  b >= 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b >= 1e3 ? `${(b / 1e3).toFixed(1)} KB` : `${b} B`;
+
 export default function RemoveMetadata() {
-  const { t } = useTranslation()
-  const [files, setFiles] = useState<FileItem[]>([])
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [isProcessingAll, setIsProcessingAll] = useState(false)
-  const [showArticle, setShowArticle] = useState(false)
-  const createdUrlsRef = useRef<string[]>([])
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
 
-  const activeFile = files.find(f => f.id === activeId)
+  const [files, setFiles] = useState<FileItem[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [isProcessingAll, setIsProcessingAll] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  // Cleanup object URLs when component unmounts
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const createdUrlsRef = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     return () => {
-      createdUrlsRef.current.forEach(url => URL.revokeObjectURL(url))
-    }
-  }, [])
+      createdUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
-  const onDrop = useCallback(async (acceptedFiles: File[]) => {
-    const newItems: FileItem[] = []
+  const activeFile = useMemo(
+    () => files.find((f) => f.id === activeId) || files[0] || null,
+    [files, activeId]
+  );
 
-    for (const file of acceptedFiles) {
-      const preview = URL.createObjectURL(file)
-      createdUrlsRef.current.push(preview)
-      let exifData = null
+  const addFiles = useCallback(async (fileList: FileList | File[]) => {
+    const valid = Array.from(fileList)
+      .filter((f) => f.type.startsWith("image/"))
+      .slice(0, MAX_FILES);
+    if (!valid.length) return;
 
+    const newItems: FileItem[] = [];
+    for (const file of valid) {
+      const preview = URL.createObjectURL(file);
+      createdUrlsRef.current.add(preview);
+      let exifData: Record<string, unknown> | null = null;
       try {
-        // Parse basic EXIF data to check if it has any
-        exifData = await exifr.parse(file)
-      } catch (e) {
-        console.error('Failed to parse EXIF', e)
+        const parsed = await exifr.parse(file, { tiff: true, exif: true, gps: true, xmp: true });
+        if (parsed && Object.keys(parsed).length > 0) exifData = parsed;
+      } catch {
+        // ignore parse errors
       }
-
       newItems.push({
-        id: Math.random().toString(36).substring(2, 9),
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         file,
         preview,
         originalSize: file.size,
-        exifData: exifData && Object.keys(exifData).length > 0 ? exifData : null,
-        status: 'pending'
-      })
+        exifData,
+        status: "pending",
+      });
     }
 
-    setFiles(prev => [...prev, ...newItems])
-    setActiveId(prevId => {
-      if (!prevId && newItems.length > 0) return newItems[0].id
-      return prevId
-    })
-  }, [])
+    setFiles((prev) => [...prev, ...newItems].slice(0, MAX_FILES));
+    setActiveId((prev) => prev || newItems[0]?.id || null);
+  }, []);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    onDrop,
-    accept: {
-      'image/*': ['.jpeg', '.jpg', '.png', '.heic', '.webp']
+  const stripOne = async (item: FileItem): Promise<FileItem> => {
+    if (item.status === "done" && item.clearedBlob) return item;
+    try {
+      const bmp = await createImageBitmap(item.file, { imageOrientation: "from-image" });
+      const canvas = document.createElement("canvas");
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      const ctx = canvas.getContext("2d")!;
+      const exportMime =
+        item.file.type === "image/png"
+          ? "image/png"
+          : item.file.type === "image/webp"
+            ? "image/webp"
+            : "image/jpeg";
+      if (exportMime === "image/jpeg") {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close();
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, exportMime, exportMime === "image/png" ? undefined : 0.95)
+      );
+      if (!blob) return { ...item, status: "pending" };
+      return {
+        ...item,
+        status: "done",
+        clearedBlob: blob,
+        exportMime,
+        newSize: blob.size,
+        exifData: null,
+      };
+    } catch {
+      return { ...item, status: "pending" };
     }
-  })
-
-  const formatBytes = (bytes: number) => {
-    if (bytes === 0) return '0 B'
-    const k = 1024
-    const sizes = ['B', 'KB', 'MB', 'GB']
-    const i = Math.floor(Math.log(bytes) / Math.log(k))
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
-  }
-
-  // Core processing function: redraw on canvas to strip EXIF
-  const processFile = async (item: FileItem): Promise<FileItem> => {
-    return new Promise((resolve) => {
-      if (item.status === 'done') {
-        resolve(item)
-        return
-      }
-
-      const img = new Image()
-      img.onload = () => {
-        const canvas = document.createElement('canvas')
-        canvas.width = img.width
-        canvas.height = img.height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          resolve({ ...item, status: 'pending' })
-          return
-        }
-
-        ctx.drawImage(img, 0, 0)
-
-        // Export as JPEG (which usually holds EXIF), stripping it cleanly
-        const exportType = item.file.type === 'image/png' ? 'image/png' : 'image/jpeg'
-        canvas.toBlob((blob) => {
-          if (blob) {
-            resolve({
-              ...item,
-              status: 'done',
-              clearedBlob: blob,
-              newSize: blob.size,
-              exifData: null // Metadata is stripped
-            })
-          } else {
-            resolve({ ...item, status: 'pending' })
-          }
-        }, exportType, 0.95)
-      }
-      img.onerror = () => resolve({ ...item, status: 'pending' })
-      img.src = item.preview
-    })
-  }
+  };
 
   const handleProcessAll = async () => {
-    setIsProcessingAll(true)
-
-    // Process files sequentially to avoid freezing the browser
-    const processedFiles: FileItem[] = []
-    for (let i = 0; i < files.length; i++) {
-      setFiles(prev => prev.map((f, idx) => idx === i ? { ...f, status: 'processing' } : f))
-      const processed = await processFile(files[i])
-      processedFiles.push(processed)
-      setFiles(prev => prev.map(f => f.id === processed.id ? processed : f))
-    }
-
-    setIsProcessingAll(false)
-  }
-
-  const handleDownloadZip = async () => {
-    const zip = new JSZip()
-    const folder = zip.folder('cleaned_images')
-    if (!folder) return
-
-    files.forEach(f => {
-      if (f.status === 'done' && f.clearedBlob) {
-        const fileName = f.file.name.replace(/\.[^.]+$/, '') + '_cleaned' + (f.file.type === 'image/png' ? '.png' : '.jpg')
-        folder.file(fileName, f.clearedBlob)
+    if (!files.length) return;
+    setIsProcessingAll(true);
+    try {
+      for (const item of files) {
+        if (item.status === "done") continue;
+        setFiles((prev) =>
+          prev.map((f) => (f.id === item.id ? { ...f, status: "processing" } : f))
+        );
+        const done = await stripOne(item);
+        setFiles((prev) => prev.map((f) => (f.id === done.id ? done : f)));
       }
-    })
+    } finally {
+      setIsProcessingAll(false);
+    }
+  };
 
-    const content = await zip.generateAsync({ type: 'blob' })
-    saveAs(content, `cleaned_images_${Date.now()}.zip`)
-  }
+  const getExt = (mime?: string) =>
+    mime === "image/png" ? "png" : mime === "image/webp" ? "webp" : "jpg";
 
-  const handleDownloadSingle = (item: FileItem) => {
-    if (!item.clearedBlob) return
-    const fileName = item.file.name.replace(/\.[^.]+$/, '') + '_cleaned' + (item.file.type === 'image/png' ? '.png' : '.jpg')
-    saveAs(item.clearedBlob, fileName)
-  }
+  const downloadSingle = async (item: FileItem) => {
+    let target = item;
+    if (target.status !== "done" || !target.clearedBlob) {
+      target = await stripOne(item);
+      setFiles((prev) => prev.map((f) => (f.id === target.id ? target : f)));
+    }
+    if (!target.clearedBlob) return;
+    const base = target.file.name.replace(/\.[^.]+$/, "");
+    saveAs(target.clearedBlob, `${base}_cleaned.${getExt(target.exportMime)}`);
+  };
+
+  const downloadZip = async () => {
+    setIsProcessingAll(true);
+    try {
+      const zip = new JSZip();
+      const used = new Set<string>();
+      for (const item of files) {
+        const done = item.status === "done" && item.clearedBlob ? item : await stripOne(item);
+        setFiles((prev) => prev.map((f) => (f.id === done.id ? done : f)));
+        if (!done.clearedBlob) continue;
+        const base = done.file.name.replace(/\.[^.]+$/, "");
+        const ext = getExt(done.exportMime);
+        let name = `${base}_cleaned.${ext}`;
+        let idx = 2;
+        while (used.has(name)) name = `${base}_cleaned_${idx++}.${ext}`;
+        used.add(name);
+        zip.file(name, done.clearedBlob);
+      }
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, `cleaned_images_${files.length}.zip`);
+    } finally {
+      setIsProcessingAll(false);
+    }
+  };
+
+  const removeFile = (id: string) => {
+    setFiles((prev) => {
+      const target = prev.find((f) => f.id === id);
+      if (target) {
+        URL.revokeObjectURL(target.preview);
+        createdUrlsRef.current.delete(target.preview);
+      }
+      const next = prev.filter((f) => f.id !== id);
+      if (activeId === id) setActiveId(next[0]?.id || null);
+      return next;
+    });
+  };
 
   const clearAll = () => {
-    files.forEach(f => {
-      if (f.preview) URL.revokeObjectURL(f.preview)
-    })
-    setFiles([])
-    setActiveId(null)
-  }
+    createdUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+    createdUrlsRef.current.clear();
+    setFiles([]);
+    setActiveId(null);
+  };
 
-  return (
-    <div className="absolute inset-0 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden theme-transition w-full">
-      {/* Mobile Header */}
-      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
-        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-          <ShieldCheck size={16} className="text-teal-600" />
-          {t("pages.removeMetadata.title", "Remove Metadata")}
-        </h2>
-        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
-          <HelpCircle size={15} />
-        </button>
-      </div>
+  const allDone = files.length > 0 && files.every((f) => f.status === "done");
 
-      {/* Left Sidebar */}
-      <div className={cn("flex-col w-full md:w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface md:border-r border-b md:border-b-0 border-border-default z-10 md:overflow-y-auto custom-scrollbar", files.length === 0 ? "hidden" : "flex")}>
-        <div className="p-3 md:p-5 flex flex-col gap-3 md:gap-4 h-full">
-
-          {/* Upload Area */}
-          <div
-            {...getRootProps()}
-            className={cn(
-              "border-2 border-dashed rounded-2xl text-center cursor-pointer transition-all duration-200 group flex-shrink-0",
-              files.length > 0 ? "p-3 flex items-center justify-center gap-3" : "p-6",
-              isDragActive
-                ? "border-blue bg-blue/5 scale-[0.98]"
-                : "border-border-default hover:border-blue/50 hover:bg-bg-subtle"
-            )}
-          >
-            <input {...getInputProps()} />
-            {files.length > 0 ? (
-              <>
-                <div className="w-8 h-8 bg-blue/10 text-blue rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Upload size={16} />
-                </div>
-                <p className="text-xs sm:text-sm font-bold text-primary">{t('pages.removeMetadata.uploadHint')}</p>
-              </>
-            ) : (
-              <>
-                <div className="w-12 h-12 bg-blue/10 text-blue rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform">
-                  <Upload size={24} />
-                </div>
-                <p className="text-sm font-bold text-primary mb-1">{t('pages.removeMetadata.uploadHint')}</p>
-                <p className="text-xs text-secondary">{t('pages.removeMetadata.uploadDesc')}</p>
-              </>
-            )}
+  const emptyStage = (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
+      <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
+          }}
+          className={cn(
+            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
+            isDragging
+              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
+              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
+          )}
+        >
+          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
+            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
           </div>
-
-          {/* Action Buttons */}
-          {files.length > 0 && (
-            <div className="flex flex-col gap-2 shrink-0">
-              <button
-                onClick={handleProcessAll}
-                disabled={isProcessingAll || files.every(f => f.status === 'done')}
-                className={cn(
-                  "w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-sm transition-all",
-                  isProcessingAll || files.every(f => f.status === 'done')
-                    ? "bg-gray-100 text-gray-400 cursor-not-allowed dark:bg-gray-800 dark:text-gray-500"
-                    : "bg-blue text-white hover:bg-blue/90 shadow-sm"
-                )}
-              >
-                <ShieldCheck size={18} />
-                {isProcessingAll ? t('pages.removeMetadata.processing') : t('pages.removeMetadata.processAll')}
-              </button>
-
-              <div className="flex gap-2">
-                <button
-                  onClick={handleDownloadZip}
-                  disabled={!files.some(f => f.status === 'done')}
-                  className={cn(
-                    "flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-sm border transition-all",
-                    !files.some(f => f.status === 'done')
-                      ? "border-border-default text-gray-400 cursor-not-allowed bg-transparent"
-                      : "border-teal-600 text-teal-700 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30"
-                  )}
-                >
-                  <Download size={16} />
-                  {t('pages.removeMetadata.downloadZip')}
-                </button>
-                <button
-                  onClick={clearAll}
-                  className="px-4 py-2.5 rounded-xl font-bold text-sm text-secondary hover:text-red border border-border-default hover:border-red/30 transition-colors"
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* File List */}
-          {files.length > 0 && (
-            <div className="flex-1 min-h-0 flex flex-col mt-2">
-              <div className="text-xs font-bold text-secondary uppercase tracking-wider mb-2 px-1">
-                {t('pages.removeMetadata.fileList')} ({files.length})
-              </div>
-              <div className="flex-none md:flex-1 overflow-x-auto md:overflow-x-hidden md:overflow-y-auto custom-scrollbar pr-1 md:-mr-1 flex flex-row md:flex-col gap-2 md:space-y-2 pb-2 md:pb-0">
-                {files.map(item => (
-                  <div
-                    key={item.id}
-                    onClick={() => setActiveId(item.id)}
-                    className={cn(
-                      "flex flex-col md:flex-row items-center md:items-start gap-1.5 md:gap-3 p-2 rounded-xl cursor-pointer transition-colors border w-24 md:w-auto shrink-0",
-                      activeId === item.id
-                        ? "bg-bg-subtle border-primary shadow-sm"
-                        : "bg-white dark:bg-bg-surface border-border-default hover:border-border-strong"
-                    )}
-                  >
-                    <div className="w-full aspect-square md:w-12 md:h-12 rounded-lg overflow-hidden bg-bg-muted shrink-0 relative">
-                      <img src={item.preview} alt="" className="w-full h-full object-cover" />
-                      {item.status === 'done' && (
-                        <div className="absolute inset-0 bg-green-500/20 flex items-center justify-center">
-                          <CheckCircle2 size={16} className="text-white drop-shadow-md md:w-5 md:h-5" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0 w-full text-center md:text-left">
-                      <div className="text-xs md:text-sm font-bold text-primary truncate mb-0.5" title={item.file.name}>
-                        {item.file.name}
-                      </div>
-                      <div className="flex flex-col md:flex-row md:items-center gap-0.5 md:gap-2 text-[10px] md:text-xs">
-                        {item.status === 'done' ? (
-                          <span className="text-green-600 dark:text-green-400 font-medium">{t('pages.removeMetadata.statusDone')}</span>
-                        ) : item.exifData ? (
-                          <span className="text-orange-500 font-medium">{t('pages.removeMetadata.hasExif')}</span>
-                        ) : (
-                          <span className="text-gray-500">{t('pages.removeMetadata.noExif')}</span>
-                        )}
-                        <span className="hidden md:inline text-gray-400">•</span>
-                        <span className="text-secondary opacity-75 md:opacity-100">{formatBytes(item.newSize || item.originalSize)}</span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+            {isZh ? "选择或拖入图片清除隐私元数据" : "Select or drop photos to strip metadata"}
+          </p>
+          <p className="text-[13px] text-secondary mt-1.5">
+            {isZh
+              ? `一键去除 GPS 定位、相机型号与拍摄时间 · 最多 ${MAX_FILES} 张`
+              : `Remove GPS location, camera model & timestamps · Up to ${MAX_FILES}`}
+          </p>
         </div>
       </div>
 
-      {/* Right Content */}
-      <div className="flex-1 min-w-0 min-h-0 overflow-y-auto custom-scrollbar p-4 sm:p-6 lg:p-8 relative">
-        {!activeFile ? (
-          <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-transparent">
-            <div className="w-full max-w-4xl px-4 pt-12 pb-16 flex flex-col items-center mx-auto">
-              <div
-                {...getRootProps()}
-                className="w-full border-2 border-dashed border-border-default hover:border-teal-500 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer hover:bg-white/50 dark:hover:bg-bg-surface/50 transition-all text-secondary shadow-sm hover:shadow-md group bg-white dark:bg-bg-surface mb-16"
+      <div className="w-full max-w-2xl mx-auto px-4 pb-16">
+        <ToolArticleBody toolKey="removeMetadata" />
+      </div>
+    </div>
+  );
+
+  const exifEntries = activeFile?.exifData ? Object.entries(activeFile.exifData).slice(0, 16) : [];
+
+  return (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files) addFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {/* Mobile Top Strip (h-11) */}
+      {activeFile && (
+        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <div className="flex items-center gap-2 min-w-0 text-[12px]">
+            <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
+              {activeFile.file.name}
+            </span>
+            <span className="text-secondary shrink-0 tabular-nums">
+              {activeFile.status === "done"
+                ? isZh
+                  ? "已清理"
+                  : "Cleaned"
+                : `${exifEntries.length} EXIF`}
+            </span>
+          </div>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label={isZh ? "添加图片" : "Add"}
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={clearAll}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+              aria-label={isZh ? "清空" : "Clear"}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label={t("pages.convert.help")}
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+          <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              {t("tools.removeMetadata", isZh ? "清除元数据" : "Remove Metadata")}
+            </span>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={isZh ? "添加图片" : "Add images"}
               >
-                <input {...getInputProps()} />
-                <Upload size={32} className="text-teal-500 mb-4 group-hover:-translate-y-1 transition-transform" />
-                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.removeMetadata.uploadHint')}</h3>
-                <p className="text-sm text-tertiary text-center">{t('pages.removeMetadata.uploadDesc')}</p>
-              </div>
-              <ToolArticleBody toolKey="removeMetadata" />
+                <Plus className="w-4 h-4" />
+              </button>
+              {files.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                  title={isZh ? "清空" : "Clear"}
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={t("pages.convert.help")}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="max-w-4xl mx-auto space-y-6">
 
-            {/* Header / Main Preview */}
-            <div className="bg-white dark:bg-bg-surface p-4 sm:p-6 rounded-2xl border border-border-default shadow-sm flex flex-col sm:flex-row gap-6 items-center sm:items-start">
-              <div className="w-32 h-32 sm:w-48 sm:h-48 shrink-0 rounded-xl overflow-hidden bg-bg-muted border border-border-subtle relative">
-                <img src={activeFile.preview} alt="" className="w-full h-full object-contain" />
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+            <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-3 text-[12px] text-secondary leading-relaxed">
+              {isZh
+                ? "本地重绘去除 GPS 位置、拍摄设备、快门参数、XMP 与缩略图等全部隐含信息。"
+                : "Strips GPS coordinates, camera model, timestamps, and embedded XMP locally in your browser."}
+            </div>
+
+            {files.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[11.5px] font-medium text-secondary">
+                  {isZh ? `待处理队列 (${files.length})` : `Queue (${files.length})`}
+                </div>
+                <div className="space-y-1.5">
+                  {files.map((item) => {
+                    const active = item.id === activeFile?.id;
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => setActiveId(item.id)}
+                        className={cn(
+                          "p-2 rounded-xl flex items-center gap-2.5 cursor-pointer border transition-colors group",
+                          active
+                            ? "border-[#1d1d1f] dark:border-white bg-[#f5f5f7] dark:bg-white/[0.08]"
+                            : "border-transparent hover:bg-[#f5f5f7]/60 dark:hover:bg-white/[0.04]"
+                        )}
+                      >
+                        <img
+                          src={item.preview}
+                          alt={item.file.name}
+                          className="w-10 h-10 rounded-lg object-cover shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[12px] font-medium text-[#1d1d1f] dark:text-white truncate">
+                            {item.file.name}
+                          </div>
+                          <div className="text-[11px] text-secondary flex items-center gap-1.5">
+                            {item.status === "done" ? (
+                              <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                                {isZh ? "已安全清除" : "Cleaned"}
+                              </span>
+                            ) : item.exifData ? (
+                              <span className="text-amber-700 dark:text-amber-400 font-medium">
+                                {Object.keys(item.exifData).length} {isZh ? "项元数据" : "tags"}
+                              </span>
+                            ) : (
+                              <span>{isZh ? "未发现 EXIF" : "No EXIF"}</span>
+                            )}
+                            <span>· {fmtBytes(item.newSize || item.originalSize)}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeFile(item.id);
+                          }}
+                          className="w-6 h-6 rounded-full flex items-center justify-center text-secondary hover:text-red opacity-0 group-hover:opacity-100"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+            )}
+          </div>
 
-              <div className="flex-1 min-w-0 w-full">
-                <h2 className="text-xl font-bold text-primary truncate mb-2">{activeFile.file.name}</h2>
+          {files.length > 0 && (
+            <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
+              <button
+                type="button"
+                disabled={isProcessingAll || allDone}
+                onClick={handleProcessAll}
+                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>
+                  {isProcessingAll
+                    ? isZh
+                      ? "清除中..."
+                      : "Cleaning..."
+                    : allDone
+                      ? isZh
+                        ? "已全部清除"
+                        : "All Cleaned"
+                      : isZh
+                        ? "一键全部清除"
+                        : "Strip All Metadata"}
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={isProcessingAll}
+                onClick={() =>
+                  files.length === 1 && activeFile ? downloadSingle(activeFile) : downloadZip()
+                }
+                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10"
+              >
+                {files.length > 1 ? <Archive className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
+                <span>
+                  {files.length > 1
+                    ? isZh
+                      ? `打包下载 ZIP (${files.length})`
+                      : `Download ZIP (${files.length})`
+                    : isZh
+                      ? "下载净化图片"
+                      : "Download Clean Image"}
+                </span>
+              </button>
+            </div>
+          )}
+        </aside>
 
-                <div className="flex flex-wrap gap-4 mb-4">
-                  <div className="flex flex-col">
-                    <span className="text-xs text-secondary font-medium mb-1">{t('pages.removeMetadata.originalSize')}</span>
-                    <span className="text-sm font-mono font-bold text-gray-700 dark:text-gray-300">
-                      {formatBytes(activeFile.originalSize)}
-                    </span>
-                  </div>
-                  {activeFile.newSize && (
-                    <div className="flex flex-col">
-                      <span className="text-xs text-secondary font-medium mb-1">{t('pages.removeMetadata.newSize')}</span>
-                      <span className="text-sm font-mono font-bold text-green-600 dark:text-green-400">
-                        {formatBytes(activeFile.newSize)}
-                      </span>
-                    </div>
-                  )}
+        {/* RIGHT Main Stage */}
+        {!activeFile ? (
+          emptyStage
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 md:p-6">
+            <div className="max-w-3xl mx-auto space-y-4">
+              <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] p-4 md:p-5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
+                <div className="rounded-2xl overflow-hidden bg-[#f5f5f7] dark:bg-black/30 max-h-[300px] flex items-center justify-center">
+                  <img
+                    src={activeFile.preview}
+                    alt={activeFile.file.name}
+                    className="max-h-[300px] w-auto object-contain"
+                  />
                 </div>
 
-                {activeFile.status === 'done' ? (
-                  <div className="inline-flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 rounded-lg text-sm font-bold border border-green-200 dark:border-green-800">
-                    <CheckCircle2 size={18} />
-                    {t('pages.removeMetadata.safeToShare')}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    {activeFile.status === "done" ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 text-[12px] font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {isZh ? "隐私元数据已彻底清除" : "All Metadata Stripped"}
+                      </span>
+                    ) : activeFile.exifData ? (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/12 text-amber-800 dark:text-amber-300 text-[12px] font-semibold">
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                        {isZh
+                          ? `检测到 ${Object.keys(activeFile.exifData).length} 项隐含元数据`
+                          : `${Object.keys(activeFile.exifData).length} metadata tags found`}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] text-secondary text-[12px] font-medium">
+                        {isZh ? "未检测到常见 EXIF（仍可重绘净化）" : "No common EXIF detected"}
+                      </span>
+                    )}
                   </div>
-                ) : activeFile.exifData ? (
-                  <div className="inline-flex items-center gap-2 px-3 py-2 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-400 rounded-lg text-sm font-bold border border-orange-200 dark:border-orange-800">
-                    <AlertTriangle size={18} />
-                    {t('pages.removeMetadata.hasExif')} ({Object.keys(activeFile.exifData).length} tags)
-                  </div>
-                ) : (
-                  <div className="inline-flex items-center gap-2 px-3 py-2 bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg text-sm font-bold border border-border-default">
-                    <FileImage size={18} />
-                    {t('pages.removeMetadata.noExif')}
+                  <button
+                    type="button"
+                    onClick={() => downloadSingle(activeFile)}
+                    className="h-8 px-3.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isZh ? "下载此图" : "Download"}</span>
+                  </button>
+                </div>
+
+                {exifEntries.length > 0 && (
+                  <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.04] divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden">
+                    {exifEntries.map(([k, v]) => (
+                      <div key={k} className="px-3.5 py-2 flex items-center justify-between gap-3 text-[12px]">
+                        <span className="font-mono text-secondary shrink-0">{k}</span>
+                        <span className="font-mono text-[#1d1d1f] dark:text-white truncate text-right">
+                          {v instanceof Date ? v.toLocaleString() : typeof v === "object" ? JSON.stringify(v) : String(v)}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
-
-              {/* Single Download Action */}
-              {activeFile.status === 'done' && (
-                <button
-                  onClick={() => handleDownloadSingle(activeFile)}
-                  className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-teal-600 text-white hover:bg-teal-700 transition-colors shadow-sm"
-                >
-                  <Download size={16} />
-                  {t('pages.removeMetadata.download')}
-                </button>
-              )}
             </div>
-
-            {/* EXIF Data Display */}
-            <div className="bg-white dark:bg-bg-surface rounded-2xl border border-border-default overflow-hidden shadow-sm">
-              <div className="px-5 py-4 border-b border-border-default bg-bg-muted flex items-center justify-between">
-                <h3 className="font-bold text-primary text-sm">
-                  {activeFile.status === 'done' ? t('pages.removeMetadata.cleared') : t('pages.removeMetadata.originalData')}
-                </h3>
-              </div>
-
-              <div className="overflow-x-auto custom-scrollbar">
-                <div className="min-w-[400px]">
-                  {activeFile.status === 'done' || !activeFile.exifData ? (
-                    <div className="p-12 flex flex-col items-center justify-center text-center opacity-60">
-                      <ShieldCheck size={48} className="text-green-500 mb-4" />
-                      <p className="text-sm font-bold text-gray-600 dark:text-gray-300">
-                        {t('pages.removeMetadata.noExif')}
-                      </p>
-                    </div>
-                  ) : (
-                    <table className="w-full text-left border-collapse">
-                      <tbody className="divide-y divide-border-default">
-                        {Object.entries(activeFile.exifData).map(([k, v]) => {
-                          let val = v
-                          if (val instanceof Date) val = val.toLocaleString()
-                          else if (typeof val === 'object' && val !== null) val = JSON.stringify(val)
-                          else val = String(val)
-
-                          return (
-                            <tr key={k} className="hover:bg-bg-subtle transition-colors">
-                              <td className="px-5 py-3 text-sm text-secondary font-medium border-r border-border-default break-words w-[180px]">
-                                {k}
-                              </td>
-                              <td className="px-5 py-3 text-sm text-primary font-mono break-all">
-                                {String(val)}
-                              </td>
-                            </tr>
-                          )
-                        })}
-                      </tbody>
-                    </table>
-                  )}
-                </div>
-              </div>
-            </div>
-
           </div>
         )}
       </div>
 
-      <button
-        onClick={() => setShowArticle(true)}
-        className="hidden md:flex absolute top-4 right-4 z-[100] items-center justify-center w-9 h-9 bg-white/90 dark:bg-[#1a1a1a]/90 backdrop-blur-md text-secondary hover:text-blue rounded-full border border-border-default shadow-md transition-all"
-        title={t('pages.removeMetadata.article.introTitle', 'Tool Instructions')}
-      >
-        <HelpCircle size={20} />
-      </button>
+      {/* Mobile Fixed-Height Bottom Dock */}
+      {activeFile && (
+        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+          {files.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {files.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => setActiveId(item.id)}
+                  className={cn(
+                    "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                    item.id === activeFile.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-70"
+                  )}
+                >
+                  <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="flex items-center gap-2 h-11">
+            {files.length > 1 && (
+              <button
+                type="button"
+                disabled={isProcessingAll}
+                onClick={downloadZip}
+                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                <span>ZIP</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isProcessingAll}
+              onClick={() => (allDone ? downloadSingle(activeFile) : handleProcessAll())}
+              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            >
+              {allDone ? <Download className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+              <span>
+                {isProcessingAll
+                  ? isZh
+                    ? "清理中..."
+                    : "Cleaning..."
+                  : allDone
+                    ? isZh
+                      ? "下载净化图片"
+                      : "Download Clean"
+                    : isZh
+                      ? "一键清除元数据"
+                      : "Strip Metadata"}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
 
-      <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="removeMetadata" />
+      <ToolArticleDialog toolKey="removeMetadata" open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
-  )
+  );
 }

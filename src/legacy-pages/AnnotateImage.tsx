@@ -672,15 +672,23 @@ export default function AnnotateImage() {
             <canvas ref={canvasRef} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
           </div>
           {!image && (
-            <div className="absolute inset-0 z-10 overflow-y-auto custom-scrollbar flex flex-col items-center bg-bg-base">
-              <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-                <div onClick={() => fileInputRef.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue hover:bg-blue/5 transition-all rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm mb-8 group">
-                  <div className="w-16 h-16 bg-blue/10 text-blue rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                    <Upload size={32} />
+            <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
+              <div className="w-full max-w-2xl mx-auto">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
+                >
+                  <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <Upload size={22} strokeWidth={1.85} />
                   </div>
-                  <h3 className="text-xl font-bold text-primary mb-2">{t("pages.annotateImage.empty.title", "Image Annotation")}</h3>
-                  <p className="text-sm text-secondary text-center max-w-sm">{t("pages.annotateImage.empty.desc", "Drag your images here to quickly add professional annotations entirely locally.")}</p>
-                </div>
+                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                    {t("pages.annotateImage.empty.title", "Image Annotation")}
+                  </div>
+                  <div className="text-[12.5px] text-secondary max-w-sm">
+                    {t("pages.annotateImage.empty.desc", "Drag your images here to add arrows, shapes, text, and redactions locally.")}
+                  </div>
+                </button>
                 <ToolArticleBody toolKey="annotateImage" />
               </div>
             </div>
