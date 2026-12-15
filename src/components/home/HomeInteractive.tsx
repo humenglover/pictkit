@@ -117,38 +117,38 @@ export function HomeFaqAccordion({
 }: {
   items: Array<{ question: string; answer: string }>;
 }) {
-  const [openIdx, setOpenIdx] = useState<number | null>(0);
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
   return (
-    <div className="bg-bg-base rounded-[24px] px-6 sm:px-9 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
+    <div className="divide-y divide-border-default/60 border-y border-border-default/60">
       {items.map((item, idx) => {
         const isOpen = openIdx === idx;
         return (
-          <div key={item.question} className="border-b border-border-default/70 last:border-0">
+          <div key={item.question}>
             <button
               type="button"
               aria-expanded={isOpen}
-              className="w-full flex justify-between items-center py-5 text-left group"
+              className="w-full flex justify-between items-center py-3.5 text-left group"
               onClick={() => setOpenIdx(isOpen ? null : idx)}
             >
-              <span className="text-[16px] sm:text-[17px] font-semibold text-primary group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
+              <span className="text-[14px] font-medium text-primary group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
                 {item.question}
               </span>
               <ChevronDown
-                size={18}
+                size={15}
                 className={cn(
-                  "text-secondary transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 ml-4",
+                  "text-secondary/70 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0 ml-4",
                   isOpen && "rotate-180"
                 )}
               />
             </button>
             <div
               className={cn(
-                "grid transition-[grid-template-rows,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
                 isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
               )}
             >
               <div className="overflow-hidden">
-                <p className="text-[14px] sm:text-[15px] text-secondary leading-relaxed pb-5">
+                <p className="text-[13px] text-secondary leading-relaxed pb-3.5">
                   {item.answer}
                 </p>
               </div>
