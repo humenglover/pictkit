@@ -510,12 +510,8 @@ export function ConvertImage() {
   }
 
   // ── WORKSPACE ──
-  const beforeLabel = selectedImg
-    ? `${t("pages.convert.original")} · ${shortMime(selectedImg.type)}`
-    : t("pages.convert.original");
-  const afterLabel = selectedResult
-    ? `${t("pages.convert.converted")} · ${shortMime(selectedResult.mime)}`
-    : t("pages.convert.converted");
+  const beforeLabel = t("pages.convert.original");
+  const afterLabel = t("pages.convert.converted");
 
   return (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
