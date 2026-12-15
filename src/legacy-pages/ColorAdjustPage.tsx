@@ -497,66 +497,52 @@ export default function ColorAdjustPage() {
   const isLossless =
     format === "image/png" || (format === "auto" && selectedImg?.type === "image/png");
 
-  // ── EMPTY STATE (min-h-0 overflow-y-auto!) ──
-  if (!images.length) {
-    return (
-      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files) addFiles(e.target.files);
-            e.target.value = "";
+  const emptyStage = (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
+      <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
           }}
-        />
-        <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-            }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDraggingFile(true);
-            }}
-            onDragLeave={() => setIsDraggingFile(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDraggingFile(false);
-              if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-            }}
-            className={cn(
-              "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-              isDraggingFile
-                ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-                : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-            )}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-              <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-            </div>
-            <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-              {isZh ? "选择或拖入图片" : "Select or drop images"}
-            </p>
-            <p className="text-[13px] text-secondary mt-1.5">
-              {isZh
-                ? `光影 · 色温 · 胶片预设 · 60fps 实时调色 · 最多 ${MAX_FILES} 张`
-                : `Light · Color · Presets · Real-time 60fps grading · Up to ${MAX_FILES}`}
-            </p>
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(true);
+          }}
+          onDragLeave={() => setIsDraggingFile(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(false);
+            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
+          }}
+          className={cn(
+            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
+            isDraggingFile
+              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
+              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
+          )}
+        >
+          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
+            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
           </div>
-        </div>
-
-        <div className="w-full max-w-4xl mx-auto px-4 pb-16">
-          <ToolArticleBody toolKey="colorAdjust" />
+          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+            {isZh ? "选择或拖入图片" : "Select or drop images"}
+          </p>
+          <p className="text-[13px] text-secondary mt-1.5">
+            {isZh
+              ? `光影 · 色温 · 胶片预设 · 60fps 实时调色 · 最多 ${MAX_FILES} 张`
+              : `Light · Color · Presets · Real-time 60fps grading · Up to ${MAX_FILES}`}
+          </p>
         </div>
       </div>
-    );
-  }
+
+      <div className="w-full max-w-4xl mx-auto px-4 pb-16">
+        <ToolArticleBody toolKey="colorAdjust" />
+      </div>
+    </div>
+  );
 
   // ── WORKSPACE ──
   const activeFormatLabel =
@@ -606,7 +592,8 @@ export default function ColorAdjustPage() {
       />
 
       {/* Mobile Top Strip (h-11) */}
-      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      {selectedImg && (
+      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
           <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
             {selectedImg ? `${selectedImg.w} × ${selectedImg.h}` : ""}
@@ -656,11 +643,15 @@ export default function ColorAdjustPage() {
           </button>
         </div>
       </div>
+      )}
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Live 60fps Preview Canvas Stage */}
-        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 lg:pb-6 bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden select-none">
+      {/* Main Content Area (LEFT macOS Inspector always visible on md+) */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* Live 60fps Preview Canvas or Empty Upload Stage */}
+        {!selectedImg ? (
+          emptyStage
+        ) : (
+        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden select-none">
           {/* Hold / Click to Compare Original Pill (solid opaque) */}
           <button
             type="button"
@@ -688,7 +679,7 @@ export default function ColorAdjustPage() {
           )}
 
           {/* Mobile Solid Floating Control Bar (60fps slider or 1-tap presets — 0px dock jitter!) */}
-          <div className="lg:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
+          <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
             <div className="h-11 px-3 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
               {mobileControl === "preset" ? (
                 <>
@@ -748,14 +739,15 @@ export default function ColorAdjustPage() {
             </div>
           </div>
         </div>
+        )}
 
-        {/* Desktop Right Inspector (296px Apple macOS Inspector) */}
-        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
+        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           {/* Header */}
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
-                {selectedImg?.name}
+              <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+                {selectedImg?.name || t("tools.adjustImage", isZh ? "色彩调整" : "Color Adjust")}
               </span>
               {images.length > 1 && (
                 <span className="text-[11px] text-secondary tabular-nums shrink-0">
@@ -994,7 +986,8 @@ export default function ColorAdjustPage() {
             )}
           </div>
 
-          {/* Desktop Action Footer */}
+          {/* Desktop Action Footer (only when image loaded) */}
+          {selectedImg && (
           <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
             <button
               type="button"
@@ -1017,11 +1010,13 @@ export default function ColorAdjustPage() {
               </button>
             )}
           </div>
+          )}
         </aside>
       </div>
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
-      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      {selectedImg && (
+      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {images.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {images.map((im) => (
@@ -1114,11 +1109,12 @@ export default function ColorAdjustPage() {
           </button>
         </div>
       </div>
+      )}
 
       {/* Mobile Export Format Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
           onClick={() => setMobileSheetOpen(false)}
         >
           <div

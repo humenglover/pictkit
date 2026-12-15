@@ -329,65 +329,52 @@ export default function PaletteGenerator() {
     setAllExtracted([]);
   };
 
-  // ── EMPTY STATE (min-h-0 overflow-y-auto!) ──
-  if (!imageUrl) {
-    return (
-      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files?.[0]) loadFile(e.target.files[0]);
-            e.target.value = "";
+  const emptyStage = (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
+      <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
+        <div
+          role="button"
+          tabIndex={0}
+          onClick={() => fileInputRef.current?.click()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
           }}
-        />
-        <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-          <div
-            role="button"
-            tabIndex={0}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-            }}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDraggingFile(true);
-            }}
-            onDragLeave={() => setIsDraggingFile(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDraggingFile(false);
-              if (e.dataTransfer.files?.[0]) loadFile(e.dataTransfer.files[0]);
-            }}
-            className={cn(
-              "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-              isDraggingFile
-                ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-                : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-            )}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-              <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-            </div>
-            <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-              {isZh ? "选择或拖入图片提取色板" : "Select or drop an image to extract palette"}
-            </p>
-            <p className="text-[13px] text-secondary mt-1.5">
-              {isZh
-                ? "提取主色 · Tailwind 色阶 · 导出色卡 PNG / CSS / JSON"
-                : "Dominant colors · Tailwind scale · Export PNG / CSS / JSON"}
-            </p>
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(true);
+          }}
+          onDragLeave={() => setIsDraggingFile(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDraggingFile(false);
+            if (e.dataTransfer.files?.[0]) loadFile(e.dataTransfer.files[0]);
+          }}
+          className={cn(
+            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
+            isDraggingFile
+              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
+              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
+          )}
+        >
+          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
+            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
           </div>
-        </div>
-
-        <div className="w-full max-w-4xl mx-auto px-4 pb-16">
-          <ToolArticleBody toolKey="paletteGenerator" />
+          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+            {isZh ? "选择或拖入图片提取色板" : "Select or drop an image to extract palette"}
+          </p>
+          <p className="text-[13px] text-secondary mt-1.5">
+            {isZh
+              ? "提取主色 · Tailwind 色阶 · 导出色卡 PNG / CSS / JSON"
+              : "Dominant colors · Tailwind scale · Export PNG / CSS / JSON"}
+          </p>
         </div>
       </div>
-    );
-  }
+
+      <div className="w-full max-w-4xl mx-auto px-4 pb-16">
+        <ToolArticleBody toolKey="paletteGenerator" />
+      </div>
+    </div>
+  );
 
   // ── WORKSPACE ──
   const whiteRatio = getContrastRatio(currentRgb, { r: 255, g: 255, b: 255 });
@@ -407,7 +394,8 @@ export default function PaletteGenerator() {
       />
 
       {/* Mobile Top Strip (h-11) */}
-      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      {imageUrl && (
+      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className="w-5 h-5 rounded-full border border-black/15 shrink-0"
@@ -445,14 +433,18 @@ export default function PaletteGenerator() {
           </button>
         </div>
       </div>
+      )}
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-        {/* Visual Showcase Stage */}
-        <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 lg:p-6">
+      {/* Main Content (LEFT macOS Inspector always visible on md+) */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* Visual Showcase or Empty Upload Stage */}
+        {!imageUrl ? (
+          emptyStage
+        ) : (
+        <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 md:p-6">
           <div className="max-w-3xl mx-auto space-y-5">
             {/* Image + Extracted Palette Card (always visible on PC or mobile 'palette' tab) */}
-            <div className={cn("space-y-4", viewTab !== "palette" && "hidden lg:block")}>
+            <div className={cn("space-y-4", viewTab !== "palette" && "hidden md:block")}>
               <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] p-4 shadow-sm ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
                 <div className="rounded-2xl overflow-hidden bg-[#f5f5f7] dark:bg-black/30 max-h-[240px] flex items-center justify-center">
                   <img
@@ -492,7 +484,7 @@ export default function PaletteGenerator() {
             </div>
 
             {/* Harmonies */}
-            <div className={cn("space-y-3", viewTab !== "harmonies" && "hidden lg:block")}>
+            <div className={cn("space-y-3", viewTab !== "harmonies" && "hidden md:block")}>
               <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
                 {isZh ? `基于 ${baseColorHex} 的配色方案` : `Harmonies for ${baseColorHex}`}
               </h3>
@@ -532,7 +524,7 @@ export default function PaletteGenerator() {
             </div>
 
             {/* Tailwind 50-950 Scale */}
-            <div className={cn("space-y-3", viewTab !== "scale" && "hidden lg:block")}>
+            <div className={cn("space-y-3", viewTab !== "scale" && "hidden md:block")}>
               <div className="flex items-center justify-between">
                 <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
                   {isZh ? "Tailwind 50–950 色阶" : "Tailwind 50–950 Scale"}
@@ -565,7 +557,7 @@ export default function PaletteGenerator() {
             </div>
 
             {/* Accessibility & Color Blindness */}
-            <div className={cn("space-y-3", viewTab !== "a11y" && "hidden lg:block")}>
+            <div className={cn("space-y-3", viewTab !== "a11y" && "hidden md:block")}>
               <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
                 {isZh ? "无障碍对比度与色盲模拟" : "Accessibility & Color Blindness"}
               </h3>
@@ -612,12 +604,13 @@ export default function PaletteGenerator() {
             </div>
           </div>
         </div>
+        )}
 
-        {/* Desktop Right Inspector */}
-        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
+        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
-              {imageName || (isZh ? "调色板" : "Palette")}
+            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              {imageName || t("tools.paletteGenerator", isZh ? "调色板生成" : "Palette")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
               <button
@@ -724,6 +717,7 @@ export default function PaletteGenerator() {
             </div>
           </div>
 
+          {imageUrl && (
           <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] shrink-0">
             <button
               type="button"
@@ -734,11 +728,13 @@ export default function PaletteGenerator() {
               <span>{isZh ? "下载色卡 PNG" : "Download Palette PNG"}</span>
             </button>
           </div>
+          )}
         </aside>
       </div>
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
-      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      {imageUrl && (
+      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {/* Row 1: 4 View Tabs (always h-9) */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
           {(
@@ -785,11 +781,12 @@ export default function PaletteGenerator() {
           </button>
         </div>
       </div>
+      )}
 
       {/* Mobile Export & Count Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
