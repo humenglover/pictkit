@@ -650,7 +650,7 @@ export default function CompressPage() {
                     className={cn(
                       "shrink-0 w-11 h-11 rounded-[10px] overflow-visible relative cursor-pointer transition-opacity",
                       i === activeIdx
-                        ? "ring-2 ring-primary opacity-100"
+                        ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
                         : "opacity-55 hover:opacity-100"
                     )}
                   >
@@ -744,7 +744,7 @@ export default function CompressPage() {
               <div>
                 <div className="flex justify-between items-center text-[12px] mb-2">
                   <span className="font-medium text-secondary">{t("pages.convert.quality")}</span>
-                  <span className="font-semibold tabular-nums text-[#0071e3] dark:text-[#2997ff]">
+                  <span className="font-semibold tabular-nums text-primary">
                     {quality}%
                   </span>
                 </div>
@@ -754,7 +754,7 @@ export default function CompressPage() {
                   max="100"
                   value={quality}
                   onChange={(e) => setQuality(+e.target.value)}
-                  className="w-full accent-[#0071e3] h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
+                  className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
                 />
               </div>
             )}
@@ -779,7 +779,7 @@ export default function CompressPage() {
                         className={cn(
                           "emil-press py-1.5 rounded-[10px] text-[12px] font-medium tabular-nums transition-colors duration-150",
                           selected
-                            ? "bg-[#0071e3] text-white"
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
                             : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                         )}
                       >
@@ -963,9 +963,9 @@ export default function CompressPage() {
                   onDownload={downloadOne}
                 />
 
-                {/* Floating translucent quality slider on mobile — 0px dock height shift */}
+                {/* Floating translucent contextual bar on mobile — 0px dock shift, 0 extra modal */}
                 {mode === "quality" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-full bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-3">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-3">
                     <span className="text-[11.5px] font-medium text-secondary shrink-0">
                       {t("pages.convert.quality")}
                     </span>
@@ -982,15 +982,49 @@ export default function CompressPage() {
                     </span>
                   </div>
                 )}
+
+                {mode === "target" && (
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                    {SIZE_PRESETS.filter((p) => p.value > 0).map((p) => {
+                      const selected = targetKB === p.value && !customTargetKB;
+                      return (
+                        <button
+                          key={p.label}
+                          type="button"
+                          onClick={() => {
+                            setTargetKB(p.value);
+                            setCustomTargetKB("");
+                          }}
+                          className={cn(
+                            "emil-press shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-medium tabular-nums transition-colors",
+                            selected
+                              ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                              : "text-secondary"
+                          )}
+                        >
+                          {p.label.replace(" ", "")}
+                        </button>
+                      );
+                    })}
+                    <input
+                      type="number"
+                      min="1"
+                      value={customTargetKB}
+                      onChange={(e) => setCustomTargetKB(e.target.value)}
+                      placeholder={isZh ? "自定义KB" : "KB"}
+                      className="w-16 shrink-0 h-7 px-2 text-[11.5px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.1] rounded-full text-primary placeholder:text-secondary/60 focus:outline-none"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* ==========================================================
                   MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
               <div className="md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
-                {/* Multi-image mini filmstrip (only when >1 image, with single-image remove) */}
+                {/* Multi-image mini filmstrip (padded so left ring & top-right X never clip) */}
                 {images.length > 1 && (
-                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pt-1 pb-0.5">
+                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
                     {images.map((img, i) => (
                       <div key={img.id} className="relative shrink-0">
                         <button
@@ -998,7 +1032,9 @@ export default function CompressPage() {
                           onClick={() => setActiveIdx(i)}
                           className={cn(
                             "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
-                            i === activeIdx ? "ring-2 ring-primary opacity-100" : "opacity-50"
+                            i === activeIdx
+                              ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
+                              : "opacity-50"
                           )}
                         >
                           <img src={img.url} className="w-full h-full object-cover" alt="" />
@@ -1008,7 +1044,7 @@ export default function CompressPage() {
                             type="button"
                             onClick={() => removeImg(img.id)}
                             aria-label={isZh ? "移除图片" : "Remove image"}
-                            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1d1d1f] text-white flex items-center justify-center"
+                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center shadow-sm"
                           >
                             <X size={9} />
                           </button>
@@ -1140,55 +1176,11 @@ export default function CompressPage() {
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(false)}
-                className="emil-press text-[13px] font-semibold text-[#0071e3] dark:text-[#2997ff]"
+                className="emil-press text-[13px] font-semibold text-primary"
               >
                 {isZh ? "完成" : "Done"}
               </button>
             </div>
-
-            {mode === "target" && (
-              <div>
-                <div className="text-[11px] font-semibold text-secondary/80 uppercase tracking-wider mb-2">
-                  {t("pages.compress.targetSizeLabel")}
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 mb-2">
-                  {SIZE_PRESETS.map((p) => {
-                    const selected = targetKB === p.value && !customTargetKB;
-                    return (
-                      <button
-                        key={p.label}
-                        type="button"
-                        onClick={() => {
-                          setTargetKB(p.value);
-                          if (p.value > 0) setCustomTargetKB("");
-                        }}
-                        className={cn(
-                          "emil-press py-2 rounded-[10px] text-[12.5px] font-medium tabular-nums",
-                          selected
-                            ? "bg-[#0071e3] text-white"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
-                        )}
-                      >
-                        {p.value === 0 ? (isZh ? "自定义" : "Custom") : p.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {(customTargetKB || targetKB === 0) && (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="1"
-                      value={customTargetKB}
-                      onChange={(e) => setCustomTargetKB(e.target.value)}
-                      placeholder="KB"
-                      className="flex-1 h-10 px-3 text-[14px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.07] rounded-[10px] focus:outline-none"
-                    />
-                    <span className="text-xs text-secondary">KB</span>
-                  </div>
-                )}
-              </div>
-            )}
 
             <div>
               <div className="text-[11px] font-semibold text-secondary/80 uppercase tracking-wider mb-2">
