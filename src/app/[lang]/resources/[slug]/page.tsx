@@ -128,6 +128,7 @@ export default async function ArticleDetailPage({
         <div className="flex-1 max-w-3xl w-full mx-auto lg:mx-0">
           <Link
             href={lp("/resources")}
+            prefetch={false}
             className="inline-flex items-center gap-1.5 text-sm text-secondary hover:text-blue transition-colors mb-6 font-medium"
           >
             <ArrowLeft size={16} /> {backLabel}
@@ -191,6 +192,7 @@ export default async function ArticleDetailPage({
                 </p>
                 <Link
                   href={lp("/about")}
+                  prefetch={false}
                   className="inline-flex items-center gap-1.5 text-blue font-bold text-sm hover:underline"
                 >
                   {lang === "zh" ? "了解项目与联系方式" : "About the project and contact"}{" "}
@@ -207,6 +209,7 @@ export default async function ArticleDetailPage({
               </h2>
               <Link
                 href={lp("/resources")}
+                prefetch={false}
                 className="hidden sm:inline-flex items-center gap-1.5 text-blue font-bold text-sm hover:opacity-80 transition-all"
               >
                 {browseLabel} <ArrowRight size={16} />
@@ -218,6 +221,7 @@ export default async function ArticleDetailPage({
                 <Link
                   key={a.slug}
                   href={lp(`/resources/${a.slug}`)}
+                  prefetch={false}
                   className="flex flex-col p-5 rounded-[18px] bg-white dark:bg-bg-surface border border-border-default hover:border-blue/30 hover:-translate-y-1 transition-all duration-300 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)] group"
                 >
                   <div className="flex items-center gap-1.5 text-[11px] text-secondary/70 mb-2.5">

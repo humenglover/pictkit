@@ -191,13 +191,13 @@ export default async function AboutPage({
               {about.contact.legalDesc}
             </p>
             <div className="flex flex-wrap gap-3 text-sm font-bold">
-              <Link href={lp("/privacy")} className="text-blue hover:underline">
+              <Link href={lp("/privacy")} prefetch={false} className="text-blue hover:underline">
                 {dict.home.footer.privacyPolicy}
               </Link>
-              <Link href={lp("/terms")} className="text-blue hover:underline">
+              <Link href={lp("/terms")} prefetch={false} className="text-blue hover:underline">
                 {dict.home.footer.termsOfService}
               </Link>
-              <Link href={lp("/resources")} className="text-blue hover:underline">
+              <Link href={lp("/resources")} prefetch={false} className="text-blue hover:underline">
                 {dict.nav.resources}
               </Link>
             </div>

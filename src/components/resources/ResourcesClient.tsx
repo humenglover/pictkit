@@ -197,6 +197,7 @@ export function ResourcesClient({
           <Link
             key={article.slug}
             href={`/${lang}/resources/${article.slug}`}
+            prefetch={false}
             className="group flex flex-col p-5 sm:p-6 rounded-[20px] transition-all duration-500 bg-white dark:bg-bg-surface border border-border-default hover:-translate-y-1.5 hover:shadow-[0_16px_32px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_16px_32px_rgba(255,255,255,0.02)] hover:border-blue/30"
           >
             <div className="flex items-center gap-2 text-[11px] text-secondary/70 mb-2">
