@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
@@ -333,7 +335,6 @@ export default function QrDecoder() {
                 {t('pages.qrDecoder.localProcessing', 'Fully local processing, protecting your privacy')}
               </div>
             </div>
-            <ToolArticleBody toolKey="qrDecoder" />
           </div>
         </div>
       )
@@ -463,7 +464,7 @@ export default function QrDecoder() {
       {/* Desktop Left Sidebar (History) */}
       <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
         <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary">{t('tools.qrDecoder', 'QR Decoder')}</h2>
+          <span className="text-sm font-bold text-primary">{t('tools.qrDecoder', 'QR Decoder')}</span>
           <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button>
         </div>
         {renderSidebarContent()}

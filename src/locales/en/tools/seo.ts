@@ -225,7 +225,7 @@ export default {
     ],
   },
   exifViewer: {
-    title: "EXIF Viewer - Free Online Photo Metadata Viewer",
+    title: "EXIF Viewer - Free Online Photo Metadata Viewer | PictKit",
     description:
       "Free online EXIF viewer. See camera model, lens, aperture, shutter speed, ISO, GPS location from your photos. Supports JPG and PNG. All data stays on your device — complete privacy.",
     keywords: [
@@ -240,7 +240,7 @@ export default {
     ],
   },
   colorPicker: {
-    title: "Color Picker - Free Online Image Color Extractor",
+    title: "Color Picker - Free Online Image Color Extractor (HEX/RGB) | PictKit",
     description:
       "Free online color picker. Extract colors from any image with an eyedropper tool. Get HEX, RGB, HSL color codes. Essential tool for designers. All processing done locally in your browser.",
     keywords: [
@@ -301,7 +301,7 @@ export default {
     ],
   },
   annotateImage: {
-    title: "Image Annotator - Free Online Annotation Drawing Tool",
+    title: "Image Annotator - Free Online Annotation & Drawing Tool | PictKit",
     description:
       "Free online image annotation tool. Add arrows, text, drawings, and rectangles to images. Perfect for documentation, design reviews, and tutorials. All processing done locally.",
     keywords: [
@@ -332,7 +332,7 @@ export default {
     ],
   },
   qrDecoder: {
-    title: "QR Decoder - Free Online QR Code Scanner Reader",
+    title: "QR Code Decoder - Free Online QR Scanner & Image Reader | PictKit",
     description:
       "Free online QR code decoder. Upload or paste QR code images to instantly decode content. Supports URLs, text, WiFi, contact types. All decoding done locally — your data stays private.",
     keywords: [

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
@@ -827,11 +829,6 @@ export default function ColorPicker() {
 }`}</code>
             </pre>
           </div>
-        </div>
-
-        {/* Documentation / FAQ Footer */}
-        <div className="mt-12 pt-8 border-t border-border-default">
-          <ToolArticleBody toolKey="colorPicker" />
         </div>
 
       </div>

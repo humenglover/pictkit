@@ -1,3 +1,5 @@
+"use client";
+
 import { X, Info, HelpCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/utils'

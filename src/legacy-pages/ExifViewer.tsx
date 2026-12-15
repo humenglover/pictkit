@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, ShieldCheck, Trash2, Plus, Image as ImageIcon, HelpCircle, Upload } from 'lucide-react'
@@ -320,7 +322,6 @@ export default function ExifViewer() {
                 {t('pages.exif.localProcessing')}
               </div>
             </div>
-            <ToolArticleBody toolKey="exif" />
           </div>
         </div>
       )

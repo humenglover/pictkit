@@ -218,7 +218,7 @@ export default {
     ],
   },
   exifViewer: {
-    title: "EXIF 查看器 - 在线查看照片拍摄参数信息",
+    title: "EXIF 查看器 - 免费在线查看照片拍摄参数信息 | PictKit",
     description:
       "免费在线 EXIF 信息查看器，查看照片相机型号、镜头、光圈、快门、ISO、GPS 位置等详细拍摄参数。JPG PNG 等格式支持，浏览器本地读取，保护隐私。",
     keywords: [
@@ -233,7 +233,7 @@ export default {
     ],
   },
   colorPicker: {
-    title: "颜色提取 - 在线图片取色器吸管工具",
+    title: "在线取色器 - 免费提取图片颜色 HEX/RGB 色值 | PictKit",
     description:
       "免费在线从图片中提取颜色值。支持上传图片用吸管取色，获取 HEX、RGB、HSL 格式色彩代码。适用于设计师取色参考，浏览器本地处理。",
     keywords: [
@@ -291,7 +291,7 @@ export default {
     ],
   },
   annotateImage: {
-    title: "图片标注 - 在线图片批注画笔箭头标注工具",
+    title: "图片标注 - 免费在线图片批注画笔箭头标注工具 | PictKit",
     description:
       "免费在线图片标注批注工具。支持添加箭头、文字、画笔、矩形框等标注元素。适用于技术文档、设计评审、教学演示。JPG PNG 格式通用，浏览器本地处理。",
     keywords: [
@@ -320,7 +320,7 @@ export default {
     ],
   },
   qrDecoder: {
-    title: "二维码解析器 - 在线免费识别解码二维码",
+    title: "二维码识别解析 - 免费在线扫码解码图片二维码 | PictKit",
     description:
       "免费在线二维码解析识别工具。上传或粘贴二维码图片，快速解码获取内容。支持文本、网址、WiFi、名片等多种类型。浏览器本地解析，数据安全不泄露。",
     keywords: [
