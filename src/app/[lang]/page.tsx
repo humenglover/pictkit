@@ -164,35 +164,35 @@ export default async function HomePage({
       />
       <JsonLd id="json-ld-home-faq" data={buildFaqJsonLd(faqItems)} />
 
-      {/* PHASE 1: HERO SECTION — Airy minimalist Hero with smooth particle fade */}
-      <section className="relative w-full flex flex-col items-center justify-center pt-14 pb-10 md:pt-20 md:pb-14 overflow-hidden">
+      {/* PHASE 1: HERO SECTION — Quiet, refined Spotlight-style minimalism */}
+      <section className="relative w-full flex flex-col items-center justify-center pt-16 pb-10 md:pt-24 md:pb-14 overflow-hidden">
         <HeroParticles />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg-base z-[1]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-bg-base z-[1]" />
 
-        <div className="relative z-10 text-center px-4 w-full max-w-3xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-primary leading-[1.12] tracking-tight mb-8 md:mb-10">
+        <div className="relative z-10 text-center px-4 w-full max-w-2xl mx-auto">
+          <h1 className="text-xl sm:text-2xl md:text-[28px] font-semibold text-primary/90 tracking-tight mb-6">
             {heroH1}
           </h1>
 
           <HeroSearchTrigger placeholder={home.searchPlaceholder} />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-7 text-xs sm:text-sm font-medium text-secondary/80">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-6 text-xs font-medium text-secondary/65">
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.local}
+              <Check className="w-3.5 h-3.5 text-secondary/50" /> {home.trust.local}
             </span>
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.noupload}
+              <Check className="w-3.5 h-3.5 text-secondary/50" /> {home.trust.noupload}
             </span>
             <span className="flex items-center gap-1.5">
-              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.free}
+              <Check className="w-3.5 h-3.5 text-secondary/50" /> {home.trust.free}
             </span>
           </div>
         </div>
       </section>
 
-      {/* CORE TOOLS — Minimalist icon + title tiles (zero filler text, airy breathing room) */}
-      <section className="max-w-4xl mx-auto w-full px-4 pt-2 pb-20">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
+      {/* CORE TOOLS — Quiet hairline surface tiles, zero visual noise */}
+      <section className="max-w-3xl mx-auto w-full px-4 pt-2 pb-24">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           {POPULAR_KEYS.map((key) => {
             const tool = ALL_TOOLS.find((t) => t.toolKey === key);
             if (!tool) return null;
@@ -202,12 +202,12 @@ export default async function HomePage({
                 key={tool.path}
                 href={lp(tool.path)}
                 prefetch={false}
-                className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-bg-surface/90 border border-border-default/80 hover:border-blue/40 hover:bg-bg-surface hover:shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:hover:shadow-none transition-all duration-200"
+                className="group flex items-center gap-3 px-3.5 py-3 rounded-xl bg-bg-subtle/60 border border-transparent hover:bg-bg-surface hover:border-border-default/80 hover:shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:hover:shadow-none transition-all duration-200"
               >
-                <div className="w-9 h-9 rounded-xl bg-blue/10 flex items-center justify-center text-blue shrink-0 group-hover:scale-105 transition-transform">
-                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
+                <div className="w-8 h-8 rounded-lg bg-bg-base/80 border border-border-default/50 flex items-center justify-center text-secondary group-hover:text-blue group-hover:border-blue/25 transition-colors shrink-0">
+                  <Icon className="w-4 h-4" strokeWidth={1.75} />
                 </div>
-                <span className="text-[14px] font-semibold text-primary tracking-tight truncate group-hover:text-blue transition-colors">
+                <span className="text-[13px] sm:text-sm font-medium text-primary/90 tracking-tight truncate group-hover:text-primary transition-colors">
                   {toolNames[tool.toolKey]}
                 </span>
               </Link>

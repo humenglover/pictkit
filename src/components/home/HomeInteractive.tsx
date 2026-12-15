@@ -70,22 +70,22 @@ export function AboutConstellationIsland({
 
 export function HeroSearchTrigger({ placeholder }: { placeholder: string }) {
   return (
-    <div className="mt-12 relative max-w-2xl mx-auto w-full group">
-      <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-secondary w-6 h-6 group-hover:text-blue transition-colors z-20" />
+    <div className="relative max-w-xl mx-auto w-full group">
+      <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-secondary/70 w-5 h-5 group-hover:text-blue transition-colors z-20" />
       <button
         type="button"
         onClick={openGlobalSearch}
         className={cn(
-          "w-full pl-16 pr-6 h-[64px] text-lg rounded-[24px] text-left",
-          "bg-bg-surface border border-border-default",
-          "shadow-[0_4px_20px_rgb(0,0,0,0.03)] dark:shadow-none",
-          "hover:ring-4 hover:ring-blue/20 hover:border-blue/50",
-          "transition-all duration-300 font-medium text-secondary/70 relative z-10 flex items-center justify-between"
+          "w-full pl-13 pr-5 h-[52px] sm:h-[56px] text-[15px] sm:text-base rounded-2xl text-left",
+          "bg-bg-surface/90 backdrop-blur-md border border-border-default/80",
+          "shadow-[0_2px_16px_rgb(0,0,0,0.04)] dark:shadow-none",
+          "hover:border-blue/40 hover:shadow-[0_4px_24px_rgb(0,0,0,0.06)]",
+          "transition-all duration-200 font-medium text-secondary/75 relative z-10 flex items-center justify-between"
         )}
       >
         {placeholder}
-        <span className="hidden sm:inline-block text-[12px] font-bold text-secondary/50 border border-border-default rounded px-2 py-1">
-          Ctrl + K / F
+        <span className="hidden sm:inline-block text-[11px] font-semibold text-secondary/50 border border-border-default/80 rounded-md px-2 py-0.5">
+          ⌘K
         </span>
       </button>
     </div>
