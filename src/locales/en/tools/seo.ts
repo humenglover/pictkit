@@ -32,9 +32,9 @@ export default {
     ],
   },
   transformImage: {
-    title: "Transform Image - Free Online Crop Rotate Flip Tool | PictKit",
+    title: "Crop & Rotate Image - Free Online Photo Crop & Flip Tool | PictKit",
     description:
-      "Free online image transform tool. Crop, rotate, flip images easily. Supports JPG, PNG, WebP formats. All processing done locally in your browser. Simple yet powerful image manipulation.",
+      "Free online image crop, rotate, and flip tool. Crop freely or lock 1:1, 4:3, 16:9, 3:2, and 9:16 ratios, rotate 90° left/right, and mirror images with live pixel size readout. 100% local in your browser.",
     keywords: [
       "crop image",
       "rotate image",

@@ -1,5 +1,5 @@
 export default {
-  title: "图片变换",
+  title: "裁剪与旋转",
   rotate: "旋转",
   flip: "翻转",
   crop: "裁剪",

@@ -1,5 +1,5 @@
 export default {
-  title: "Image Transform",
+  title: "Crop & Rotate",
   rotate: "Rotate",
   flip: "Flip",
   crop: "Crop",

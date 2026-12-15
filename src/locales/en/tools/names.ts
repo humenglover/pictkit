@@ -1,7 +1,7 @@
 export default {
   compressImage:      "Compress Image",
   resizeImage:        "Resize Image",
-  transformImage:     "Transform Image",
+  transformImage:     "Crop & Rotate",
   convertImage:       "Convert Image",
   imageFilters:       "Image Filters",
   blurImage:          "Blur Image",

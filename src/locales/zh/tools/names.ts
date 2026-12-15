@@ -1,7 +1,7 @@
 export default {
   compressImage:      "图片压缩",
   resizeImage:        "图片缩放",
-  transformImage:     "图片变换",
+  transformImage:     "裁剪与旋转",
   convertImage:       "格式转换",
   imageFilters:       "图片滤镜",
   blurImage:          "图片模糊",
