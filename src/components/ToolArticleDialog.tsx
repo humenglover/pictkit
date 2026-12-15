@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
-import { X, ChevronRight } from "lucide-react";
+import { useEffect, useState } from "react";
+import { X, ChevronRight, ChevronDown, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
+import { cn } from "@/utils";
 import { TOOL_CATALOG, getToolBySlug } from "@/config/toolCatalogData";
 
 interface ToolArticleDialogProps {
@@ -12,7 +13,13 @@ interface ToolArticleDialogProps {
   toolKey: string;
 }
 
-export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boolean }) {
+export function ToolArticleBody({
+  toolKey,
+  inDialog = false,
+}: {
+  toolKey: string;
+  inDialog?: boolean;
+}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === "zh" ? "zh" : "en";
   const baseKey = `pages.${toolKey}.article`;
@@ -35,21 +42,23 @@ export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boole
   const introDesc = t(`${baseKey}.introDesc`);
   const principle = t(`${baseKey}.principle`);
 
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8">
-      {/* 1. Overview */}
-      <section className="space-y-3">
-        <h3 className="text-[17px] font-semibold text-primary tracking-[-0.015em]">
+    <div className={cn("w-full mx-auto space-y-10", inDialog ? "max-w-2xl" : "max-w-3xl")}>
+      {/* 1. Overview Card */}
+      <section className="rounded-[22px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-7">
+        <h3 className="text-[19px] sm:text-[21px] font-semibold text-primary tracking-[-0.02em] leading-snug mb-2.5">
           {introTitle}
         </h3>
         <p className="text-[14px] text-secondary leading-relaxed">{introDesc}</p>
 
         {Array.isArray(badges) && badges.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
+          <div className="flex flex-wrap gap-1.5 mt-4">
             {badges.map((badge, idx) => (
               <span
                 key={idx}
-                className="px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary text-[11.5px] font-medium"
+                className="px-2.5 py-1 rounded-full bg-white dark:bg-white/[0.08] shadow-[0_1px_2px_rgba(0,0,0,0.04)] text-primary/85 text-[11.5px] font-medium"
               >
                 {badge}
               </span>
@@ -58,74 +67,118 @@ export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boole
         )}
 
         {principle && principle !== `${baseKey}.principle` && (
-          <p className="p-3.5 rounded-[14px] bg-[#f5f5f7] dark:bg-white/[0.06] text-[13px] text-secondary leading-relaxed">
-            {principle}
-          </p>
+          <div className="mt-5 pt-4 border-t border-black/[0.06] dark:border-white/[0.08] flex items-start gap-2 text-[12.5px] text-secondary leading-relaxed">
+            <Shield size={14} className="shrink-0 mt-0.5 text-primary/70" />
+            <span>{principle}</span>
+          </div>
         )}
       </section>
 
-      {/* 2. Steps — Clean vertical list, zero awkward horizontal scrollbar */}
+      {/* 2. Steps — Crisp 3-column Apple bento cards on desktop, clean stack on mobile */}
       {Array.isArray(steps) && steps.length > 0 && (
-        <section className="pt-6 border-t border-border-default/60">
-          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-4">
+        <section>
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-3.5 px-1">
             {t(`${baseKey}.howToUse`)}
           </h3>
-          <ol className="space-y-4">
+          <div
+            className={cn(
+              "grid gap-3",
+              inDialog ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-3"
+            )}
+          >
             {steps.map((step, idx) => (
-              <li key={idx} className="flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[12px] font-semibold tabular-nums flex items-center justify-center shrink-0 mt-0.5">
-                  {idx + 1}
+              <div
+                key={idx}
+                className="rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-5 flex flex-col"
+              >
+                <span className="text-[11px] font-semibold tabular-nums text-secondary/65 mb-2">
+                  {String(idx + 1).padStart(2, "0")}
                 </span>
-                <div className="min-w-0">
-                  <h4 className="text-[14px] font-semibold text-primary leading-snug mb-1">
-                    {step.title}
-                  </h4>
-                  <p className="text-[13px] text-secondary leading-relaxed">{step.desc}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {/* 3. FAQ — Quiet hairline divided list */}
-      {Array.isArray(features) && features.length > 0 && (
-        <section className="pt-6 border-t border-border-default/60">
-          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-3">
-            {t(`${baseKey}.whatIs`)}
-          </h3>
-          <div className="divide-y divide-border-default/60">
-            {features.map((feature, idx) => (
-              <div key={idx} className="py-3.5 first:pt-1 last:pb-0">
-                <h4 className="text-[14px] font-semibold text-primary mb-1">{feature.title}</h4>
-                <p className="text-[13px] text-secondary leading-relaxed">{feature.desc}</p>
+                <h4 className="text-[14.5px] font-semibold text-primary tracking-[-0.01em] leading-snug mb-1.5">
+                  {step.title.replace(/^(步骤\s*\d+[\.\、\s]*|Step\s*\d+[\.\:\s]*)/i, "")}
+                </h4>
+                <p className="text-[13px] text-secondary leading-relaxed">{step.desc}</p>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {/* 4. Related Tools — Matches homepage Apple tile style */}
+      {/* 3. FAQ — Smooth Apple Accordion inside soft surface container */}
+      {Array.isArray(features) && features.length > 0 && (
+        <section>
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-3.5 px-1">
+            {t(`${baseKey}.whatIs`)}
+          </h3>
+          <div className="rounded-[20px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] px-5 sm:px-6 divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            {features.map((feature, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={idx}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full flex items-center justify-between gap-4 py-4 text-left group"
+                  >
+                    <span className="text-[14px] font-semibold text-primary leading-snug">
+                      {feature.title}
+                    </span>
+                    <ChevronDown
+                      size={15}
+                      className={cn(
+                        "text-secondary/70 shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                        isOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+                  <div
+                    className={cn(
+                      "grid transition-[grid-template-rows,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    )}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="text-[13px] text-secondary leading-relaxed pb-4">
+                        {feature.desc}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Related Tools */}
       {relatedTools.length > 0 && (
-        <section className="pt-6 border-t border-border-default/60">
-          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-3">
+        <section>
+          <h3 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/75 mb-3.5 px-1">
             {lang === "zh" ? "相关工具" : "Related Tools"}
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {relatedTools.map((rel) => (
               <Link
                 key={rel.slug}
                 href={`/${lang}/${rel.slug}`}
                 prefetch={false}
-                className="emil-tile emil-press group flex items-center justify-between gap-2 px-3.5 py-3 rounded-[14px] bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-[#ebebf0] dark:hover:bg-white/[0.11] transition-colors"
+                className="emil-tile emil-press group flex flex-col justify-between p-4 rounded-[16px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.1] transition-colors"
               >
-                <span className="text-[13px] font-medium text-primary truncate">
-                  {t(`tools.${rel.toolKey}`)}
-                </span>
-                <ChevronRight
-                  size={14}
-                  className="text-secondary/60 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
-                />
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="text-[14px] font-semibold text-primary truncate">
+                      {t(`tools.${rel.toolKey}`)}
+                    </span>
+                    <ChevronRight
+                      size={14}
+                      className="text-secondary/60 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
+                    />
+                  </div>
+                  <p className="text-[12px] text-secondary leading-relaxed line-clamp-2">
+                    {t(`desc.${rel.toolKey}`)}
+                  </p>
+                </div>
               </Link>
             ))}
           </div>
@@ -159,7 +212,7 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
       <div className="relative w-full sm:max-w-2xl max-h-[86dvh] sm:max-h-[84vh] bg-bg-base rounded-t-[24px] sm:rounded-[22px] shadow-[0_24px_60px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden">
         <div className="sm:hidden w-9 h-1 rounded-full bg-border-strong/50 mx-auto mt-2.5 shrink-0" />
 
-        <div className="flex items-center justify-between px-5 sm:px-6 h-13 py-3.5 border-b border-border-default/60 shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-border-default/60 shrink-0">
           <span className="text-[15px] font-semibold text-primary tracking-[-0.015em]">
             {t(`pages.${toolKey}.title`)}
           </span>
