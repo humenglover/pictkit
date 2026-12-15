@@ -4,23 +4,23 @@ export default {
   info: "图片信息",
 
   // Compression modes
-  compressionMode: "压缩模式",
-  modeBalanced: "智能平衡",
+  compressionMode: "模式",
+  modeBalanced: "平衡",
   modeBalancedDesc: "兼顾画质与体积",
-  modeQuality: "画质优先",
-  modeQualityDesc: "保持最佳画质",
-  modeHigh: "高质量",
-  modeHighDesc: "轻微压缩，肉眼无损",
-  modeMax: "极限压缩",
-  modeMaxDesc: "最小体积",
-  modeLossless: "无损压缩",
-  modeLosslessDesc: "无画质损失",
-  modeLosslessNote: "输出 PNG 格式，保留像素不增加额外有损压缩。原始 JPEG 伪影会保留，元数据（EXIF/ICC）将被移除。",
+  modeQuality: "自定义画质",
+  modeQualityDesc: "手动调节质量",
+  modeHigh: "高清",
+  modeHighDesc: "轻度压缩",
+  modeMax: "最小体积",
+  modeMaxDesc: "高压缩率",
+  modeLossless: "无损",
+  modeLosslessDesc: "保留原像素",
+  modeLosslessNote: "以 PNG 输出并移除 EXIF 元数据。",
   modeTarget: "指定大小",
-  modeTargetDesc: "精确控制输出大小",
+  modeTargetDesc: "按目标 KB 压缩",
 
   // Output format
-  outputFormat: "输出格式",
+  outputFormat: "格式",
   formatAuto: "自动",
   formatWebP: "WebP",
   formatJPEG: "JPEG",
@@ -28,10 +28,10 @@ export default {
   formatAVIF: "AVIF",
 
   // Target size
-  targetSizeLabel: "目标大小 (KB)",
+  targetSizeLabel: "目标大小",
 
   // Resize while compressing
-  resizeWhileCompressing: "压缩时调整尺寸",
+  resizeWhileCompressing: "调整尺寸",
 
   // Results
   original: "原图",
@@ -46,8 +46,8 @@ export default {
   reset: "重置",
 
   // Upload area
-  uploadHint: "支持 JPG / PNG / WEBP，拖拽或点击上传",
-  dropHere: "拖拽图片到此处",
+  uploadHint: "JPG · PNG · WebP · 最多 50 张",
+  dropHere: "选择或拖入图片",
   images: "张",
   compressing: "压缩中…",
   processing: "处理中…",
@@ -81,7 +81,7 @@ export default {
   article: {
     introTitle: "图片压缩 — 浏览器本地极速瘦身",
     introDesc: "在浏览器中压缩 JPG、PNG、WebP 体积。提供智能平衡、画质优先、指定大小预设。完全免费，无需注册，无限制。",
-    principle: "隐私保护：Pixkit 使用浏览器的底层 API 在您的设备本地压缩图片，任何图片都不会被上传到云端服务器，您的隐私 100% 安全。",
+    principle: "所有图片均在你的浏览器本地压缩，不会上传到任何服务器。",
     howToUse: "使用方法",
     whatIs: "常见问题",
     whatIsDesc1: "我们整理了用户在进行图片压缩时最关心的一些问题：",

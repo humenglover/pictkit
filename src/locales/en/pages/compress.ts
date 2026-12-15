@@ -4,23 +4,23 @@ export default {
   info: "Image Info",
 
   // Compression modes
-  compressionMode: "Compression Mode",
+  compressionMode: "Mode",
   modeBalanced: "Balanced",
   modeBalancedDesc: "Balance quality and size",
-  modeQuality: "Best Quality",
-  modeQualityDesc: "Preserve maximum quality",
-  modeHigh: "High Quality",
-  modeHighDesc: "Slight compression, visually lossless",
-  modeMax: "Maximum",
-  modeMaxDesc: "Smallest file size",
+  modeQuality: "Custom",
+  modeQualityDesc: "Adjust quality slider",
+  modeHigh: "High",
+  modeHighDesc: "Light compression",
+  modeMax: "Smallest",
+  modeMaxDesc: "Maximum compression",
   modeLossless: "Lossless",
-  modeLosslessDesc: "No quality loss",
-  modeLosslessNote: "PNG output — preserves pixels without adding lossy compression. Original JPEG artifacts are kept. Metadata (EXIF/ICC) will be removed.",
-  modeTarget: "Target Size",
-  modeTargetDesc: "Precise output size control",
+  modeLosslessDesc: "Preserve pixels",
+  modeLosslessNote: "Outputs PNG and strips EXIF metadata.",
+  modeTarget: "Target KB",
+  modeTargetDesc: "Compress to target size",
 
   // Output format
-  outputFormat: "Output Format",
+  outputFormat: "Format",
   formatAuto: "Auto",
   formatWebP: "WebP",
   formatJPEG: "JPEG",
@@ -28,10 +28,10 @@ export default {
   formatAVIF: "AVIF",
 
   // Target size
-  targetSizeLabel: "Target Size (KB)",
+  targetSizeLabel: "Target Size",
 
   // Resize while compressing
-  resizeWhileCompressing: "Resize While Compressing",
+  resizeWhileCompressing: "Resize",
 
   // Results
   original: "Original",
@@ -46,8 +46,8 @@ export default {
   reset: "Reset",
 
   // Upload area
-  uploadHint: "Supports JPG / PNG / WEBP. Drag & drop or click to upload",
-  dropHere: "Drop images here",
+  uploadHint: "JPG · PNG · WebP · Up to 50 images",
+  dropHere: "Select or drop images",
   images: "files",
   compressing: "Compressing…",
   processing: "Processing…",
@@ -81,7 +81,7 @@ export default {
   article: {
     introTitle: "Image Compress — Ultra-fast Browser Resizer",
     introDesc: "Compress JPG, PNG, and WebP in your browser. Offers Balanced, Best Quality, and Target Size presets. Completely free, no registration, no limits.",
-    principle: "Privacy Protection: Pixkit uses native browser APIs to compress images locally on your device. Your images are NEVER uploaded to any cloud server. Your privacy is 100% safe.",
+    principle: "All images are compressed locally in your browser and never uploaded.",
     howToUse: "How to Use",
     whatIs: "FAQ",
     whatIsDesc1: "Here are some of the most common questions users have when compressing images:",
