@@ -266,6 +266,9 @@ function MobileDrawer({
 
   const nextLang: Locale = lang === "zh" ? "en" : "zh";
   const switchHref = getOtherLangHref(pathname, lang);
+  const isToolRoute = categories.some((cat) =>
+    cat.tools.some((t) => pathname === `/${lang}${t.path}`)
+  );
 
   return (
     <>
@@ -477,6 +480,9 @@ export function SiteShell({
 
   const nextLang: Locale = lang === "zh" ? "en" : "zh";
   const switchHref = getOtherLangHref(pathname, lang);
+  const isToolRoute = categories.some((cat) =>
+    cat.tools.some((t) => pathname === `/${lang}${t.path}`)
+  );
 
   useEffect(() => {
     const handleNavScroll = (e: Event) => {
@@ -646,7 +652,12 @@ export function SiteShell({
       <main
         ref={mainRef}
         onScroll={handleScroll}
-        className="relative flex-1 flex flex-col w-full min-h-0 scroll-smooth overflow-y-auto custom-scrollbar overscroll-none"
+        className={cn(
+          "relative flex-1 flex flex-col w-full min-h-0 scroll-smooth",
+          isToolRoute
+            ? "overflow-hidden"
+            : "overflow-y-auto custom-scrollbar overscroll-none"
+        )}
       >
         <div className="w-full flex-1 flex flex-col min-h-0">{children}</div>
       </main>

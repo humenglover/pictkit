@@ -1,8 +1,10 @@
 "use client";
 
-import { X, Info, HelpCircle } from 'lucide-react'
+import { X, Info, HelpCircle, ArrowRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import Link from 'next/link'
 import { cn } from '@/utils'
+import { TOOL_CATALOG, getToolBySlug } from '@/config/toolCatalogData'
 
 interface ToolArticleDialogProps {
   open: boolean
@@ -11,8 +13,13 @@ interface ToolArticleDialogProps {
 }
 
 export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language === 'zh' ? 'zh' : 'en'
   const baseKey = `pages.${toolKey}.article`
+  const currentCatalog = TOOL_CATALOG.find((item) => item.pageLocaleKey === toolKey)
+  const relatedTools = (currentCatalog?.relatedSlugs || [])
+    .map((s) => getToolBySlug(s))
+    .filter((x): x is NonNullable<typeof x> => Boolean(x))
 
   // Try to get data; fall back to empty array to avoid errors
   const badges = t(`${baseKey}.badges`, { returnObjects: true }) as string[]
@@ -92,6 +99,36 @@ export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boole
           </div>
         </div>
       </section>
+
+      {/* 4. Related Tools */}
+      {relatedTools.length > 0 && (
+        <section className="pt-6 border-t border-border-default">
+          <h3 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
+            <span className="w-1.5 h-6 bg-blue rounded-full"></span>
+            {lang === 'zh' ? '相关图片处理工具' : 'Related Image Tools'}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {relatedTools.map((rel) => (
+              <Link
+                key={rel.slug}
+                href={`/${lang}/${rel.slug}`}
+                prefetch={false}
+                className="group flex flex-col p-4 rounded-xl bg-bg-surface border border-border-default hover:border-blue/40 hover:shadow-sm transition-all"
+              >
+                <h4 className="font-bold text-primary text-sm mb-1 group-hover:text-blue transition-colors">
+                  {t(`tools.${rel.toolKey}`)}
+                </h4>
+                <p className="text-xs text-secondary leading-relaxed line-clamp-2 mb-2.5 flex-1">
+                  {t(`desc.${rel.toolKey}`)}
+                </p>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-blue mt-auto">
+                  {lang === 'zh' ? '立即使用' : 'Open tool'} <ArrowRight size={13} />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }
