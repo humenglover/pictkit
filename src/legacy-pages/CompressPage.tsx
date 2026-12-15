@@ -1127,18 +1127,28 @@ export default function CompressPage() {
             ========================================================== */
             <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
               <div className="w-full max-w-lg">
+                <div className="text-center mb-6">
+                  <h2 className="text-[22px] sm:text-[26px] font-semibold text-primary tracking-[-0.025em] leading-tight">
+                    {t("tools.compressImage", isZh ? "图片压缩" : "Compress Image")}
+                  </h2>
+                  <p className="text-[13.5px] text-secondary mt-1.5 leading-relaxed">
+                    {isZh
+                      ? "批量减小 JPG / PNG / WebP 体积，支持指定 KB 大小 · 本地不上传"
+                      : "Batch compress JPG, PNG & WebP with custom quality or target KB · Local only"}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-16 sm:py-20 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group"
+                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group"
                 >
-                  <div className="w-12 h-12 rounded-[14px] bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff] flex items-center justify-center mb-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5">
+                  <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5">
                     <Upload size={22} strokeWidth={1.85} />
                   </div>
-                  <div className="text-[17px] font-semibold text-primary tracking-[-0.015em] mb-1.5">
+                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
                     {t("pages.compress.dropHere")}
                   </div>
-                  <div className="text-[13px] text-secondary">
+                  <div className="text-[12.5px] text-secondary">
                     {t("pages.compress.uploadHint")}
                   </div>
                 </button>
