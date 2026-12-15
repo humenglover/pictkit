@@ -644,7 +644,7 @@ export function RoundedBorderPage() {
   // ── EMPTY STATE ──
   if (!images.length) {
     return (
-      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-background">
+      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
         <input
           ref={fileInputRef}
           type="file"
@@ -687,7 +687,7 @@ export function RoundedBorderPage() {
             <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
               {isZh ? "选择或拖入图片" : "Select or drop images"}
             </p>
-            <p className="text-[13px] text-muted-foreground mt-1.5">
+            <p className="text-[13px] text-secondary mt-1.5">
               {isZh
                 ? `圆角 · 圆形头像 · 拍立得相框 · 立体阴影 · 最多 ${MAX_FILES} 张`
                 : `Rounded corners · Circle avatar · Frames · Drop shadows · Up to ${MAX_FILES}`}
@@ -706,7 +706,7 @@ export function RoundedBorderPage() {
   const activeFormatLabel = FORMATS.find((f) => f.key === format)?.short || "PNG";
 
   return (
-    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-background">
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
       <input
         ref={fileInputRef}
         type="file"
@@ -720,8 +720,8 @@ export function RoundedBorderPage() {
       />
 
       {/* Mobile Top Strip (h-11) */}
-      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-background">
-        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-muted-foreground">
+      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
           <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
             {selectedResult
               ? `${selectedResult.w} × ${selectedResult.h}`
@@ -737,7 +737,7 @@ export function RoundedBorderPage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
             aria-label={isZh ? "添加图片" : "Add images"}
           >
             <Plus className="w-4 h-4" />
@@ -745,7 +745,7 @@ export function RoundedBorderPage() {
           <button
             type="button"
             onClick={resetDefaults}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
             aria-label={isZh ? "重置样式" : "Reset"}
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -753,7 +753,7 @@ export function RoundedBorderPage() {
           <button
             type="button"
             onClick={clearAll}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
             aria-label={isZh ? "清空" : "Clear"}
           >
             <Trash2 className="w-4 h-4" />
@@ -761,7 +761,7 @@ export function RoundedBorderPage() {
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
             aria-label={t("pages.roundedBorder.help")}
           >
             <HelpCircle className="w-4 h-4" />
@@ -777,7 +777,7 @@ export function RoundedBorderPage() {
           style={backdropStyle}
         >
           {/* Floating Preview Backdrop Switcher (solid opaque pill) */}
-          <div className="absolute top-3 right-3 z-20 flex items-center gap-0.5 p-1 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
+          <div className="absolute top-3 right-3 z-20 flex items-center gap-0.5 p-1 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_2px_10px_rgba(0,0,0,0.12)]">
             {(
               [
                 { k: "checker", zh: "透明", en: "Grid" },
@@ -793,7 +793,7 @@ export function RoundedBorderPage() {
                   "h-6 px-2.5 rounded-full text-[11px] font-medium transition-colors",
                   backdrop === b.k
                     ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "text-muted-foreground hover:text-foreground"
+                    : "text-secondary hover:text-primary"
                 )}
               >
                 {isZh ? b.zh : b.en}
@@ -811,7 +811,7 @@ export function RoundedBorderPage() {
 
           {/* Mobile Solid Floating Contextual Control Bar (0px dock jitter!) */}
           <div className="lg:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-            <div className="h-11 px-3 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="h-11 px-3 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
               {mobileTab === "preset" && (
                 <>
                   {STYLE_PRESETS.map((p) => (
@@ -823,7 +823,7 @@ export function RoundedBorderPage() {
                         "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
                         activePreset === p.id
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-black/[0.05] dark:bg-white/[0.08] text-muted-foreground"
+                          : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
                       )}
                     >
                       {isZh ? p.nameZh : p.nameEn}
@@ -844,7 +844,7 @@ export function RoundedBorderPage() {
                       "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
                       corners.circle
                         ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-black/[0.05] dark:bg-white/[0.08] text-muted-foreground"
+                        : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
                     )}
                   >
                     {isZh ? "圆形" : "Circle"}
@@ -960,7 +960,7 @@ export function RoundedBorderPage() {
                       "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
                       shadow.enabled
                         ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-black/[0.05] dark:bg-white/[0.08] text-muted-foreground"
+                        : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
                     )}
                   >
                     {shadow.enabled ? (isZh ? "已开启" : "On") : isZh ? "已关闭" : "Off"}
@@ -987,7 +987,7 @@ export function RoundedBorderPage() {
         </div>
 
         {/* Desktop Right Inspector (296px Apple macOS Inspector) */}
-        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-background">
+        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           {/* Header */}
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -995,7 +995,7 @@ export function RoundedBorderPage() {
                 {selectedImg?.name}
               </span>
               {images.length > 1 && (
-                <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
+                <span className="text-[11px] text-secondary tabular-nums shrink-0">
                   ({images.length})
                 </span>
               )}
@@ -1004,7 +1004,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                 title={isZh ? "添加图片" : "Add images"}
               >
                 <Plus className="w-4 h-4" />
@@ -1012,7 +1012,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={resetDefaults}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                 title={isZh ? "重置样式" : "Reset"}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -1020,7 +1020,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
                 title={isZh ? "清空" : "Clear"}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -1028,7 +1028,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => setHelpOpen(true)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                 title={t("pages.roundedBorder.help")}
               >
                 <HelpCircle className="w-4 h-4" />
@@ -1041,7 +1041,7 @@ export function RoundedBorderPage() {
             {/* Dimensions & Output Size Strip */}
             {selectedImg && (
               <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
-                <span className="text-muted-foreground">
+                <span className="text-secondary">
                   {selectedResult
                     ? `${selectedResult.w} × ${selectedResult.h} px`
                     : `${selectedImg.w} × ${selectedImg.h} px`}
@@ -1054,7 +1054,7 @@ export function RoundedBorderPage() {
 
             {/* 1-Click Style Presets */}
             <div className="space-y-2">
-              <span className="text-[12px] font-medium text-muted-foreground">
+              <span className="text-[12px] font-medium text-secondary">
                 {isZh ? "快捷样式" : "Style Presets"}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -1067,7 +1067,7 @@ export function RoundedBorderPage() {
                       "h-7 px-2.5 rounded-full text-[11.5px] font-medium transition-colors",
                       activePreset === p.id
                         ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.07] text-muted-foreground hover:text-foreground"
+                        : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                     )}
                   >
                     {isZh ? p.nameZh : p.nameEn}
@@ -1079,7 +1079,7 @@ export function RoundedBorderPage() {
             {/* Corner Radius */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-muted-foreground">
+                <span className="text-[12px] font-medium text-secondary">
                   {t("pages.roundedBorder.radius")}
                 </span>
                 <button
@@ -1092,7 +1092,7 @@ export function RoundedBorderPage() {
                       mode: c.mode === "unified" ? "independent" : "unified",
                     }));
                   }}
-                  className="text-[11px] font-medium text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
+                  className="text-[11px] font-medium text-secondary hover:text-primary underline-offset-2 hover:underline"
                 >
                   {corners.mode === "unified"
                     ? t("pages.roundedBorder.independent")
@@ -1116,7 +1116,7 @@ export function RoundedBorderPage() {
                         "h-7 rounded-lg text-[11px] font-medium tabular-nums transition-colors",
                         active
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground hover:text-foreground"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
                       )}
                     >
                       {v}
@@ -1133,7 +1133,7 @@ export function RoundedBorderPage() {
                     "h-7 rounded-lg text-[11px] font-medium transition-colors",
                     corners.circle
                       ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground hover:text-foreground"
+                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
                   )}
                 >
                   {isZh ? "圆形" : "Circle"}
@@ -1172,7 +1172,7 @@ export function RoundedBorderPage() {
                       key={item.k}
                       className="flex items-center gap-1.5 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] px-2.5 h-8"
                     >
-                      <span className="text-[11px] text-muted-foreground">{item.label}</span>
+                      <span className="text-[11px] text-secondary">{item.label}</span>
                       <input
                         type="number"
                         min={0}
@@ -1195,7 +1195,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => setOpenSections((s) => ({ ...s, border: !s.border }))}
-                className="w-full flex items-center justify-between text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
               >
                 <span>
                   {t("pages.roundedBorder.border")}
@@ -1236,7 +1236,7 @@ export function RoundedBorderPage() {
                           "h-7 rounded-lg text-[11px] font-mono transition-colors",
                           borderStyle === bs.key
                             ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
                         )}
                       >
                         {bs.label}
@@ -1256,7 +1256,7 @@ export function RoundedBorderPage() {
                           "h-7 rounded-lg text-[11.5px] font-medium transition-colors",
                           borderPos === pos
                             ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
                         )}
                       >
                         {pos === "outside"
@@ -1304,7 +1304,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => setOpenSections((s) => ({ ...s, padding: !s.padding }))}
-                className="w-full flex items-center justify-between text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
               >
                 <span>
                   {isZh ? "相框留白与底色" : "Frame Padding & Bg"}
@@ -1333,7 +1333,7 @@ export function RoundedBorderPage() {
                     </span>
                   </div>
                   <div className="space-y-1.5">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[11px] text-secondary">
                       {t("pages.roundedBorder.paddingColor")}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -1368,7 +1368,7 @@ export function RoundedBorderPage() {
                     </div>
                   </div>
                   <div className="space-y-1.5">
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-[11px] text-secondary">
                       {isZh ? "外画布背景" : "Outer Canvas"}
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -1382,7 +1382,7 @@ export function RoundedBorderPage() {
                           "h-6 px-2 rounded-full text-[11px] font-medium border",
                           bg === "transparent"
                             ? "bg-[#1d1d1f] text-white border-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
-                            : "border-black/15 text-muted-foreground"
+                            : "border-black/15 text-secondary"
                         )}
                       >
                         {isZh ? "透明" : "None"}
@@ -1414,7 +1414,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => setOpenSections((s) => ({ ...s, shadow: !s.shadow }))}
-                className="w-full flex items-center justify-between text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
               >
                 <span>
                   {t("pages.roundedBorder.shadow")}
@@ -1427,7 +1427,7 @@ export function RoundedBorderPage() {
               {openSections.shadow && (
                 <div className="mt-3 space-y-2.5">
                   <label className="flex items-center justify-between text-[12px] cursor-pointer select-none">
-                    <span className="text-muted-foreground">
+                    <span className="text-secondary">
                       {isZh ? "启用立体阴影" : "Enable Drop Shadow"}
                     </span>
                     <input
@@ -1443,7 +1443,7 @@ export function RoundedBorderPage() {
                   {shadow.enabled && (
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-[11px]">
-                        <span className="w-10 text-muted-foreground">{t("pages.roundedBorder.shadowBlur")}</span>
+                        <span className="w-10 text-secondary">{t("pages.roundedBorder.shadowBlur")}</span>
                         <input
                           type="range"
                           min={0}
@@ -1458,7 +1458,7 @@ export function RoundedBorderPage() {
                         <span className="w-8 text-right tabular-nums">{shadow.blur}</span>
                       </div>
                       <div className="flex items-center gap-2 text-[11px]">
-                        <span className="w-10 text-muted-foreground">X</span>
+                        <span className="w-10 text-secondary">X</span>
                         <input
                           type="range"
                           min={-30}
@@ -1473,7 +1473,7 @@ export function RoundedBorderPage() {
                         <span className="w-8 text-right tabular-nums">{shadow.offsetX}</span>
                       </div>
                       <div className="flex items-center gap-2 text-[11px]">
-                        <span className="w-10 text-muted-foreground">Y</span>
+                        <span className="w-10 text-secondary">Y</span>
                         <input
                           type="range"
                           min={-30}
@@ -1498,7 +1498,7 @@ export function RoundedBorderPage() {
               <button
                 type="button"
                 onClick={() => setOpenSections((s) => ({ ...s, export: !s.export }))}
-                className="w-full flex items-center justify-between text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
               >
                 <span>
                   {isZh ? "导出格式" : "Export Format"} · {activeFormatLabel}
@@ -1519,7 +1519,7 @@ export function RoundedBorderPage() {
                           "h-8 rounded-lg text-[12px] font-medium transition-colors",
                           format === f.key
                             ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground hover:text-foreground"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
                         )}
                       >
                         {f.short}
@@ -1527,7 +1527,7 @@ export function RoundedBorderPage() {
                     ))}
                   </div>
                   {format === "image/jpeg" && bg === "transparent" && (
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-[11px] text-secondary leading-relaxed">
                       {isZh
                         ? "JPG 不支持透明圆角，导出时将自动填充白底。如需透明背景请选 PNG 或 WebP。"
                         : "JPG does not support transparency; corners will be filled white. Pick PNG or WebP for transparency."}
@@ -1540,7 +1540,7 @@ export function RoundedBorderPage() {
             {/* Batch Thumbnails (PC) */}
             {images.length > 1 && (
               <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-3 space-y-2">
-                <div className="text-[11.5px] text-muted-foreground">
+                <div className="text-[11.5px] text-secondary">
                   {isZh ? `共 ${images.length} 张（统一样式）` : `${images.length} images (same style)`}
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -1604,7 +1604,7 @@ export function RoundedBorderPage() {
       </div>
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter across all 5 tabs!) */}
-      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-background px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {images.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {images.map((im) => (
@@ -1641,7 +1641,7 @@ export function RoundedBorderPage() {
                 "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                 mobileTab === tab.k
                   ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.08] text-muted-foreground"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
               )}
             >
               {isZh ? tab.zh : tab.en}
@@ -1689,7 +1689,7 @@ export function RoundedBorderPage() {
           onClick={() => setMobileFormatSheet(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-background px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1705,7 +1705,7 @@ export function RoundedBorderPage() {
               </button>
             </div>
             <div className="space-y-2">
-              <div className="text-[12px] text-muted-foreground">
+              <div className="text-[12px] text-secondary">
                 {isZh ? "输出格式" : "Format"}
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -1718,7 +1718,7 @@ export function RoundedBorderPage() {
                       "h-10 rounded-xl text-[13px] font-medium",
                       format === f.key
                         ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.08] text-muted-foreground"
+                        : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
                     )}
                   >
                     {f.short}
@@ -1727,7 +1727,7 @@ export function RoundedBorderPage() {
               </div>
             </div>
             <div className="space-y-2">
-              <div className="text-[12px] text-muted-foreground">
+              <div className="text-[12px] text-secondary">
                 {isZh ? "外画布背景" : "Outer Canvas"}
               </div>
               <div className="flex items-center gap-2">
@@ -1738,7 +1738,7 @@ export function RoundedBorderPage() {
                     "h-8 px-3 rounded-full text-[12px] font-medium border",
                     bg === "transparent"
                       ? "bg-[#1d1d1f] text-white border-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
-                      : "border-black/15 text-muted-foreground"
+                      : "border-black/15 text-secondary"
                   )}
                 >
                   {isZh ? "透明" : "Transparent"}

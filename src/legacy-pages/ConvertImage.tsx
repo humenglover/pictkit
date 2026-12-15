@@ -451,7 +451,7 @@ export function ConvertImage() {
   // ── EMPTY STATE ──
   if (!images.length) {
     return (
-      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-background">
+      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
         <input
           ref={fileInputRef}
           type="file"
@@ -494,7 +494,7 @@ export function ConvertImage() {
             <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
               {isZh ? "选择或拖入图片" : "Select or drop images"}
             </p>
-            <p className="text-[13px] text-muted-foreground mt-1.5">
+            <p className="text-[13px] text-secondary mt-1.5">
               {isZh
                 ? `JPG · PNG · WebP · AVIF · GIF · SVG · 最多 ${MAX_FILES} 张`
                 : `JPG · PNG · WebP · AVIF · GIF · SVG · Up to ${MAX_FILES} images`}
@@ -518,7 +518,7 @@ export function ConvertImage() {
     : t("pages.convert.converted");
 
   return (
-    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-background">
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
       <input
         ref={fileInputRef}
         type="file"
@@ -532,12 +532,12 @@ export function ConvertImage() {
       />
 
       {/* Mobile Top Strip (h-11) */}
-      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-background">
+      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums">
-          <span className="text-muted-foreground truncate">
+          <span className="text-secondary truncate">
             {selectedImg ? fmtBytes(selectedImg.size) : ""}
           </span>
-          <span className="text-muted-foreground/60">→</span>
+          <span className="text-secondary/60">→</span>
           <span className="font-semibold text-[#1d1d1f] dark:text-white">
             {selectedResult ? fmtBytes(selectedResult.convertedSize) : "…"}
           </span>
@@ -546,8 +546,8 @@ export function ConvertImage() {
               className={cn(
                 "text-[11px] font-semibold px-1.5 py-0.5 rounded-full",
                 delta <= 0
-                  ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-                  : "bg-amber-500/12 text-amber-700 dark:text-amber-400"
+                  ? "bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-400"
+                  : "bg-amber-500/[0.12] text-amber-700 dark:text-amber-400"
               )}
             >
               {delta > 0 ? `+${delta}%` : `${delta}%`}
@@ -558,7 +558,7 @@ export function ConvertImage() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
             aria-label={isZh ? "添加图片" : "Add images"}
           >
             <Plus className="w-4 h-4" />
@@ -566,7 +566,7 @@ export function ConvertImage() {
           <button
             type="button"
             onClick={clearAll}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-black/5 dark:hover:bg-white/10"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
             aria-label={t("pages.convert.clear")}
           >
             <Trash2 className="w-4 h-4" />
@@ -574,7 +574,7 @@ export function ConvertImage() {
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
             aria-label={t("pages.convert.help")}
           >
             <HelpCircle className="w-4 h-4" />
@@ -606,8 +606,8 @@ export function ConvertImage() {
           {/* Mobile Floating Solid Quality Pill (stays inside preview stage so dock never jitters) */}
           {!isLossless && (
             <div className="lg:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[340px]">
-              <div className="h-10 px-3.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
-                <span className="text-[11px] font-medium text-muted-foreground shrink-0">
+              <div className="h-10 px-3.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
+                <span className="text-[11px] font-medium text-secondary shrink-0">
                   {isZh ? "质量" : "Quality"}
                 </span>
                 <input
@@ -631,7 +631,7 @@ export function ConvertImage() {
         </div>
 
         {/* Desktop Right Inspector (296px Apple macOS Inspector) */}
-        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-background">
+        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           {/* Inspector Header */}
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
@@ -639,7 +639,7 @@ export function ConvertImage() {
                 {selectedImg?.name}
               </span>
               {images.length > 1 && (
-                <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
+                <span className="text-[11px] text-secondary tabular-nums shrink-0">
                   ({images.length})
                 </span>
               )}
@@ -648,7 +648,7 @@ export function ConvertImage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                 title={isZh ? "添加图片" : "Add images"}
               >
                 <Plus className="w-4 h-4" />
@@ -656,7 +656,7 @@ export function ConvertImage() {
               <button
                 type="button"
                 onClick={clearAll}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
                 title={t("pages.convert.clear")}
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -664,7 +664,7 @@ export function ConvertImage() {
               <button
                 type="button"
                 onClick={() => setHelpOpen(true)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-black/5 dark:hover:bg-white/10"
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                 title={t("pages.convert.help")}
               >
                 <HelpCircle className="w-4 h-4" />
@@ -678,14 +678,14 @@ export function ConvertImage() {
             {selectedImg && (
               <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-3 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <div className="text-[11px] text-muted-foreground tabular-nums">
+                  <div className="text-[11px] text-secondary tabular-nums">
                     {shortMime(selectedImg.type)} · {fmtBytes(selectedImg.size)} →{" "}
                     <span className="font-semibold text-[#1d1d1f] dark:text-white">
                       {selectedResult ? shortMime(selectedResult.mime) : "…"} ·{" "}
                       {selectedResult ? fmtBytes(selectedResult.convertedSize) : "…"}
                     </span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground tabular-nums mt-0.5">
+                  <div className="text-[11px] text-secondary tabular-nums mt-0.5">
                     {selectedResult
                       ? `${selectedResult.w} × ${selectedResult.h} px`
                       : `${selectedImg.w} × ${selectedImg.h} px`}
@@ -696,8 +696,8 @@ export function ConvertImage() {
                     className={cn(
                       "text-[11px] font-semibold tabular-nums px-2 py-0.5 rounded-full shrink-0",
                       delta <= 0
-                        ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-                        : "bg-amber-500/12 text-amber-700 dark:text-amber-400"
+                        ? "bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-400"
+                        : "bg-amber-500/[0.12] text-amber-700 dark:text-amber-400"
                     )}
                   >
                     {delta > 0 ? `+${delta}%` : `${delta}%`}
@@ -714,7 +714,7 @@ export function ConvertImage() {
               </div>
             )}
             {hasAvifFallback && (
-              <div className="flex items-start gap-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-muted-foreground px-3 py-2 text-[11px] leading-relaxed">
+              <div className="flex items-start gap-2 rounded-xl bg-black/[0.04] dark:bg-white/[0.06] text-secondary px-3 py-2 text-[11px] leading-relaxed">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
                   {isZh
@@ -726,7 +726,7 @@ export function ConvertImage() {
 
             {/* Output Format */}
             <div className="space-y-2">
-              <label className="text-[12px] font-medium text-muted-foreground">
+              <label className="text-[12px] font-medium text-secondary">
                 {t("pages.convert.outputFormat")}
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -748,7 +748,7 @@ export function ConvertImage() {
                       <div
                         className={cn(
                           "text-[10.5px] mt-0.5 truncate",
-                          active ? "text-white/75 dark:text-[#1d1d1f]/70" : "text-muted-foreground"
+                          active ? "text-white/75 dark:text-[#1d1d1f]/70" : "text-secondary"
                         )}
                       >
                         {isZh ? f.descZh : f.descEn}
@@ -764,7 +764,7 @@ export function ConvertImage() {
                   "w-full rounded-xl px-3 py-2 text-[12px] font-medium transition-all border text-center",
                   outputFormat === "auto"
                     ? "bg-[#1d1d1f] text-white border-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f] dark:border-white"
-                    : "border-black/10 dark:border-white/10 text-muted-foreground hover:text-foreground hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                    : "border-black/10 dark:border-white/10 text-secondary hover:text-primary hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
                 )}
               >
                 {isZh ? "保持原格式（仅调尺寸/画质）" : "Keep Original Format"}
@@ -775,7 +775,7 @@ export function ConvertImage() {
             {!isLossless && (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-medium text-muted-foreground">
+                  <span className="text-[12px] font-medium text-secondary">
                     {t("pages.convert.quality")}
                   </span>
                   <span className="text-[12px] font-semibold tabular-nums text-[#1d1d1f] dark:text-white">
@@ -801,7 +801,7 @@ export function ConvertImage() {
                         "h-7 rounded-lg text-[11px] font-medium tabular-nums transition-colors",
                         quality === q
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-black/[0.04] dark:bg-white/[0.06] text-muted-foreground hover:text-foreground"
+                          : "bg-black/[0.04] dark:bg-white/[0.06] text-secondary hover:text-primary"
                       )}
                     >
                       {q}%
@@ -815,10 +815,10 @@ export function ConvertImage() {
             {isJpegTarget && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[12px] font-medium text-muted-foreground">
+                  <span className="text-[12px] font-medium text-secondary">
                     {isZh ? "透明背景填充色" : "Transparency Fill"}
                   </span>
-                  <span className="text-[11px] font-mono text-muted-foreground uppercase">
+                  <span className="text-[11px] font-mono text-secondary uppercase">
                     {bgColor}
                   </span>
                 </div>
@@ -838,7 +838,7 @@ export function ConvertImage() {
                       aria-label={c}
                     />
                   ))}
-                  <label className="w-7 h-7 rounded-full border border-dashed border-black/25 dark:border-white/25 flex items-center justify-center cursor-pointer text-[11px] text-muted-foreground hover:text-foreground overflow-hidden relative">
+                  <label className="w-7 h-7 rounded-full border border-dashed border-black/25 dark:border-white/25 flex items-center justify-center cursor-pointer text-[11px] text-secondary hover:text-primary overflow-hidden relative">
                     <span>+</span>
                     <input
                       type="color"
@@ -857,7 +857,7 @@ export function ConvertImage() {
               <button
                 type="button"
                 onClick={() => setResizeOpen((v) => !v)}
-                className="w-full flex items-center justify-between text-[12px] font-medium text-muted-foreground hover:text-foreground"
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
               >
                 <span>{isZh ? "同步调整尺寸（可选）" : "Resize (Optional)"}</span>
                 <ChevronDown
@@ -883,7 +883,7 @@ export function ConvertImage() {
                         "w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-colors",
                         keepRatio
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
                       )}
                       title={isZh ? "锁定宽高比" : "Lock aspect ratio"}
                     >
@@ -899,7 +899,7 @@ export function ConvertImage() {
                       className="w-full h-8 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] px-2.5 text-[12px] tabular-nums outline-none focus:ring-1 focus:ring-[#1d1d1f] dark:focus:ring-white"
                     />
                   </div>
-                  <label className="flex items-center gap-2 text-[11.5px] text-muted-foreground cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-[11.5px] text-secondary cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={preventUp}
@@ -915,7 +915,7 @@ export function ConvertImage() {
             {/* Batch Thumbnails (PC) */}
             {images.length > 1 && (
               <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-3 space-y-2">
-                <div className="flex items-center justify-between text-[11.5px] text-muted-foreground">
+                <div className="flex items-center justify-between text-[11.5px] text-secondary">
                   <span>{isZh ? `共 ${images.length} 张` : `${images.length} images`}</span>
                   <span className="tabular-nums">
                     {fmtBytes(totalOrig)} → {fmtBytes(totalConv)}
@@ -1006,7 +1006,7 @@ export function ConvertImage() {
       </div>
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter across all formats) */}
-      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-background px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {images.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {images.map((im) => {
@@ -1040,7 +1040,7 @@ export function ConvertImage() {
                   "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                   active
                     ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-muted-foreground"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
                 )}
               >
                 {f.key === "auto" ? (isZh ? "原格式" : "Auto") : f.short}
@@ -1089,7 +1089,7 @@ export function ConvertImage() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-background px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-5 max-h-[80dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-5 max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1107,7 +1107,7 @@ export function ConvertImage() {
 
             {isJpegTarget && (
               <div className="space-y-2">
-                <div className="text-[12px] font-medium text-muted-foreground">
+                <div className="text-[12px] font-medium text-secondary">
                   {isZh ? "透明背景填充色（JPG）" : "Transparency Fill (JPG)"}
                 </div>
                 <div className="flex items-center gap-2.5">
@@ -1139,7 +1139,7 @@ export function ConvertImage() {
             )}
 
             <div className="space-y-2">
-              <div className="text-[12px] font-medium text-muted-foreground">
+              <div className="text-[12px] font-medium text-secondary">
                 {isZh ? "同步调整尺寸（留空保持原尺寸）" : "Resize (leave blank to keep)"}
               </div>
               <div className="flex items-center gap-2">
@@ -1159,7 +1159,7 @@ export function ConvertImage() {
                     "w-10 h-10 shrink-0 rounded-xl flex items-center justify-center",
                     keepRatio
                       ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-muted-foreground"
+                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
                   )}
                 >
                   {keepRatio ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
@@ -1174,7 +1174,7 @@ export function ConvertImage() {
                   className="w-full h-10 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] px-3 text-[13px] tabular-nums outline-none"
                 />
               </div>
-              <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground pt-1">
+              <label className="flex items-center gap-2 text-[12.5px] text-secondary pt-1">
                 <input
                   type="checkbox"
                   checked={preventUp}
