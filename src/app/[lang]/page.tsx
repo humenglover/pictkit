@@ -16,6 +16,67 @@ import {
 } from "lucide-react";
 import { articles, getCategoryLabel } from "@/data/articles";
 import { isLocale, getDictionary, localizePath, type Locale } from "@/lib/i18n";
+
+const HERO_QUICK_TOOLS = [
+  { toolKey: "annotateImage", path: "/annotate-image" },
+  { toolKey: "compressImage", path: "/compress-image" },
+  { toolKey: "resizeImage", path: "/resize-image" },
+  { toolKey: "convertImage", path: "/convert-image" },
+  { toolKey: "exifViewer", path: "/exif-viewer" },
+  { toolKey: "qrDecoder", path: "/qr-decoder" },
+  { toolKey: "colorPicker", path: "/color-picker" },
+  { toolKey: "collageMaker", path: "/collage-maker" },
+];
+
+const DIRECTORY_GROUPS = [
+  {
+    id: "basicOps",
+    titleKey: "basicOps" as const,
+    tools: [
+      { toolKey: "compressImage", path: "/compress-image" },
+      { toolKey: "resizeImage", path: "/resize-image" },
+      { toolKey: "transformImage", path: "/transform-image" },
+      { toolKey: "convertImage", path: "/convert-image" },
+      { toolKey: "roundedBorder", path: "/rounded-border" },
+    ],
+  },
+  {
+    id: "filterAdjust",
+    titleKey: "filterAdjust" as const,
+    tools: [
+      { toolKey: "imageFilters", path: "/image-filters" },
+      { toolKey: "blurImage", path: "/blur-image" },
+      { toolKey: "adjustImage", path: "/color-adjust" },
+      { toolKey: "colorPicker", path: "/color-picker" },
+      { toolKey: "paletteGenerator", path: "/palette-generator" },
+    ],
+  },
+  {
+    id: "markInfo",
+    titleKey: "markInfo" as const,
+    tools: [
+      { toolKey: "addWatermark", path: "/watermark" },
+      { toolKey: "annotateImage", path: "/annotate-image" },
+      { toolKey: "memeGenerator", path: "/meme-generator" },
+      { toolKey: "imageCompare", path: "/image-compare" },
+      { toolKey: "exifViewer", path: "/exif-viewer" },
+      { toolKey: "removeMetadata", path: "/remove-metadata" },
+    ],
+  },
+  {
+    id: "combineConvert",
+    titleKey: "combineConvert" as const,
+    tools: [
+      { toolKey: "photoFrame", path: "/photo-frame" },
+      { toolKey: "collageMaker", path: "/collage-maker" },
+      { toolKey: "splitImage", path: "/split-image" },
+      { toolKey: "qrGenerator", path: "/qr-generator" },
+      { toolKey: "qrDecoder", path: "/qr-decoder" },
+      { toolKey: "svgConverter", path: "/svg-converter" },
+      { toolKey: "faviconGenerator", path: "/favicon-generator" },
+    ],
+  },
+];
 import { buildPageMetadata } from "@/lib/seo";
 import {
   JsonLd,
@@ -112,7 +173,21 @@ export default async function HomePage({
 
           <HeroSearchTrigger placeholder={home.searchPlaceholder} />
 
-          <div className="flex flex-wrap items-center justify-center gap-6 mt-16 text-sm font-bold text-secondary">
+          {/* Minimalist quick-access tool pills above the fold */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-4 max-w-2xl mx-auto">
+            {HERO_QUICK_TOOLS.map((item) => (
+              <Link
+                key={item.path}
+                href={lp(item.path)}
+                prefetch={false}
+                className="px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold bg-bg-surface/80 backdrop-blur-sm border border-border-default text-secondary hover:text-blue hover:border-blue/40 hover:bg-blue/5 transition-all"
+              >
+                {toolNames[item.toolKey]}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-sm font-bold text-secondary">
             <span className="flex items-center gap-1.5">
               <Check className="w-4 h-4" /> {home.trust.local}
             </span>
@@ -241,6 +316,34 @@ export default async function HomePage({
               : "Explore over 20 professional image processing capabilities. Click any planet to dive right in."}
           </p>
           <HomeConstellationIsland lang={lang} toolNames={toolNames} />
+
+          {/* Minimalist 4-column static directory for all 23 tools (fast UX + full homepage SEO link equity) */}
+          <div className="max-w-6xl mx-auto mt-10 grid grid-cols-2 lg:grid-cols-4 gap-8 text-left pt-8 border-t border-border-default/60">
+            {DIRECTORY_GROUPS.map((group) => (
+              <div key={group.id}>
+                <h3 className="text-xs font-black uppercase tracking-widest text-secondary/70 mb-3 px-2">
+                  {dict.nav[group.titleKey]}
+                </h3>
+                <ul className="space-y-1">
+                  {group.tools.map((tool) => (
+                    <li key={tool.path}>
+                      <Link
+                        href={lp(tool.path)}
+                        prefetch={false}
+                        className="group flex items-center justify-between px-2.5 py-1.5 rounded-lg text-sm font-semibold text-primary hover:text-blue hover:bg-bg-subtle transition-colors"
+                      >
+                        <span className="truncate">{toolNames[tool.toolKey]}</span>
+                        <ArrowRight
+                          size={13}
+                          className="shrink-0 text-secondary/30 group-hover:text-blue group-hover:translate-x-0.5 transition-all"
+                        />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
