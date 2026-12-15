@@ -122,7 +122,9 @@ export function GlobalSearch({
                   <Link
                     key={tool.path}
                     href={`/${lang}${tool.path}`}
-                    className="flex items-center gap-3 p-3 rounded-[16px] hover:bg-bg-subtle transition-colors group/item bg-bg-surface border border-transparent hover:border-border-default shadow-sm hover:shadow-md"
+                    prefetch={false}
+                    onClick={() => setOpen(false)}
+                    className="emil-press flex items-center gap-3 p-3 rounded-[14px] hover:bg-bg-subtle transition-colors group/item bg-bg-surface shadow-[0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
                   >
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-[14px] text-primary group-hover/item:text-blue transition-colors truncate">
