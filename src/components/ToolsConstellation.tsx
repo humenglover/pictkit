@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ALL_TOOLS } from "@/data/tools";
 import { Layers, Settings, Sparkles, Tags, Grid3X3 } from "lucide-react";
-import { startNavigationProgress } from "@/components/layout/NavigationProgress";
 import type { Locale } from "@/lib/i18n";
 
 const GROUPS = [
@@ -230,7 +229,6 @@ export default function ToolsConstellation({
 
       chart.on("click", (params: any) => {
         if (params.data && params.data.path) {
-          startNavigationProgress();
           router.push(`/${lang}${params.data.path}`);
         }
       });

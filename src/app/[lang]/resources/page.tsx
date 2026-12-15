@@ -66,7 +66,7 @@ export default async function ResourcesPage({
       />
       <div className="max-w-5xl mx-auto px-4 pt-10 pb-16 sm:pt-14 sm:pb-20">
         <div className="text-center mb-7">
-          <h1 className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight">
+          <h1 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight">
             {res.hero}
           </h1>
         </div>

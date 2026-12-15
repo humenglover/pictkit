@@ -14,36 +14,12 @@ const ParticleBackground = dynamic(
 
 const ToolsConstellation = dynamic(
   () => import("@/components/ToolsConstellation"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full py-8">
-        <div
-          className="w-full h-[600px] md:h-[500px] rounded-[40px] border border-white/10"
-          style={{
-            background: "radial-gradient(ellipse at bottom, #0d1d31 0%, #030712 100%)",
-          }}
-        />
-      </div>
-    ),
-  }
+  { ssr: false }
 );
 
 const TechConstellation = dynamic(
   () => import("@/components/TechConstellation"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="w-full py-8">
-        <div
-          className="w-full h-[460px] rounded-[32px] border border-white/10"
-          style={{
-            background: "radial-gradient(ellipse at bottom, #0d1d31 0%, #030712 100%)",
-          }}
-        />
-      </div>
-    ),
-  }
+  { ssr: false }
 );
 
 export function HeroParticles() {

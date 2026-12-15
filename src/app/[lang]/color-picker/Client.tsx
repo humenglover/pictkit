@@ -5,12 +5,7 @@ import { ToolI18nProvider } from "@/components/tools/ToolI18nProvider";
 import type { Locale } from "@/lib/i18n";
 
 const ColorPickerTool = dynamic(() => import("@/legacy-pages/ColorPicker"), {
-  ssr: false,
-  loading: () => (
-    <div className="flex-1 flex items-center justify-center min-h-[60vh] text-secondary text-sm">
-      <div className="w-7 h-7 rounded-full border-4 border-blue/20 border-t-blue animate-spin" />
-    </div>
-  ),
+  ssr: false
 });
 
 export function ColorPickerClient({

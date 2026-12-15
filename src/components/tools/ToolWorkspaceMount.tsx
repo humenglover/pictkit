@@ -15,16 +15,9 @@ export function ToolWorkspaceMount({
     setMounted(true);
   }, []);
 
-  if (!mounted) {
-    return (
-      <div className="w-full flex-1 overflow-y-auto custom-scrollbar">
-        {fallbackSeoContent}
-      </div>
-    );
-  }
-
   return (
     <div className="relative w-full flex-1 flex flex-col min-h-0 overflow-hidden">
+      {!mounted && <div className="sr-only">{fallbackSeoContent}</div>}
       {children}
     </div>
   );

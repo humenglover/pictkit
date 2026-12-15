@@ -93,13 +93,10 @@ export default async function HomePage({
       ================================================================ */}
       <section className="w-full pt-10 pb-8 sm:pt-14 sm:pb-10 px-4">
         <div className="max-w-5xl mx-auto text-center">
-          <h1
-            className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-5"
-            style={{ animationDelay: "0ms" }}
-          >
+          <h1 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-5">
             {heroH1}
           </h1>
-          <div className="emil-enter" style={{ animationDelay: "40ms" }}>
+          <div>
             <HeroSearchTrigger
               variant="bar"
               placeholder={
@@ -117,14 +114,10 @@ export default async function HomePage({
       ================================================================ */}
       <section id="all-tools" className="w-full pb-16 sm:pb-20 px-4">
         <div className="max-w-5xl mx-auto space-y-9">
-          {TOOL_GROUPS.map((group, groupIdx) => {
+          {TOOL_GROUPS.map((group) => {
             const tools = ALL_TOOLS.filter((t) => t.group === group.id);
             return (
-              <div
-                key={group.id}
-                className="emil-enter"
-                style={{ animationDelay: `${70 + groupIdx * 35}ms` }}
-              >
+              <div key={group.id}>
                 <h2 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/70 mb-3 px-1">
                   {dict.nav[group.id]}
                 </h2>
