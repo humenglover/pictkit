@@ -270,3 +270,45 @@
 /terms/ /en/terms 301
 
 # Unknown paths return true HTTP 404 via Cloudflare Pages 404.html (no SPA 200 fallback)
+
+# --- Removed thin/retired resource articles (301 -> resources index) ---
+/zh/resources/photo-frame-design /zh/resources 301
+/zh/resources/photo-frame-design/ /zh/resources 301
+/en/resources/photo-frame-design /en/resources 301
+/en/resources/photo-frame-design/ /en/resources 301
+/zh/resources/meme-culture /zh/resources 301
+/zh/resources/meme-culture/ /zh/resources 301
+/en/resources/meme-culture /en/resources 301
+/en/resources/meme-culture/ /en/resources 301
+/zh/resources/canvas-image-filters-tutorial /zh/resources 301
+/zh/resources/canvas-image-filters-tutorial/ /zh/resources 301
+/en/resources/canvas-image-filters-tutorial /en/resources 301
+/en/resources/canvas-image-filters-tutorial/ /en/resources 301
+/zh/resources/svg-editing /zh/resources 301
+/zh/resources/svg-editing/ /zh/resources 301
+/en/resources/svg-editing /en/resources 301
+/en/resources/svg-editing/ /en/resources 301
+/zh/resources/png-vs-svg /zh/resources 301
+/zh/resources/png-vs-svg/ /zh/resources 301
+/en/resources/png-vs-svg /en/resources 301
+/en/resources/png-vs-svg/ /en/resources 301
+/zh/resources/svg-filters-and-effects /zh/resources 301
+/zh/resources/svg-filters-and-effects/ /zh/resources 301
+/en/resources/svg-filters-and-effects /en/resources 301
+/en/resources/svg-filters-and-effects/ /en/resources 301
+/zh/resources/ai-generated-images /zh/resources 301
+/zh/resources/ai-generated-images/ /zh/resources 301
+/en/resources/ai-generated-images /en/resources 301
+/en/resources/ai-generated-images/ /en/resources 301
+/zh/resources/ai-image-tools /zh/resources 301
+/zh/resources/ai-image-tools/ /zh/resources 301
+/en/resources/ai-image-tools /en/resources 301
+/en/resources/ai-image-tools/ /en/resources 301
+/zh/resources/social-media-sizes /zh/resources 301
+/zh/resources/social-media-sizes/ /zh/resources 301
+/en/resources/social-media-sizes /en/resources 301
+/en/resources/social-media-sizes/ /en/resources 301
+/zh/resources/batch-processing /zh/resources 301
+/zh/resources/batch-processing/ /zh/resources 301
+/en/resources/batch-processing /en/resources 301
+/en/resources/batch-processing/ /en/resources 301

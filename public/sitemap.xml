@@ -452,6 +452,24 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
+    <loc>https://pictkit.com/en/resources/large-image-performance</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/large-image-performance"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-08-06</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/zh/resources/large-image-performance</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/large-image-performance"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-08-06</lastmod>
+  </url>
+  <url>
     <loc>https://pictkit.com/en/resources/client-side-architecture</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/client-side-architecture"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/client-side-architecture"/>
@@ -488,274 +506,22 @@
     <lastmod>2026-07-18</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/compress-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/compress-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/compress-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/compress-guide"/>
+    <loc>https://pictkit.com/en/resources/svg-format-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-format-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-format-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-format-guide"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2025-07-20</lastmod>
+    <lastmod>2026-07-16</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/compress-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/compress-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/compress-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/compress-guide"/>
+    <loc>https://pictkit.com/zh/resources/svg-format-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-format-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-format-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-format-guide"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2025-07-20</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/format-conversion</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/format-conversion"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/format-conversion"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/format-conversion"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-08-05</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/format-conversion</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/format-conversion"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/format-conversion"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/format-conversion"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-08-05</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/privacy-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/privacy-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/privacy-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/privacy-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-11-01</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/privacy-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/privacy-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/privacy-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/privacy-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-11-01</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/annotation-tips</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/annotation-tips"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/annotation-tips"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/annotation-tips"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-12-10</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/annotation-tips</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/annotation-tips"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/annotation-tips"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/annotation-tips"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-12-10</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/color-theory</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/color-theory"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/color-theory"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/color-theory"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/color-theory</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/color-theory"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/color-theory"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/color-theory"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/watermark-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/watermark-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/watermark-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/watermark-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-09-20</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/watermark-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/watermark-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/watermark-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/watermark-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-09-20</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/batch-processing</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/batch-processing"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/batch-processing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/batch-processing"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-10-15</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/batch-processing</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/batch-processing"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/batch-processing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/batch-processing"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2025-10-15</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/ai-image-tools</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/ai-image-tools"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/ai-image-tools"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/ai-image-tools"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-15</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/ai-image-tools</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/ai-image-tools"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/ai-image-tools"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/ai-image-tools"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-15</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/qrcode-design</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/qrcode-design"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/qrcode-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/qrcode-design"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-01-25</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/qrcode-design</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/qrcode-design"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/qrcode-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/qrcode-design"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-01-25</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/svg-editing</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-editing"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-editing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-editing"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-03-18</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/svg-editing</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-editing"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-editing"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-editing"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-03-18</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/photo-frame-design</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/photo-frame-design"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/photo-frame-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/photo-frame-design"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-05-10</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/photo-frame-design</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/photo-frame-design"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/photo-frame-design"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/photo-frame-design"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-05-10</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/meme-culture</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/meme-culture"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/meme-culture"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/meme-culture"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-06-22</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/meme-culture</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/meme-culture"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/meme-culture"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/meme-culture"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-06-22</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/responsive-images</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/responsive-images"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/responsive-images"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/responsive-images"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-05</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/responsive-images</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/responsive-images"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/responsive-images"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/responsive-images"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-05</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/social-media-sizes</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/social-media-sizes"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/social-media-sizes"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/social-media-sizes"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-08</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/social-media-sizes</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/social-media-sizes"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/social-media-sizes"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/social-media-sizes"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-08</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/en/resources/image-seo</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/image-seo"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/image-seo"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/image-seo"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-10</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/image-seo</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/image-seo"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/image-seo"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/image-seo"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-10</lastmod>
+    <lastmod>2026-07-16</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/resources/image-compression-deep-dive</loc>
@@ -776,24 +542,6 @@
     <lastmod>2026-07-15</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/svg-format-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-format-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-format-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-format-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-16</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/resources/svg-format-guide</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-format-guide"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-format-guide"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-format-guide"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-    <lastmod>2026-07-16</lastmod>
-  </url>
-  <url>
     <loc>https://pictkit.com/en/resources/sitemap-cc-domain-issue</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/sitemap-cc-domain-issue"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/sitemap-cc-domain-issue"/>
@@ -812,93 +560,165 @@
     <lastmod>2026-07-15</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/svg-filters-and-effects</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-filters-and-effects"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-filters-and-effects"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-filters-and-effects"/>
+    <loc>https://pictkit.com/en/resources/image-seo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/image-seo"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/image-seo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/image-seo"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-07-10</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/svg-filters-and-effects</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/svg-filters-and-effects"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/svg-filters-and-effects"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/svg-filters-and-effects"/>
+    <loc>https://pictkit.com/zh/resources/image-seo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/image-seo"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/image-seo"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/image-seo"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-07-10</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/canvas-image-filters-tutorial</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/canvas-image-filters-tutorial"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/canvas-image-filters-tutorial"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/canvas-image-filters-tutorial"/>
+    <loc>https://pictkit.com/en/resources/responsive-images</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/responsive-images"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/responsive-images"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/responsive-images"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-07-05</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/canvas-image-filters-tutorial</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/canvas-image-filters-tutorial"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/canvas-image-filters-tutorial"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/canvas-image-filters-tutorial"/>
+    <loc>https://pictkit.com/zh/resources/responsive-images</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/responsive-images"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/responsive-images"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/responsive-images"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-19</lastmod>
+    <lastmod>2026-07-05</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/ai-generated-images</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/ai-generated-images"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/ai-generated-images"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/ai-generated-images"/>
+    <loc>https://pictkit.com/en/resources/qrcode-design</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/qrcode-design"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/qrcode-design"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/qrcode-design"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-21</lastmod>
+    <lastmod>2026-01-25</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/ai-generated-images</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/ai-generated-images"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/ai-generated-images"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/ai-generated-images"/>
+    <loc>https://pictkit.com/zh/resources/qrcode-design</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/qrcode-design"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/qrcode-design"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/qrcode-design"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-07-21</lastmod>
+    <lastmod>2026-01-25</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/large-image-performance</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/large-image-performance"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/large-image-performance"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <loc>https://pictkit.com/en/resources/annotation-tips</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/annotation-tips"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/annotation-tips"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/annotation-tips"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2025-12-10</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/large-image-performance</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/large-image-performance"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/large-image-performance"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/large-image-performance"/>
+    <loc>https://pictkit.com/zh/resources/annotation-tips</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/annotation-tips"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/annotation-tips"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/annotation-tips"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-08-06</lastmod>
+    <lastmod>2025-12-10</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/resources/png-vs-svg</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/png-vs-svg"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/png-vs-svg"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/png-vs-svg"/>
+    <loc>https://pictkit.com/en/resources/privacy-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/privacy-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/privacy-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/privacy-guide"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2025-11-01</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/zh/resources/png-vs-svg</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/png-vs-svg"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/png-vs-svg"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/png-vs-svg"/>
+    <loc>https://pictkit.com/zh/resources/privacy-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/privacy-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/privacy-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/privacy-guide"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-08-08</lastmod>
+    <lastmod>2025-11-01</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/en/resources/watermark-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/watermark-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/watermark-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/watermark-guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-09-20</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/zh/resources/watermark-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/watermark-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/watermark-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/watermark-guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-09-20</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/en/resources/color-theory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/color-theory"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/color-theory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/color-theory"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-08-12</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/zh/resources/color-theory</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/color-theory"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/color-theory"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/color-theory"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-08-12</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/en/resources/format-conversion</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/format-conversion"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/format-conversion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/format-conversion"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-08-05</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/zh/resources/format-conversion</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/format-conversion"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/format-conversion"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/format-conversion"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-08-05</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/en/resources/compress-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/compress-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/compress-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/compress-guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-07-20</lastmod>
+  </url>
+  <url>
+    <loc>https://pictkit.com/zh/resources/compress-guide</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/resources/compress-guide"/>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/resources/compress-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resources/compress-guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2025-07-20</lastmod>
   </url>
 </urlset>
