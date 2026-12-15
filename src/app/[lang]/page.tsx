@@ -15,17 +15,18 @@ import {
   FileImage,
 } from "lucide-react";
 import { articles, getCategoryLabel } from "@/data/articles";
+import { ALL_TOOLS } from "@/data/tools";
 import { isLocale, getDictionary, localizePath, type Locale } from "@/lib/i18n";
 
-const HERO_QUICK_TOOLS = [
-  { toolKey: "annotateImage", path: "/annotate-image" },
-  { toolKey: "compressImage", path: "/compress-image" },
-  { toolKey: "resizeImage", path: "/resize-image" },
-  { toolKey: "convertImage", path: "/convert-image" },
-  { toolKey: "exifViewer", path: "/exif-viewer" },
-  { toolKey: "qrDecoder", path: "/qr-decoder" },
-  { toolKey: "colorPicker", path: "/color-picker" },
-  { toolKey: "collageMaker", path: "/collage-maker" },
+const POPULAR_KEYS = [
+  "annotateImage",
+  "compressImage",
+  "resizeImage",
+  "convertImage",
+  "exifViewer",
+  "qrDecoder",
+  "colorPicker",
+  "collageMaker",
 ];
 
 const DIRECTORY_GROUPS = [
@@ -173,21 +174,7 @@ export default async function HomePage({
 
           <HeroSearchTrigger placeholder={home.searchPlaceholder} />
 
-          {/* Minimalist quick-access tool pills above the fold */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-4 max-w-2xl mx-auto">
-            {HERO_QUICK_TOOLS.map((item) => (
-              <Link
-                key={item.path}
-                href={lp(item.path)}
-                prefetch={false}
-                className="px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold bg-bg-surface/80 backdrop-blur-sm border border-border-default text-secondary hover:text-blue hover:border-blue/40 hover:bg-blue/5 transition-all"
-              >
-                {toolNames[item.toolKey]}
-              </Link>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-6 mt-10 text-sm font-bold text-secondary">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-12 text-xs sm:text-sm font-bold text-secondary">
             <span className="flex items-center gap-1.5">
               <Check className="w-4 h-4" /> {home.trust.local}
             </span>
@@ -198,6 +185,54 @@ export default async function HomePage({
               <Check className="w-4 h-4" /> {home.trust.free}
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* POPULAR TOOLS — Clean symmetrical Bento Grid (2-col mobile, 4-col desktop) */}
+      <section className="max-w-6xl mx-auto w-full px-4 pt-4 pb-16">
+        <div className="flex items-center justify-between mb-6 px-1">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
+            {home.popularTools}
+          </h2>
+          <a
+            href="#all-tools"
+            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue hover:underline"
+          >
+            {home.allTools} <ArrowRight size={14} />
+          </a>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          {POPULAR_KEYS.map((key) => {
+            const tool = ALL_TOOLS.find((t) => t.toolKey === key);
+            if (!tool) return null;
+            const Icon = tool.Icon;
+            const shortDesc =
+              (home.shortDesc as Record<string, string>)[tool.toolKey] ||
+              (dict.desc as Record<string, string>)[tool.toolKey];
+            return (
+              <Link
+                key={tool.path}
+                href={lp(tool.path)}
+                prefetch={false}
+                className="group flex flex-col p-4 sm:p-6 rounded-[20px] bg-bg-surface border border-border-default hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_16px_32px_rgba(255,255,255,0.03)] hover:border-blue/30 transition-all duration-300"
+              >
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue/10 flex items-center justify-center mb-3 sm:mb-4 text-blue group-hover:scale-105 transition-transform">
+                  <Icon className="w-5 h-5" strokeWidth={1.75} />
+                </div>
+                <h3 className="text-[15px] sm:text-base font-bold text-primary mb-1 tracking-tight truncate group-hover:text-blue transition-colors">
+                  {toolNames[tool.toolKey]}
+                </h3>
+                <p className="text-xs text-secondary leading-relaxed line-clamp-2 mb-3 flex-1">
+                  {shortDesc}
+                </p>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-blue mt-auto">
+                  {home.useNow}{" "}
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -305,7 +340,7 @@ export default async function HomePage({
       </section>
 
       {/* PHASE 3: TOOL CONSTELLATION & USAGE FLOW */}
-      <section className="max-w-[1400px] mx-auto w-full px-4 py-12 pb-24">
+      <section id="all-tools" className="max-w-[1400px] mx-auto w-full px-4 py-12 pb-24">
         <div className="text-center">
           <h2 className="text-3xl md:text-4xl font-extrabold text-primary mb-4 tracking-tight">
             {lang === "zh" ? "全能影像工具站" : "All-in-One Image Tools"}
