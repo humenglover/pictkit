@@ -61,10 +61,15 @@
 /en/compress /en/compress-image 301
 /en/compress/ /en/compress-image 301
 
-/zh/convert /zh/convert-image 301
-/zh/convert/ /zh/convert-image 301
-/en/convert /en/convert-image 301
-/en/convert/ /en/convert-image 301
+/zh/convert-image /zh/compress-image 301
+/zh/convert-image/ /zh/compress-image 301
+/en/convert-image /en/compress-image 301
+/en/convert-image/ /en/compress-image 301
+
+/zh/convert /zh/compress-image 301
+/zh/convert/ /zh/compress-image 301
+/en/convert /en/compress-image 301
+/en/convert/ /en/compress-image 301
 
 /zh/image-filters /zh/color-adjust 301
 /zh/image-filters/ /zh/color-adjust 301
@@ -204,8 +209,8 @@
 /color-extraction/ /en/color-picker 301
 /compress-image /en/compress-image 301
 /compress-image/ /en/compress-image 301
-/convert-image /en/convert-image 301
-/convert-image/ /en/convert-image 301
+/convert-image /en/compress-image 301
+/convert-image/ /en/compress-image 301
 /exif-viewer /en/exif-viewer 301
 /exif-viewer/ /en/exif-viewer 301
 /favicon-generator /en/favicon-generator 301

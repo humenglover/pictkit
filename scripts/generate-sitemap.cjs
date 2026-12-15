@@ -40,7 +40,6 @@ const PAGES = [
   { path: "color-picker", priority: "0.95", file: "src/legacy-pages/ColorPicker.tsx" },
   { path: "compress-image", priority: "0.9", file: "src/legacy-pages/CompressPage.tsx" },
   { path: "resize-image", priority: "0.9", file: "src/legacy-pages/ResizePage.tsx" },
-  { path: "convert-image", priority: "0.9", file: "src/legacy-pages/ConvertImage.tsx" },
   { path: "transform-image", priority: "0.8", file: "src/legacy-pages/TransformPage.tsx" },
   { path: "watermark", priority: "0.8", file: "src/legacy-pages/WatermarkPage.tsx" },
   { path: "rounded-border", priority: "0.8", file: "src/legacy-pages/RoundedBorderPage.tsx" },

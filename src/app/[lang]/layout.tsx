@@ -34,7 +34,6 @@ const NAV_GROUPS: Array<{
       { toolKey: "compressImage", path: "/compress-image" },
       { toolKey: "resizeImage", path: "/resize-image" },
       { toolKey: "transformImage", path: "/transform-image" },
-      { toolKey: "convertImage", path: "/convert-image" },
       { toolKey: "roundedBorder", path: "/rounded-border" },
     ],
   },

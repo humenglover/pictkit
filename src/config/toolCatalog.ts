@@ -38,7 +38,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "qrDecoder",
     ogImage: "qrDecoder",
     priority: 0.95,
-    relatedSlugs: ["qr-generator", "annotate-image", "convert-image"],
+    relatedSlugs: ["qr-generator", "annotate-image", "compress-image"],
   },
   {
     slug: "color-picker",
@@ -56,7 +56,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "compress",
     ogImage: "compressImage",
     priority: 0.9,
-    relatedSlugs: ["resize-image", "convert-image", "remove-metadata"],
+    relatedSlugs: ["resize-image", "transform-image", "remove-metadata"],
   },
   {
     slug: "resize-image",
@@ -65,7 +65,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "resize",
     ogImage: "resizeImage",
     priority: 0.9,
-    relatedSlugs: ["compress-image", "transform-image", "convert-image"],
+    relatedSlugs: ["compress-image", "transform-image", "rounded-border"],
   },
   {
     slug: "transform-image",
@@ -75,15 +75,6 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     ogImage: "transformImage",
     priority: 0.8,
     relatedSlugs: ["resize-image", "rounded-border", "split-image"],
-  },
-  {
-    slug: "convert-image",
-    toolKey: "convertImage",
-    seoKey: "convertImage",
-    pageLocaleKey: "convert",
-    ogImage: "convertImage",
-    priority: 0.9,
-    relatedSlugs: ["compress-image", "svg-converter", "favicon-generator"],
   },
   {
     slug: "blur-image",
@@ -173,7 +164,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "svgConverter",
     ogImage: "svgConverter",
     priority: 0.8,
-    relatedSlugs: ["convert-image", "favicon-generator", "qr-generator"],
+    relatedSlugs: ["compress-image", "favicon-generator", "qr-generator"],
   },
   {
     slug: "favicon-generator",
@@ -182,7 +173,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "faviconGenerator",
     ogImage: "faviconGenerator",
     priority: 0.8,
-    relatedSlugs: ["svg-converter", "convert-image", "resize-image"],
+    relatedSlugs: ["svg-converter", "compress-image", "resize-image"],
   },
   {
     slug: "photo-frame",
