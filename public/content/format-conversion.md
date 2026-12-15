@@ -1,82 +1,58 @@
-# Image Format Conversion: Choosing the Right Format for Every Use
+# Forty Years Behind Three Letters: How Image Formats Evolved and When to Convert
 
-Image formats are not interchangeable. A PNG that works well for a logo can be the wrong choice for a photo, and a JPEG that is fine for a camera export can add unnecessary weight to a website. This guide explains the differences between common formats and how to convert images with PictKit without losing quality.
+On December 28, 1994, a joint announcement sent a jolt through the early web. Unisys, which held the patent on the LZW compression algorithm, and CompuServe declared that software developers reading or writing GIF files would henceforth owe licensing royalties.
 
-## Why the Format Matters
+For the seven years since CompuServe engineer Steve Wilhite's team had introduced GIF87a in June 1987, a generation of web builders had treated the format like public air. Overnight, programmers realized that those three letters after a filename are never merely a technical label. Every image format is a time capsule of the bandwidth, hardware, legal battles, and visual habits of the era that produced it.
 
-The format determines three things:
+Once you know what each format was invented to solve, choosing when—and how—to convert becomes straightforward.
 
-- **Compression method**: how much data can be removed from the file.
-- **Transparency support**: whether the image can contain transparent areas.
-- **Compatibility**: which browsers, apps, and devices can open the file.
+## A Patent Storm That Gave Birth to PNG
 
-Choosing the right format is usually more effective than applying a compression setting to the wrong format.
+Within days of the Unisys announcement, in January 1995, developer Thomas Boutell and a loose coalition of engineers on the Usenet newsgroup `comp.graphics` began designing a patent-free replacement. Half-seriously, they nicknamed it "PNG's Not GIF."
 
-## Common Image Formats Compared
+On October 1, 1996, the World Wide Web Consortium (W3C) published PNG 1.0 (Portable Network Graphics) as an official Recommendation. Built around the royalty-free DEFLATE lossless algorithm, PNG broke free from GIF's 256-color ceiling to support full 24-bit true color. Just as decisive for designers was its 8-bit alpha channel: where GIF pixels could only be completely opaque or completely invisible—leaving jagged halos on colored backgrounds—PNG allowed 256 gradations of translucency, letting glass reflections and soft drop shadows melt naturally into any page underneath.
 
-| Format | Compression | Transparency | Best for |
-|---|---|---|---|
-| JPEG | Lossy | No | Photos, camera exports, email |
-| PNG | Lossless | Yes | Screenshots, logos, line art, UI assets |
-| WebP | Lossy or lossless | Yes | Website images, modern apps |
-| AVIF | Lossy or lossless | Yes | High-efficiency web images |
-| ICO | Lossy or lossless | Yes | Favicons and desktop icons |
+![Demonstration of PNG's 8-bit alpha transparency over a checkerboard](/content/images/articles/editorial/PNG_transparency_demonstration_1-8a059907.webp)
+*Source: Daniel G., Ed g2s, and CyberShadow (POV-Ray), Wikimedia Commons (CC BY-SA 3.0). Translucent dice cast smooth, semi-transparent shadows across the checkerboard—a gradation impossible under GIF's 1-bit binary transparency.*
 
-JPEG remains the most compatible format for photography. PNG is the safest choice when text, sharp edges, or transparency matter. WebP and AVIF provide the best size-to-quality ratio for modern browsers.
+Three decades later, whenever an image depends on crisp typography, sharp line art, or partial transparency over shifting backgrounds, PNG remains the baseline reference.
 
-## How to Convert Images with PictKit
+## The Language of Photographs and the Newer Codecs
 
-1. Open the [format converter](https://pictkit.com/convert-image) or drag files into the upload area.
-2. Select the output format: JPEG, PNG, WebP, or AVIF.
-3. Adjust quality when converting to a lossy format.
-4. For transparent backgrounds, choose PNG, WebP, or AVIF.
-5. Review the preview, then download individual files or export the whole batch as a ZIP.
+Before GIF and PNG battled over graphics and transparency, continuous-tone photography had already found its own home. Finalized in 1992 as ISO/IEC 10918-1, JPEG gave up transparency and lossless guarantees to concentrate entirely on natural light and shadow, using chroma subsampling and 8×8 Discrete Cosine Transform blocks. It unified digital cameras, photo labs, and the early web—yet carried the constraints of 1992 forward with it: no alpha channel, and visible blocking or edge ringing once pushed to tight bitrates.
 
-![PictKit format converter upload state](/content/images/articles/format-user-1.png)
+As mobile networks tightened the pressure on page weight, engineers looked to video compression for answers. On September 30, 2010, Google unveiled WebP, derived from VP8 intra-frame video coding. For the first time, a single mainstream web format combined lossy compression, lossless mode, and full alpha transparency, routinely trimming 25–35% off JPEG sizes at comparable visual quality. In February 2019, the Alliance for Open Media (AOMedia) followed with AVIF, built on the royalty-free AV1 video codec—pushing compression efficiency further still while adding native 10- and 12-bit color depth and HDR support.
 
-When converting a batch, apply the same output format and quality settings to every file, then inspect a few results before downloading.
+![Visual comparison of WebP, JPEG, and lossless encoding at comparable bitrates](/content/images/articles/editorial/Webp_-_Jpeg_-_Lossless_comparative-67419386.webp)
+*Source: Christophe Mehay, Wikimedia Commons (CC BY-SA 3.0). At tight bitrates, modern intra-frame prediction preserves smoother gradients and cleaner edges than legacy 8×8 JPEG blocks.*
 
-## Best Practices by Scenario
+## Mapping the Four Everyday Formats
 
-### Photos for the Web
+Strip away the historical detours, and daily raster work comes down to four formats. Picking among them is less about chasing the newest standard and more about matching the container to the picture's structure and destination.
 
-Use WebP or AVIF with a quality setting around 75-85. If the site must support very old browsers, provide a JPEG fallback or keep JPEG as the primary format.
+| Format | Introduced | Compression | Transparency | Best Fit and Practical Limits |
+|---|---|---|---|---|
+| JPEG | 1992 | Lossy | No | Universal compatibility; photos, email attachments, legacy print and office tools |
+| PNG | 1996 | Lossless | Yes (8-bit alpha) | Sharp text, UI screenshots, exact pixels, and smooth alpha overlays |
+| WebP | 2010 | Lossy / lossless | Yes | Everyday web workhorse across modern browsers for both photos and graphics |
+| AVIF | 2019 | Lossy / lossless | Yes | Smallest files at equal quality, ideal for hero imagery; slower to encode |
 
-### Logos and Illustrations
+As for GIF, outside a few legacy niches, short animations now belong in MP4/WebM video or animated WebP, while crisp logos and interface icons belong in vector SVG.
 
-Keep vector artwork in SVG. When a raster export is required, PNG preserves sharp edges and transparency. Use PNG-8 or a compressed PNG where possible.
+## The Rules and Traps of Converting Formats
 
-### Screenshots
+Format conversion is not alchemy; information only flows reliably in one direction.
 
-PNG is usually best because it keeps text sharp. If the screenshot is large, WebP lossless can reduce the size while keeping the same pixels.
+Moving from a lossless master to a lossy delivery format is clean and controlled. Taking a 5 MB PNG retouched photograph and exporting it as WebP or JPEG at quality 82 shrinks it to roughly 300 KB with virtually no visible change.
 
-### Favicons
+Going the other way—converting an already compressed JPEG into PNG—is a classic false economy. PNG's lossless stream faithfully preserves every JPEG block artifact and halo already baked into the pixels, restoring nothing while multiplying the file size five to ten times. Chaining lossy conversions (JPEG to WebP, then back to JPEG) compounds quantization errors with each hop. Whenever you switch formats, return to the highest-quality original master you have.
 
-Generate an ICO for older desktop browsers and provide PNG or SVG versions for modern browsers.
+Two quieter traps often show up only after export. First is alpha flattening: convert a transparent PNG directly into JPEG, and the encoder has to fill every transparent pixel with a solid matte—usually harsh white or black—turning soft shadows into abrupt outlines. Second is color management: phone photographs captured in Display P3 look washed out on standard screens if a converter strips the embedded ICC profile without translating the pixels into sRGB first.
 
-## What to Watch For
+When you need to convert a folder of assets cleanly among JPEG, PNG, WebP, and AVIF while inspecting transparency and output weight, PictKit's [image format converter](/en/convert-image) runs locally in your browser and exports individual files or a single ZIP without uploading your originals to a server.
 
-- **Bandwidth**: converting a large PNG photo to WebP or AVIF can reduce the file by more than 70%.
-- **Quality**: repeated conversions between lossy formats accumulate artifacts. Convert from the original file when possible.
-- **Color**: different formats handle color profiles differently. Check the result if exact color matching matters.
-- **Metadata**: some conversion tools remove EXIF and other metadata. This is usually desirable for privacy, but it may matter for photographers.
+## A Calm Strategy for Real-World Publishing
 
-## FAQ
+You do not need a complicated matrix to get format choices right on most projects.
 
-**Should I convert PNG to JPEG?**
-Only if the image does not need transparency and the lossy quality is acceptable. For photos, JPEG is fine. For graphics with text or sharp edges, keep PNG.
-
-**Is WebP better than JPEG?**
-In most cases, yes. WebP offers comparable quality at a smaller size and supports transparency. JPEG is still useful for maximum compatibility.
-
-**Does converting reduce quality?**
-Converting between lossy formats can reduce quality. Converting from a lossless source such as PNG to a lossy format is a single, controlled conversion that usually looks fine at the right quality setting.
-
-**Can I convert multiple images at once?**
-Yes. PictKit supports batch conversion and exports the results as a ZIP file.
-
-## Further Reading
-
-- [MDN: Image file type and format guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)
-- [Can I use: AVIF](https://caniuse.com/avif)
-- [Can I use: WebP](https://caniuse.com/webp)
+Keep vector logos and interface icons as SVG instead of rasterizing them prematurely. Save text-heavy screenshots and technical diagrams as PNG or lossless WebP so thin strokes stay crisp. Use WebP as your steady default for articles and galleries; reach for AVIF inside an HTML `<picture>` element when hero images dominate your page load. And whenever a file is headed into an email client, a slide deck, a print shop, or an unpredictable recipient's inbox, 1992's JPEG remains the most dependable passport you can carry.

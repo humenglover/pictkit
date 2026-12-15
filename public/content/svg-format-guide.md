@@ -1,97 +1,50 @@
-# What Is SVG? A Practical Guide for Designers and Developers
+# From Renault Fenders to Web Coordinates: The Lineage and Craft of SVG
 
-SVG, or Scalable Vector Graphics, is a format for describing images with shapes, paths, and text instead of pixels. It is widely used for logos, icons, illustrations, and interface graphics because it stays sharp at any size and can be styled with CSS.
+In 1959, a mathematician at Citroën named Paul de Casteljau was trying to solve an exasperating industrial problem. Car body designers sculpted graceful fenders out of clay, only to watch those curves subtly warp as draftsmen traced them onto paper with wooden French curves and flexible metal splines before handing them to steel-stamping shops.
 
-## Vector vs. Raster
+De Casteljau worked out a recursive algorithm that could trace any smooth curve cleanly from just a handful of control points—though Citroën treated the discovery as a trade secret and locked it away. Three years later, in 1962, an engineer at rival automaker Renault named Pierre Bézier independently arrived at the same geometry, built it into Renault's UNISURF CAD/CAM system, and published his findings openly. His name stuck to the curves. More than sixty years on, nearly every crisp icon, logotype, and letterform on your screen still owes its outline to the mathematics of a 1960s French car body.
 
-Raster formats such as PNG and JPEG store a fixed grid of pixels. When enlarged, they become blurry or pixelated. Vector formats store mathematical descriptions of shapes, so they can be scaled without losing quality.
+On the web, that geometry lives inside SVG.
 
-| Property | SVG (vector) | PNG / JPEG (raster) |
+## From Copperplate Engraving to Readable XML
+
+Long before pixels existed, copperplate engravers and punchcutters thought in contours rather than grids. A burin line cut cleanly into copper stays razor-sharp no matter how closely you examine it, because the image is defined by the path of the edge itself.
+
+In 1984, Adobe co-founders John Warnock and Chuck Geschke introduced PostScript, bringing cubic Bézier curves into desktop publishing and laser printers so typography and line art could scale freely across output devices. Seventeen years later, on September 4, 2001, the World Wide Web Consortium (W3C) published SVG 1.0 (Scalable Vector Graphics) as an official Recommendation.
+
+Unlike binary raster files such as PNG or JPEG, an SVG is plain, human-readable XML text. Instead of recording the color of every square on a fixed grid, it stores compact geometric instructions—`M 10 80 C 40 10, 65 10, 95 80`—telling the browser where to place the pen, where to pull the control handles, and where to finish the stroke. Every time the screen resizes or switches to a higher-DPI display, the rendering engine recalculates the curve fresh at full native sharpness.
+
+![Animation of De Casteljau's algorithm constructing a cubic Bézier curve](/content/images/articles/editorial/B_zier_3_big-51dd72c4.gif)
+*Source: Phil Tregoning, Wikimedia Commons (Public Domain). Four control points generate a smooth cubic Bézier curve through recursive linear interpolation—the exact geometry behind the `C` command in an SVG `<path>`.*
+
+## Coordinates Versus Grids
+
+The difference between a raster image and a vector graphic is the difference between a tile mosaic and an architectural blueprint. A raster file locks its resolution at the moment of export: stretch a 100×100 pixel logo across a 4K display and every square expands into a visible staircase. An SVG stores proportions and equations, rendering with the same crispness whether it sits inside a 16-pixel browser tab or across a ten-meter exhibition wall.
+
+![Side-by-side magnification comparing a bitmap grid against an SVG vector curve](/content/images/articles/editorial/Bitmap_VS_SVG-2b0af412.svg)
+*Source: Yug and Cfaerber et al., Wikimedia Commons (CC BY-SA 2.5). Under magnification, the raster image on the left breaks into stepped pixels while the vector path on the right stays smooth.*
+
+Because an SVG is text, it participates directly in the webpage's DOM. You do not need separate dark-mode and light-mode icon exports; setting a path's fill to `currentColor` lets a single line of CSS recolor the icon to match surrounding text. Screen readers can also parse embedded titles and labels directly, giving vector diagrams built-in accessibility that flat bitmaps lack.
+
+| Dimension | SVG (Vector Coordinates) | PNG / JPEG / WebP (Raster Grid) |
 |---|---|---|
-| Scaling | Sharp at any size | Can become blurry |
-| File size | Small for simple graphics | Depends on resolution |
-| Editability | Editable as code | Requires pixel editing |
-| Animation | Native SVG animation possible | Usually requires other methods |
+| Scaling | Re-rendered cleanly at any magnification | Blurs or pixelates once enlarged past native dimensions |
+| File weight | Governed by path complexity, not display size | Governed by pixel count and surface texture |
+| Styling & DOM | Recolorable with CSS, scriptable, accessible text | Requires re-export or canvas/filter manipulation |
+| Ideal subjects | Logos, UI icons, diagrams, charts, geometric art | Photographs, painted scans, rich natural textures |
 
-## Advantages of SVG
+## Where SVG Stops Working
 
-- **Resolution independent**: works on small icons and large displays.
-- **Small file size**: simple graphics often compress very well.
-- **Styleable**: colors, strokes, and effects can be controlled with CSS.
-- **Accessible**: text inside SVG can be read by assistive technology.
-- **Editable**: SVG is text-based, so it can be generated or modified by code.
+Knowing when *not* to reach for SVG is just as important as knowing its strengths.
 
-## Limitations of SVG
+Continuous-tone photography is the clearest boundary. Auto-tracing a portrait or landscape into vectors forces software to generate tens of thousands of tiny `<path>` fragments to imitate subtle light and grain. The resulting SVG can weigh several megabytes—ten times heavier than a clean WebP—and stall the browser's vector rasterizer every time the user scrolls. Photographs, film scans, and richly textured brushwork belong in raster formats.
 
-- **Not suitable for photographs**: complex photos contain too much detail for efficient vector representation.
-- **Rendering differences**: browsers and editors may interpret advanced features differently.
-- **Security considerations**: SVG can contain scripts, so sanitize untrusted files before opening.
+Two quieter caveats also deserve attention. First, typography and complex filters: if an SVG references a custom font that is not installed on the viewer's machine, the layout shifts unexpectedly; converting logo lettering to outlined paths before delivery prevents nasty surprises, and checking heavy `<filter>` effects across browsers catches subtle rendering differences. Second, security: because SVG is executable XML, an untrusted file can contain `<script>` blocks or event handlers. Never inject unverified user-uploaded SVGs directly into your page DOM—sanitize them thoroughly, or load them through an `<img>` tag, where modern browsers disable script execution by default.
 
-## When to Use SVG
+## Pruning Paths Like a Printmaker
 
-Use SVG for:
+Raw SVGs exported straight from design tools usually carry dead weight: editor comments, empty `<g>` wrappers, hidden clip layers, and coordinates written out to six decimal places. Trimming that clutter regularly cuts file size in half while making the markup far easier to maintain.
 
-- Logos and brand marks
-- Icons and UI graphics
-- Illustrations and diagrams
-- Charts and infographics
-- Animated graphics
+A few habits keep production SVGs lean: round coordinates to one or two decimal places (imperceptible visually, substantial in byte savings), always preserve a clean `viewBox` alongside explicit width and height attributes to avoid layout shifts, and reuse repeated interface icons through `<symbol>` and `<use>` rather than duplicating identical path strings across a page.
 
-Use PNG, JPEG, WebP, or AVIF for:
-
-- Photographs
-- Complex scanned artwork
-- Textures and detailed illustrations
-
-## Creating and Editing SVG
-
-You can create SVG in a vector editor, write it directly as code, or generate it with tools. PictKit's [SVG editor](https://pictkit.com/svg-converter) lets you paste SVG code, adjust colors and paths, optimize file size, and export PNG or WebP when a raster version is needed.
-
-## SVG Optimization Tips
-
-- Remove unused groups, attributes, and metadata.
-- Simplify paths when the visual result stays the same.
-- Avoid excessive decimal precision in coordinates.
-- Use CSS or symbols to reuse repeated elements.
-- Set explicit width and height to prevent layout shifts.
-
-## SVG Adoption Checklist
-
-- Use SVG for logos, icons, and simple illustrations.
-- Use raster formats for photos, scanned artwork, and complex textures.
-- Choose SVG when you need clean scaling at multiple sizes.
-- Choose SVG when you want to control colors with CSS.
-- Provide a PNG fallback when older systems do not support SVG.
-
-SVG is most valuable when the image is simple enough to benefit from vector representation and flexible enough to be reused across a design system.
-
-## Common SVG Workflows
-
-- Build a design system where icons are shared as SVG and styled with CSS.
-- Export SVG from design tools and optimize the file before committing it.
-- Convert SVG to PNG when email clients, documents, or older platforms require a raster file.
-- Use inline SVG for interface elements that need to scale and respond to theme colors.
-
-These workflows are common in product teams and web agencies, and each one benefits from keeping the SVG source clean and reusable.
-
-SVG is also used in data visualization and interactive dashboards. Because the shapes are rendered by the browser, charts can be styled and animated with the same tools used for the rest of the interface.
-
-## FAQ
-
-**Is SVG good for logos?**
-Yes. Logos benefit from sharp scaling, small file size, and easy brand color updates.
-
-**Can I use SVG in HTML?**
-Yes. You can embed SVG directly in HTML or use it as an image source.
-
-**Why does my SVG file not look the same everywhere?**
-Advanced filters, fonts, or clipping features can behave differently across browsers. Test the important use cases.
-
-**Can SVG contain animation?**
-Yes. SVG supports animation through CSS, JavaScript, or the SMIL animation features.
-
-## Further Reading
-
-- [MDN: SVG documentation](https://developer.mozilla.org/en-US/docs/Web/SVG)
-- [W3C: Scalable Vector Graphics](https://www.w3.org/Graphics/SVG/)
-- [SVG Security Guidelines](https://developer.mozilla.org/en-US/docs/Web/SVG/SVG_Image_optimization)
+When you need to inspect raw SVG markup, adjust fills or paths, trim redundant code, or export crisp PNG and WebP fallbacks for email clients and social platforms that refuse vector uploads, PictKit's [SVG tool](/en/svg-converter) handles the editing and conversion locally in your browser without sending design files to a remote server.

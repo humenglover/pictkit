@@ -1,80 +1,86 @@
-# Image SEO: A Practical Guide to Getting Found in Image Search
+# Image SEO: Describing and Delivering Photographs Like a Photo Editor
 
-Images are a significant source of organic traffic. Well-optimized images can appear in Google Image Search, improve page context, and make your content more accessible. This guide covers the basics of image SEO: choosing the right file, writing useful alt text, and structuring your pages so search engines can understand your images.
+In March 1936, photographer Dorothea Lange walked into a pea-pickers' camp in Nipomo, California, and made the portrait that became known as *Migrant Mother*. When her negatives entered the Farm Security Administration (FSA) archive at the Library of Congress, every print traveled with a typed catalog card. Lange's original caption was brief and unsentimental: *"Destitute pea-pickers in California. Mother of seven children. Age thirty-two. Nipomo, California."*
 
-## Why Image SEO Matters
+![Dorothea Lange's Migrant Mother, March 1936](/content/images/articles/editorial/Lange-MigrantMother02-c51b5c1f.webp)
+*Source: Wikimedia Commons / U.S. Library of Congress, Farm Security Administration collection (Public domain). Dorothea Lange, Nipomo, California, March 1936.*
 
-Image search is often used by people who already know what they are looking for. A clear product photo, a useful diagram, or a well-named illustration can rank for relevant queries and bring qualified visitors to your site. Images also support page SEO by reinforcing the topic of the page.
+Nearly a century later, that same archival discipline goes by the name "image SEO." To a librarian or wire-service editor, a photograph without a caption, a catalog label, or a clear provenance is effectively lost the moment it joins a million other prints. Search engine crawlers face the exact same problem on the open web. Computer vision has improved dramatically, yet search engines still lean heavily on the words you attach to an image, the name you give its file, and how quickly your page puts those pixels in front of a reader.
 
-## The Core Image SEO Checklist
+## Writing Alt Text with Wire-Service Discipline
 
-### 1. Use Descriptive Alt Text
+Almost everyone publishing on the web knows that `<img>` tags take an `alt` attribute, yet most sites still get it wrong in one of two ways. Either the attribute is left blank or filled with lazy placeholders like `"image 1"`, or it is stuffed with clumsy search phrases like `"free online image compressor best lossless photo compression tool"`. Keyword stuffing ruins the experience for screen-reader users and looks like spam to search engines.
 
-Alt text describes what the image shows. It helps screen readers and search engines understand the image. Write a short, specific description that fits the surrounding content.
+The best guide to writing honest Alt text is the Associated Press (AP) photo caption style. AP cutlines follow a strict first-sentence rule: describe plainly what is actually happening inside the frame—who, what, where—in concrete terms, without adjectives that flatter the photo or editorialize for the reader.
 
-Good example:
-`Alt: A side-by-side comparison of a 2.4MB JPEG and a 118KB WebP file.`
+Applied to a webpage, the test is simple: imagine reading the page aloud over the phone to someone who cannot see the screen. Instead of writing `"WebP compression result"`, describe what the viewer actually sees:
 
-Avoid:
-- Keyword stuffing
-- Repeating the page title
-- Using alt text like "image" or "photo 1"
+`alt="Side-by-side detail comparison of a street photograph saved as a 2.4MB JPEG versus a 118KB WebP"`
 
-### 2. Use Meaningful File Names
+Just as important is knowing when to stay silent. Purely decorative dividers, background textures, and ornamental flourishes carry no information; giving them an empty attribute (`alt=""`) tells screen readers to skip past them cleanly. Good Alt text respects the reader's attention.
 
-File names are a small but useful signal. Use descriptive words separated by hyphens instead of random strings.
+## File Names: Labeling the Negative Before Filing
 
-Good:
-`webp-vs-jpeg-compression-comparison.png`
+No museum archivist labels a glass-plate sleeve `untitled_04821_final_v2.jpg`. Yet most web servers are still full of camera defaults like `IMG_4821.JPG` or `Screenshot_20260312.png`.
 
-Avoid:
-`IMG_4821_FINAL_V2.png`
+Google reads image URLs and filenames as a lightweight contextual clue. It is not the heaviest ranking factor on a page, but it is one of the cheapest habits to get right. Before uploading, rename files using lowercase words separated by hyphens that name the subject plainly—`webp-vs-jpeg-compression-comparison.webp` instead of `IMG_4821_FINAL_V2.png`. Avoid spaces, underscores, and random hashes. Clean filenames help crawlers parse what an image depicts, and six months later they make your own asset folder far easier to maintain.
 
-### 3. Choose the Right Format and Compression
+## Formats, Dimensions, and LCP
 
-Search engines prefer pages that load quickly. Use modern formats such as WebP or AVIF when possible, and keep file sizes reasonable. A compressed image is easier for crawlers to process and improves the user experience.
+Image SEO is never only about appearing in Google Images; it directly shapes how the entire page performs in search. One of Google's Core Web Vitals, **Largest Contentful Paint (LCP)**, measures how long it takes the main visible element on screen to finish rendering. On most articles, product listings, and landing pages, that LCP element is the hero image.
 
-### 4. Add Image Structured Data
+If a slot that renders at 800 pixels wide is served a 4000-pixel, 4.5MB uncompressed PNG, mobile visitors on a shaky connection stare at empty space for seconds. Search engines treat slow loading as a poor page experience for good reason.
 
-For product and article images, structured data can help Google display rich results with images. Use schema.org properties such as `image` in Article markup and `imageObject` where appropriate.
+Three practical steps solve most of the problem. First, serve photographs in modern formats such as **WebP** or **AVIF**, which typically cut file weight by a third or more compared with traditional JPEG at comparable visual quality. Second, resize images to the maximum width the layout actually needs before publishing—running assets locally through PictKit's [image resizer](/en/resize-image) and [image compressor](/en/compress-image) takes seconds and shrinks multi-megabyte originals down to a few dozen or hundred kilobytes. Third, always include explicit `width` and `height` attributes on your `<img>` tags so the browser reserves the exact aspect ratio before the image arrives, preventing text from jumping downward mid-read (Cumulative Layout Shift, or CLS).
 
-### 5. Include an Image Sitemap
+## Lazy Loading vs. the Eager Hero Image
 
-An image sitemap can help Google discover images that might otherwise be missed. Reference the image URL, caption, and license metadata when relevant.
+Adding `loading="lazy"` has become reflex for many front-end developers, and that reflex has created one of the most common self-inflicted LCP bugs on the web: lazy-loading the hero image at the top of the page.
 
-## Page-Level Image Best Practices
+Normally, the browser's preload scanner spots the hero `<img>` as soon as it parses the HTML and starts fetching it immediately. Putting `loading="lazy"` on that above-the-fold image tells the browser to hold off until layout finishes and confirms the image is in view—delaying your LCP for no benefit.
 
-- Place the most important image near the top of the page.
-- Use one relevant image for the primary topic instead of many decorative images.
-- Keep images consistent with the text around them.
-- Add captions when they provide context.
-- Avoid using text inside images when the information should be accessible as HTML.
+The split is straightforward. Keep `loading="lazy"` for body illustrations further down the page so they do not compete for initial bandwidth. For the primary above-the-fold hero image, omit lazy loading and add `fetchpriority="high"` to signal that the browser should fetch it ahead of secondary resources:
 
-![Image search metadata example](/content/images/articles/image-seo-2.jpg)
+```html
+<!-- Above-the-fold hero image: fetch immediately with high priority -->
+<img
+  src="/images/webp-vs-jpeg-compression-comparison.webp"
+  alt="Side-by-side detail comparison of a street photograph saved as a 2.4MB JPEG versus a 118KB WebP"
+  width="1200"
+  height="675"
+  fetchpriority="high"
+>
 
-## How to Check Your Image SEO
+<!-- Below-the-fold illustration: defer until near viewport -->
+<img
+  src="/images/darkroom-workflow-diagram.webp"
+  alt="Diagram comparing local browser image processing against cloud upload workflows"
+  width="1200"
+  height="675"
+  loading="lazy"
+>
+```
 
-1. Use Google Search Console's image performance report to find impressions and clicks.
-2. Inspect the rendered page and verify alt text and image URLs.
-3. Test page speed after adding or compressing images.
-4. Review the image results for a few key queries.
+## Structured Data and Image Sitemaps
 
-## FAQ
+Once the individual image files and markup are clean, two site-level signals help search engines discover and classify them reliably.
 
-**Do image file names still matter?**
-They are a minor signal, but they help. Use descriptive names and avoid default camera names.
+First, add **structured data**. On articles and product pages, populate the `image` property inside your JSON-LD `Article` or `Product` markup (and use `ImageObject` when you want to specify dimensions or licensing metadata). Place each image close to the paragraph that discusses it, and add a brief visible caption whenever context helps—search engines read surrounding text alongside the image itself.
 
-**Should every image have alt text?**
-Informative images should have descriptive alt text. Decorative images can use empty alt text so screen readers skip them.
+![Image search metadata and page structure example](/content/images/articles/image-seo-2.jpg)
+*Descriptive file names, surrounding copy, and structured metadata work together to make images discoverable in search.*
 
-**Does compression hurt image SEO?**
-No. Compression improves loading speed and does not prevent indexing when the file is still relevant and descriptive.
+Second, consider an **image sitemap**. If your site hosts galleries, portfolios, or images loaded dynamically via JavaScript that crawlers might miss on a shallow pass, you can extend your existing `sitemap.xml` with Google's image namespace (`xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"`) and list key assets under `<image:image>` and `<image:loc>`.
 
-**Can I use stock photos for image SEO?**
-Yes, but unique images tend to perform better because they are less likely to appear in duplicate results.
+## Checking What Actually Works
+
+You do not have to guess whether image optimization is paying off. A few weeks after publishing, open the Performance report in Google Search Console and switch the Search Type filter from "Web" to **"Image"** to inspect impressions, clicks, and the queries that surface your visuals. Pair that with a quick Lighthouse or DevTools check to confirm your hero image is the LCP element, loads eagerly, and arrives at a sensible byte size.
+
+Image SEO is not an algorithmic trick. When Dorothea Lange typed the place, year, and subject onto an FSA catalog card, she was making sure a future reader could still find one face inside a vast archive. Naming a file plainly, writing an honest Alt description, and delivering a crisp, lightweight image is the same quiet craft carried onto the web.
 
 ## Further Reading
 
-- [Google Search Central: Image SEO](https://developers.google.com/search/docs/appearance/google-images)
-- [MDN: Accessibility and alt text](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img)
+- [Google Search Central: Google Images SEO Best Practices](https://developers.google.com/search/docs/appearance/google-images)
+- [Google Search Central: Image Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps)
+- [MDN: The img Element and Accessibility](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img)
 - [Schema.org: ImageObject](https://schema.org/ImageObject)

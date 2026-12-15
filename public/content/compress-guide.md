@@ -1,92 +1,59 @@
-# How to Compress Images Without Losing Quality: A Practical Guide
+# Keeping the Light, Shedding the Weight: A Practical Guide to Compressing Images
 
-Image compression is one of the most effective performance improvements you can make to a website. A single unoptimized photo can add hundreds of kilobytes to a page, slow down loading on mobile connections, and increase bandwidth costs. This guide explains how image compression works, when to use lossy or lossless compression, and how to produce consistently good results with PictKit.
+When a seasoned pressman inspects a magazine proof, he reaches for an 8x loupe. He knows instinctively that the same negative requires a different halftone screen on newsprint than it does on coated art paper: push fine dots onto porous newsprint and the ink simply bleeds together; hold back on coated stock and you waste the paper's tonal range.
 
-## Why Image Compression Matters
+Compressing images for screens asks for the same kind of judgment. A straight-from-camera full-frame JPEG easily weighs six or eight megabytes—heavy enough to stall a reader on a commuter train. Yet crush that same file down to fifty kilobytes without care, and quiet skies fracture into bands while fine hair smears into mush. Good compression is knowing where to stop: light enough to load without friction, faithful enough that the viewer sees the photograph rather than the codec.
 
-Images usually make up most of a webpage's total weight. Reducing image file size has three practical benefits:
+## What Compression Actually Removes
 
-- **Faster pages**: smaller files download more quickly, especially on mobile networks.
-- **Lower bandwidth costs**: less data is transferred to every visitor.
-- **Better user experience**: pages appear faster and consume less data on limited plans.
+Lossy formats shrink a four-megabyte photograph to 300 kilobytes not by blindly deleting pixels, but by taking advantage of how human vision works—holding tightly onto brightness transitions while loosening up on subtle high-frequency texture and fine color boundaries.
 
-Compression is not about "making images worse." It is about removing unnecessary data while keeping the visible result close to the original.
+That trade-off is anything but linear. Dropping a JPEG or WebP quality slider from 100 down to 82 routinely cuts file weight by more than half while leaving the picture virtually indistinguishable at normal viewing distance. Push much lower—down to 50 or 30—and the math begins to show: the 8×8 pixel grid surfaces across smooth tones, and delicate edges start to fray.
 
-## Lossy vs. Lossless Compression
+![Gradual decrease in JPEG compression quality from left to right](/content/images/articles/editorial/Felis_silvestris_silvestris_small_gradual_decrea-3b09941a.webp)
+*Source: Original photograph by Michael Gäbler, derivative comparison by AzaToth, Wikimedia Commons (CC BY 3.0). Moving from high quality on the left to aggressive compression on the right, fine fur and foliage soften first before breaking into visible blocks.*
 
-The two main approaches to compression solve different problems.
+Almost every photograph has a sweet spot just before that cliff. Raising quality above it bloats the file for imperceptible gain; pushing below it saves only a handful of kilobytes at the cost of visible damage. The craft lies in finding that bend in the curve.
 
-| Approach | How it works | Best for | Typical savings |
-|---|---|---|---|
-| Lossy | Removes visual details that are hard to notice, then re-encodes the image | Photos, website imagery, social media | 50-90% |
-| Lossless | Rewrites the data more efficiently without discarding pixels | Screenshots, logos, line art, PNG assets | 5-30% |
+## Set the Dimensions Before Touching Quality
 
-Lossy formats such as JPEG, WebP, and AVIF use perceptual models to discard high-frequency detail. When applied carefully, the difference is difficult to detect on normal screens. Lossless compression is safer for images with sharp edges, text, or transparency, where every pixel matters.
+A remarkably common mistake is taking a 6000×4000 (24-megapixel) camera file, leaving its pixel dimensions untouched, and yanking the quality slider down to 40% to make it smaller.
 
-## What Happens Inside a Compression Tool
+Most article columns run between 700 and 1200 pixels wide. Even accounting for 2x high-density displays, a width of 1600 to 2000 pixels gives the screen everything it can resolve. Keeping 6000 pixels across while forcing quality to 40% asks the browser to decode twenty-five times more pixels than it needs, all of them scarred by heavy quantization. Reverse the sequence: resize the canvas cleanly to its real display width first, then encode at quality 78 to 85. The file ends up smaller than the full-size low-quality version, and every gradient and edge looks visibly cleaner.
 
-Modern image codecs do not simply "delete pixels." They transform the image into frequency data, remove or simplify less noticeable information, and then encode the remaining data efficiently. WebP and AVIF improve on older formats by using better prediction and coding techniques, which is why they can deliver comparable quality at a much smaller size.
+A second fork in the road separates photographs from crisp graphics. Standard lossy JPEG relies on 4:2:0 chroma subsampling—keeping every brightness sample while cutting color resolution in half both horizontally and vertically. On landscapes and portraits, that compromise is nearly invisible. On UI screenshots, charts, or sharp colored text, halving chroma resolution immediately leaves faint halos along thin strokes.
 
-For most use cases, you do not need to understand the mathematical details. You need a workflow that lets you compare the original and the compressed result before downloading.
+![Common YCbCr chroma subsampling grids: 4:4:4, 4:2:2, and 4:2:0](/content/images/articles/editorial/Common_chroma_subsampling_ratios_YCbCr_CORRECTED-7f87601b.svg)
+*Source: Mackenziemacaroni, Wikimedia Commons (CC BY-SA 4.0). Under 4:2:0 subsampling, four neighboring pixels share a single chroma sample—ideal for continuous-tone photography, harsh on thin colored typography.*
 
-## How to Compress Images with PictKit
+For screenshots, diagrams, and transparent logos, stop wrestling with JPEG quality sliders. Reach instead for lossless PNG, an 8-bit palette-quantized PNG (built on Paul Heckbert's median-cut approach, as in `pngquant`), or lossless WebP. Picking the right container solves more than tuning parameters ever will.
 
-1. Open the [image compression tool](https://pictkit.com/compress-image) or upload images directly.
-2. Drag and drop one or more JPG, PNG, or WebP files into the upload area.
-3. Choose a compression mode:
-   - **Balanced**: a good default for photos and website images.
-   - **Best Quality**: keeps more visual detail when file size matters less.
-   - **Maximum**: produces the smallest file, suitable for previews or thumbnails.
-   - **Target Size**: lets you enter an exact output size in KB.
-4. If you also need a smaller resolution, set a new width in the dimensions panel.
-5. Use the comparison slider to inspect edges, text, and gradients.
-6. Download the result or export all processed images as a ZIP.
+## Judging Each Subject on Its Own Terms
 
-![Comparing the original and compressed image in PictKit](/content/images/articles/compress-user-1.png)
+No single quality number fits every job. A hero photograph anchoring the top of a page demands more tonal fidelity than a small card thumbnail in a grid. Use the table below as a starting point, then let the image itself have the final word.
 
-The comparison slider is important because it shows exactly what was changed. A good compression setting should look nearly identical at normal viewing size while removing a large percentage of the file.
+| Use Case | Target Long Edge | Preferred Format | Quality Range | What to Watch |
+|---|---|---|---|---|
+| Editorial & blog photography | 1400–1920 px | WebP / AVIF (JPEG fallback) | 78–85 | Clean sky gradients, intact shadow texture |
+| Product & e-commerce shots | 1200–2000 px | WebP / high-quality JPEG | 82–90 | Fabric weave, specular highlights, true brand color |
+| Social media uploads | Match platform cap (1080–2048 px) | JPEG / WebP | 85–92 | Leave headroom for platform re-encoding |
+| UI screenshots & text graphics | Native 1x or 2x | PNG (lossless or quantized) | Lossless / 256 colors | Crisp letterforms, zero mosquito noise |
+| Grid thumbnails & previews | 400–800 px | WebP / JPEG | 68–75 | Keep individual files around 30–60 KB |
 
-## Best Practices by Use Case
+Social platforms deserve special caution. Nearly all of them re-encode your file the moment you hit publish. If you upload an image already squeezed to quality 65, the platform's second pass compounds the artifacts into a gritty mess. Uploading at the platform's preferred width and a healthy quality of 85–90 gives the downstream encoder clean material to work with.
 
-### Website Photography
+## Proofing the Output Like a Contact Print
 
-Use WebP or AVIF when browser support allows. Start with quality 75-85 and inspect the result. If the image contains fine textures, test a slightly higher quality setting.
+Before saving and moving on, look past the percentage-saved badge and inspect the output at 100% zoom. Four checkpoints catch almost every defect: first, scan skies, painted walls, and soft studio backdrops for stair-stepped banding; second, check hair, foliage, and fabric weave to make sure fine texture has not turned waxy; third, look around street signs, book spines, or interface text for rippling halos; fourth, watch for dull or shifted color, which usually means an embedded Display P3 or Adobe RGB profile was stripped without first converting the pixels to sRGB.
 
-### Social Media and Sharing
+When you have a batch of similar photographs to prepare, test your width and quality on one or two demanding frames first—a sunset gradient or a detailed portrait—before applying the same recipe across the whole folder. In PictKit's [image compressor](/en/compress-image), you can resize, set a quality level or exact kilobyte target, and sweep a split-screen slider across the before-and-after pixels right inside your browser, with none of your files ever leaving your machine.
 
-Most platforms re-encode images again after upload. Compress enough to make the file easy to upload, but keep quality high enough for the platform's target resolution. JPEG or WebP at quality 80-90 is usually a safe choice.
+## Habits That Quietly Ruin Files
 
-### Logos and Screenshots
+A handful of seemingly harmless shortcuts do most of the quiet damage in everyday web publishing.
 
-Use lossless PNG or SVG for logos and screenshots with text. Lossy compression can introduce visible noise around text and sharp edges. For screenshots that only need to be shared once, PNG lossless is often the simplest option.
+The most stubborn is re-saving an already compressed JPEG after minor edits. Lossy quantization errors stack with every generation; three or four round-trips leave a once-crisp photograph looking permanently hazy. Even for a quick crop, go back to the untouched master whenever you have it.
 
-### Bulk Processing
+The second is exporting camera photographs as PNG on the assumption that "lossless" automatically means better. PNG's prediction filters were never built for natural photographic noise; a routine street photo balloons to seven or eight megabytes in PNG while looking no sharper than a well-tuned WebP a tenth its size.
 
-When processing dozens of images, apply the same settings first, then inspect a sample of results. Batch compression is most efficient when the source images are similar in type and resolution.
-
-## Common Compression Mistakes
-
-- **Compressing already compressed images**: re-encoding a low-quality JPEG adds artifacts. Use the original file whenever possible.
-- **Using lossless for photos**: photos rarely benefit enough from lossless compression to justify the larger file size.
-- **Ignoring resolution**: a 6000-pixel-wide photo used in a 1200-pixel-wide layout wastes bandwidth. Resize before compressing.
-- **Skipping visual inspection**: file size alone is not a quality metric. Always compare the result.
-
-## FAQ
-
-**What is the best format for compression?**
-WebP is a strong all-around choice for photos and graphics on modern browsers. AVIF often produces even smaller files, but support and encoding time can vary. JPEG remains useful for maximum compatibility.
-
-**Can I compress without losing any pixels?**
-Yes, using lossless PNG or lossless WebP. The tradeoff is that savings are much smaller than lossy compression.
-
-**Why is my compressed image still large?**
-The original may already be highly optimized, or the image may contain complex textures that do not compress well. Reducing resolution usually has a bigger impact.
-
-**Does PictKit upload my images?**
-No. All processing happens locally in the browser, and the original files are not sent to a server.
-
-## Further Reading
-
-- [Web.dev: Image optimization](https://web.dev/learn/images)
-- [MDN: Images in HTML](https://developer.mozilla.org/en-US/docs/Learn/HTML/Multimedia_and_embedding/Images_in_HTML)
-- [Can I use: WebP](https://caniuse.com/webp)
+Finally, pay attention to metadata. Straight-out-of-camera files routinely carry lens data, timestamps, and exact GPS coordinates. Stripping EXIF metadata during web export trims dead weight and protects privacy, while keeping your original archive copy untouched on your own drive preserves the full shooting record.

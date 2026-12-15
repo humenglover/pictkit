@@ -1,70 +1,56 @@
-# Large Image Performance: Editing High-Resolution Photos in the Browser
+# From Contact Sheets to Image Pyramids: How Browsers Edit High-Resolution Photos Smoothly
 
-High-resolution photos can use hundreds of megabytes of memory after decoding. This makes browser-based editing challenging on low-powered devices. This guide explains why large images are expensive, how to process them smoothly, and what to check before exporting.
+In a traditional film darkroom, a photographer returning with thirty-six frames on a roll of 35mm film never printed all thirty-six at 16×20 inches just to decide which expression worked. Instead, the negative strips were laid flat on a single 8×10 sheet of photographic paper beneath a pane of glass to make a contact sheet. Selection, cropping lines, and tonal notes all happened with a grease pencil on that modest proof; only the final chosen frame ever went into the enlarger for a full-size print.
 
-## Why Large Images Are Expensive
+![A traditional photographic contact sheet used for editing and selecting frames](/content/images/articles/editorial/1280px-Namaka_-_Contact_sheet_art_photography-369e7a7a.webp)
+*Source: Alexandre Dulaunoy, Wikimedia Commons (CC BY-SA 2.0). In darkroom craft, every interactive decision happened on a lightweight proof, reserving full-resolution enlargement for final output.*
 
-An uncompressed image uses four bytes per pixel. A 6000x4000 photo becomes roughly 96MB in memory. Additional copies for preview, filters, or undo history increase memory use further.
+Half a century later, when you drop a 24-megapixel camera file into a browser editor and drag a crop handle without stutter, the software underneath is quietly practicing the exact same discipline.
 
-## Canvas and Browser Limits
+## A 6 MB File That Demands 96 MB of RAM
 
-Browsers have maximum canvas dimensions and memory limits. Very large canvases can fail or make the browser unstable. The practical solution is to process a preview at a reduced size and render the full-resolution result only when needed.
+Anyone who builds or uses a browser-based photo tool eventually runs into a puzzling surprise: *this JPEG is only 6 megabytes—why does editing it on a phone make the tab stutter or crash?*
 
-## Techniques for Smooth Editing
+The answer lies in the gap between compressed storage and decoded memory. That 6 MB figure only applies while the photo sits compressed on disk. The instant a browser decodes a 6000×4000 (24-megapixel) photograph onto an HTML `<canvas>`, compression vanishes. Every pixel expands into four uncompressed bytes—one each for red, green, blue, and alpha (RGBA). Multiply it out: `6000 × 4000 × 4` equals **96,000,000 bytes**—roughly 96 MB (91.55 MiB) of raw RAM for a single frame buffer.
 
-### Downsampled Preview
+And a single buffer is rarely all an editor holds. Keep an original canvas, an interactive preview canvas, a scratch buffer for filters, and five full-resolution undo snapshots in memory at once, and one modest 6 MB file silently balloons past 600 MB of RAM.
 
-Edit and display a reduced version during interaction. Apply the final processing at full resolution only for export.
+## The Browser's Invisible Ceilings
 
-### Web Workers and OffscreenCanvas
+Desktop machines can absorb a few hundred megabytes before fans spin up. Mobile browsers are far less forgiving.
 
-Move CPU-intensive work to Web Workers. OffscreenCanvas allows drawing and processing outside the main thread, which keeps the interface responsive.
+The most notorious hard boundary lives in iOS Safari (WebKit), which enforces a strict maximum area of **16,777,216 pixels** (`4096 × 4096`) on any single `<canvas>` element. A 6000×4000 photograph spans 24 million pixels, clearing that ceiling by nearly fifty percent. Try to draw it onto one full-size canvas on iOS Safari and the browser either throws a canvas-area error or quietly renders an empty white rectangle. On top of per-canvas limits, mobile operating systems cap total canvas memory per tab; cross that threshold while juggling multiple large layers, and the browser simply reloads the page.
 
-### Avoid Repeated Full-Size Operations
+Even on a desktop workstation where memory limits are higher, running pixel-by-pixel filters across 24 million pixels on the browser's main thread locks up the interface for hundreds of milliseconds at a time. At 60 frames per second, the main thread only gets 16.6 milliseconds per frame. Block it for half a second, and sliders freeze while the pointer moves on without them.
 
-Do not re-encode the full image on every slider change. Update the preview quickly and run the full pipeline once at export.
+## The Digital Heir to the Contact Sheet: Image Pyramids and Mipmaps
 
-### Manage Memory
+How do you keep every pixel of a 24-megapixel photograph intact for final export while keeping interactive editing as responsive as shuffling index cards? Computer graphics solved this more than forty years ago.
 
-Release old canvases, avoid keeping many full-size copies, and limit undo history for very large images.
+In 1983, Lance Williams at the New York Institute of Technology (NYIT) published his landmark SIGGRAPH paper *"Pyramidal Parametrics,"* introducing **mipmaps**—named after the Latin phrase *multum in parvo*, meaning "many things in a small place." The mechanism is disarmingly simple: pre-filter a large image into a stack of progressively halved copies, where each level is half as wide and half as tall—one quarter the pixel area—of the level above it.
 
-## What to Check Before Export
+![NASA STS-101 Space Shuttle Atlantis stored as a mipmap image pyramid](/content/images/articles/editorial/MipMap_Example_STS101-9287f1df.webp)
+*Source: Mulad (based on a NASA STS-101 photograph), Wikimedia Commons (CC BY-SA 3.0). Each downsampled level halves width and height, cutting pixel count to a quarter of the level above so real-time rendering reads only the detail the viewport can actually show.*
 
-- Final resolution matches the intended use
-- Preview and export settings are consistent
-- Filters are applied to the correct resolution
-- File format and quality match the platform
-- The exported file opens correctly
+Well-engineered browser editors apply the same hierarchy. When you load a 6000×4000 photograph, the interactive viewport displays a cleanly downsampled proxy around 1200 to 1600 pixels wide—weighing less than 8 MB in memory. Cropping, tone adjustments, and previews all run instantaneously on that nimble proxy while your edits are stored as a lightweight list of parameters rather than copied 96 MB bitmaps. Only when you click Export does the pipeline pull the full-resolution source and apply every operation cleanly in a single pass.
 
-## A Practical Large-Image Checklist
+## Letting the Main Thread Breathe: Web Workers and Memory Discipline
 
-- Measure the decoded size before processing so you can plan memory usage.
-- Keep the interactive preview at a reduced resolution.
-- Run heavy processing in Web Workers and use OffscreenCanvas when possible.
-- Release unused object URLs and canvases after each step.
-- Limit undo history for very large files.
-- Export at the final resolution only once, rather than repeatedly re-encoding.
+Downsampled previews solve half the equation; moving heavy pixel math off the UI thread solves the other half.
 
-This checklist helps you avoid the most common causes of slow editors and browser crashes when working with high-resolution photos.
+Web Workers let decoding, resizing, convolution filters, and final image encoding run on a background thread, paired with `OffscreenCanvas` so drawing never competes with pointer events or scrolling. Passing pixel buffers between threads as `Transferable` `ArrayBuffer` objects transfers ownership in microseconds instead of cloning another 96 MB block in RAM.
 
-Even with these techniques, test the workflow on the weakest device your audience is likely to use. A setting that is smooth on a desktop can still be slow on a mid-range phone, so the preview resolution and worker strategy should be chosen with that device in mind.
+| Common Bottleneck | Underlying Cause | Engineering Fix |
+|---|---|---|
+| Sliders stutter or drop frames | 24MP pixel loops block the 16.6ms main-thread budget | Edit on a downsampled proxy; offload heavy math to Web Workers |
+| Blank canvas or tab crash on iOS Safari | Single `<canvas>` exceeds 16,777,216 pixels or total memory cap | Keep interactive canvases within safe bounds; tile or cap export dimensions |
+| Memory climbs across a batch job | Detached canvases and `Blob` URLs linger in GPU/RAM | Zero out `canvas.width = 0; height = 0` and call `revokeObjectURL` promptly |
+| Undo history stalls the tab | Storing full 96 MB raster snapshots per edit step | Store a lightweight non-destructive operation stack instead |
 
-## FAQ
+Cleanup habits matter just as much as clever algorithms. In JavaScript, dropping a reference to a temporary `<canvas>` does not always reclaim its backing GPU texture right away. Explicitly setting `canvas.width = 0` and `canvas.height = 0` when a scratch canvas is done—and calling `URL.revokeObjectURL()` once a download triggers—lets a browser cruise through dozens of high-resolution files without creeping memory bloat.
 
-**Can every browser edit a 6000x4000 photo?**
-Modern browsers can, but performance depends on memory and hardware. Low-powered devices may be slow.
+## One Last Check Before Export
 
-**Why does my editor become slow with large images?**
-Decoding, copying, and filtering large pixel buffers is CPU- and memory-intensive. Use downsampled previews and workers.
+Even if you never write a line of canvas code, understanding these numbers pays off every time you prep high-resolution files. Keep your full-resolution originals archived untouched, rely on downsampled previews while making visual decisions, and export once at the real dimensions your page or platform needs (1600–1920 pixels wide covers almost any web layout cleanly).
 
-**Should I reduce the original resolution?**
-Only if the final use does not need it. Keep the original file and export at the required size.
-
-**Does PictKit handle large images?**
-Yes. PictKit uses previews, workers, and efficient rendering to keep the interface responsive while processing large photos.
-
-## Further Reading
-
-- [MDN: OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas)
-- [MDN: Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)
-- [Web.dev: Image memory and performance](https://web.dev/learn/images)
+PictKit's browser-local tools such as [image resizing](/en/resize-image) and [image compression](/en/compress-image) follow this exact pattern—keeping interactive previews light and running pixel work locally in your browser rather than shipping multi-megabyte originals to a remote server. Give the exported file one quick check at 100% view to confirm sharpness and dimensions, and the job is done cleanly.
