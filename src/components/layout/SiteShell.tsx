@@ -300,7 +300,7 @@ function MobileDrawer({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors"
-            aria-label="Close menu"
+            aria-label={lang === "zh" ? "关闭菜单" : "Close menu"}
           >
             <X size={18} />
           </button>
@@ -431,7 +431,7 @@ function MobileDrawer({
             >
               {labels.theme}
               <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">
-                {theme === "dark" ? "Dark" : "Light"}
+                {lang === "zh" ? (theme === "dark" ? "深色" : "浅色") : (theme === "dark" ? "Dark" : "Light")}
               </span>
             </button>
             {[
@@ -529,14 +529,14 @@ export function SiteShell({
             <button
               type="button"
               onClick={openGlobalSearch}
-              aria-label="Search"
+              aria-label={lang === "zh" ? "搜索工具" : "Search tools"}
               className="p-2 rounded-full text-secondary hover:bg-bg-subtle hover:text-primary transition-colors"
             >
               <Search size={20} />
             </button>
             <button
               type="button"
-              aria-label="Open menu"
+              aria-label={lang === "zh" ? "打开菜单" : "Open menu"}
               className="p-2 rounded-full text-secondary hover:bg-bg-subtle hover:text-primary transition-colors"
               onClick={() => setDrawerOpen(true)}
             >
@@ -597,8 +597,8 @@ export function SiteShell({
               type="button"
               onClick={openGlobalSearch}
               className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors"
-              title="Search tools"
-              aria-label="Search tools"
+              title={lang === "zh" ? "搜索工具" : "Search tools"}
+              aria-label={lang === "zh" ? "搜索工具" : "Search tools"}
             >
               <Search size={18} />
             </button>

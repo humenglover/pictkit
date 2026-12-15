@@ -146,7 +146,7 @@ export function CookieConsentBar({
                 type="button"
                 onClick={() => setCustomizeOpen(false)}
                 className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors"
-                aria-label="Close"
+                aria-label={lang === "zh" ? "关闭" : "Close"}
               >
                 <X size={16} />
               </button>

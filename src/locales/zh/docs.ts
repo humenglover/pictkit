@@ -2,22 +2,22 @@ import { SITE_NAME } from '@/constants/site';
 export default {
   seo: {
     manual: {
-      title: "使用指南 - 图片工具箱使用教程",
+      title: "使用指南 - 免费在线图片处理教程 | PictKit",
       description: "图片工具箱详细使用指南。了解如何使用图片压缩、格式转换、裁剪缩放、流水线处理等功能。快速上手，掌握所有工具的使用方法。",
       keywords: ["使用指南", "教程", "图片处理教程", "操作说明", "帮助文档", "图片工具箱教程"],
     },
     privacy: {
-      title: "隐私政策 - 图片工具箱",
+      title: "隐私政策 | PictKit",
       description: "图片工具箱隐私政策。了解我们的隐私保护承诺：所有图片在浏览器本地处理，不上传至服务器，不收集用户数据。完整 GDPR/CCPA 合规声明。",
       keywords: ["隐私政策", "隐私保护", "数据安全", "GDPR", "CCPA", "信息安全", "隐私声明"],
     },
     terms: {
-      title: "服务条款 - 图片工具箱",
+      title: "服务条款 | PictKit",
       description: "图片工具箱用户服务条款。了解使用本服务的规则、权利与义务。免费在线图片处理工具的服务协议。",
       keywords: ["服务条款", "使用条款", "用户协议", "条款和条件", "免责声明", "版权说明"],
     },
     about: {
-      title: "关于我们 - 图片工具箱开发者信息",
+      title: "关于我们 - 项目背景与技术架构 | PictKit",
       description: "关于图片工具箱。了解开发团队、项目背景、技术架构。一款基于 WebAssembly 的免费在线图片处理工具，致力于提供安全高效的图片编辑体验。",
       keywords: ["关于我们", SITE_NAME, "开发团队", "WebAssembly", "图片处理", "开源工具"],
     },

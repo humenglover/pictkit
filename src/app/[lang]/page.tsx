@@ -13,6 +13,10 @@ import {
   Wand2,
   Monitor,
   FileImage,
+  Crop,
+  Sliders,
+  Pipette,
+  QrCode,
 } from "lucide-react";
 import { articles, getCategoryLabel } from "@/data/articles";
 import { ALL_TOOLS } from "@/data/tools";
@@ -160,21 +164,21 @@ export default async function HomePage({
       />
       <JsonLd id="json-ld-home-faq" data={buildFaqJsonLd(faqItems)} />
 
-      {/* PHASE 1: HERO SECTION */}
-      <section className="relative w-full min-h-[85vh] flex flex-col items-center justify-center pt-20 pb-16">
+      {/* PHASE 1: HERO SECTION — Compact so Popular Tools sit right inside the first viewport */}
+      <section className="relative w-full flex flex-col items-center justify-center pt-10 pb-8 md:pt-14 md:pb-12">
         <HeroParticles />
 
-        <div className="relative z-10 text-center space-y-4 px-4 w-full max-w-4xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight mb-4 md:mb-6">
+        <div className="relative z-10 text-center space-y-3 px-4 w-full max-w-4xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-primary leading-[1.15] tracking-tight mb-2 md:mb-3">
             {heroH1}
           </h1>
-          <p className="text-lg sm:text-xl md:text-2xl font-semibold text-secondary mb-6 md:mb-10">
+          <p className="text-base sm:text-lg md:text-xl font-semibold text-secondary mb-4 md:mb-6">
             {heroSubtitle}
           </p>
 
           <HeroSearchTrigger placeholder={home.searchPlaceholder} />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-12 text-xs sm:text-sm font-bold text-secondary">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-6 text-xs sm:text-sm font-bold text-secondary">
             <span className="flex items-center gap-1.5">
               <Check className="w-4 h-4" /> {home.trust.local}
             </span>
@@ -254,22 +258,34 @@ export default async function HomePage({
             <p className="text-lg text-secondary">{home.features.compress.desc}</p>
           </div>
           <div className="flex-1 w-full">
-            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6 sm:p-8 group hover:-translate-y-2 transition-transform duration-500">
               <div className="absolute inset-0 bg-blue/5 group-hover:bg-blue/10 transition-colors" />
-              <div className="relative w-3/4 bg-bg-base rounded-2xl shadow-sm border border-border-default p-5">
-                <div className="flex justify-between items-center mb-6">
-                  <div className="w-1/3 h-2.5 bg-secondary/20 rounded-full" />
-                  <div className="text-xs font-bold text-blue bg-blue/10 px-2 py-1 rounded-md">
-                    - 80%
+              <div className="relative w-full max-w-sm bg-bg-base rounded-2xl shadow-sm border border-border-default p-5 space-y-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-xs font-bold text-primary">photo_4k.jpg</span>
+                  <span className="text-xs font-bold text-blue bg-blue/10 px-2.5 py-1 rounded-full">
+                    -81%
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl bg-bg-subtle border border-border-default">
+                    <div className="text-[10px] font-semibold text-secondary mb-1">
+                      {lang === "zh" ? "压缩前" : "Original"}
+                    </div>
+                    <div className="text-base font-extrabold text-primary">4.8 MB</div>
+                    <div className="mt-2 h-1.5 rounded-full bg-secondary/20 w-full" />
+                  </div>
+                  <div className="p-3 rounded-xl bg-blue/10 border border-blue/30">
+                    <div className="text-[10px] font-semibold text-blue mb-1">
+                      {lang === "zh" ? "压缩后" : "Compressed"}
+                    </div>
+                    <div className="text-base font-extrabold text-blue">920 KB</div>
+                    <div className="mt-2 h-1.5 rounded-full bg-blue w-1/4" />
                   </div>
                 </div>
-                <div className="flex gap-4">
-                  <div className="flex-1 h-28 bg-secondary/10 rounded-xl relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-secondary/10" />
-                  </div>
-                  <div className="flex-1 h-28 bg-blue/10 rounded-xl border-2 border-blue/30 relative overflow-hidden">
-                    <div className="absolute inset-0 bg-gradient-to-br from-blue/10 to-blue/20" />
-                  </div>
+                <div className="flex items-center justify-between text-[11px] text-secondary pt-1">
+                  <span>{lang === "zh" ? "画质保持 92%" : "Quality 92%"}</span>
+                  <span className="font-semibold text-primary">JPG · PNG · WebP</span>
                 </div>
               </div>
             </div>
@@ -292,18 +308,26 @@ export default async function HomePage({
             <p className="text-lg text-secondary">{home.features.convert.desc}</p>
           </div>
           <div className="flex-1 w-full">
-            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6 sm:p-8 group hover:-translate-y-2 transition-transform duration-500">
               <div className="absolute inset-0 bg-green-500/5 group-hover:bg-green-500/10 transition-colors" />
-              <div className="flex items-center gap-6 relative">
-                <div className="px-6 py-4 rounded-2xl bg-bg-base border border-border-default font-bold text-secondary text-lg shadow-sm">
-                  PNG
+              <div className="relative w-full max-w-sm bg-bg-base rounded-2xl shadow-sm border border-border-default p-5 space-y-4">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex-1 text-center py-3.5 rounded-xl bg-bg-subtle border border-border-default font-extrabold text-primary text-base">
+                    PNG
+                  </div>
+                  <ArrowRight
+                    className="text-green-500 shrink-0 group-hover:translate-x-1 transition-transform"
+                    size={22}
+                  />
+                  <div className="flex-1 text-center py-3.5 rounded-xl bg-green-500 text-white font-extrabold shadow-md shadow-green-500/20 text-base">
+                    WebP
+                  </div>
                 </div>
-                <ArrowRight
-                  className="text-green-500/50 group-hover:text-green-500 group-hover:translate-x-1 transition-all"
-                  size={28}
-                />
-                <div className="px-6 py-4 rounded-2xl bg-green-500 text-white font-bold shadow-lg shadow-green-500/20 text-lg">
-                  WebP
+                <div className="grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-secondary">
+                  <span className="py-1.5 rounded-lg bg-bg-subtle border border-border-default">JPG</span>
+                  <span className="py-1.5 rounded-lg bg-bg-subtle border border-border-default">AVIF</span>
+                  <span className="py-1.5 rounded-lg bg-bg-subtle border border-border-default">SVG</span>
+                  <span className="py-1.5 rounded-lg bg-bg-subtle border border-border-default">ICO</span>
                 </div>
               </div>
             </div>
@@ -326,13 +350,33 @@ export default async function HomePage({
             <p className="text-lg text-secondary">{home.features.smart.desc}</p>
           </div>
           <div className="flex-1 w-full">
-            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center p-6 sm:p-8 group hover:-translate-y-2 transition-transform duration-500">
               <div className="absolute inset-0 bg-cyan-500/5 group-hover:bg-cyan-500/10 transition-colors" />
-              <div className="grid grid-cols-2 gap-4 relative w-3/4 p-4 bg-bg-base rounded-2xl shadow-sm border border-border-default">
-                <div className="h-20 rounded-xl bg-cyan-500/20 border border-cyan-500/20" />
-                <div className="h-20 rounded-xl bg-bg-surface border border-border-default" />
-                <div className="h-20 rounded-xl bg-bg-surface border border-border-default" />
-                <div className="h-20 rounded-xl bg-cyan-500/20 border border-cyan-500/20" />
+              <div className="grid grid-cols-2 gap-3 relative w-full max-w-sm p-4 bg-bg-base rounded-2xl shadow-sm border border-border-default">
+                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex flex-col gap-1.5">
+                  <Crop size={18} className="text-cyan-600 dark:text-cyan-400" />
+                  <span className="text-xs font-bold text-primary">
+                    {lang === "zh" ? "自由裁剪旋转" : "Crop & Rotate"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-bg-surface border border-border-default flex flex-col gap-1.5">
+                  <Sliders size={18} className="text-blue" />
+                  <span className="text-xs font-bold text-primary">
+                    {lang === "zh" ? "胶片滤镜调色" : "Film Filters"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-bg-surface border border-border-default flex flex-col gap-1.5">
+                  <Pipette size={18} className="text-purple-500" />
+                  <span className="text-xs font-bold text-primary">
+                    {lang === "zh" ? "吸管取色色卡" : "Color & Palette"}
+                  </span>
+                </div>
+                <div className="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex flex-col gap-1.5">
+                  <QrCode size={18} className="text-cyan-600 dark:text-cyan-400" />
+                  <span className="text-xs font-bold text-primary">
+                    {lang === "zh" ? "二维码解码" : "QR Decode"}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -616,7 +660,7 @@ export default async function HomePage({
                 </li>
                 <li>
                   <a
-                    href="https://github.com/humenglover/pictkit"
+                    href="https://github.com/humenglover/pictkit/commits/main"
                     target="_blank"
                     rel="noreferrer"
                     className="hover:text-blue transition-colors"
@@ -656,7 +700,7 @@ export default async function HomePage({
 
           <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border-default/50 text-sm text-secondary font-medium">
             <p>
-              © 2026 {home.brandName}. {home.footer.rights}
+              {`© 2026 ${home.brandName}. ${home.footer.rights}`}
             </p>
             <div className="mt-4 md:mt-0 flex gap-6">
               <span className="flex items-center gap-1.5 hover:text-primary transition-colors">

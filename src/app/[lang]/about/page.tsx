@@ -63,13 +63,13 @@ export default async function AboutPage({
         ])}
       />
 
-      <section className="relative w-full min-h-[75vh] flex flex-col items-center justify-center overflow-hidden py-20">
+      <section className="relative w-full flex flex-col items-center justify-center overflow-hidden py-14 md:py-20">
         <HeroParticles />
-        <div className="relative z-10 text-center space-y-6 px-4 w-full max-w-5xl mx-auto flex flex-col items-center">
+        <div className="relative z-10 text-center space-y-5 px-4 w-full max-w-5xl mx-auto flex flex-col items-center">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight">
             {about.title}
           </h1>
-          <p className="text-lg md:text-xl text-secondary max-w-xl mx-auto font-medium leading-relaxed">
+          <p className="text-lg md:text-xl text-secondary max-w-2xl mx-auto font-medium leading-relaxed text-balance">
             {about.subtitle}
           </p>
         </div>

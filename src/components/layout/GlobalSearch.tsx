@@ -107,7 +107,7 @@ export function GlobalSearch({
               type="button"
               onClick={() => setOpen(false)}
               className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors"
-              aria-label="Close"
+              aria-label={lang === "zh" ? "关闭搜索" : "Close search"}
             >
               <X size={18} />
             </button>

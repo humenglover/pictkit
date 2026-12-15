@@ -2,22 +2,22 @@ import { SITE_NAME } from '@/constants/site';
 export default {
   seo: {
     manual: {
-      title: "User Guide - Image Tools Tutorial & Documentation",
+      title: "User Guide - Free Online Image Tools Tutorial | PictKit",
       description: "Complete user guide for Image Tools. Learn how to compress, convert, resize, and crop images. Master pipeline workflow and all available tools with step-by-step instructions.",
       keywords: ["user guide", "tutorial", "image tools guide", "documentation", "help manual", "how to use", "image processing tutorial"],
     },
     privacy: {
-      title: "Privacy Policy - Image Tools",
+      title: "Privacy Policy | PictKit",
       description: "Image Tools privacy policy. Learn about our privacy-first architecture: all images processed locally, never uploaded to servers, zero data collection. Full GDPR and CCPA compliance.",
       keywords: ["privacy policy", "data protection", "GDPR compliance", "CCPA", "information security", "privacy statement", "data privacy"],
     },
     terms: {
-      title: "Terms of Service - Image Tools",
+      title: "Terms of Service | PictKit",
       description: "Image Tools terms of service. Understand the rules, rights, and obligations when using our free online image processing tools. Legal agreements and disclaimers.",
       keywords: ["terms of service", "terms and conditions", "user agreement", "legal terms", "disclaimer", "copyright", "service agreement"],
     },
     about: {
-      title: "About - Image Tools Developer Information",
+      title: "About PictKit - Browser-Based Image Toolkit | PictKit",
       description: "About Image Tools. Learn about the development team, project background, and WebAssembly-powered architecture behind this free online image processing toolkit.",
       keywords: ["about", "image tools", "development team", "WebAssembly", "image processing", "open source tools", "project info"],
     },
