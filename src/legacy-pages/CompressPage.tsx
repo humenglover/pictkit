@@ -38,6 +38,7 @@ interface ImageFile {
 interface CompressResult {
   id: string;
   blob: Blob;
+  mime?: string;
   url: string;
   originalSize: number;
   compressedSize: number;
@@ -354,6 +355,7 @@ export default function CompressPage() {
           const r: CompressResult = {
             id: img.id,
             blob,
+            mime: d.mime || blob.type,
             url: blob.size > 0 ? URL.createObjectURL(blob) : "",
             originalSize: d.originalSize,
             compressedSize: d.compressedSize,
@@ -393,14 +395,17 @@ export default function CompressPage() {
     return () => clearTimeout(timer);
   }, [active?.id, mode, quality, format, resizeW, resizeH, keepRatio, preventUp, targetKB, customTargetKB]);
 
+  const getExtFromMime = (mime?: string, fallbackType?: string) => {
+    const m = mime || (effectiveFormat === "auto" ? (fallbackType === "image/png" ? "image/png" : "image/webp") : effectiveFormat);
+    if (m === "image/jpeg") return "jpg";
+    if (m === "image/png") return "png";
+    if (m === "image/avif") return "avif";
+    return "webp";
+  };
+
   const downloadOne = () => {
     if (!result || !active || !result.blob.size) return;
-    const ext =
-      effectiveFormat === "auto"
-        ? active.type === "image/png"
-          ? "png"
-          : "webp"
-        : FORMATS.find((f) => f.key === effectiveFormat)?.ext || "img";
+    const ext = getExtFromMime(result.mime, active.type);
     saveAs(result.blob, `${active.name.replace(/\.[^.]+$/, "")}_compressed.${ext}`);
   };
 
@@ -419,12 +424,7 @@ export default function CompressPage() {
     all.forEach((r, i) => {
       if (!r || !r.blob.size) return;
       const img = images[i];
-      const ext =
-        effectiveFormat === "auto"
-          ? img.type === "image/png"
-            ? "png"
-            : "webp"
-          : FORMATS.find((f) => f.key === effectiveFormat)?.ext || "img";
+      const ext = getExtFromMime(r.mime, img.type);
       zip.file(`${img.name.replace(/\.[^.]+$/, "")}.${ext}`, r.blob);
     });
     const blob = await zip.generateAsync({ type: "blob" });
@@ -509,13 +509,14 @@ export default function CompressPage() {
           max="10000"
           value={resizeW}
           onChange={(e) => {
-            setResizeW(e.target.value);
-            if (keepRatio && active && e.target.value) {
-              setResizeH(String(Math.round((+e.target.value * active.h) / active.w)));
+            const val = e.target.value;
+            setResizeW(val);
+            if (keepRatio && active) {
+              setResizeH(val ? String(Math.round((+val * active.h) / active.w)) : "");
             }
           }}
           placeholder={active ? String(active.w) : "W"}
-          className="w-0 flex-1 h-9 px-3 text-[13px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.07] rounded-[10px] text-primary placeholder:text-secondary/50 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30"
+          className="w-0 flex-1 h-9 px-3 text-[13px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.07] rounded-[10px] text-primary placeholder:text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         <span className="text-secondary/50 text-xs shrink-0">×</span>
         <input
@@ -524,13 +525,14 @@ export default function CompressPage() {
           max="10000"
           value={resizeH}
           onChange={(e) => {
-            setResizeH(e.target.value);
-            if (keepRatio && active && e.target.value) {
-              setResizeW(String(Math.round((+e.target.value * active.w) / active.h)));
+            const val = e.target.value;
+            setResizeH(val);
+            if (keepRatio && active) {
+              setResizeW(val ? String(Math.round((+val * active.w) / active.h)) : "");
             }
           }}
           placeholder={active ? String(active.h) : "H"}
-          className="w-0 flex-1 h-9 px-3 text-[13px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.07] rounded-[10px] text-primary placeholder:text-secondary/50 focus:outline-none focus:ring-2 focus:ring-[#0071e3]/30"
+          className="w-0 flex-1 h-9 px-3 text-[13px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.07] rounded-[10px] text-primary placeholder:text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20"
         />
         <button
           type="button"
@@ -885,12 +887,12 @@ export default function CompressPage() {
 
           {active ? (
             <div className="flex-1 flex flex-col min-h-0">
-              {/* Mobile Top Floating Status Strip */}
+              {/* Mobile Top Status Strip (fixed height, zero shift on re-compress) */}
               <div className="md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
-                <div className="flex items-center gap-2 min-w-0">
+                <div className={cn("flex items-center gap-2 min-w-0 transition-opacity duration-150", isProc && "opacity-50")}>
                   <span className="text-[12.5px] text-secondary tabular-nums truncate">
                     {fmt(active.size)}
-                    {hasValidResult && ` → ${fmt(result!.compressedSize)}`}
+                    {hasValidResult ? ` → ${fmt(result!.compressedSize)}` : ""}
                   </span>
                   {hasValidResult && (
                     <span
@@ -933,8 +935,8 @@ export default function CompressPage() {
                 </div>
               </div>
 
-              {/* Preview Compare Canvas */}
-              <div className="flex-1 min-h-0 w-full">
+              {/* Preview Compare Canvas (with floating quality slider on mobile so dock NEVER jumps) */}
+              <div className="flex-1 min-h-0 w-full relative">
                 <ImageCompareViewer
                   compactMobile
                   originalUrl={active.url}
@@ -949,13 +951,7 @@ export default function CompressPage() {
                   }
                   fileName={active.name}
                   fileExtension={active.name.split(".").pop()}
-                  processedExtension={
-                    effectiveFormat === "auto"
-                      ? active.type === "image/png"
-                        ? "png"
-                        : "webp"
-                      : FORMATS.find((f) => f.key === effectiveFormat)?.ext
-                  }
+                  processedExtension={getExtFromMime(result?.mime, active.type)}
                   processedInfo={
                     hasValidResult
                       ? `${fmt(result!.compressedSize)} · ${deltaPct >= 0 ? `-${deltaPct}%` : `+${Math.abs(deltaPct)}%`}`
@@ -966,32 +962,63 @@ export default function CompressPage() {
                   className="h-full w-full"
                   onDownload={downloadOne}
                 />
+
+                {/* Floating translucent quality slider on mobile — 0px dock height shift */}
+                {mode === "quality" && (
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-full bg-white/90 dark:bg-[#1c1c1e]/90 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-3">
+                    <span className="text-[11.5px] font-medium text-secondary shrink-0">
+                      {t("pages.convert.quality")}
+                    </span>
+                    <input
+                      type="range"
+                      min="1"
+                      max="100"
+                      value={quality}
+                      onChange={(e) => setQuality(+e.target.value)}
+                      className="flex-1 accent-[#1d1d1f] dark:accent-white h-1.5 bg-black/10 dark:bg-white/15 rounded-full"
+                    />
+                    <span className="text-[12px] font-semibold tabular-nums text-primary w-8 text-right">
+                      {quality}%
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* ==========================================================
-                  MOBILE CALM MONOCHROME DOCK — Zero loud saturation
+                  MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
               <div className="md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
-                {/* Multi-image mini filmstrip (only when >1 image) */}
+                {/* Multi-image mini filmstrip (only when >1 image, with single-image remove) */}
                 {images.length > 1 && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
+                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pt-1 pb-0.5">
                     {images.map((img, i) => (
-                      <button
-                        key={img.id}
-                        type="button"
-                        onClick={() => setActiveIdx(i)}
-                        className={cn(
-                          "shrink-0 w-9 h-9 rounded-[9px] overflow-hidden transition-opacity",
-                          i === activeIdx ? "ring-2 ring-primary opacity-100" : "opacity-50"
+                      <div key={img.id} className="relative shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setActiveIdx(i)}
+                          className={cn(
+                            "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
+                            i === activeIdx ? "ring-2 ring-primary opacity-100" : "opacity-50"
+                          )}
+                        >
+                          <img src={img.url} className="w-full h-full object-cover" alt="" />
+                        </button>
+                        {i === activeIdx && (
+                          <button
+                            type="button"
+                            onClick={() => removeImg(img.id)}
+                            aria-label={isZh ? "移除图片" : "Remove image"}
+                            className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1d1d1f] text-white flex items-center justify-center"
+                          >
+                            <X size={9} />
+                          </button>
                         )}
-                      >
-                        <img src={img.url} className="w-full h-full object-cover" alt="" />
-                      </button>
+                      </div>
                     ))}
                   </div>
                 )}
 
-                {/* Row 1: Calm Neutral Filter Chips */}
+                {/* Row 1: Calm Neutral Filter Chips (never triggers layout shift or surprise modal) */}
                 <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
                   {MODES.map((m) => {
                     const selected = mode === m.key;
@@ -1002,7 +1029,6 @@ export default function CompressPage() {
                         onClick={() => {
                           setMode(m.key);
                           if (m.key !== "quality") setQuality(m.defaultQ);
-                          if (m.key === "target") setMobileSheetOpen(true);
                         }}
                         className={cn(
                           "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
@@ -1018,26 +1044,6 @@ export default function CompressPage() {
                   })}
                 </div>
 
-                {/* Inline Quality Slider when Custom mode is active */}
-                {mode === "quality" && (
-                  <div className="flex items-center gap-3 px-1">
-                    <span className="text-[12px] font-medium text-secondary shrink-0">
-                      {t("pages.convert.quality")}
-                    </span>
-                    <input
-                      type="range"
-                      min="1"
-                      max="100"
-                      value={quality}
-                      onChange={(e) => setQuality(+e.target.value)}
-                      className="flex-1 accent-[#1d1d1f] dark:accent-white h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
-                    />
-                    <span className="text-[12px] font-semibold tabular-nums text-primary w-9 text-right">
-                      {quality}%
-                    </span>
-                  </div>
-                )}
-
                 {/* Row 2: Neutral Tonal Buttons + Crisp Ink Download CTA */}
                 <div className="flex items-center gap-2">
                   <button
@@ -1046,7 +1052,10 @@ export default function CompressPage() {
                     className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                   >
                     <SlidersHorizontal size={15} className="text-secondary" />
-                    <span>{activeFormatLabel}</span>
+                    <span className="tabular-nums">
+                      {activeFormatLabel}
+                      {mode === "target" ? ` · ${customTargetKB || targetKB}KB` : ""}
+                    </span>
                     {(resizeW || resizeH) && (
                       <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     )}
