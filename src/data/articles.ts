@@ -100,7 +100,7 @@ export const articles: Article[] = [
     },
     date: '2026-07-18',
     excerpt: {
-      zh: '多张照片拼在一起为什么常常显得拥挤杂乱？回顾 1938 年沃克·埃文斯《美国照片》画册编排与日本摄影集跨页留白，本文拆解如何选定视觉锚点图、统一相邻画面色调、控制外边距与格间留白，以及什么时候该用竖向长图而不是网格拼图，把零散旅行和生活照排得耐看。',
+      zh: '多张照片拼在一起为什么常常显得拥挤杂乱？回顾 1938 年沃克·埃文斯《美国照片》画册编排与日本摄影集跨页留白，本文结合真实案例拆解如何选定视觉锚点图、统一相邻画面影调与色彩、合理控制外边距与格间留白，以及什么时候该用竖向长图拼接而不是传统九宫格，把零散的旅行与日常照片排得从容耐看且更有呼吸节奏感。',
       en: 'Draw from Walker Evans’s 1938 photobook sequencing and Japanese spreads: use focal anchors, tonal kinship, and clean margins to craft calm photo collages.',
     },
     tags: ['design', 'photography', 'social-media'],
@@ -130,7 +130,7 @@ export const articles: Article[] = [
     },
     date: '2026-07-15',
     excerpt: {
-      zh: '为什么把照片压掉七成体积肉眼却几乎看不出差别？本文从人眼视网膜视杆细胞与视锥细胞分工讲起，拆解 YCbCr 4:2:0 色度子采样、1992 年 JPEG 8×8 DCT 变换、PNG 中位切分调色板量化，以及 WebP 与 AVIF 演进，并分享 PictKit 本地压缩工具的参数与画质取舍。',
+      zh: '为什么把照片压掉七成体积肉眼却几乎看不出差别？本文从人眼视网膜视杆细胞与视锥细胞分工讲起，拆解 YCbCr 4:2:0 色度子采样、1992 年 JPEG 8×8 DCT 变换、PNG 中位切分调色板量化，以及 WebP 与 AVIF 的演进历程，并分享 PictKit 本地压缩工具的画质与体积取舍。',
       en: 'Explore retinal luminance vs. chroma, YCbCr 4:2:0 subsampling, 1992 JPEG DCT blocks, PNG median-cut palettes, WebP, and AVIF behind PictKit’s compressor.',
     },
     tags: ['compression', 'tool-dev', 'formats'],
@@ -175,7 +175,7 @@ export const articles: Article[] = [
     },
     date: '2026-07-05',
     excerpt: {
-      zh: '把 2400px 宽的桌面头图直接发给 375px 宽的手机屏幕，既浪费数倍流量又严重拖慢 LCP。本文回顾 2011 至 2014 年响应图片社区组推动 srcset 与 picture 标准的历程，用可直接复用的 HTML 写法讲清分辨率切换、艺术指导裁切与 WebP 渐进降级方案。',
+      zh: '把 2400px 宽的桌面头图直接发给 375px 宽的手机屏幕，既浪费数倍移动流量又严重拖慢首屏 LCP 速度。本文回顾 2011 至 2014 年响应图片社区组推动 srcset 与 picture 标准的历程，用可直接复用的 HTML 示例讲清多倍屏分辨率切换、艺术指导裁切与 WebP 渐进降级方案。',
       en: 'Sending a 2400px desktop hero to a 375px phone ruins mobile LCP. Learn the history and practical HTML patterns for srcset, sizes, and picture fallbacks.',
     },
     tags: ['web-dev', 'performance', 'responsive'],
@@ -190,7 +190,7 @@ export const articles: Article[] = [
     },
     date: '2026-01-25',
     excerpt: {
-      zh: '1994 年日本电装工程师原昌宏在午休围棋盘上得到灵感，发明了四角留三点 1:1:3:1:1 定位图形的 QR 码并放弃专利收费。本文结合这段设计史，讲清楚定制配色二维码最容易踩的扫码失败坑：明度对比度底线、四模块静区留白、L/M/Q/H 容错率与中心 Logo 遮挡比例以及印刷最小尺寸。',
+      zh: '1994 年日本电装工程师原昌宏在午休围棋盘上得到灵感，发明了四角留三点 1:1:3:1:1 定位图形的 QR 码并放弃专利收费。本文结合这段设计史，讲清楚定制配色二维码最容易踩的扫码失败坑：明度对比度底线、四模块静区留白、L/M/Q/H 容错率、中心 Logo 遮挡上限以及海报与名片实体印刷最小尺寸规范。',
       en: 'Inspired by a 1994 Go board, QR codes rely on 1:1:3:1:1 finders. Learn quiet zones, contrast ratios, and L/M/Q/H error correction so custom codes scan fast.',
     },
     tags: ['design', 'QR', 'branding'],
@@ -205,7 +205,7 @@ export const articles: Article[] = [
     },
     date: '2025-12-10',
     excerpt: {
-      zh: '写产品文档、提 Bug 或做教学截图时，满屏粗红框和长段文字只会让人找不到重点。借鉴达·芬奇解剖手稿、18 世纪植物图谱以及爱德华·塔夫特“最小有效差异”原则，本文总结实用标注规范：单一强调色、边缘短箭头、精简编号标签与发图前局部打码，大幅降低团队沟通成本。',
+      zh: '写产品文档、提 Bug 或做教学截图时，满屏粗红框和冗长文字只会让读者抓不住重点。借鉴达·芬奇解剖手稿、18 世纪植物图谱以及爱德华·塔夫特“最小有效差异”原则，本文总结了一套克制实用的截图与图片标注规范：单一强调色、边缘短箭头、精简编号标签、发图前局部隐私打码，显著降低研发与设计团队跨部门反复沟通的成本。',
       en: 'Borrow from Da Vinci’s notebooks and Tufte’s smallest effective difference: use one accent color, crisp edge arrows, short callouts, and local privacy blur.',
     },
     tags: ['annotation', 'tips', 'productivity'],
@@ -220,7 +220,7 @@ export const articles: Article[] = [
     },
     date: '2025-11-01',
     excerpt: {
-      zh: '胶片时代摄影师会在相纸背面手记光圈快门，1995 年日本电子工业振兴协会将其数字化为 EXIF 标准，但智能手机加入 GPS 经纬度后，一张随手拍的原图就可能暴露家庭住址与作息。本文说明 EXIF/IPTC/XMP 存储了哪些字段、微信原图与网盘等平台的保留规则，以及如何在本地一键清除。',
+      zh: '胶片时代摄影师常在相纸背面手记光圈快门，1995 年日本电子工业振兴协会将其数字化为 EXIF 标准，但智能手机加入 GPS 经纬度后，一张随手拍的原图就可能暴露家庭住址与出行轨迹。本文说明 EXIF/IPTC/XMP 记录了哪些敏感字段、微信原图与云盘等平台的保留规则，以及如何在浏览器本地一键清除。',
       en: 'Standardized in 1995, EXIF metadata now embeds smartphone GPS coordinates and timestamps. Learn which apps keep original tags and how to strip them locally.',
     },
     tags: ['privacy', 'security', 'metadata'],
@@ -235,7 +235,7 @@ export const articles: Article[] = [
     },
     date: '2025-09-20',
     excerpt: {
-      zh: '水印并非互联网时代的发明：早在 1282 年意大利法布里亚诺造纸匠就用铜丝在纸模留下透光暗记，而中国传统书画的朱文白文印章与压角章更讲究以小印平衡留白。本文结合中西署名传统，总结现代摄影图与证件照的水印实操建议：角落署名与满屏平铺如何取舍、25%–45% 透明度与克制字体选择。',
+      zh: '水印并非互联网时代的发明：早在 1282 年意大利法布里亚诺造纸匠就用铜丝在纸模上留下透光暗记，而中国传统书画的朱文白文印章与压角章更讲究以小印平衡留白。本文结合中西署名传统，总结现代摄影图、设计稿与身份证件复印件的水印实操建议：角落署名与全屏平铺如何取舍、25%–45% 透明度与克制字体排版细节。',
       en: 'Tracing watermarks from 1282 Fabriano paper molds and Chinese painter seals to digital photography: balance opacity, placement, and type without ruining art.',
     },
     tags: ['watermark', 'copyright', 'guide'],
@@ -250,7 +250,7 @@ export const articles: Article[] = [
     },
     date: '2025-08-12',
     excerpt: {
-      zh: '拉修图滑块为什么总是把照片调过头、发灰或色偏？从安塞尔·亚当斯 1940 年创立的 11 级分区曝光法、约瑟夫·阿尔伯斯的色彩相互作用，以及 1900K 烛光到 7500K 阴影的真实开尔文色温切入，本文梳理清晰的调色顺序：先定曝光与影调层次，再微调白平衡、自然饱和度与风格色调。',
+      zh: '拉修图滑块为什么总是把照片调过头、发灰或严重色偏？从安塞尔·亚当斯 1940 年创立的 11 级分区曝光法、约瑟夫·阿尔伯斯的色彩相互作用实验，以及 1900K 烛光到 7500K 阴影的真实开尔文色温切入，本文梳理了一套稳妥的修图调色顺序：先定曝光与影调层次，再微调白平衡、自然饱和度与黑白复古风格。',
       en: 'Stop over-pushing sliders. Connect Ansel Adams’s Zone System, Josef Albers’s color interaction, and real Kelvin temperatures to natural photo color edits.',
     },
     tags: ['color', 'guide', 'beginner'],
@@ -280,7 +280,7 @@ export const articles: Article[] = [
     },
     date: '2025-07-20',
     excerpt: {
-      zh: '把质量滑块直接拉到 40% 往往会出现明显蚊式噪点与色块，其实压缩图片的第一步永远是先按展示场景缩小多余像素尺寸。本文从印刷打样检视习惯出发，讲解 JPEG 质量曲线的 75%–85% 甜点区、文字截图该用 PNG 还是 WebP、100% 放大核对暗部与边缘的方法，以及顺手清理冗余元数据技巧。',
+      zh: '把质量滑块直接拉到 40% 往往会出现明显蚊式噪点与色块，其实压缩图片的第一步永远是先按展示场景缩小多余像素尺寸。本文从印刷打样检视习惯出发，讲解 JPEG 质量曲线的 75%–85% 甜点区、文字截图该用 PNG 还是 WebP、100% 放大核对暗部与边缘的方法，以及顺手清理冗余 EXIF 元数据技巧。',
       en: 'Dropping JPEG quality to 40% causes blocky artifacts. Learn why resizing excess pixels first, targeting the 75–85% sweet spot, and proofing at 100% works best.',
     },
     tags: ['compression', 'guide', 'optimization'],

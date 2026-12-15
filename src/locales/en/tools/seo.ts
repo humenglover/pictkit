@@ -215,7 +215,7 @@ export default {
     h1: "SVG Editor & Converter - Free Online Code Preview, Optimizer & SVG to PNG",
     title: "SVG Editor & Converter - Free Preview, Optimize & PNG | PictKit",
     description:
-      "Edit SVG markup with live split preview, rotate or flip paths, optimize file size, browse built-in icons, and export 1x–4x transparent PNGs locally.",
+      "Edit SVG markup with live split preview, rotate or flip paths, optimize file size, browse built-in icons, and export 1x–4x transparent PNGs locally online.",
     keywords: [
       "svg editor online",
       "svg to png converter",
