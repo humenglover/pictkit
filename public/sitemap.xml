@@ -164,24 +164,6 @@
     <lastmod>2026-12-15</lastmod>
   </url>
   <url>
-    <loc>https://pictkit.com/en/image-filters</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/image-filters"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/image-filters"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/image-filters"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
-    <loc>https://pictkit.com/zh/image-filters</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/image-filters"/>
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/image-filters"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/image-filters"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
-  </url>
-  <url>
     <loc>https://pictkit.com/en/watermark</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://pictkit.com/en/watermark"/>
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://pictkit.com/zh/watermark"/>

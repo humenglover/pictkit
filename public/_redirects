@@ -66,15 +66,20 @@
 /en/convert /en/convert-image 301
 /en/convert/ /en/convert-image 301
 
-/zh/filters /zh/image-filters 301
-/zh/filters/ /zh/image-filters 301
-/en/filters /en/image-filters 301
-/en/filters/ /en/image-filters 301
+/zh/image-filters /zh/color-adjust 301
+/zh/image-filters/ /zh/color-adjust 301
+/en/image-filters /en/color-adjust 301
+/en/image-filters/ /en/color-adjust 301
 
-/zh/filter /zh/image-filters 301
-/zh/filter/ /zh/image-filters 301
-/en/filter /en/image-filters 301
-/en/filter/ /en/image-filters 301
+/zh/filters /zh/color-adjust 301
+/zh/filters/ /zh/color-adjust 301
+/en/filters /en/color-adjust 301
+/en/filters/ /en/color-adjust 301
+
+/zh/filter /zh/color-adjust 301
+/zh/filter/ /zh/color-adjust 301
+/en/filter /en/color-adjust 301
+/en/filter/ /en/color-adjust 301
 
 /zh/blur /zh/blur-image 301
 /zh/blur/ /zh/blur-image 301
@@ -207,8 +212,8 @@
 /favicon-generator/ /en/favicon-generator 301
 /image-compare /en/image-compare 301
 /image-compare/ /en/image-compare 301
-/image-filters /en/image-filters 301
-/image-filters/ /en/image-filters 301
+/image-filters /en/color-adjust 301
+/image-filters/ /en/color-adjust 301
 /meme-generator /en/meme-generator 301
 /meme-generator/ /en/meme-generator 301
 /palette-generator /en/palette-generator 301

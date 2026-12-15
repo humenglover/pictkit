@@ -1,428 +1,1410 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect } from "react"
-import { useTranslation } from "react-i18next"
-import { Upload, Download, X, Trash2, Zap, Archive, GitCompare, AlertTriangle, HelpCircle } from "lucide-react"
-import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
-import { cn } from "@/utils"
-import { saveAs } from "file-saver"
-import JSZip from "jszip"
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Upload,
+  Download,
+  X,
+  Trash2,
+  Archive,
+  HelpCircle,
+  Plus,
+  RotateCcw,
+  SlidersHorizontal,
+  ChevronDown,
+} from "lucide-react";
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
+import { ImageCompareViewer } from "@/components/ImageCompareViewer";
+import { cn } from "@/utils";
+import { saveAs } from "file-saver";
+import JSZip from "jszip";
 
-// ── Types ──
-interface ImageFile { id: string; file: File; url: string; name: string; w: number; h: number; size: number; type: string }
-interface BlurResult { id: string; blob: Blob; url: string; w: number; h: number }
-type BlurType = 'gaussian' | 'motion' | 'radial' | 'box' | 'surface' | 'tiltShift'
-type OutputFormat = 'auto' | 'image/png' | 'image/jpeg' | 'image/webp'
+interface ImageFile {
+  id: string;
+  file: File;
+  url: string;
+  name: string;
+  w: number;
+  h: number;
+  size: number;
+  type: string;
+}
+
+interface BlurResult {
+  id: string;
+  blob: Blob;
+  url: string;
+  w: number;
+  h: number;
+  mime: string;
+}
+
+type BlurType = "gaussian" | "mosaic" | "tiltShift" | "motion" | "radial" | "box" | "surface";
+type OutputFormat = "auto" | "image/png" | "image/jpeg" | "image/webp";
 
 interface BlurParams {
-  type: BlurType
-  radius: number
-  // Motion
-  angle: number; distance: number
-  // Radial
-  radialType: 'spin' | 'zoom'; amount: number; centerX: number; centerY: number
-  // Surface
-  surfaceThreshold: number
-  // Tilt-shift
-  gradientType: 'linear' | 'radial'; clearStart: number; clearEnd: number; transition: number
+  type: BlurType;
+  radius: number;
+  mosaicSize: number;
+  angle: number;
+  distance: number;
+  radialType: "spin" | "zoom";
+  amount: number;
+  centerX: number;
+  centerY: number;
+  surfaceThreshold: number;
+  gradientType: "linear" | "radial";
+  focusPos: number;
+  focusWidth: number;
+  transition: number;
 }
 
-const defaultParams: BlurParams = {
-  type: 'gaussian', radius: 5,
-  angle: 0, distance: 30, radialType: 'spin', amount: 30, centerX: 50, centerY: 50,
-  surfaceThreshold: 30,
-  gradientType: 'radial', clearStart: 20, clearEnd: 60, transition: 15,
+const MAX_FILES = 50;
+const PREVIEW_MAX_EDGE = 1200;
+
+const DEFAULT_PARAMS: BlurParams = {
+  type: "gaussian",
+  radius: 10,
+  mosaicSize: 16,
+  angle: 0,
+  distance: 24,
+  radialType: "zoom",
+  amount: 24,
+  centerX: 50,
+  centerY: 50,
+  surfaceThreshold: 28,
+  gradientType: "linear",
+  focusPos: 50,
+  focusWidth: 28,
+  transition: 18,
+};
+
+const BLUR_MODES: { key: BlurType; zh: string; shortZh: string; en: string; shortEn: string }[] = [
+  { key: "gaussian", zh: "高斯模糊", shortZh: "高斯", en: "Gaussian", shortEn: "Gaussian" },
+  { key: "mosaic", zh: "马赛克", shortZh: "马赛克", en: "Mosaic", shortEn: "Mosaic" },
+  { key: "tiltShift", zh: "移轴景深", shortZh: "移轴", en: "Tilt-Shift", shortEn: "Tilt-Shift" },
+  { key: "motion", zh: "运动模糊", shortZh: "运动", en: "Motion", shortEn: "Motion" },
+  { key: "radial", zh: "径向模糊", shortZh: "径向", en: "Radial", shortEn: "Radial" },
+  { key: "box", zh: "盒子模糊", shortZh: "盒子", en: "Box Blur", shortEn: "Box" },
+  { key: "surface", zh: "表面磨皮", shortZh: "磨皮", en: "Surface", shortEn: "Surface" },
+];
+
+const FORMATS: { key: OutputFormat; shortZh: string; shortEn: string; ext: string }[] = [
+  { key: "auto", shortZh: "原格式", shortEn: "Auto", ext: "" },
+  { key: "image/png", shortZh: "PNG", shortEn: "PNG", ext: "png" },
+  { key: "image/jpeg", shortZh: "JPG", shortEn: "JPG", ext: "jpg" },
+  { key: "image/webp", shortZh: "WebP", shortEn: "WebP", ext: "webp" },
+];
+
+const fmtBytes = (b: number) =>
+  b >= 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b >= 1e3 ? `${(b / 1e3).toFixed(1)} KB` : `${b} B`;
+
+const shortMime = (m: string) =>
+  m === "image/jpeg" ? "JPG" : m === "image/webp" ? "WEBP" : m === "image/png" ? "PNG" : (m.split("/")[1] || "IMG").toUpperCase();
+
+function canvasToBlob(canvas: HTMLCanvasElement, mime: string, q?: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, mime, q));
 }
 
-const BLUR_TYPES: { key: BlurType; labelKey: string }[] = [
-  { key: 'gaussian', labelKey: 'pages.blur.gaussian' },
-  { key: 'motion', labelKey: 'pages.blur.motion' },
-  { key: 'radial', labelKey: 'pages.blur.radial' },
-  { key: 'box', labelKey: 'pages.blur.box' },
-  { key: 'surface', labelKey: 'pages.blur.surface' },
-  { key: 'tiltShift', labelKey: 'pages.blur.tiltShift' },
-]
+// Fast O(1)-per-pixel sliding window box blur
+function fastBoxBlur(src: ImageData, radius: number): ImageData {
+  const w = src.width;
+  const h = src.height;
+  const r = Math.max(1, Math.min(Math.floor(radius), Math.floor(Math.min(w, h) / 2)));
+  const tmp = new Uint8ClampedArray(src.data.length);
+  const dst = new ImageData(w, h);
+  const win = r * 2 + 1;
 
-const FORMATS = [
-  { key: 'auto' as const, lk: 'pages.compress.formatAuto', ext: '' },
-  { key: 'image/png' as const, lk: 'pages.compress.formatPNG', ext: 'png' },
-  { key: 'image/jpeg' as const, lk: 'pages.compress.formatJPEG', ext: 'jpg' },
-  { key: 'image/webp' as const, lk: 'pages.compress.formatWebP', ext: 'webp' },
-]
-const fmt = (b: number) => b > 1e6 ? `${(b / 1e6).toFixed(2)} MB` : b > 1e3 ? `${(b / 1e3).toFixed(1)} KB` : `${b} B`
-
-// ── Blur Engine ──
-function createImageData(w: number, h: number): ImageData {
-  try { return new ImageData(w, h) } catch { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d')!.createImageData(w, h) }
-}
-
-// Box blur (used by gaussian via multiple passes)
-function boxBlur(src: ImageData, radius: number): ImageData {
-  const w = src.width, h = src.height, r = Math.max(1, Math.floor(radius))
-  const dst = createImageData(w, h); const tmp = createImageData(w, h)
   // Horizontal pass
   for (let y = 0; y < h; y++) {
+    const row = y * w;
+    let sr = 0, sg = 0, sb = 0, sa = 0;
+    for (let k = -r; k <= r; k++) {
+      const px = Math.min(w - 1, Math.max(0, k));
+      const i = (row + px) * 4;
+      sr += src.data[i]; sg += src.data[i + 1]; sb += src.data[i + 2]; sa += src.data[i + 3];
+    }
     for (let x = 0; x < w; x++) {
-      let sr = 0, sg = 0, sb = 0, sa = 0, count = 0
-      for (let kx = -r; kx <= r; kx++) {
-        const px = Math.min(w - 1, Math.max(0, x + kx)); const idx = (y * w + px) * 4; count++
-        sr += src.data[idx]; sg += src.data[idx + 1]; sb += src.data[idx + 2]; sa += src.data[idx + 3]
-      }
-      const idx = (y * w + x) * 4; tmp.data[idx] = sr / count; tmp.data[idx + 1] = sg / count; tmp.data[idx + 2] = sb / count; tmp.data[idx + 3] = sa / count
+      const oi = (row + x) * 4;
+      tmp[oi] = sr / win; tmp[oi + 1] = sg / win; tmp[oi + 2] = sb / win; tmp[oi + 3] = sa / win;
+      const addX = Math.min(w - 1, x + r + 1);
+      const remX = Math.max(0, x - r);
+      const ai = (row + addX) * 4;
+      const ri = (row + remX) * 4;
+      sr += src.data[ai] - src.data[ri];
+      sg += src.data[ai + 1] - src.data[ri + 1];
+      sb += src.data[ai + 2] - src.data[ri + 2];
+      sa += src.data[ai + 3] - src.data[ri + 3];
     }
   }
+
   // Vertical pass
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let sr = 0, sg = 0, sb = 0, sa = 0, count = 0
-      for (let ky = -r; ky <= r; ky++) {
-        const py = Math.min(h - 1, Math.max(0, y + ky)); const idx = (py * w + x) * 4; count++
-        sr += tmp.data[idx]; sg += tmp.data[idx + 1]; sb += tmp.data[idx + 2]; sa += tmp.data[idx + 3]
-      }
-      const idx = (y * w + x) * 4; dst.data[idx] = sr / count; dst.data[idx + 1] = sg / count; dst.data[idx + 2] = sb / count; dst.data[idx + 3] = sa / count
+  for (let x = 0; x < w; x++) {
+    let sr = 0, sg = 0, sb = 0, sa = 0;
+    for (let k = -r; k <= r; k++) {
+      const py = Math.min(h - 1, Math.max(0, k));
+      const i = (py * w + x) * 4;
+      sr += tmp[i]; sg += tmp[i + 1]; sb += tmp[i + 2]; sa += tmp[i + 3];
+    }
+    for (let y = 0; y < h; y++) {
+      const oi = (y * w + x) * 4;
+      dst.data[oi] = sr / win; dst.data[oi + 1] = sg / win; dst.data[oi + 2] = sb / win; dst.data[oi + 3] = sa / win;
+      const addY = Math.min(h - 1, y + r + 1);
+      const remY = Math.max(0, y - r);
+      const ai = (addY * w + x) * 4;
+      const ri = (remY * w + x) * 4;
+      sr += tmp[ai] - tmp[ri];
+      sg += tmp[ai + 1] - tmp[ri + 1];
+      sb += tmp[ai + 2] - tmp[ri + 2];
+      sa += tmp[ai + 3] - tmp[ri + 3];
     }
   }
-  return dst
+  return dst;
 }
 
-function gaussianBlur(src: ImageData, radius: number): ImageData {
-  // 3-pass box blur approximates gaussian
-  const r = radius * 0.6; let d = src
-  for (let i = 0; i < 3; i++) d = boxBlur(d, r)
-  return d
+function drawGaussianCanvas(source: HTMLCanvasElement, radius: number): HTMLCanvasElement {
+  const w = source.width;
+  const h = source.height;
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d")!;
+  if (radius <= 0.1) {
+    ctx.drawImage(source, 0, 0);
+    return out;
+  }
+
+  // Pad edges by replicating border so native GPU blur never fades edges to transparent
+  const pad = Math.min(Math.ceil(radius * 2), Math.max(w, h));
+  const padded = document.createElement("canvas");
+  padded.width = w + pad * 2;
+  padded.height = h + pad * 2;
+  const pctx = padded.getContext("2d")!;
+  pctx.drawImage(source, pad, pad);
+  // Stretch 1px borders into padding
+  pctx.drawImage(source, 0, 0, w, 1, pad, 0, w, pad);
+  pctx.drawImage(source, 0, h - 1, w, 1, pad, pad + h, w, pad);
+  pctx.drawImage(padded, pad, 0, 1, padded.height, 0, 0, pad, padded.height);
+  pctx.drawImage(padded, pad + w - 1, 0, 1, padded.height, pad + w, 0, pad, padded.height);
+
+  ctx.filter = `blur(${radius}px)`;
+  ctx.drawImage(padded, -pad, -pad);
+  ctx.filter = "none";
+  return out;
+}
+
+function drawMosaicCanvas(source: HTMLCanvasElement, blockSize: number): HTMLCanvasElement {
+  const w = source.width;
+  const h = source.height;
+  const size = Math.max(2, Math.round(blockSize));
+  const sw = Math.max(1, Math.round(w / size));
+  const sh = Math.max(1, Math.round(h / size));
+  const small = document.createElement("canvas");
+  small.width = sw;
+  small.height = sh;
+  const sctx = small.getContext("2d")!;
+  sctx.imageSmoothingEnabled = true;
+  sctx.drawImage(source, 0, 0, sw, sh);
+
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  const ctx = out.getContext("2d")!;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, sw, sh, 0, 0, w, h);
+  return out;
 }
 
 function motionBlur(src: ImageData, angle: number, distance: number): ImageData {
-  const w = src.width, h = src.height, dst = createImageData(w, h)
-  const rad = (angle * Math.PI) / 180; const dx = Math.cos(rad), dy = Math.sin(rad)
-  const steps = Math.max(1, Math.round(distance))
+  const w = src.width;
+  const h = src.height;
+  const dst = new ImageData(w, h);
+  const rad = (angle * Math.PI) / 180;
+  const dx = Math.cos(rad);
+  const dy = Math.sin(rad);
+  const steps = Math.max(2, Math.min(48, Math.round(distance)));
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      let sr = 0, sg = 0, sb = 0, sa = 0
+      let sr = 0, sg = 0, sb = 0, sa = 0;
       for (let s = 0; s < steps; s++) {
-        const t = (s / (steps - 1 || 1) - 0.5) * distance
-        const px = Math.min(w - 1, Math.max(0, Math.round(x + dx * t)))
-        const py = Math.min(h - 1, Math.max(0, Math.round(y + dy * t)))
-        const idx = (py * w + px) * 4; sr += src.data[idx]; sg += src.data[idx + 1]; sb += src.data[idx + 2]; sa += src.data[idx + 3]
+        const t = (s / (steps - 1) - 0.5) * distance;
+        const px = Math.min(w - 1, Math.max(0, Math.round(x + dx * t)));
+        const py = Math.min(h - 1, Math.max(0, Math.round(y + dy * t)));
+        const idx = (py * w + px) * 4;
+        sr += src.data[idx]; sg += src.data[idx + 1]; sb += src.data[idx + 2]; sa += src.data[idx + 3];
       }
-      const idx = (y * w + x) * 4; dst.data[idx] = sr / steps; dst.data[idx + 1] = sg / steps; dst.data[idx + 2] = sb / steps; dst.data[idx + 3] = sa / steps
+      const idx = (y * w + x) * 4;
+      dst.data[idx] = sr / steps; dst.data[idx + 1] = sg / steps; dst.data[idx + 2] = sb / steps; dst.data[idx + 3] = sa / steps;
     }
   }
-  return dst
+  return dst;
 }
 
-function radialBlur(src: ImageData, radialType: 'spin' | 'zoom', amount: number, cx: number, cy: number): ImageData {
-  const w = src.width, h = src.height, dst = createImageData(w, h)
-  const samples = Math.max(1, Math.round(amount))
-  const px = (cx / 100) * w, py = (cy / 100) * h
+function radialBlur(src: ImageData, radialType: "spin" | "zoom", amount: number, cx: number, cy: number): ImageData {
+  const w = src.width;
+  const h = src.height;
+  const dst = new ImageData(w, h);
+  const samples = Math.max(2, Math.min(36, Math.round(amount * 0.6)));
+  const px = (cx / 100) * w;
+  const py = (cy / 100) * h;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      let sr = 0, sg = 0, sb = 0, sa = 0
-      const dx = x - px, dy = y - py; const dist = Math.sqrt(dx * dx + dy * dy)
-      const a = Math.atan2(dy, dx)
+      let sr = 0, sg = 0, sb = 0, sa = 0;
+      const dx = x - px;
+      const dy = y - py;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const a = Math.atan2(dy, dx);
       for (let s = 0; s < samples; s++) {
-        const t = (s / (samples - 1 || 1) - 0.5) * amount / 100 * dist
-        let sx: number, sy: number
-        if (radialType === 'spin') { const na = a + t * 0.3; sx = px + Math.cos(na) * dist; sy = py + Math.sin(na) * dist }
-        else { const nd = dist * (1 + t * 0.05); sx = px + Math.cos(a) * nd; sy = py + Math.sin(a) * nd }
-        sx = Math.min(w - 1, Math.max(0, Math.round(sx))); sy = Math.min(h - 1, Math.max(0, Math.round(sy)))
-        const idx = (sy * w + sx) * 4; sr += src.data[idx]; sg += src.data[idx + 1]; sb += src.data[idx + 2]; sa += src.data[idx + 3]
+        const t = ((s / (samples - 1) - 0.5) * amount) / 100;
+        let sx: number;
+        let sy: number;
+        if (radialType === "spin") {
+          const na = a + t * 0.35;
+          sx = px + Math.cos(na) * dist;
+          sy = py + Math.sin(na) * dist;
+        } else {
+          const nd = dist * (1 + t * 0.35);
+          sx = px + Math.cos(a) * nd;
+          sy = py + Math.sin(a) * nd;
+        }
+        sx = Math.min(w - 1, Math.max(0, Math.round(sx)));
+        sy = Math.min(h - 1, Math.max(0, Math.round(sy)));
+        const idx = (sy * w + sx) * 4;
+        sr += src.data[idx]; sg += src.data[idx + 1]; sb += src.data[idx + 2]; sa += src.data[idx + 3];
       }
-      const idx = (y * w + x) * 4; dst.data[idx] = sr / samples; dst.data[idx + 1] = sg / samples; dst.data[idx + 2] = sb / samples; dst.data[idx + 3] = sa / samples
+      const idx = (y * w + x) * 4;
+      dst.data[idx] = sr / samples; dst.data[idx + 1] = sg / samples; dst.data[idx + 2] = sb / samples; dst.data[idx + 3] = sa / samples;
     }
   }
-  return dst
+  return dst;
 }
 
 function surfaceBlur(src: ImageData, radius: number, threshold: number): ImageData {
-  const w = src.width, h = src.height, r = Math.max(1, Math.floor(radius)), th = threshold * 2.55
-  const dst = createImageData(w, h)
+  const w = src.width;
+  const h = src.height;
+  const r = Math.max(1, Math.min(8, Math.floor(radius * 0.5)));
+  const th = threshold * 2.55 * 3;
+  const dst = new ImageData(w, h);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const ci = (y * w + x) * 4; const cr = src.data[ci], cg = src.data[ci + 1], cb = src.data[ci + 2], ca = src.data[ci + 3]
-      let sr = 0, sg = 0, sb = 0, sa = 0, count = 0
+      const ci = (y * w + x) * 4;
+      const cr = src.data[ci], cg = src.data[ci + 1], cb = src.data[ci + 2], ca = src.data[ci + 3];
+      let sr = 0, sg = 0, sb = 0, sa = 0, count = 0;
       for (let ky = -r; ky <= r; ky++) {
+        const py = Math.min(h - 1, Math.max(0, y + ky));
         for (let kx = -r; kx <= r; kx++) {
-          const px = Math.min(w - 1, Math.max(0, x + kx)), py = Math.min(h - 1, Math.max(0, y + ky))
-          const ni = (py * w + px) * 4; const nr = src.data[ni], ng = src.data[ni + 1], nb = src.data[ni + 2], na = src.data[ni + 3]
-          if (Math.abs(nr - cr) + Math.abs(ng - cg) + Math.abs(nb - cb) < th * 3) { sr += nr; sg += ng; sb += nb; sa += na; count++ }
+          const px = Math.min(w - 1, Math.max(0, x + kx));
+          const ni = (py * w + px) * 4;
+          const nr = src.data[ni], ng = src.data[ni + 1], nb = src.data[ni + 2], na = src.data[ni + 3];
+          if (Math.abs(nr - cr) + Math.abs(ng - cg) + Math.abs(nb - cb) <= th) {
+            sr += nr; sg += ng; sb += nb; sa += na; count++;
+          }
         }
       }
-      const idx = (y * w + x) * 4; dst.data[idx] = count > 0 ? sr / count : cr; dst.data[idx + 1] = count > 0 ? sg / count : cg; dst.data[idx + 2] = count > 0 ? sb / count : cb; dst.data[idx + 3] = count > 0 ? sa / count : ca
+      dst.data[ci] = count > 0 ? sr / count : cr;
+      dst.data[ci + 1] = count > 0 ? sg / count : cg;
+      dst.data[ci + 2] = count > 0 ? sb / count : cb;
+      dst.data[ci + 3] = count > 0 ? sa / count : ca;
     }
   }
-  return dst
+  return dst;
 }
 
-function tiltShiftBlur(src: ImageData, blurRadius: number, gradientType: 'linear' | 'radial', clearStart: number, clearEnd: number, _transition: number): ImageData {
-  const w = src.width, h = src.height, dst = createImageData(w, h)
-  const blurred = gaussianBlur(src, blurRadius)
+function tiltShiftCanvas(
+  source: HTMLCanvasElement,
+  radius: number,
+  gradientType: "linear" | "radial",
+  focusPos: number,
+  focusWidth: number,
+  transition: number
+): HTMLCanvasElement {
+  const w = source.width;
+  const h = source.height;
+  const blurred = drawGaussianCanvas(source, radius);
+  const srcCtx = source.getContext("2d")!;
+  const blurCtx = blurred.getContext("2d")!;
+  const srcData = srcCtx.getImageData(0, 0, w, h);
+  const blurData = blurCtx.getImageData(0, 0, w, h);
+  const dst = new ImageData(w, h);
+
+  const center = focusPos / 100;
+  const halfBand = Math.max(0.02, focusWidth / 200);
+  const feather = Math.max(0.02, transition / 100);
+
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      let t: number
-      if (gradientType === 'radial') {
-        const dx = x / w - 0.5, dy = y / h - 0.5; t = Math.sqrt(dx * dx + dy * dy) * 2 // 0-1 from center
+      let dist: number;
+      if (gradientType === "radial") {
+        const dx = x / w - 0.5;
+        const dy = y / h - center;
+        dist = Math.sqrt(dx * dx + dy * dy);
       } else {
-        t = y / h
+        dist = Math.abs(y / h - center);
       }
-      const cs = clearStart / 100, ce = clearEnd / 100
-      const mask = t < cs ? 0 : t > ce ? 1 : (t - cs) / (ce - cs)
-      const idx = (y * w + x) * 4
-      for (let c = 0; c < 4; c++) dst.data[idx + c] = src.data[idx + c] * (1 - mask) + blurred.data[idx + c] * mask
+      const mask = dist <= halfBand ? 0 : dist >= halfBand + feather ? 1 : (dist - halfBand) / feather;
+      const idx = (y * w + x) * 4;
+      const inv = 1 - mask;
+      dst.data[idx] = srcData.data[idx] * inv + blurData.data[idx] * mask;
+      dst.data[idx + 1] = srcData.data[idx + 1] * inv + blurData.data[idx + 1] * mask;
+      dst.data[idx + 2] = srcData.data[idx + 2] * inv + blurData.data[idx + 2] * mask;
+      dst.data[idx + 3] = srcData.data[idx + 3] * inv + blurData.data[idx + 3] * mask;
     }
   }
-  return dst
+  const out = document.createElement("canvas");
+  out.width = w;
+  out.height = h;
+  out.getContext("2d")!.putImageData(dst, 0, 0);
+  return out;
 }
 
-async function renderBlur(img: ImageFile, p: BlurParams, fmtStr: string, quality: number): Promise<BlurResult> {
-  const bmp = await createImageBitmap(img.file); const w = bmp.width, h = bmp.height
-  const c = new OffscreenCanvas(w, h); const ctx = c.getContext('2d')!; ctx.drawImage(bmp, 0, 0); bmp.close()
-  const src = ctx.getImageData(0, 0, w, h)
-  let result: ImageData
-  switch (p.type) {
-    case 'gaussian': result = gaussianBlur(src, p.radius); break
-    case 'box': result = boxBlur(src, p.radius); break
-    case 'motion': result = motionBlur(src, p.angle, p.distance); break
-    case 'radial': result = radialBlur(src, p.radialType, p.amount, p.centerX, p.centerY); break
-    case 'surface': result = surfaceBlur(src, p.radius, p.surfaceThreshold); break
-    case 'tiltShift': result = tiltShiftBlur(src, p.radius, p.gradientType, p.clearStart, p.clearEnd, p.transition); break
-    default: result = gaussianBlur(src, p.radius)
+async function renderBlur(
+  img: ImageFile,
+  p: BlurParams,
+  format: OutputFormat,
+  quality: number,
+  maxEdge?: number
+): Promise<BlurResult> {
+  const bmp = await createImageBitmap(img.file);
+  let w = bmp.width;
+  let h = bmp.height;
+  let scale = 1;
+  if (maxEdge && Math.max(w, h) > maxEdge) {
+    scale = maxEdge / Math.max(w, h);
+    w = Math.max(1, Math.round(w * scale));
+    h = Math.max(1, Math.round(h * scale));
   }
-  ctx.putImageData(result, 0, 0)
-  const blob = await c.convertToBlob({ type: fmtStr, quality: fmtStr === 'image/png' ? undefined : quality / 100 })
-  return { id: img.id, blob: blob || new Blob(), url: '', w, h }
+
+  const srcCanvas = document.createElement("canvas");
+  srcCanvas.width = w;
+  srcCanvas.height = h;
+  const sctx = srcCanvas.getContext("2d")!;
+  const targetMime =
+    format === "auto"
+      ? ["image/jpeg", "image/png", "image/webp"].includes(img.type)
+        ? img.type
+        : "image/png"
+      : format;
+
+  if (targetMime === "image/jpeg") {
+    sctx.fillStyle = "#ffffff";
+    sctx.fillRect(0, 0, w, h);
+  }
+  sctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+
+  const scaledRadius = Math.max(0, p.radius * scale);
+  const scaledDistance = Math.max(1, p.distance * scale);
+  const scaledMosaic = Math.max(2, p.mosaicSize * scale);
+
+  let outCanvas: HTMLCanvasElement;
+  if (p.type === "gaussian") {
+    outCanvas = drawGaussianCanvas(srcCanvas, scaledRadius);
+  } else if (p.type === "mosaic") {
+    outCanvas = drawMosaicCanvas(srcCanvas, scaledMosaic);
+  } else if (p.type === "tiltShift") {
+    outCanvas = tiltShiftCanvas(srcCanvas, scaledRadius, p.gradientType, p.focusPos, p.focusWidth, p.transition);
+  } else {
+    const srcData = sctx.getImageData(0, 0, w, h);
+    let processed: ImageData;
+    if (p.type === "box") processed = fastBoxBlur(srcData, Math.max(1, scaledRadius));
+    else if (p.type === "motion") processed = motionBlur(srcData, p.angle, scaledDistance);
+    else if (p.type === "radial") processed = radialBlur(srcData, p.radialType, p.amount, p.centerX, p.centerY);
+    else processed = surfaceBlur(srcData, Math.max(1, scaledRadius), p.surfaceThreshold);
+
+    outCanvas = document.createElement("canvas");
+    outCanvas.width = w;
+    outCanvas.height = h;
+    outCanvas.getContext("2d")!.putImageData(processed, 0, 0);
+  }
+
+  const qVal = targetMime === "image/png" ? undefined : quality / 100;
+  const blob = (await canvasToBlob(outCanvas, targetMime, qVal)) || (await canvasToBlob(outCanvas, "image/png"));
+  if (!blob) throw new Error("Render failed");
+
+  return {
+    id: img.id,
+    blob,
+    url: URL.createObjectURL(blob),
+    w,
+    h,
+    mime: blob.type || targetMime,
+  };
 }
 
-// ── Component ──
 export default function BlurPage() {
-  const { t } = useTranslation()
-  const fr = useRef<HTMLInputElement>(null)
-  const [images, setImgs] = useState<ImageFile[]>([]); const [activeIdx, setActiveIdx] = useState(0)
-  const [params, setParams] = useState<BlurParams>(defaultParams)
-  const [format, setFormat] = useState<OutputFormat>('auto'); const [quality, setQuality] = useState(92)
-  const [results, setResults] = useState<Map<string, BlurResult>>(new Map())
-  const [proc, setProc] = useState(false); const [err, setErr] = useState(false); const [compare, setCompare] = useState(false)
-  const [dragOver, setDragOver] = useState(false); const [progress, setProgress] = useState(''); const [showArticle, setShowArticle] = useState(false)
-  const lastKey = useRef(''); const genRef = useRef(0); const active = images[activeIdx]; const result = active ? results.get(active.id) : null
-  const imagesRef = useRef(images); imagesRef.current = images
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
 
-  useEffect(() => { return () => { images.forEach(i => URL.revokeObjectURL(i.url)); results.forEach(r => { if (r.url) URL.revokeObjectURL(r.url) }) } }, [])
+  const [images, setImages] = useState<ImageFile[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [params, setParams] = useState<BlurParams>(DEFAULT_PARAMS);
+  const [format, setFormat] = useState<OutputFormat>("auto");
+  const [quality, setQuality] = useState(92);
+  const [results, setResults] = useState<Map<string, BlurResult>>(new Map());
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
 
-  const addFiles = useCallback(async (files: FileList | File[]) => {
-    const arr = Array.from(files).filter(f => f.type.startsWith('image/')).slice(0, 20)
-    const newImgs = (await Promise.all(arr.map(async f => { let u = ''; try { u = URL.createObjectURL(f); const b = await createImageBitmap(f); const img: ImageFile = { id: crypto.randomUUID(), file: f, url: u, name: f.name, w: b.width, h: b.height, size: f.size, type: f.type }; b.close(); return img } catch { if (u) URL.revokeObjectURL(u); return null } }))).filter((x): x is ImageFile => x !== null)
-    setImgs(p => { const all = [...p, ...newImgs].slice(0, 20); [...p, ...newImgs].slice(20).forEach(i => URL.revokeObjectURL(i.url)); return all })
-    if (!imagesRef.current.length) setActiveIdx(0)
-  }, [])
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const imagesRef = useRef<ImageFile[]>([]);
+  const resultsRef = useRef<Map<string, BlurResult>>(new Map());
+  const runIdRef = useRef(0);
 
-  useEffect(() => { const h = (e: ClipboardEvent) => { const it = e.clipboardData?.items; if (!it) return; const fs: File[] = []; for (const x of Array.from(it)) if (x.type.startsWith('image/')) { const f = x.getAsFile(); if (f) fs.push(f) }; if (fs.length) { e.preventDefault(); addFiles(fs) } }; window.addEventListener('paste', h); return () => window.removeEventListener('paste', h) }, [addFiles])
-
-  const up = (k: keyof BlurParams, v: any) => setParams(p => ({ ...p, [k]: v }))
-
-  // Auto-render
   useEffect(() => {
-    if (!active) return
-    const tf = format === 'auto' ? active.type : format
-    const key = `${active.id}|${JSON.stringify(params)}|${tf}|${quality}`
-    if (key === lastKey.current) return; lastKey.current = key
-    setProc(true); setErr(false); const gen = ++genRef.current; let cancelled = false
-    const t = setTimeout(async () => {
-      try { const r = await renderBlur(active, params, tf, quality); if (cancelled || gen !== genRef.current) return; const url = URL.createObjectURL(r.blob); r.url = url; setResults(p => { const m = new Map(p); const o = m.get(active.id); if (o?.url) URL.revokeObjectURL(o.url); m.set(active.id, r); return m }); setErr(false) } catch { if (!cancelled && gen === genRef.current) setErr(true) }
-      if (!cancelled && gen === genRef.current) setProc(false)
-    }, 300)
-    return () => { cancelled = true; clearTimeout(t) }
-  }, [active?.id, params, format, quality])
+    imagesRef.current = images;
+  }, [images]);
 
-  const downloadOne = () => { if (!result || !result.blob.size) return; const ext = FORMATS.find(f => f.key === format)?.ext || (format === 'auto' ? (active!.type.split('/')[1] || 'png') : 'png'); saveAs(result.blob, `${active!.name.replace(/\.[^.]+$/, '')}_blurred.${ext}`) }
+  useEffect(() => {
+    resultsRef.current = results;
+  }, [results]);
+
+  useEffect(() => {
+    return () => {
+      imagesRef.current.forEach((im) => URL.revokeObjectURL(im.url));
+      resultsRef.current.forEach((r) => r.url && URL.revokeObjectURL(r.url));
+    };
+  }, []);
+
+  const selectedImg = useMemo(
+    () => images.find((i) => i.id === selectedId) || images[0] || null,
+    [images, selectedId]
+  );
+  const selectedResult = selectedImg ? results.get(selectedImg.id) : undefined;
+
+  const up = <K extends keyof BlurParams>(k: K, v: BlurParams[K]) =>
+    setParams((p) => ({ ...p, [k]: v }));
+
+  const addFiles = useCallback((files: FileList | File[]) => {
+    const valid = Array.from(files)
+      .filter((f) => f.type.startsWith("image/"))
+      .slice(0, MAX_FILES);
+    if (!valid.length) return;
+
+    valid.forEach((file) => {
+      const url = URL.createObjectURL(file);
+      const img = new window.Image();
+      img.onload = () => {
+        const item: ImageFile = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          file,
+          url,
+          name: file.name,
+          w: img.naturalWidth,
+          h: img.naturalHeight,
+          size: file.size,
+          type: file.type,
+        };
+        setImages((prev) => {
+          if (prev.length >= MAX_FILES) {
+            URL.revokeObjectURL(url);
+            return prev;
+          }
+          const next = [...prev, item];
+          if (prev.length === 0) setSelectedId(item.id);
+          return next;
+        });
+      };
+      img.onerror = () => URL.revokeObjectURL(url);
+      img.src = url;
+    });
+  }, []);
+
+  const removeImage = (id: string) => {
+    setImages((prev) => {
+      const target = prev.find((i) => i.id === id);
+      if (target) URL.revokeObjectURL(target.url);
+      const next = prev.filter((i) => i.id !== id);
+      if (selectedId === id) setSelectedId(next[0]?.id || null);
+      return next;
+    });
+    setResults((prev) => {
+      const next = new Map(prev);
+      const old = next.get(id);
+      if (old?.url) URL.revokeObjectURL(old.url);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const clearAll = () => {
+    runIdRef.current++;
+    images.forEach((i) => URL.revokeObjectURL(i.url));
+    results.forEach((r) => r.url && URL.revokeObjectURL(r.url));
+    setImages([]);
+    setResults(new Map());
+    setSelectedId(null);
+  };
+
+  // Fast live preview render (capped at PREVIEW_MAX_EDGE for instant sliding; full-res on export)
+  useEffect(() => {
+    if (!selectedImg) return;
+    const myRun = ++runIdRef.current;
+    const timer = window.setTimeout(async () => {
+      setIsProcessing(true);
+      try {
+        const res = await renderBlur(selectedImg, params, format, quality, PREVIEW_MAX_EDGE);
+        if (myRun !== runIdRef.current) {
+          URL.revokeObjectURL(res.url);
+          return;
+        }
+        setResults((prev) => {
+          const next = new Map(prev);
+          const old = next.get(selectedImg.id);
+          if (old?.url) URL.revokeObjectURL(old.url);
+          next.set(selectedImg.id, res);
+          return next;
+        });
+      } finally {
+        if (myRun === runIdRef.current) setIsProcessing(false);
+      }
+    }, 120);
+
+    return () => window.clearTimeout(timer);
+  }, [selectedImg, params, format, quality]);
+
+  const getExt = (mime: string) =>
+    mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+
+  const downloadOne = async (img: ImageFile) => {
+    setIsExporting(true);
+    try {
+      const fullRes = await renderBlur(img, params, format, quality);
+      const base = img.name.replace(/\.[^.]+$/, "");
+      saveAs(fullRes.blob, `${base}_blurred.${getExt(fullRes.mime)}`);
+      URL.revokeObjectURL(fullRes.url);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const downloadAll = async () => {
-    if (images.length === 1) return downloadOne()
-    setProc(true); setProgress(`0/${images.length}`); const zip = new JSZip(); let done = 0
-    const q = async (img: ImageFile) => { const tf = format === 'auto' ? img.type : format; const ext = format === 'auto' ? (img.type.split('/')[1] || 'png') : FORMATS.find(f => f.key === format)?.ext || 'png'; try { const r = await renderBlur(img, params, tf, quality); zip.file(`${img.name.replace(/\.[^.]+$/, '')}_blurred.${ext}`, r.blob) } catch {}; done++; setProgress(`${done}/${images.length}`) }
-    const ws: Promise<void>[] = []; let cursor = 0
-    for (let i = 0; i < Math.min(2, images.length); i++) { const w = async () => { while (cursor < images.length) await q(images[cursor++]) }; ws.push(w()) }
-    await Promise.all(ws); saveAs(await zip.generateAsync({ type: 'blob' }), 'blurred_images.zip'); setProc(false); setProgress('')
+    if (images.length === 1 && selectedImg) {
+      await downloadOne(selectedImg);
+      return;
+    }
+    setIsExporting(true);
+    try {
+      const zip = new JSZip();
+      const used = new Set<string>();
+      for (const img of images) {
+        const fullRes = await renderBlur(img, params, format, quality);
+        const base = img.name.replace(/\.[^.]+$/, "");
+        const ext = getExt(fullRes.mime);
+        let fileName = `${base}_blurred.${ext}`;
+        let idx = 2;
+        while (used.has(fileName)) fileName = `${base}_blurred_${idx++}.${ext}`;
+        used.add(fileName);
+        zip.file(fileName, fullRes.blob);
+        URL.revokeObjectURL(fullRes.url);
+      }
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, `blurred_images_${images.length}.zip`);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const isLossless =
+    format === "image/png" || (format === "auto" && selectedImg?.type === "image/png");
+
+  // Primary mobile floating slider config per active blur mode
+  const mobilePrimarySlider = (() => {
+    if (params.type === "mosaic") {
+      return {
+        label: isZh ? "块大小" : "Block",
+        value: params.mosaicSize,
+        min: 4,
+        max: 64,
+        unit: "px",
+        onChange: (v: number) => up("mosaicSize", v),
+      };
+    }
+    if (params.type === "motion") {
+      return {
+        label: isZh ? "距离" : "Dist",
+        value: params.distance,
+        min: 2,
+        max: 80,
+        unit: "px",
+        onChange: (v: number) => up("distance", v),
+      };
+    }
+    if (params.type === "radial") {
+      return {
+        label: isZh ? "强度" : "Amount",
+        value: params.amount,
+        min: 2,
+        max: 80,
+        unit: "%",
+        onChange: (v: number) => up("amount", v),
+      };
+    }
+    return {
+      label: isZh ? "半径" : "Radius",
+      value: params.radius,
+      min: 1,
+      max: 40,
+      unit: "px",
+      onChange: (v: number) => up("radius", v),
+    };
+  })();
+
+  const activeModeLabel =
+    BLUR_MODES.find((m) => m.key === params.type)?.[isZh ? "zh" : "en"] || "";
+
+  // ── EMPTY STATE (must be min-h-0 overflow-y-auto!) ──
+  if (!images.length) {
+    return (
+      <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files) addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => fileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDragging(true);
+            }}
+            onDragLeave={() => setIsDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDragging(false);
+              if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
+            }}
+            className={cn(
+              "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
+              isDragging
+                ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
+                : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
+            )}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
+              <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
+            </div>
+            <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
+              {isZh ? "选择或拖入图片" : "Select or drop images"}
+            </p>
+            <p className="text-[13px] text-secondary mt-1.5">
+              {isZh
+                ? `高斯 · 马赛克 · 移轴景深 · 运动 · 径向 · 最多 ${MAX_FILES} 张`
+                : `Gaussian · Mosaic · Tilt-Shift · Motion · Radial · Up to ${MAX_FILES}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="w-full max-w-4xl mx-auto px-4 pb-16">
+          <ToolArticleBody toolKey="blur" />
+        </div>
+      </div>
+    );
   }
-  const clearAll = () => { genRef.current++; images.forEach(i => URL.revokeObjectURL(i.url)); results.forEach(r => { if (r.url) URL.revokeObjectURL(r.url) }); setImgs([]); setResults(new Map()); setActiveIdx(0); setProc(false) }
-  const removeImg = (id: string) => { const idx = images.findIndex(i => i.id === id); const img = images[idx]; if (img) URL.revokeObjectURL(img.url); setImgs(p => p.filter(i => i.id !== id)); setResults(p => { const m = new Map(p); const o = m.get(id); if (o?.url) URL.revokeObjectURL(o.url); m.delete(id); return m }); if (active?.id === id) setActiveIdx(Math.max(0, Math.min(idx, images.length - 2))) }
 
-  const sidebar = (
-    <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col gap-3 p-4">
-      {active && (
-        <div className="bg-bg-subtle dark:bg-bg-raised rounded-xl p-2.5 text-[10px] text-secondary">
-          <span className="font-medium text-primary">{active.name}</span> · {fmt(active.size)} · {active.w}×{active.h}
-        </div>
-      )}
-
-      {/* Blur type */}
-      <div>
-        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.blur.type')}</label>
-        <div className="grid grid-cols-3 gap-1">
-          {BLUR_TYPES.map(bt => (
-            <button key={bt.key} onClick={() => up('type', bt.key)}
-              className={cn("py-1.5 text-[10px] font-medium rounded-lg border transition-colors", params.type === bt.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(bt.labelKey)}</button>
-          ))}
-        </div>
-      </div>
-
-      {/* Parameters per type */}
-      <div className="space-y-2">
-        {/* Radius (gaussian, box, surface, tiltShift) */}
-        {['gaussian','box','surface','tiltShift'].includes(params.type) && (
-          <Param label={t('pages.blur.radius')} value={params.radius} min={0} max={50} step={0.5} onChange={v => up('radius', v)} />
-        )}
-        {/* Motion */}
-        {params.type === 'motion' && (
-          <>
-            <Param label={t('pages.blur.distance')} value={params.distance} min={1} max={100} onChange={v => up('distance', v)} />
-            <Param label={t('pages.blur.angle')} value={params.angle} min={0} max={360} onChange={v => up('angle', v)} />
-          </>
-        )}
-        {/* Radial */}
-        {params.type === 'radial' && (
-          <>
-            <div className="flex gap-1">
-              {(['spin','zoom'] as const).map(tp => (
-                <button key={tp} onClick={() => up('radialType', tp)}
-                  className={cn("flex-1 py-1 text-[10px] rounded border", params.radialType === tp ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary")}>{t(`pages.blur.${tp}`)}</button>
-              ))}
-            </div>
-            <Param label={t('pages.blur.amount')} value={params.amount} min={1} max={100} onChange={v => up('amount', v)} />
-            <Param label={t('pages.blur.centerX')} value={params.centerX} min={0} max={100} onChange={v => up('centerX', v)} />
-            <Param label={t('pages.blur.centerY')} value={params.centerY} min={0} max={100} onChange={v => up('centerY', v)} />
-          </>
-        )}
-        {/* Surface */}
-        {params.type === 'surface' && (
-          <Param label={t('pages.blur.surfaceThreshold')} value={params.surfaceThreshold} min={0} max={100} onChange={v => up('surfaceThreshold', v)} />
-        )}
-        {/* Tilt-shift */}
-        {params.type === 'tiltShift' && (
-          <>
-            <div className="flex gap-1">
-              {(['linear','radial'] as const).map(tp => (
-                <button key={tp} onClick={() => up('gradientType', tp)}
-                  className={cn("flex-1 py-1 text-[10px] rounded border", params.gradientType === tp ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary")}>{t(`pages.blur.${tp}`)}</button>
-              ))}
-            </div>
-            <Param label={t('pages.blur.clearStart')} value={params.clearStart} min={0} max={100} onChange={v => up('clearStart', v)} />
-            <Param label={t('pages.blur.clearEnd')} value={params.clearEnd} min={0} max={100} onChange={v => up('clearEnd', v)} />
-            <Param label={t('pages.blur.transition')} value={params.transition} min={1} max={50} onChange={v => up('transition', v)} />
-          </>
-        )}
-      </div>
-
-      {/* Output */}
-      <div>
-        <label className="text-[11px] font-bold text-secondary uppercase tracking-wider mb-2 block">{t('pages.compress.outputFormat')}</label>
-        <div className="grid grid-cols-2 gap-1">
-          {FORMATS.map(f => (
-            <button key={f.key} onClick={() => setFormat(f.key)}
-              className={cn("py-1.5 text-[10px] font-semibold rounded-lg border transition-colors", format === f.key ? "bg-blue-muted border-blue text-blue" : "bg-white dark:bg-bg-surface border-border-default text-secondary hover:text-primary")}>{t(f.lk)}</button>
-          ))}
-        </div>
-        <div className="flex justify-between text-[10px] mt-1.5"><span className="text-tertiary">{t('pages.convert.quality')}</span><span className="text-blue font-bold">{quality}%</span></div>
-        <input type="range" min="1" max="100" value={quality} onChange={e => setQuality(+e.target.value)} className="w-full accent-blue h-1" />
-      </div>
-    </div>
-  )
-
-  const sidebarFooter = (
-    <div className="p-3 md:p-4 border-t border-border-default bg-white dark:bg-bg-surface shrink-0 z-10 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-      <div className="flex gap-2">
-        <button onClick={downloadOne} disabled={!result || !result.blob.size} className="flex-1 py-2.5 bg-blue hover:opacity-90 disabled:opacity-40 text-white font-bold text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5 transition-all"><Download size={14} /> {t('pages.compress.download')}</button>
-        {images.length > 1 && <button onClick={downloadAll} disabled={proc} className="flex-1 py-2.5 border border-border-default hover:bg-bg-subtle text-secondary font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors"><Archive size={14} /> {t('pages.compress.downloadAll')}</button>}
-        <button onClick={clearAll} className="py-2.5 px-3 border border-border-default hover:bg-bg-subtle text-secondary rounded-xl flex items-center justify-center gap-1 transition-colors shrink-0"><Trash2 size={14} /></button>
-      </div>
-    </div>
-  )
+  // ── WORKSPACE ──
   return (
-    <>
-    <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden"
-      onDragOver={e => { e.preventDefault(); setDragOver(true) }} onDragLeave={() => setDragOver(false)}
-      onDrop={e => { e.preventDefault(); setDragOver(false); addFiles(e.dataTransfer.files) }}>
-      <input type="file" ref={fr} className="hidden" accept="image/*" multiple onChange={e => { if (e.target.files?.length) { addFiles(e.target.files); e.target.value = '' } }} />
-      <div className="hidden md:flex flex-col w-[280px] lg:w-[320px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10">
-        <div className="px-4 py-3 border-b border-border-default shrink-0 flex items-center justify-between">
-          <h2 className="text-sm font-bold text-primary">{t('tools.blurImage', 'Blur')}</h2>
-          <div className="flex items-center gap-2">
-            <button onClick={() => setShowArticle(true)} className="p-1 text-tertiary hover:text-blue"><HelpCircle size={15} /></button>
-            <span className="text-[10px] text-tertiary">{images.length} {t('pages.compress.images', 'files')}</span>
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files) addFiles(e.target.files);
+          e.target.value = "";
+        }}
+      />
+
+      {/* Mobile Top Strip (h-11) */}
+      <div className="lg:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
+          <span className="font-semibold text-[#1d1d1f] dark:text-white shrink-0">
+            {activeModeLabel}
+          </span>
+          {selectedImg && (
+            <span className="truncate">
+              · {selectedImg.w} × {selectedImg.h}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+            aria-label={isZh ? "添加图片" : "Add images"}
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setParams(DEFAULT_PARAMS)}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+            aria-label={isZh ? "重置参数" : "Reset"}
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={clearAll}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+            aria-label={isZh ? "清空" : "Clear"}
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+            aria-label={t("pages.blur.help")}
+          >
+            <HelpCircle className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        {/* Preview Stage */}
+        <div className="flex-1 min-h-0 relative flex flex-col bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden">
+          {selectedImg && (
+            <ImageCompareViewer
+              originalUrl={selectedImg.url}
+              processedUrl={selectedResult?.url || selectedImg.url}
+              originalLabel={isZh ? "原图" : "Original"}
+              processedLabel={t("pages.blur.blurred")}
+              fileName={selectedImg.name}
+              fileExtension={shortMime(selectedImg.type)}
+              processedExtension={selectedResult ? shortMime(selectedResult.mime) : undefined}
+              dimensions={`${selectedImg.w} × ${selectedImg.h}`}
+              fileSize={fmtBytes(selectedImg.size)}
+              compactMobile
+              className="flex-1 min-h-0"
+            />
+          )}
+
+          {/* Mobile Solid Floating Primary Slider (stays inside preview stage so dock never jitters) */}
+          <div className="lg:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[350px]">
+            <div className="h-10 px-3.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
+              <span className="text-[11.5px] font-medium text-secondary shrink-0">
+                {mobilePrimarySlider.label}
+              </span>
+              <input
+                type="range"
+                min={mobilePrimarySlider.min}
+                max={mobilePrimarySlider.max}
+                step={1}
+                value={mobilePrimarySlider.value}
+                onChange={(e) => mobilePrimarySlider.onChange(Number(e.target.value))}
+                className="flex-1 h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+              />
+              <span className="text-[12px] font-semibold tabular-nums text-[#1d1d1f] dark:text-white w-10 text-right shrink-0">
+                {mobilePrimarySlider.value}
+                {mobilePrimarySlider.unit}
+              </span>
+            </div>
           </div>
         </div>
-        {images.length > 1 && (
-          <div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0">
-            <div className="flex gap-1.5 p-2">
-              {images.map((img, i) => (
-                <div key={img.id} onClick={() => setActiveIdx(i)}
-                  className={cn("shrink-0 w-12 h-12 rounded-lg overflow-visible border-2 transition-all relative cursor-pointer", i === activeIdx ? "border-blue ring-1 ring-blue" : "border-transparent opacity-60 hover:opacity-100")}>
-                  <img src={img.url} className="w-full h-full object-cover rounded-lg" alt="" />
-                  <button onClick={e => { e.stopPropagation(); removeImg(img.id) }} className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center shadow z-10"><X size={10} /></button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        {sidebar}
-        {active && sidebarFooter}
-      </div>
-      <div className="flex-1 flex flex-col bg-white dark:bg-bg-base overflow-hidden relative">
-        {dragOver && <div className="absolute inset-0 z-50 bg-blue-muted/50 flex items-center justify-center pointer-events-none"><div className="bg-white dark:bg-bg-surface rounded-2xl shadow-xl px-8 py-6 flex flex-col items-center gap-3"><Upload size={36} className="text-blue" /><span className="text-sm font-bold">{t('pages.compress.dropHere')}</span></div></div>}
-        {active ? (
-          <div className="flex-1 flex flex-col min-h-[300px]">
-            {/* Mobile Tool Header */}
-            <div className="md:hidden px-3 py-2 border-b border-border-default flex items-center justify-between bg-white dark:bg-bg-surface shrink-0 z-10 shadow-sm">
-              <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-                <Upload size={16} className="text-blue" />
-                {t('tools.blurImage', 'Blur')}
-              </h2>
-              <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted"><HelpCircle size={15} /></button>
-            </div>
-            
-            <div className="relative flex-1 flex flex-col min-h-0">
-              {proc && <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-white/90 backdrop-blur rounded-full shadow text-xs text-secondary flex items-center gap-2"><Zap size={12} className="text-blue animate-pulse" /> {progress || t('pages.compress.processing')}</div>}
-              {err && <div className="absolute top-12 left-1/2 -translate-x-1/2 z-20 px-3 py-1.5 bg-red-50 dark:bg-red-900/20 rounded-full shadow text-xs text-red flex items-center gap-1.5"><AlertTriangle size={11} /> Error</div>}
-              {result && (
-                <button onClick={() => setCompare(!compare)} className={cn("absolute top-3 right-3 z-20 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-colors", compare ? "bg-blue-muted border-blue text-blue" : "bg-white/90 dark:bg-bg-surface/90 border-border-default text-secondary hover:text-primary")}><GitCompare size={12} className="inline mr-1" />{t('pages.compress.compare', 'Compare')}</button>
+
+        {/* Desktop Right Inspector (296px Apple macOS Inspector) */}
+        <aside className="hidden lg:flex w-[296px] shrink-0 flex-col border-l border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+          {/* Header */}
+          <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+                {selectedImg?.name}
+              </span>
+              {images.length > 1 && (
+                <span className="text-[11px] text-secondary tabular-nums shrink-0">
+                  ({images.length})
+                </span>
               )}
-              <div className="flex-1 flex items-center justify-center p-4 gap-4 min-h-0">
-                {compare && result ? (
-                  <> <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-secondary">{t('pages.compress.original')}</span><img src={active.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div>
-                    <div className="flex-1 flex flex-col items-center gap-1 min-h-0"><span className="text-[10px] text-green">{t('pages.blur.blurred', 'Blurred')}</span><img src={result.url} className="max-w-full max-h-full object-contain rounded-lg border min-h-0" alt="" /></div> </>
-                ) : <img src={result?.url || active.url} className="max-w-full max-h-full object-contain min-h-0" alt="" />}
-              </div>
+            </div>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={isZh ? "添加图片" : "Add images"}
+              >
+                <Plus className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setParams(DEFAULT_PARAMS)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={isZh ? "重置参数" : "Reset"}
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                title={isZh ? "清空" : "Clear"}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={t("pages.blur.help")}
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col items-center w-full">
-            <div className="w-full max-w-4xl px-4 pt-12 pb-16 mx-auto flex flex-col items-center">
-              <div onClick={() => fr.current?.click()} className="w-full border-2 border-dashed border-border-default hover:border-blue/50 rounded-3xl flex flex-col items-center justify-center py-16 px-8 cursor-pointer bg-white dark:bg-bg-surface shadow-sm hover:shadow-md mb-8 transition-all group">
-                <Upload size={32} className="text-blue mb-4 group-hover:-translate-y-1 transition-transform" />
-                <h3 className="text-xl font-bold text-primary mb-2">{t('pages.blur.empty.title', 'Image Blur')}</h3>
-                <p className="text-sm text-tertiary text-center">{t('pages.blur.empty.desc', 'Drag your images here to apply professional blur effects')}</p>
+
+          {/* Scrollable Body */}
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+            {selectedImg && (
+              <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
+                <span className="text-secondary">
+                  {selectedImg.w} × {selectedImg.h} px
+                </span>
+                <span className="font-semibold text-[#1d1d1f] dark:text-white">
+                  {fmtBytes(selectedImg.size)}
+                </span>
               </div>
-              <ToolArticleBody toolKey="blur" />
+            )}
+
+            {/* Blur Modes */}
+            <div className="space-y-2">
+              <span className="text-[12px] font-medium text-secondary">
+                {t("pages.blur.type")}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {BLUR_MODES.map((m) => {
+                  const active = params.type === m.key;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onClick={() => up("type", m.key)}
+                      className={cn(
+                        "h-8 px-2.5 rounded-xl text-[12px] font-medium transition-colors text-left truncate",
+                        active
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                      )}
+                    >
+                      {isZh ? m.zh : m.en}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Contextual Parameters */}
+            <div className="space-y-3 border-t border-black/[0.06] dark:border-white/[0.08] pt-4">
+              {["gaussian", "box", "surface", "tiltShift"].includes(params.type) && (
+                <SliderRow
+                  label={t("pages.blur.radius")}
+                  value={params.radius}
+                  min={1}
+                  max={40}
+                  unit="px"
+                  onChange={(v) => up("radius", v)}
+                />
+              )}
+
+              {params.type === "mosaic" && (
+                <SliderRow
+                  label={isZh ? "马赛克块大小" : "Block Size"}
+                  value={params.mosaicSize}
+                  min={4}
+                  max={64}
+                  unit="px"
+                  onChange={(v) => up("mosaicSize", v)}
+                />
+              )}
+
+              {params.type === "motion" && (
+                <>
+                  <SliderRow
+                    label={t("pages.blur.distance")}
+                    value={params.distance}
+                    min={2}
+                    max={80}
+                    unit="px"
+                    onChange={(v) => up("distance", v)}
+                  />
+                  <SliderRow
+                    label={t("pages.blur.angle")}
+                    value={params.angle}
+                    min={0}
+                    max={360}
+                    unit="°"
+                    onChange={(v) => up("angle", v)}
+                  />
+                </>
+              )}
+
+              {params.type === "radial" && (
+                <>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(["zoom", "spin"] as const).map((rt) => (
+                      <button
+                        key={rt}
+                        type="button"
+                        onClick={() => up("radialType", rt)}
+                        className={cn(
+                          "h-7 rounded-lg text-[11.5px] font-medium transition-colors",
+                          params.radialType === rt
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                        )}
+                      >
+                        {t(`pages.blur.${rt}`)}
+                      </button>
+                    ))}
+                  </div>
+                  <SliderRow
+                    label={t("pages.blur.amount")}
+                    value={params.amount}
+                    min={2}
+                    max={80}
+                    unit="%"
+                    onChange={(v) => up("amount", v)}
+                  />
+                  <SliderRow
+                    label={t("pages.blur.centerX")}
+                    value={params.centerX}
+                    min={0}
+                    max={100}
+                    unit="%"
+                    onChange={(v) => up("centerX", v)}
+                  />
+                  <SliderRow
+                    label={t("pages.blur.centerY")}
+                    value={params.centerY}
+                    min={0}
+                    max={100}
+                    unit="%"
+                    onChange={(v) => up("centerY", v)}
+                  />
+                </>
+              )}
+
+              {params.type === "surface" && (
+                <SliderRow
+                  label={t("pages.blur.surfaceThreshold")}
+                  value={params.surfaceThreshold}
+                  min={5}
+                  max={80}
+                  unit=""
+                  onChange={(v) => up("surfaceThreshold", v)}
+                />
+              )}
+
+              {params.type === "tiltShift" && (
+                <>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(["linear", "radial"] as const).map((gt) => (
+                      <button
+                        key={gt}
+                        type="button"
+                        onClick={() => up("gradientType", gt)}
+                        className={cn(
+                          "h-7 rounded-lg text-[11.5px] font-medium transition-colors",
+                          params.gradientType === gt
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                        )}
+                      >
+                        {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
+                      </button>
+                    ))}
+                  </div>
+                  <SliderRow
+                    label={isZh ? "焦点位置" : "Focus Pos"}
+                    value={params.focusPos}
+                    min={10}
+                    max={90}
+                    unit="%"
+                    onChange={(v) => up("focusPos", v)}
+                  />
+                  <SliderRow
+                    label={isZh ? "清晰范围" : "Focus Width"}
+                    value={params.focusWidth}
+                    min={6}
+                    max={70}
+                    unit="%"
+                    onChange={(v) => up("focusWidth", v)}
+                  />
+                  <SliderRow
+                    label={t("pages.blur.transition")}
+                    value={params.transition}
+                    min={5}
+                    max={45}
+                    unit="%"
+                    onChange={(v) => up("transition", v)}
+                  />
+                </>
+              )}
+            </div>
+
+            {/* Collapsible Export Format */}
+            <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-3">
+              <button
+                type="button"
+                onClick={() => setExportOpen((v) => !v)}
+                className="w-full flex items-center justify-between text-[12px] font-medium text-secondary hover:text-primary"
+              >
+                <span>
+                  {isZh ? "导出设置" : "Export"} ·{" "}
+                  {FORMATS.find((f) => f.key === format)?.[isZh ? "shortZh" : "shortEn"]}
+                </span>
+                <ChevronDown
+                  className={cn("w-4 h-4 transition-transform", exportOpen && "rotate-180")}
+                />
+              </button>
+              {exportOpen && (
+                <div className="mt-3 space-y-3">
+                  <div className="grid grid-cols-4 gap-1">
+                    {FORMATS.map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        onClick={() => setFormat(f.key)}
+                        className={cn(
+                          "h-7 rounded-lg text-[11px] font-medium transition-colors",
+                          format === f.key
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                        )}
+                      >
+                        {isZh ? f.shortZh : f.shortEn}
+                      </button>
+                    ))}
+                  </div>
+                  {!isLossless && (
+                    <SliderRow
+                      label={t("pages.convert.quality")}
+                      value={quality}
+                      min={20}
+                      max={100}
+                      unit="%"
+                      onChange={setQuality}
+                    />
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Batch Thumbnails (PC) */}
+            {images.length > 1 && (
+              <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-3 space-y-2">
+                <div className="text-[11.5px] text-secondary">
+                  {isZh ? `共 ${images.length} 张（统一参数导出）` : `${images.length} images`}
+                </div>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {images.map((im) => (
+                    <div
+                      key={im.id}
+                      onClick={() => setSelectedId(im.id)}
+                      className={cn(
+                        "relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 group",
+                        im.id === selectedImg?.id
+                          ? "border-[#1d1d1f] dark:border-white"
+                          : "border-transparent opacity-75 hover:opacity-100"
+                      )}
+                    >
+                      <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeImage(im.id);
+                        }}
+                        className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100"
+                        aria-label="Remove"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Action Footer */}
+          <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
+            <button
+              type="button"
+              disabled={isProcessing || isExporting || !selectedImg}
+              onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
+              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isExporting ? (isZh ? "渲染导出中..." : "Exporting...") : isZh ? "下载原分辨率" : "Download Full-Res"}</span>
+            </button>
+            {images.length > 1 && (
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={downloadAll}
+                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                <span>{isZh ? `打包下载全部 (${images.length})` : `Download ZIP (${images.length})`}</span>
+              </button>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {/* Mobile Fixed-Height Bottom Dock (0px jitter across all 7 modes!) */}
+      <div className="lg:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        {images.length > 1 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            {images.map((im) => (
+              <div
+                key={im.id}
+                onClick={() => setSelectedId(im.id)}
+                className={cn(
+                  "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                  im.id === selectedImg?.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-70"
+                )}
+              >
+                <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+              </div>
+            ))}
           </div>
         )}
+
+        {/* Row 1: 7 Blur Modes (always h-9) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+          {BLUR_MODES.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              onClick={() => up("type", m.key)}
+              className={cn(
+                "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
+                params.type === m.key
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+              )}
+            >
+              {isZh ? m.shortZh : m.shortEn}
+            </button>
+          ))}
+        </div>
+
+        {/* Row 2: Params + ZIP + Download (always h-11) */}
+        <div className="flex items-center gap-2 h-11">
+          <button
+            type="button"
+            onClick={() => setMobileSheetOpen(true)}
+            className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>{isZh ? "参数" : "Tune"}</span>
+          </button>
+          {images.length > 1 && (
+            <button
+              type="button"
+              disabled={isExporting}
+              onClick={downloadAll}
+              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <Archive className="w-3.5 h-3.5" />
+              <span>ZIP</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={isProcessing || isExporting || !selectedImg}
+            onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
+            className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+          >
+            <Download className="w-4 h-4" />
+            <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
+          </button>
+        </div>
       </div>
-      {active && (
-        <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 max-h-[45vh]">
-          {images.length > 1 && (<div className="border-b border-border-default overflow-x-auto scrollbar-hide shrink-0"><div className="flex gap-1.5 p-2">{images.map((img, i) => (<div key={img.id} onClick={() => setActiveIdx(i)} className={cn("shrink-0 w-10 h-10 rounded-lg overflow-visible border-2 cursor-pointer", i === activeIdx ? "border-blue" : "border-transparent opacity-60")}><img src={img.url} className="w-full h-full object-cover" alt="" /></div>))}</div></div>)}
-          {sidebar}
-          {sidebarFooter}
+
+      {/* Mobile Secondary Parameters & Export Sheet (SOLID OPAQUE WHITE/DARK) */}
+      {mobileSheetOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileSheetOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-semibold">
+                {activeModeLabel} · {isZh ? "高级参数" : "Settings"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {params.type === "motion" && (
+              <SliderRow
+                label={t("pages.blur.angle")}
+                value={params.angle}
+                min={0}
+                max={360}
+                unit="°"
+                onChange={(v) => up("angle", v)}
+              />
+            )}
+
+            {params.type === "radial" && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  {(["zoom", "spin"] as const).map((rt) => (
+                    <button
+                      key={rt}
+                      type="button"
+                      onClick={() => up("radialType", rt)}
+                      className={cn(
+                        "h-9 rounded-xl text-[12.5px] font-medium",
+                        params.radialType === rt
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                      )}
+                    >
+                      {t(`pages.blur.${rt}`)}
+                    </button>
+                  ))}
+                </div>
+                <SliderRow label={t("pages.blur.centerX")} value={params.centerX} min={0} max={100} unit="%" onChange={(v) => up("centerX", v)} />
+                <SliderRow label={t("pages.blur.centerY")} value={params.centerY} min={0} max={100} unit="%" onChange={(v) => up("centerY", v)} />
+              </div>
+            )}
+
+            {params.type === "surface" && (
+              <SliderRow
+                label={t("pages.blur.surfaceThreshold")}
+                value={params.surfaceThreshold}
+                min={5}
+                max={80}
+                unit=""
+                onChange={(v) => up("surfaceThreshold", v)}
+              />
+            )}
+
+            {params.type === "tiltShift" && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-2">
+                  {(["linear", "radial"] as const).map((gt) => (
+                    <button
+                      key={gt}
+                      type="button"
+                      onClick={() => up("gradientType", gt)}
+                      className={cn(
+                        "h-9 rounded-xl text-[12.5px] font-medium",
+                        params.gradientType === gt
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                      )}
+                    >
+                      {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
+                    </button>
+                  ))}
+                </div>
+                <SliderRow label={isZh ? "焦点位置" : "Focus Pos"} value={params.focusPos} min={10} max={90} unit="%" onChange={(v) => up("focusPos", v)} />
+                <SliderRow label={isZh ? "清晰范围" : "Focus Width"} value={params.focusWidth} min={6} max={70} unit="%" onChange={(v) => up("focusWidth", v)} />
+                <SliderRow label={t("pages.blur.transition")} value={params.transition} min={5} max={45} unit="%" onChange={(v) => up("transition", v)} />
+              </div>
+            )}
+
+            <div className="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+              <div className="text-[12px] text-secondary">{isZh ? "导出格式" : "Export Format"}</div>
+              <div className="grid grid-cols-4 gap-1.5">
+                {FORMATS.map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    onClick={() => setFormat(f.key)}
+                    className={cn(
+                      "h-9 rounded-xl text-[12px] font-medium",
+                      format === f.key
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    )}
+                  >
+                    {isZh ? f.shortZh : f.shortEn}
+                  </button>
+                ))}
+              </div>
+              {!isLossless && (
+                <div className="pt-2">
+                  <SliderRow label={t("pages.convert.quality")} value={quality} min={20} max={100} unit="%" onChange={setQuality} />
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
+
+      <ToolArticleDialog toolKey="blur" open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
-    {showArticle && <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="blur" />}
-    </>
-  )
+  );
 }
 
-function Param({ label, value, min, max, step = 1, onChange }: { label: string; value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+function SliderRow({
+  label,
+  value,
+  min,
+  max,
+  unit,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  unit: string;
+  onChange: (v: number) => void;
+}) {
   return (
-    <div>
-      <div className="flex justify-between text-[10px] mb-0.5"><span className="text-tertiary">{label}</span><span className="text-blue font-bold">{value}</span></div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={e => onChange(+e.target.value)} className="w-full accent-blue h-1" />
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-[12px]">
+        <span className="text-secondary">{label}</span>
+        <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">
+          {value}
+          {unit}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={value}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+      />
     </div>
-  )
+  );
 }

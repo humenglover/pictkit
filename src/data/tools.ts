@@ -1,6 +1,6 @@
 import {
   Minimize2, Maximize2, Scissors, RefreshCw,
-  Wand2, Droplets, SlidersHorizontal, Palette, Pipette,
+  Droplets, SlidersHorizontal, Palette, Pipette,
   QrCode, ScanLine, FileImage, Image, Layers, SquareDashed,
   GitCompare, MessageSquare, PenLine, Monitor,
   Grid3X3, SplitSquareHorizontal, Shield,
@@ -11,7 +11,6 @@ export const ALL_TOOLS = [
   { toolKey: "resizeImage", path: "/resize-image", Icon: Maximize2, group: "basicOps", tags: ["resize", "scale", "width", "height", "dimension", "尺寸", "大小", "Zoom", "改变大小", "chicun", "daxiao", "suofang"] },
   { toolKey: "transformImage", path: "/transform-image", Icon: Scissors, group: "basicOps", tags: ["crop", "rotate", "flip", "canvas", "transform", "trim", "裁剪", "旋转", "翻转", "剪裁", "caijian", "xuanzhuan", "fanzhuan"] },
   { toolKey: "convertImage", path: "/convert-image", Icon: RefreshCw, group: "basicOps", tags: ["convert", "format", "png", "jpeg", "webp", "ico", "转换", "格式", "zhuanhuan", "geshi"] },
-  { toolKey: "imageFilters", path: "/image-filters", Icon: Wand2, group: "filterAdjust", tags: ["filter", "effect", "vintage", "film", "sepia", "preset", "滤镜", "特效", "胶片", "风格", "lvjing", "texiao", "jiaopian"] },
   { toolKey: "blurImage", path: "/blur-image", Icon: Droplets, group: "filterAdjust", tags: ["blur", "gaussian", "mosaic", "motion", "模糊", "Mosaic", "高斯模糊", "打码", "mohu", "masaike", "dama"] },
   { toolKey: "adjustImage", path: "/color-adjust", Icon: SlidersHorizontal, group: "filterAdjust", tags: ["color", "adjust", "brightness", "contrast", "saturation", "hue", "调色", "亮度", "对比度", "饱和度", "tiaose", "liangdu", "duibidu"] },
   { toolKey: "colorPicker", path: "/color-picker", Icon: Pipette, group: "filterAdjust", tags: ["color", "picker", "hex", "rgb", "eyedropper", "取色", "吸管", "颜色", "色彩", "quse", "xiguan", "yanse", "secai"] },

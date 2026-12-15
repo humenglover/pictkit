@@ -46,7 +46,6 @@ const NAV_GROUPS: Array<{
     tools: [
       { toolKey: "colorPicker", path: "/color-picker" },
       { toolKey: "paletteGenerator", path: "/palette-generator" },
-      { toolKey: "imageFilters", path: "/image-filters" },
       { toolKey: "blurImage", path: "/blur-image" },
       { toolKey: "adjustImage", path: "/color-adjust" },
     ],

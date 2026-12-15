@@ -9,7 +9,6 @@ export const seoRouteMap: Record<string, string> = {
   "resize-image": "resizeImage",
   "transform-image": "transformImage",
   "convert-image": "convertImage",
-  "image-filters": "imageFilters",
   "blur-image": "blurImage",
   "color-adjust": "adjustImage",
   "watermark": "addWatermark",

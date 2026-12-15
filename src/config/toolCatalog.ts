@@ -47,7 +47,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "colorPicker",
     ogImage: "colorPicker",
     priority: 0.95,
-    relatedSlugs: ["palette-generator", "color-adjust", "image-filters"],
+    relatedSlugs: ["palette-generator", "color-adjust", "blur-image"],
   },
   {
     slug: "compress-image",
@@ -86,15 +86,6 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     relatedSlugs: ["compress-image", "svg-converter", "favicon-generator"],
   },
   {
-    slug: "image-filters",
-    toolKey: "imageFilters",
-    seoKey: "imageFilters",
-    pageLocaleKey: "filters",
-    ogImage: "imageFilters",
-    priority: 0.8,
-    relatedSlugs: ["color-adjust", "photo-frame", "blur-image"],
-  },
-  {
     slug: "blur-image",
     toolKey: "blurImage",
     seoKey: "blurImage",
@@ -110,7 +101,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "colorAdjust",
     ogImage: "adjustImage",
     priority: 0.75,
-    relatedSlugs: ["image-filters", "color-picker", "image-compare"],
+    relatedSlugs: ["blur-image", "color-picker", "image-compare"],
   },
   {
     slug: "watermark",
@@ -146,7 +137,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "paletteGenerator",
     ogImage: "paletteGenerator",
     priority: 0.75,
-    relatedSlugs: ["color-picker", "color-adjust", "image-filters"],
+    relatedSlugs: ["color-picker", "color-adjust", "photo-frame"],
   },
   {
     slug: "image-compare",
@@ -155,7 +146,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     pageLocaleKey: "imageCompare",
     ogImage: "imageCompare",
     priority: 0.7,
-    relatedSlugs: ["compress-image", "image-filters", "exif-viewer"],
+    relatedSlugs: ["compress-image", "color-adjust", "exif-viewer"],
   },
   {
     slug: "meme-generator",
