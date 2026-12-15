@@ -13,6 +13,7 @@ import {
 } from "@/components/seo/JsonLd";
 import {
   HeroSearchTrigger,
+  HomeConstellationIsland,
   HomeFaqAccordion,
 } from "@/components/home/HomeInteractive";
 
@@ -152,6 +153,15 @@ export default async function HomePage({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* ================================================================
+          2.5. STARRY CONSTELLATION — Interactive visual map, zero text bloat
+      ================================================================ */}
+      <section className="w-full pb-14 sm:pb-18 px-4">
+        <div className="max-w-5xl mx-auto">
+          <HomeConstellationIsland lang={lang} toolNames={toolNames} />
         </div>
       </section>
 
