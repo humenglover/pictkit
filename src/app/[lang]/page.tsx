@@ -164,75 +164,51 @@ export default async function HomePage({
       />
       <JsonLd id="json-ld-home-faq" data={buildFaqJsonLd(faqItems)} />
 
-      {/* PHASE 1: HERO SECTION — Compact so Popular Tools sit right inside the first viewport */}
-      <section className="relative w-full flex flex-col items-center justify-center pt-10 pb-8 md:pt-14 md:pb-12">
+      {/* PHASE 1: HERO SECTION — Airy minimalist Hero with smooth particle fade */}
+      <section className="relative w-full flex flex-col items-center justify-center pt-14 pb-10 md:pt-20 md:pb-14 overflow-hidden">
         <HeroParticles />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg-base z-[1]" />
 
-        <div className="relative z-10 text-center space-y-3 px-4 w-full max-w-4xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-primary leading-[1.15] tracking-tight mb-2 md:mb-3">
+        <div className="relative z-10 text-center px-4 w-full max-w-3xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-primary leading-[1.12] tracking-tight mb-8 md:mb-10">
             {heroH1}
           </h1>
-          <p className="text-base sm:text-lg md:text-xl font-semibold text-secondary mb-4 md:mb-6">
-            {heroSubtitle}
-          </p>
 
           <HeroSearchTrigger placeholder={home.searchPlaceholder} />
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-6 text-xs sm:text-sm font-bold text-secondary">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-7 text-xs sm:text-sm font-medium text-secondary/80">
             <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> {home.trust.local}
+              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.local}
             </span>
             <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> {home.trust.noupload}
+              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.noupload}
             </span>
             <span className="flex items-center gap-1.5">
-              <Check className="w-4 h-4" /> {home.trust.free}
+              <Check className="w-3.5 h-3.5 text-blue/70" /> {home.trust.free}
             </span>
           </div>
         </div>
       </section>
 
-      {/* POPULAR TOOLS — Clean symmetrical Bento Grid (2-col mobile, 4-col desktop) */}
-      <section className="max-w-6xl mx-auto w-full px-4 pt-4 pb-16">
-        <div className="flex items-center justify-between mb-6 px-1">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
-            {home.popularTools}
-          </h2>
-          <a
-            href="#all-tools"
-            className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue hover:underline"
-          >
-            {home.allTools} <ArrowRight size={14} />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+      {/* CORE TOOLS — Minimalist icon + title tiles (zero filler text, airy breathing room) */}
+      <section className="max-w-4xl mx-auto w-full px-4 pt-2 pb-20">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-3.5">
           {POPULAR_KEYS.map((key) => {
             const tool = ALL_TOOLS.find((t) => t.toolKey === key);
             if (!tool) return null;
             const Icon = tool.Icon;
-            const shortDesc =
-              (home.shortDesc as Record<string, string>)[tool.toolKey] ||
-              (dict.desc as Record<string, string>)[tool.toolKey];
             return (
               <Link
                 key={tool.path}
                 href={lp(tool.path)}
                 prefetch={false}
-                className="group flex flex-col p-4 sm:p-6 rounded-[20px] bg-bg-surface border border-border-default hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_16px_32px_rgba(255,255,255,0.03)] hover:border-blue/30 transition-all duration-300"
+                className="group flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-bg-surface/90 border border-border-default/80 hover:border-blue/40 hover:bg-bg-surface hover:shadow-[0_8px_24px_rgba(0,0,0,0.04)] dark:hover:shadow-none transition-all duration-200"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-blue/10 flex items-center justify-center mb-3 sm:mb-4 text-blue group-hover:scale-105 transition-transform">
-                  <Icon className="w-5 h-5" strokeWidth={1.75} />
+                <div className="w-9 h-9 rounded-xl bg-blue/10 flex items-center justify-center text-blue shrink-0 group-hover:scale-105 transition-transform">
+                  <Icon className="w-[18px] h-[18px]" strokeWidth={1.8} />
                 </div>
-                <h3 className="text-[15px] sm:text-base font-bold text-primary mb-1 tracking-tight truncate group-hover:text-blue transition-colors">
+                <span className="text-[14px] font-semibold text-primary tracking-tight truncate group-hover:text-blue transition-colors">
                   {toolNames[tool.toolKey]}
-                </h3>
-                <p className="text-xs text-secondary leading-relaxed line-clamp-2 mb-3 flex-1">
-                  {shortDesc}
-                </p>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-blue mt-auto">
-                  {home.useNow}{" "}
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </span>
               </Link>
             );
