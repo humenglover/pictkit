@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { QRCodeSVG, QRCodeCanvas } from 'qrcode.react'

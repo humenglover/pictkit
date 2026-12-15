@@ -2,7 +2,7 @@ import { SITE_NAME } from '@/constants/site';
 export default {
   // ============ Pipeline Tools ============
   compressImage: {
-    title: "Compress Image - Free Online JPG PNG WebP Compressor",
+    title: "Compress Image - Free Online JPG PNG WebP Compressor | PictKit",
     description:
       "Free online image compressor for JPG, PNG and WebP images. Custom quality settings, process locally in your browser. No upload needed, completely private. Reduce file size instantly while maintaining high quality.",
     keywords: [
@@ -18,7 +18,7 @@ export default {
     ],
   },
   resizeImage: {
-    title: "Resize Image - Free Online Image Size Changer",
+    title: "Resize Image - Free Online Image Size Changer | PictKit",
     description:
       "Free online image resizer. Change image dimensions in pixels or percentage. Supports JPG, PNG, WebP formats. Maintains aspect ratio. Process locally in your browser — no upload, instant results.",
     keywords: [
@@ -32,7 +32,7 @@ export default {
     ],
   },
   transformImage: {
-    title: "Transform Image - Free Online Crop Rotate Flip Tool",
+    title: "Transform Image - Free Online Crop Rotate Flip Tool | PictKit",
     description:
       "Free online image transform tool. Crop, rotate, flip images easily. Supports JPG, PNG, WebP formats. All processing done locally in your browser. Simple yet powerful image manipulation.",
     keywords: [
@@ -46,7 +46,7 @@ export default {
     ],
   },
   convertImage: {
-    title: "Convert Image Format - Free Online Image Converter",
+    title: "Convert Image Format - Free Online Image Converter | PictKit",
     description:
       "Free online image format converter. Convert between JPG, PNG, WebP, ICO, AVIF formats. Batch convert multiple files. All processing done locally in your browser. No software installation needed.",
     keywords: [
@@ -61,7 +61,7 @@ export default {
     ],
   },
   imageFilters: {
-    title: "Image Filters - Free Online Cinematic Photo Effects",
+    title: "Image Filters - Free Online Cinematic Photo Effects | PictKit",
     description:
       "Free online image filters. Apply professional cinematic, vintage, film, and black & white presets to your photos. One-click application, instant preview. All processing done locally in your browser.",
     keywords: [
@@ -76,7 +76,7 @@ export default {
     ],
   },
   blurImage: {
-    title: "Blur Image - Free Online Gaussian Blur Mosaic Tool",
+    title: "Blur Image - Free Online Gaussian Blur Mosaic Tool | PictKit",
     description:
       "Free online image blur tool. Apply Gaussian blur, mosaic (pixelate), or motion blur effects. Custom strength and areas. Perfect for privacy protection. All processing done locally in your browser.",
     keywords: [
@@ -91,7 +91,7 @@ export default {
     ],
   },
   adjustImage: {
-    title: "Adjust Brightness Contrast - Free Online Photo Adjustment Tool",
+    title: "Adjust Brightness Contrast - Free Online Photo Adjustment Tool | PictKit",
     description:
       "Free online image adjustment tool. Fine-tune brightness, contrast, saturation, and exposure. Real-time preview for JPG, PNG, WebP. All processing done locally in your browser.",
     keywords: [
@@ -106,7 +106,7 @@ export default {
     ],
   },
   addWatermark: {
-    title: "Add Watermark - Free Online Image Watermark Tool",
+    title: "Add Watermark - Free Online Image Watermark Tool | PictKit",
     description:
       "Free online watermark tool. Add text or image watermarks to photos. Customize font, color, size, opacity, and position. Batch processing supported. Protect your copyright in your browser.",
     keywords: [
@@ -121,7 +121,7 @@ export default {
     ],
   },
   roundedBorder: {
-    title: "Rounded Corners & Border - Online Image Border Tool",
+    title: "Rounded Corners & Border - Free Online Image Border Tool | PictKit",
     description: "Free online tool to add rounded corners and colored borders to images. Adjust corner radius, border width and color. Real-time preview, download as PNG. Local processing, privacy protected.",
     keywords: [
       "rounded corners",
@@ -164,7 +164,7 @@ export default {
     ],
   },
   photoFrame: {
-    title: "Photo Frame - Free Online Polaroid Film Frame Templates",
+    title: "Photo Frame - Free Online Polaroid Film Frame Templates | PictKit",
     description:
       "Free online photo frame tool. Apply beautiful Polaroid, film, and vintage style frames to photos. One-click template application. All processing done locally in your browser.",
     keywords: [
@@ -180,7 +180,7 @@ export default {
 
   // ============ Utility Tools Group 1 ============
   removeMetadata: {
-    title: "Remove Metadata - Free Online EXIF GPS Privacy Cleaner",
+    title: "Remove Metadata - Free Online EXIF GPS Privacy Cleaner | PictKit",
     description:
       "Free online metadata remover. Strip EXIF, GPS location, camera details from photos. Protect your privacy. Batch process JPG and PNG files. All processing done locally — your photos never leave your device.",
     keywords: [
@@ -195,7 +195,7 @@ export default {
     ],
   },
   collageMaker: {
-    title: "Photo Collage - Free Online Image Collage Maker",
+    title: "Photo Collage - Free Online Image Collage Maker | PictKit",
     description:
       "Free online photo collage maker. Create grid layouts, merge photos with custom spacing and background. Make Instagram grids, banner images. All processing done locally in your browser.",
     keywords: [
@@ -210,7 +210,7 @@ export default {
     ],
   },
   splitImage: {
-    title: "Split Image - Free Online Image Grid Cutter",
+    title: "Split Image - Free Online Image Grid Cutter | PictKit",
     description:
       "Free online image splitter. Cut images into grids for social media posts. Custom rows and columns. Perfect for Instagram grid posts. All processing done locally in your browser.",
     keywords: [
@@ -256,7 +256,7 @@ export default {
     ],
   },
   paletteGenerator: {
-    title: "Palette Generator - Free Online Color Palette Extractor",
+    title: "Palette Generator - Free Online Color Palette Extractor | PictKit",
     description:
       "Free online palette generator. Extract color schemes from images. Generate CSS and Tailwind CSS code. Custom color count. Essential tool for UI/UX designers. All processing done locally.",
     keywords: [
@@ -271,7 +271,7 @@ export default {
     ],
   },
   imageCompare: {
-    title: "Image Compare - Free Online Before After Comparison Tool",
+    title: "Image Compare - Free Online Before After Comparison Tool | PictKit",
     description:
       "Free online image comparison tool. Slider and side-by-side comparison modes. Compare original vs edited, compressed vs original. Supports JPG, PNG. All processing done locally.",
     keywords: [
@@ -286,7 +286,7 @@ export default {
     ],
   },
   memeGenerator: {
-    title: "Meme Generator - Free Online Meme Maker",
+    title: "Meme Generator - Free Online Meme Maker | PictKit",
     description:
       "Free online meme generator. Upload images or use templates. Add custom text with adjustable font, color, size, and position. Create funny memes fast. Process locally in your browser.",
     keywords: [
@@ -317,7 +317,7 @@ export default {
   },
   // ============ Utility Tools Group 2 ============
   qrGenerator: {
-    title: "QR Code Generator - Free Online QR Creator",
+    title: "QR Code Generator - Free Online QR Creator | PictKit",
     description:
       "Free online QR code generator. Create QR codes for URLs, text, WiFi, contacts, and more. Customize colors, size, and logo. Export high-resolution SVG or PNG. Generated locally — no data uploaded.",
     keywords: [
@@ -347,7 +347,7 @@ export default {
     ],
   },
   svgConverter: {
-    title: "SVG Editor - Free Online SVG Vector Graphics Editor",
+    title: "SVG Editor - Free Online SVG Vector Graphics Editor | PictKit",
     description:
       "Free online SVG vector graphics editor. Edit SVG code with live preview, export to PNG or WebP. Custom output size and colors. All processing done locally in your browser.",
     keywords: [
@@ -362,7 +362,7 @@ export default {
     ],
   },
   faviconGenerator: {
-    title: "Favicon Generator - Free Online Website Icon Maker",
+    title: "Favicon Generator - Free Online Website Icon Maker | PictKit",
     description:
       "Free online favicon generator. Upload images or use text to create multi-size website icons. Export as ICO or PNG with HTML code snippet. All processing done locally in your browser.",
     keywords: [

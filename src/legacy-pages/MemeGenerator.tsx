@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef, useEffect, useCallback, useMemo } from "react"
 import { useTranslation } from "react-i18next"
 import {
@@ -329,7 +331,7 @@ export default function MemeGenerator() {
   }, [fontFamily, fontSize, textColor, strokeColor, strokeWidth, isBold, refreshLayers])
 
   // Sync text content → canvas (debounced)
-  const textTimerRef = useRef<ReturnType<typeof setTimeout>>()
+  const textTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   useEffect(() => {
     if (!hasBgImage) return
     if (textTimerRef.current) clearTimeout(textTimerRef.current)

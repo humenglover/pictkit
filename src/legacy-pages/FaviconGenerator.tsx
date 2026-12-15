@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, Info, Trash2, Image as ImageIcon, Link as LinkIcon, FileArchive, Settings, Eye } from 'lucide-react'

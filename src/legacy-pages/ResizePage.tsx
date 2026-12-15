@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, Download, X, Zap, Trash2, Info, TrendingUp, Archive, Maximize, Lock, Unlock, HelpCircle } from "lucide-react"
@@ -221,7 +223,7 @@ export default function ResizePage() {
     const taskId = `${img.id}_${Date.now()}`
     const WORKER_TIMEOUT = 30000
 
-    const worker = new Worker(new URL('@/workers/resize.worker.ts', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('../workers/resize.worker.ts', import.meta.url), { type: 'module' })
 
     return new Promise<ResizeResult>((resolve) => {
       let settled = false
@@ -396,7 +398,7 @@ export default function ResizePage() {
             <span className="text-tertiary text-xs mt-4">×</span>
             <div className="flex-1"><label className="text-[9px] text-tertiary font-bold mb-0.5 block">{t('pages.resize.height', 'Height')}</label>
               <input type="number"
-                value={exactHDisabled ? (exactW && active ? String(effectiveRatio ? Math.round(active.w * effectiveRatio.h / effectiveRatio.w) : Math.round(active.h * Number(exactW) / active.w)) : exactH) : exactH}
+                value={exactHDisabled ? (exactW && active ? String(effectiveRatio ? Math.round(active.w * (effectiveRatio as any).h / (effectiveRatio as any).w) : Math.round(active.h * Number(exactW) / active.w)) : exactH) : exactH}
                 onChange={e => { setExactH(e.target.value); if (lockRatio && active && !effectiveRatio) setExactW(String(Math.round(+e.target.value * active.w / active.h))); if (effectiveRatio && active) setExactW(String(Math.round(+e.target.value * effectiveRatio.w / effectiveRatio.h))) }} placeholder="Auto"
                 disabled={exactHDisabled}
                 className="w-full text-xs p-2 bg-white dark:bg-bg-surface border border-border-default rounded-lg disabled:opacity-50" /></div>

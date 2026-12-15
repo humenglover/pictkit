@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Upload, X, Download, LayoutGrid, SquareSplitVertical, SquareSplitHorizontal, Info, Wand2, HelpCircle } from 'lucide-react'

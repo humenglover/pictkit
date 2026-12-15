@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next"
 import { Upload, Download, X, Zap, FileImage, Trash2, Info, Archive, TrendingDown, Lock, Unlock, AlertTriangle, HelpCircle } from "lucide-react"
@@ -156,7 +158,7 @@ export default function CompressPage() {
     const WORKER_TIMEOUT = 30000
 
     // Dedicated worker per task — enables true parallel concurrency in processQueue
-    const worker = new Worker(new URL('@/workers/compress.worker.ts', import.meta.url), { type: 'module' })
+    const worker = new Worker(new URL('../workers/compress.worker.ts', import.meta.url), { type: 'module' })
 
     return new Promise<CompressResult>((resolve) => {
       let settled = false

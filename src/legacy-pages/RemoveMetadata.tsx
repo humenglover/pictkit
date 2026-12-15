@@ -1,3 +1,5 @@
+"use client";
+
 import { useState, useCallback, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
@@ -129,7 +131,7 @@ export default function RemoveMetadata() {
     setIsProcessingAll(true)
 
     // Process files sequentially to avoid freezing the browser
-    const processedFiles = []
+    const processedFiles: FileItem[] = []
     for (let i = 0; i < files.length; i++) {
       setFiles(prev => prev.map((f, idx) => idx === i ? { ...f, status: 'processing' } : f))
       const processed = await processFile(files[i])

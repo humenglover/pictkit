@@ -2,7 +2,7 @@ import { SITE_NAME } from '@/constants/site';
 export default {
   // ============ 流水线工具 ============
   compressImage: {
-    title: "图片压缩 - 免费在线压缩 JPG PNG WebP 图片",
+    title: "图片压缩 - 免费在线压缩 JPG PNG WebP 图片 | PictKit",
     description:
       "免费在线图片压缩工具，支持 JPG、PNG、WebP 格式压缩。自定义压缩质量，在浏览器本地处理，无需上传服务器，保护隐私安全。瞬间减小图片体积，完美平衡压缩率与画质。",
     keywords: [
@@ -18,7 +18,7 @@ export default {
     ],
   },
   resizeImage: {
-    title: "图片缩放 - 在线调整图片尺寸大小",
+    title: "图片缩放 - 免费在线调整图片尺寸大小 | PictKit",
     description:
       "免费在线调整图片宽高尺寸，支持 JPG、PNG、WebP 等格式。自定义像素尺寸或百分比缩放，保持比例不变形。浏览器本地处理，无需上传，快速改变图片大小。",
     keywords: [
@@ -33,7 +33,7 @@ export default {
     ],
   },
   transformImage: {
-    title: "图片变换 - 在线裁剪旋转翻转图片",
+    title: "图片变换 - 免费在线裁剪旋转翻转图片 | PictKit",
     description:
       "免费在线图片裁剪、旋转、翻转工具。支持自由裁剪、90度旋转、水平垂直翻转，JPG PNG WebP 格式通用。浏览器本地处理，操作简单高效。",
     keywords: [
@@ -47,7 +47,7 @@ export default {
     ],
   },
   convertImage: {
-    title: "格式转换 - 在线免费图片格式转换工具",
+    title: "格式转换 - 在线免费图片格式转换工具 | PictKit",
     description:
       "免费在线图片格式转换，支持 JPG、PNG、WebP、ICO、AVIF 等主流格式互转。批量转换一步到位，浏览器本地处理解决格式兼容问题，无需安装任何软件。",
     keywords: [
@@ -61,7 +61,7 @@ export default {
     ],
   },
   imageFilters: {
-    title: "图片滤镜 - 在线免费添加高级胶片滤镜效果",
+    title: "图片滤镜 - 在线免费添加高级胶片滤镜效果 | PictKit",
     description:
       "免费在线为图片添加高级胶片滤镜效果。支持复古、电影、黑白、暖色调等多种预设滤镜，一键应用专业级调色效果。浏览器本地处理，所见即所得。",
     keywords: [
@@ -75,7 +75,7 @@ export default {
     ],
   },
   blurImage: {
-    title: "图片模糊 - 在线高斯模糊马赛克工具",
+    title: "图片模糊 - 免费在线高斯模糊马赛克工具 | PictKit",
     description:
       "免费在线图片模糊工具，支持高斯模糊、马赛克、运动模糊等多种效果。可自定义模糊强度与区域，保护隐私信息。浏览器本地处理，安全高效。",
     keywords: [
@@ -89,7 +89,7 @@ export default {
     ],
   },
   adjustImage: {
-    title: "亮度对比度 - 在线免费调整图片亮度对比度曝光",
+    title: "亮度对比度 - 在线免费调整图片亮度对比度曝光 | PictKit",
     description:
       "免费在线调整图片亮度、对比度、饱和度、曝光等参数。支持 JPG PNG WebP 格式，实时预览效果，精细控制每一个参数。浏览器本地处理，无需上传。",
     keywords: [
@@ -103,7 +103,7 @@ export default {
     ],
   },
   addWatermark: {
-    title: "添加水印 - 在线给图片添加文字图片水印",
+    title: "添加水印 - 免费在线给图片添加文字图片水印 | PictKit",
     description:
       "免费在线给图片添加文字或图片水印。支持自定义字体、颜色、大小、透明度、位置，批量添加防盗水印。浏览器本地处理，保护原创作品版权。",
     keywords: [
@@ -117,7 +117,7 @@ export default {
     ],
   },
   roundedBorder: {
-    title: "圆角边框 - 在线图片圆角裁剪与添加边框工具",
+    title: "圆角边框 - 免费在线图片圆角裁剪与添加边框工具 | PictKit",
     description: "免费在线图片圆角边框工具，支持调整圆角半径和边框宽度颜色，实时预览，一键下载 PNG 格式。无需上传至服务器，本地处理保护隐私。",
     keywords: [
       "圆角边框",
@@ -159,7 +159,7 @@ export default {
     ],
   },
   photoFrame: {
-    title: "相框 - 在线给照片添加拍立得胶片相框模板",
+    title: "相框 - 免费在线给照片添加拍立得胶片相框模板 | PictKit",
     description:
       "免费在线为照片添加精美相框模板。支持拍立得、胶片、复古等多种风格相框。一键套用模板，为照片增添独特质感。浏览器本地处理，无需上传。",
     keywords: [
@@ -175,7 +175,7 @@ export default {
 
   // ============ 右侧工具组 1 ============
   removeMetadata: {
-    title: "删除元数据 - 在线清除照片 EXIF GPS 隐私信息",
+    title: "删除元数据 - 免费在线清除照片 EXIF GPS 隐私信息 | PictKit",
     description:
       "免费在线清除照片元数据（EXIF、GPS位置、相机参数），保护个人隐私。支持 JPG PNG 格式，批量处理。浏览器本地完成，安全可靠，照片信息不离开您的设备。",
     keywords: [
@@ -190,7 +190,7 @@ export default {
     ],
   },
   collageMaker: {
-    title: "照片拼图 - 在线免费图片拼接拼图工具",
+    title: "照片拼图 - 在线免费图片拼接拼图工具 | PictKit",
     description:
       "免费在线照片拼图拼接工具。支持网格布局、自由拼接，自定义间距与背景色。JPG PNG 格式通用，浏览器本地处理，快速制作长图、九宫格拼图。",
     keywords: [
@@ -204,7 +204,7 @@ export default {
     ],
   },
   splitImage: {
-    title: "图片切割 - 在线分割图片九宫格切图工具",
+    title: "图片切割 - 免费在线分割图片九宫格切图工具 | PictKit",
     description:
       "免费在线图片切割分割工具，支持九宫格、自定义行列切割。适用于社交媒体、朋友圈九宫格发布。JPG PNG 格式通用，浏览器本地处理，一键下载所有切片。",
     keywords: [
@@ -248,7 +248,7 @@ export default {
     ],
   },
   paletteGenerator: {
-    title: "调色板生成 - 在线从图片提取配色方案工具",
+    title: "调色板生成 - 免费在线从图片提取配色方案工具 | PictKit",
     description:
       "免费在线从图片中提取配色方案，生成 CSS、Tailwind CSS 色板代码。支持自定义主色数量，自动生成协调的配色方案。设计师必备配色工具，浏览器本地处理。",
     keywords: [
@@ -263,7 +263,7 @@ export default {
     ],
   },
   imageCompare: {
-    title: "图片对比 - 在线对比两张图片差异工具",
+    title: "图片对比 - 免费在线对比两张图片差异工具 | PictKit",
     description:
       "免费在线图片对比工具，支持滑块对比、并排对比两张图片的差异。适用于修图前后对比、压缩效果对比。JPG PNG 格式通用，浏览器本地处理。",
     keywords: [
@@ -277,7 +277,7 @@ export default {
     ],
   },
   memeGenerator: {
-    title: "表情包制作 - 在线免费表情包生成器",
+    title: "表情包制作 - 在线免费表情包生成器 | PictKit",
     description:
       "免费在线表情包制作工具。上传图片或使用模板，添加自定义文字、调整字体大小颜色位置。快速制作趣味表情包，JPG PNG 格式通用，浏览器本地处理。",
     keywords: [
@@ -306,7 +306,7 @@ export default {
   },
   // ============ 右侧工具组 2 ============
   qrGenerator: {
-    title: "二维码生成器 - 在线免费生成高分辨率二维码",
+    title: "二维码生成器 - 在线免费生成高分辨率二维码 | PictKit",
     description:
       "免费在线二维码生成工具。支持生成文本、网址、WiFi、联系方式等多种类型二维码。自定义颜色、大小、Logo，导出高清 SVG/PNG 格式。浏览器本地生成，无需上传数据。",
     keywords: [
@@ -334,7 +334,7 @@ export default {
     ],
   },
   svgConverter: {
-    title: "SVG 编辑器 - 在线免费 SVG 矢量图形编辑工具",
+    title: "SVG 编辑器 - 在线免费 SVG 矢量图形编辑工具 | PictKit",
     description:
       "免费在线 SVG 矢量图形编辑器。支持编辑 SVG 源码、实时预览、导出 PNG / WebP 等格式，自定义输出尺寸与颜色。浏览器本地处理，无需上传文件。",
     keywords: [
@@ -348,7 +348,7 @@ export default {
     ],
   },
   faviconGenerator: {
-    title: "Favicon 生成器 - 在线免费网站图标生成工具",
+    title: "Favicon 生成器 - 在线免费网站图标生成工具 | PictKit",
     description:
       "免费在线 Favicon 图标生成工具。上传图片或文字生成多尺寸网站图标。支持 ICO、PNG 格式导出，自动生成 HTML 代码。浏览器本地处理，快速为网站打造专属图标。",
     keywords: [

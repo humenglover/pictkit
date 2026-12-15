@@ -10,7 +10,8 @@ interface ToolArticleDialogProps {
   toolKey: string // e.g. "collage"
 }
 
-export function ToolArticleBody({ toolKey }: { toolKey: string }) {
+export function ToolArticleBody({ toolKey, inDialog = false }: { toolKey: string; inDialog?: boolean }) {
+  if (!inDialog) return null
   const { t } = useTranslation()
   const baseKey = `pages.${toolKey}.article`
 
@@ -130,7 +131,7 @@ export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogP
 
         {/* Scrollable content area */}
         <div className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
-          <ToolArticleBody toolKey={toolKey} />
+          <ToolArticleBody toolKey={toolKey} inDialog />
         </div>
       </div>
     </div>
