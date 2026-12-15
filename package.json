@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/copy-dist.mjs",
+    "build": "node scripts/generate-sitemap.cjs && next build && node scripts/copy-dist.mjs",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "sitemap": "node scripts/generate-sitemap.cjs",
+    "indexnow": "node scripts/push-indexnow.mjs",
     "og-images": "node scripts/generate-og-images.cjs",
     "lint": "oxlint"
   },

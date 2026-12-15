@@ -1,126 +1,119 @@
 /**
- * Generates public/sitemap.xml with all tool pages in both languages.
- *
- * Usage:
- *   node scripts/generate-sitemap.js
- *
- * Runs automatically after `npm run build` via the "postbuild" script.
+ * Generates public/sitemap.xml with all pages & articles in en + zh-CN.
+ * - Includes rounded-border and all 23 tools
+ * - annotate-image elevated to priority 0.9
+ * - Real lastmod dates (article.date for articles, git log date for pages)
+ * - Strictly non-trailing-slash URLs with reciprocal en / zh-CN / x-default (-> /en) hreflang
  */
 
-const fs = require("fs")
-const path = require("path")
+const fs = require("fs");
+const path = require("path");
+const { execSync } = require("child_process");
 
-// Load .env file if it exists
-try {
-  const envFile = fs.readFileSync(path.resolve(__dirname, "..", ".env"), "utf8")
-  envFile.split("\n").forEach(line => {
-    const m = line.match(/^\s*([^#\s=]+)\s*=\s*(.+)\s*$/)
-    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim()
-  })
-} catch (_) { }
-
-const SITE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "https://pictkit.com"
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://pictkit.com").replace(/\/+$/, "");
 const LANGS = [
+  { code: "en", hreflang: "en" },
   { code: "zh", hreflang: "zh-CN" },
-  { code: "en", hreflang: "en-US" },
-]
-const DEFAULT_LANG = "zh"
-const TODAY = new Date().toISOString().split("T")[0]
+];
+const DEFAULT_LANG = "en";
+const FALLBACK_DATE = "2026-12-15";
+
+function getGitLastMod(relPath) {
+  try {
+    const out = execSync(`git log -1 --format=%cs -- "${relPath}"`, {
+      stdio: ["ignore", "pipe", "ignore"],
+    })
+      .toString()
+      .trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+  } catch {
+    // ignore
+  }
+  return FALLBACK_DATE;
+}
 
 const PAGES = [
-  { path: "",                   priority: "1.0" },
-  { path: "compress-image",     priority: "0.9" },
-  { path: "resize-image",       priority: "0.9" },
-  { path: "transform-image",    priority: "0.8" },
-  { path: "convert-image",      priority: "0.9" },
-  { path: "image-filters",      priority: "0.8" },
-  { path: "blur-image",         priority: "0.7" },
-  { path: "color-adjust",       priority: "0.7" },
-  { path: "watermark",          priority: "0.8" },
-  { path: "remove-metadata",    priority: "0.8" },
-  { path: "exif-viewer",        priority: "0.7" },
-  { path: "color-picker",       priority: "0.7" },
-  { path: "palette-generator",  priority: "0.7" },
-  { path: "image-compare",      priority: "0.7" },
-  { path: "meme-generator",     priority: "0.6" },
-  { path: "annotate-image",     priority: "0.6" },
-  { path: "qr-generator",       priority: "0.8" },
-  { path: "qr-decoder",         priority: "0.8" },
-  { path: "svg-converter",      priority: "0.8" },
-  { path: "favicon-generator",  priority: "0.8" },
-  { path: "photo-frame",        priority: "0.6" },
-  { path: "collage-maker",      priority: "0.8" },
-  { path: "split-image",        priority: "0.8" },
-  { path: "manual",             priority: "0.5" },
-  { path: "privacy",            priority: "0.3" },
-  { path: "terms",              priority: "0.3" },
-  { path: "about",              priority: "0.5" },
-  { path: "resources",          priority: "0.8" },
-]
+  { path: "", priority: "1.0", file: "src/app/[lang]/page.tsx" },
+  { path: "annotate-image", priority: "0.9", file: "src/legacy-pages/AnnotateImage.tsx" },
+  { path: "compress-image", priority: "0.9", file: "src/legacy-pages/CompressPage.tsx" },
+  { path: "resize-image", priority: "0.9", file: "src/legacy-pages/ResizePage.tsx" },
+  { path: "convert-image", priority: "0.9", file: "src/legacy-pages/ConvertImage.tsx" },
+  { path: "exif-viewer", priority: "0.85", file: "src/legacy-pages/ExifViewer.tsx" },
+  { path: "qr-decoder", priority: "0.85", file: "src/legacy-pages/QrDecoder.tsx" },
+  { path: "color-picker", priority: "0.85", file: "src/legacy-pages/ColorPicker.tsx" },
+  { path: "transform-image", priority: "0.8", file: "src/legacy-pages/TransformPage.tsx" },
+  { path: "image-filters", priority: "0.8", file: "src/legacy-pages/ImageFilters.tsx" },
+  { path: "watermark", priority: "0.8", file: "src/legacy-pages/WatermarkPage.tsx" },
+  { path: "rounded-border", priority: "0.8", file: "src/legacy-pages/RoundedBorderPage.tsx" },
+  { path: "remove-metadata", priority: "0.8", file: "src/legacy-pages/RemoveMetadata.tsx" },
+  { path: "qr-generator", priority: "0.8", file: "src/legacy-pages/QrGenerator.tsx" },
+  { path: "svg-converter", priority: "0.8", file: "src/legacy-pages/SvgConverter.tsx" },
+  { path: "favicon-generator", priority: "0.8", file: "src/legacy-pages/FaviconGenerator.tsx" },
+  { path: "collage-maker", priority: "0.8", file: "src/legacy-pages/CollageMaker.tsx" },
+  { path: "split-image", priority: "0.8", file: "src/legacy-pages/SplitImage.tsx" },
+  { path: "blur-image", priority: "0.75", file: "src/legacy-pages/BlurPage.tsx" },
+  { path: "color-adjust", priority: "0.75", file: "src/legacy-pages/ColorAdjustPage.tsx" },
+  { path: "palette-generator", priority: "0.75", file: "src/legacy-pages/PaletteGenerator.tsx" },
+  { path: "image-compare", priority: "0.7", file: "src/legacy-pages/ImageCompare.tsx" },
+  { path: "meme-generator", priority: "0.7", file: "src/legacy-pages/MemeGenerator.tsx" },
+  { path: "photo-frame", priority: "0.7", file: "src/legacy-pages/PhotoFrame.tsx" },
+  { path: "resources", priority: "0.8", file: "src/data/articles.ts" },
+  { path: "about", priority: "0.5", file: "src/app/[lang]/about/page.tsx" },
+  { path: "manual", priority: "0.5", file: "src/app/[lang]/manual/page.tsx" },
+  { path: "privacy", priority: "0.3", file: "src/app/[lang]/privacy/page.tsx" },
+  { path: "terms", priority: "0.3", file: "src/app/[lang]/terms/page.tsx" },
+];
 
-// Dynamically extract article slugs from articles.ts
-try {
-  const articlesPath = path.resolve(__dirname, '..', 'src', 'data', 'articles.ts');
-  const articlesContent = fs.readFileSync(articlesPath, 'utf-8');
-  
-  // Use regex to find all slug: 'some-slug' or slug: "some-slug"
-  const slugRegex = /slug:\s*['"]([^'"]+)['"]/g;
-  let match;
-  while ((match = slugRegex.exec(articlesContent)) !== null) {
-    const slug = match[1];
-    PAGES.push({ path: `resources/${slug}`, priority: "0.7" });
-  }
-} catch (error) {
-  console.warn("Could not read articles.ts to dynamically add articles to sitemap:", error.message);
+// Extract article slugs + real dates from src/data/articles.ts
+const articlesPath = path.resolve(__dirname, "..", "src", "data", "articles.ts");
+const articlesContent = fs.readFileSync(articlesPath, "utf-8");
+const articleRegex = /slug:\s*['"]([^'"]+)['"][\s\S]*?date:\s*['"](\d{4}-\d{2}-\d{2})['"]/g;
+let match;
+while ((match = articleRegex.exec(articlesContent)) !== null) {
+  PAGES.push({
+    path: `resources/${match[1]}`,
+    priority: "0.7",
+    lastmod: match[2],
+  });
 }
 
 function generate() {
-  const urls = []
+  const urls = [];
 
   for (const page of PAGES) {
-    const pagePath = page.path ? `/${page.path}` : ""
-    
-    // For each page, we must create a <url> block for EVERY language variant
-    for (const currentLang of LANGS) {
-      const locUrl = `${SITE_URL}/${currentLang.code}${pagePath}`
+    const pagePath = page.path ? `/${page.path}` : "";
+    const lastmod = page.lastmod || getGitLastMod(page.file);
 
-      const alternates = []
-      for (const lang of LANGS) {
-        alternates.push(
+    for (const currentLang of LANGS) {
+      const locUrl = `${SITE_URL}/${currentLang.code}${pagePath}`;
+      const alternates = LANGS.map(
+        (lang) =>
           `    <xhtml:link rel="alternate" hreflang="${lang.hreflang}" href="${SITE_URL}/${lang.code}${pagePath}"/>`
-        )
-      }
+      );
       alternates.push(
         `    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/${DEFAULT_LANG}${pagePath}"/>`
-      )
+      );
 
       urls.push(`  <url>
     <loc>${locUrl}</loc>
 ${alternates.join("\n")}
     <changefreq>weekly</changefreq>
     <priority>${page.priority}</priority>
-    <lastmod>${TODAY}</lastmod>
-  </url>`)
+    <lastmod>${lastmod}</lastmod>
+  </url>`);
     }
   }
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
 </urlset>
-`
+`;
 
-  // Write to both public/ (source for next build) and dist/ (immediate deploy)
-  const baseDir = path.resolve(__dirname, "..")
-  for (const target of ["public", "dist"]) {
-    const outPath = path.resolve(baseDir, target, "sitemap.xml")
-    fs.writeFileSync(outPath, sitemap, "utf-8")
-    console.log(`✓ sitemap.xml → ${outPath}`)
-  }
-
-  console.log(`  ${PAGES.length} pages × ${LANGS.length} languages = ${PAGES.length * LANGS.length} URLs`)
+  const outPath = path.resolve(__dirname, "..", "public", "sitemap.xml");
+  fs.writeFileSync(outPath, sitemap, "utf-8");
+  console.log(`✓ sitemap.xml -> ${outPath} (${PAGES.length} pages × 2 langs = ${urls.length} URLs)`);
 }
 
-generate()
+generate();

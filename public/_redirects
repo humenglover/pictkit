@@ -151,5 +151,4 @@
 /en/border /en/rounded-border 301
 /en/border/ /en/rounded-border 301
 
-# --- SPA fallback (ONLY for current Vite SPA hotfix; removed in Next.js static export) ---
-/* /index.html 200
+# Unknown paths return true HTTP 404 via Cloudflare Pages 404.html (no SPA 200 fallback)
