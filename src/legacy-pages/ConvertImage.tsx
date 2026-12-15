@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
+import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -302,60 +303,62 @@ export function ConvertImage() {
     setResizeH("");
   };
 
-  // Auto-convert whenever images or parameters change (debounced 180ms)
-  useEffect(() => {
-    if (!images.length) return;
-    const myRunId = ++runIdRef.current;
-    const timer = window.setTimeout(async () => {
-      setIsProcessing(true);
-      const newMap = new Map<string, ConvertResult>();
-      for (const img of images) {
+  // Leading+trailing 100ms throttled live conversion so dragging quality updates continuously
+  useThrottledEffect(
+    () => {
+      if (!images.length) return;
+      const myRunId = ++runIdRef.current;
+      (async () => {
+        setIsProcessing(true);
+        const newMap = new Map<string, ConvertResult>();
+        for (const img of images) {
+          if (myRunId !== runIdRef.current) {
+            newMap.forEach((r) => r.url && URL.revokeObjectURL(r.url));
+            return;
+          }
+          try {
+            const res = await convertOne(
+              img.file,
+              outputFormat,
+              quality,
+              Number(resizeW) || 0,
+              Number(resizeH) || 0,
+              keepRatio,
+              preventUp,
+              bgColor
+            );
+            res.id = img.id;
+            newMap.set(img.id, res);
+          } catch (err) {
+            newMap.set(img.id, {
+              id: img.id,
+              blob: img.file,
+              url: img.url,
+              w: img.w,
+              h: img.h,
+              mime: img.type,
+              originalSize: img.size,
+              convertedSize: img.size,
+              error: String(err),
+            });
+          }
+        }
         if (myRunId !== runIdRef.current) {
           newMap.forEach((r) => r.url && URL.revokeObjectURL(r.url));
           return;
         }
-        try {
-          const res = await convertOne(
-            img.file,
-            outputFormat,
-            quality,
-            Number(resizeW) || 0,
-            Number(resizeH) || 0,
-            keepRatio,
-            preventUp,
-            bgColor
-          );
-          res.id = img.id;
-          newMap.set(img.id, res);
-        } catch (err) {
-          newMap.set(img.id, {
-            id: img.id,
-            blob: img.file,
-            url: img.url,
-            w: img.w,
-            h: img.h,
-            mime: img.type,
-            originalSize: img.size,
-            convertedSize: img.size,
-            error: String(err),
+        setResults((prev) => {
+          prev.forEach((r) => {
+            if (r.url && !images.some((im) => im.url === r.url)) URL.revokeObjectURL(r.url);
           });
-        }
-      }
-      if (myRunId !== runIdRef.current) {
-        newMap.forEach((r) => r.url && URL.revokeObjectURL(r.url));
-        return;
-      }
-      setResults((prev) => {
-        prev.forEach((r) => {
-          if (r.url && !images.some((im) => im.url === r.url)) URL.revokeObjectURL(r.url);
+          return newMap;
         });
-        return newMap;
-      });
-      setIsProcessing(false);
-    }, 180);
-
-    return () => window.clearTimeout(timer);
-  }, [images, outputFormat, quality, resizeW, resizeH, keepRatio, preventUp, bgColor]);
+        setIsProcessing(false);
+      })();
+    },
+    [images, outputFormat, quality, resizeW, resizeH, keepRatio, preventUp, bgColor],
+    100
+  );
 
   const handleWidthChange = (raw: string) => {
     if (!raw) {

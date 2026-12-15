@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
+import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -385,15 +386,18 @@ export default function CompressPage() {
   );
 
   const lastCompressKey = useRef("");
-  useEffect(() => {
-    if (!active) return;
-    const effectiveTarget = customTargetKB ? customTargetKB : targetKB;
-    const key = `${active.id}|${mode}|${quality}|${format}|${resizeW}|${resizeH}|${keepRatio}|${preventUp}|${effectiveTarget}`;
-    if (results.has(active.id) && key === lastCompressKey.current) return;
-    lastCompressKey.current = key;
-    const timer = setTimeout(() => compressOne(active), 240);
-    return () => clearTimeout(timer);
-  }, [active?.id, mode, quality, format, resizeW, resizeH, keepRatio, preventUp, targetKB, customTargetKB]);
+  useThrottledEffect(
+    () => {
+      if (!active) return;
+      const effectiveTarget = customTargetKB ? customTargetKB : targetKB;
+      const key = `${active.id}|${mode}|${quality}|${format}|${resizeW}|${resizeH}|${keepRatio}|${preventUp}|${effectiveTarget}`;
+      if (results.has(active.id) && key === lastCompressKey.current) return;
+      lastCompressKey.current = key;
+      compressOne(active);
+    },
+    [active?.id, mode, quality, format, resizeW, resizeH, keepRatio, preventUp, targetKB, customTargetKB],
+    120
+  );
 
   const getExtFromMime = (mime?: string, fallbackType?: string) => {
     const m = mime || (effectiveFormat === "auto" ? (fallbackType === "image/png" ? "image/png" : "image/webp") : effectiveFormat);

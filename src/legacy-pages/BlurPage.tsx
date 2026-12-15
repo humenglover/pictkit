@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
+import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -61,7 +62,7 @@ interface BlurParams {
 }
 
 const MAX_FILES = 50;
-const PREVIEW_MAX_EDGE = 1200;
+const PREVIEW_MAX_EDGE = 760;
 
 const DEFAULT_PARAMS: BlurParams = {
   type: "gaussian",
@@ -539,32 +540,37 @@ export default function BlurPage() {
     setSelectedId(null);
   };
 
-  // Fast live preview render (capped at PREVIEW_MAX_EDGE for instant sliding; full-res on export)
-  useEffect(() => {
-    if (!selectedImg) return;
-    const myRun = ++runIdRef.current;
-    const timer = window.setTimeout(async () => {
-      setIsProcessing(true);
-      try {
-        const res = await renderBlur(selectedImg, params, format, quality, PREVIEW_MAX_EDGE);
-        if (myRun !== runIdRef.current) {
-          URL.revokeObjectURL(res.url);
-          return;
-        }
-        setResults((prev) => {
-          const next = new Map(prev);
-          const old = next.get(selectedImg.id);
-          if (old?.url) URL.revokeObjectURL(old.url);
-          next.set(selectedImg.id, res);
-          return next;
-        });
-      } finally {
-        if (myRun === runIdRef.current) setIsProcessing(false);
-      }
-    }, 120);
+  // Real-time preview:
+  // - Gaussian mode uses instant 120fps GPU CSS filter on ImageCompareViewer (zero canvas/blob overhead!)
+  // - Other modes use leading+trailing 55ms throttled 760px canvas preview so dragging updates continuously
+  const isGpuGaussian = params.type === "gaussian";
 
-    return () => window.clearTimeout(timer);
-  }, [selectedImg, params, format, quality]);
+  useThrottledEffect(
+    () => {
+      if (!selectedImg || isGpuGaussian) return;
+      const myRun = ++runIdRef.current;
+      setIsProcessing(true);
+      renderBlur(selectedImg, params, format, quality, PREVIEW_MAX_EDGE)
+        .then((res) => {
+          if (myRun !== runIdRef.current) {
+            URL.revokeObjectURL(res.url);
+            return;
+          }
+          setResults((prev) => {
+            const next = new Map(prev);
+            const old = next.get(selectedImg.id);
+            if (old?.url) URL.revokeObjectURL(old.url);
+            next.set(selectedImg.id, res);
+            return next;
+          });
+        })
+        .finally(() => {
+          if (myRun === runIdRef.current) setIsProcessing(false);
+        });
+    },
+    [selectedImg?.id, params, format, quality, isGpuGaussian],
+    55
+  );
 
   const getExt = (mime: string) =>
     mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
@@ -787,12 +793,19 @@ export default function BlurPage() {
           {selectedImg && (
             <ImageCompareViewer
               originalUrl={selectedImg.url}
-              processedUrl={selectedResult?.url || selectedImg.url}
+              processedUrl={isGpuGaussian ? selectedImg.url : selectedResult?.url || selectedImg.url}
+              processedFilter={isGpuGaussian && params.radius > 0 ? `blur(${params.radius}px)` : undefined}
               originalLabel={isZh ? "原图" : "Original"}
               processedLabel={t("pages.blur.blurred")}
               fileName={selectedImg.name}
               fileExtension={shortMime(selectedImg.type)}
-              processedExtension={selectedResult ? shortMime(selectedResult.mime) : undefined}
+              processedExtension={
+                isGpuGaussian
+                  ? shortMime(format === "auto" ? selectedImg.type : format)
+                  : selectedResult
+                    ? shortMime(selectedResult.mime)
+                    : undefined
+              }
               dimensions={`${selectedImg.w} × ${selectedImg.h}`}
               fileSize={fmtBytes(selectedImg.size)}
               compactMobile

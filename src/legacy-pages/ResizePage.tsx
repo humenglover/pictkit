@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
+import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -466,14 +467,17 @@ export default function ResizePage() {
   );
 
   const lastKey = useRef("");
-  useEffect(() => {
-    if (!active) return;
-    const key = `${active.id}|${method}|${pct}|${exactW}|${exactH}|${lockRatio}|${preventUp}|${format}|${quality}|${algorithm}|${bgColor}|${ratio.key}`;
-    if (results.has(active.id) && key === lastKey.current) return;
-    lastKey.current = key;
-    const timer = setTimeout(() => resizeOne(active), 260);
-    return () => clearTimeout(timer);
-  }, [active?.id, method, pct, exactW, exactH, lockRatio, preventUp, format, quality, algorithm, bgColor, ratio.key]);
+  useThrottledEffect(
+    () => {
+      if (!active) return;
+      const key = `${active.id}|${method}|${pct}|${exactW}|${exactH}|${lockRatio}|${preventUp}|${format}|${quality}|${algorithm}|${bgColor}|${ratio.key}`;
+      if (results.has(active.id) && key === lastKey.current) return;
+      lastKey.current = key;
+      resizeOne(active);
+    },
+    [active?.id, method, pct, exactW, exactH, lockRatio, preventUp, format, quality, algorithm, bgColor, ratio.key],
+    120
+  );
 
   const getExtFromMime = (mime?: string, fallbackType?: string) => {
     const m = mime || (format === "auto" ? fallbackType : format);

@@ -20,6 +20,7 @@ interface ImageCompareViewerProps {
   fileSize?: string;
   isSelected?: boolean;
   compactMobile?: boolean;
+  processedFilter?: string;
   className?: string;
   onReplace?: () => void;
   onDownload?: () => void;
@@ -43,6 +44,7 @@ export function ImageCompareViewer({
   dimensions,
   fileSize,
   compactMobile = false,
+  processedFilter,
   className,
 }: ImageCompareViewerProps) {
   const { t } = useTranslation();
@@ -359,6 +361,7 @@ export function ImageCompareViewer({
                   src={processedUrl}
                   alt={_processedLabel}
                   className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                  style={processedFilter ? { filter: processedFilter } : undefined}
                   draggable={false}
                 />
               )}

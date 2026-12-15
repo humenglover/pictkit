@@ -217,8 +217,9 @@ function canvasToBlob(canvas: HTMLCanvasElement, mime: string, q?: number): Prom
   return new Promise((resolve) => canvas.toBlob(resolve, mime, q));
 }
 
-async function renderImage(
-  file: File,
+function paintRoundedToCanvas(
+  canvas: HTMLCanvasElement,
+  bmp: ImageBitmap,
   corners: CornerState,
   borderWidth: number,
   borderColor: string,
@@ -229,13 +230,11 @@ async function renderImage(
   shadow: ShadowState,
   bg: string,
   format: OutputFormat,
-  quality: number
-): Promise<RoundedResult> {
-  const bmp = await createImageBitmap(file);
+  scale = 1
+): { w: number; h: number } {
   const srcW = bmp.width;
   const srcH = bmp.height;
 
-  // For circle mode on non-square images, center-crop to a clean square so the avatar is a true circle
   const isCircle = corners.circle;
   const side = isCircle ? Math.min(srcW, srcH) : 0;
   const sx = isCircle ? Math.round((srcW - side) / 2) : 0;
@@ -243,13 +242,13 @@ async function renderImage(
   const sw = isCircle ? side : srcW;
   const sh = isCircle ? side : srcH;
 
-  const pad = Math.max(0, padding);
-  const bw = Math.max(0, borderWidth);
+  const pad = Math.max(0, Math.round(padding * scale));
+  const bw = Math.max(0, borderWidth * scale);
   const outBorder = borderPos === "outside" ? bw : 0;
 
-  const shBlur = shadow.enabled ? shadow.blur : 0;
-  const shOx = shadow.enabled ? shadow.offsetX : 0;
-  const shOy = shadow.enabled ? shadow.offsetY : 0;
+  const shBlur = shadow.enabled ? shadow.blur * scale : 0;
+  const shOx = shadow.enabled ? shadow.offsetX * scale : 0;
+  const shOy = shadow.enabled ? shadow.offsetY * scale : 0;
   const shPadL = shadow.enabled ? Math.max(0, shBlur * 1.4 - shOx) : 0;
   const shPadR = shadow.enabled ? Math.max(0, shBlur * 1.4 + shOx) : 0;
   const shPadT = shadow.enabled ? Math.max(0, shBlur * 1.4 - shOy) : 0;
@@ -269,10 +268,9 @@ async function renderImage(
   const outerR = isCircle
     ? { tl: frameW / 2, tr: frameW / 2, br: frameW / 2, bl: frameW / 2 }
     : corners.mode === "unified"
-      ? { tl: corners.unified, tr: corners.unified, br: corners.unified, bl: corners.unified }
-      : { tl: corners.tl, tr: corners.tr, br: corners.br, bl: corners.bl };
+      ? { tl: corners.unified * scale, tr: corners.unified * scale, br: corners.unified * scale, bl: corners.unified * scale }
+      : { tl: corners.tl * scale, tr: corners.tr * scale, br: corners.br * scale, bl: corners.bl * scale };
 
-  // Concentric inner corner radius when padding > 0
   const innerR = isCircle
     ? { tl: sw / 2, tr: sw / 2, br: sw / 2, bl: sw / 2 }
     : pad > 0
@@ -284,32 +282,29 @@ async function renderImage(
         }
       : outerR;
 
-  const canvas = document.createElement("canvas");
-  canvas.width = cw;
-  canvas.height = ch;
+  if (canvas.width !== cw) canvas.width = cw;
+  if (canvas.height !== ch) canvas.height = ch;
   const ctx = canvas.getContext("2d")!;
+  ctx.clearRect(0, 0, cw, ch);
 
-  // 1. Canvas background FIRST (so shadow is never erased; JPEG fills white if transparent)
   const effectiveBg = bg !== "transparent" ? bg : format === "image/jpeg" ? "#ffffff" : "transparent";
   if (effectiveBg !== "transparent") {
     ctx.fillStyle = effectiveBg;
     ctx.fillRect(0, 0, cw, ch);
   }
 
-  // 2. Drop shadow cast by outer frame
   if (shadow.enabled) {
     ctx.save();
     ctx.shadowColor = shadow.color;
-    ctx.shadowBlur = shadow.blur;
-    ctx.shadowOffsetX = shadow.offsetX;
-    ctx.shadowOffsetY = shadow.offsetY;
+    ctx.shadowBlur = shBlur;
+    ctx.shadowOffsetX = shOx;
+    ctx.shadowOffsetY = shOy;
     drawRoundedPath(ctx, frameX, frameY, frameW, frameH, outerR);
     ctx.fillStyle = pad > 0 ? padColor : "#ffffff";
     ctx.fill();
     ctx.restore();
   }
 
-  // 3. Padded mat / frame background (actually uses padColor!)
   if (pad > 0) {
     ctx.save();
     drawRoundedPath(ctx, frameX, frameY, frameW, frameH, outerR);
@@ -318,7 +313,6 @@ async function renderImage(
     ctx.restore();
   }
 
-  // 4. Clipped image
   ctx.save();
   drawRoundedPath(ctx, imgX, imgY, sw, sh, innerR);
   ctx.clip();
@@ -326,9 +320,7 @@ async function renderImage(
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(bmp, sx, sy, sw, sh, imgX, imgY, sw, sh);
   ctx.restore();
-  bmp.close();
 
-  // 5. Border stroke
   if (bw > 0) {
     ctx.save();
     ctx.strokeStyle = borderColor;
@@ -364,6 +356,42 @@ async function renderImage(
     }
     ctx.restore();
   }
+
+  return { w: cw, h: ch };
+}
+
+async function renderImage(
+  file: File,
+  corners: CornerState,
+  borderWidth: number,
+  borderColor: string,
+  borderStyle: BorderStyle,
+  borderPos: BorderPos,
+  padding: number,
+  padColor: string,
+  shadow: ShadowState,
+  bg: string,
+  format: OutputFormat,
+  quality: number
+): Promise<RoundedResult> {
+  const bmp = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  const { w: cw, h: ch } = paintRoundedToCanvas(
+    canvas,
+    bmp,
+    corners,
+    borderWidth,
+    borderColor,
+    borderStyle,
+    borderPos,
+    padding,
+    padColor,
+    shadow,
+    bg,
+    format,
+    1
+  );
+  bmp.close();
 
   const qVal = format === "image/png" ? undefined : quality / 100;
   const blob = (await canvasToBlob(canvas, format, qVal)) || (await canvasToBlob(canvas, "image/png"));
@@ -428,6 +456,10 @@ export function RoundedBorderPage() {
   const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const previewCanvasRef = useRef<HTMLCanvasElement>(null);
+  const previewBmpRef = useRef<{ id: string; bmp: ImageBitmap; scale: number } | null>(null);
+  const [bmpReadyKey, setBmpReadyKey] = useState(0);
+  const [isExporting, setIsExporting] = useState(false);
   const imagesRef = useRef<ImageFile[]>([]);
   const resultsRef = useRef<Map<string, RoundedResult>>(new Map());
   const runIdRef = useRef(0);
@@ -547,85 +579,139 @@ export function RoundedBorderPage() {
     setSelectedId(null);
   };
 
-  // Live render on parameter changes (debounced 140ms)
+  // Decode cached preview ImageBitmap (max 1000px) once per selected image for 60fps direct canvas drawing
   useEffect(() => {
-    if (!images.length) return;
-    const myRunId = ++runIdRef.current;
-    const timer = window.setTimeout(async () => {
-      setIsProcessing(true);
-      const newMap = new Map<string, RoundedResult>();
-      for (const img of images) {
-        if (myRunId !== runIdRef.current) {
-          newMap.forEach((r) => r.url && URL.revokeObjectURL(r.url));
+    let cancelled = false;
+    if (!selectedImg) {
+      if (previewBmpRef.current) {
+        previewBmpRef.current.bmp.close();
+        previewBmpRef.current = null;
+      }
+      return;
+    }
+    const maxEdge = 1000;
+    const scale = Math.max(selectedImg.w, selectedImg.h) > maxEdge ? maxEdge / Math.max(selectedImg.w, selectedImg.h) : 1;
+    const opts =
+      scale < 1
+        ? { resizeWidth: Math.max(1, Math.round(selectedImg.w * scale)), resizeHeight: Math.max(1, Math.round(selectedImg.h * scale)), resizeQuality: "high" as const }
+        : undefined;
+    createImageBitmap(selectedImg.file, opts)
+      .then((bmp) => {
+        if (cancelled) {
+          bmp.close();
           return;
         }
-        try {
-          const res = await renderImage(
-            img.file,
-            corners,
-            borderWidth,
-            borderColor,
-            borderStyle,
-            borderPos,
-            padding,
-            padColor,
-            shadow,
-            bg,
-            format,
-            quality
-          );
-          res.id = img.id;
-          newMap.set(img.id, res);
-        } catch {
-          // Ignore broken single file
-        }
-      }
-      if (myRunId !== runIdRef.current) {
-        newMap.forEach((r) => r.url && URL.revokeObjectURL(r.url));
-        return;
-      }
-      setResults((prev) => {
-        prev.forEach((r) => {
-          if (r.url) URL.revokeObjectURL(r.url);
-        });
-        return newMap;
-      });
-      setIsProcessing(false);
-    }, 140);
+        if (previewBmpRef.current) previewBmpRef.current.bmp.close();
+        previewBmpRef.current = { id: selectedImg.id, bmp, scale };
+        setBmpReadyKey((k) => k + 1);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedImg?.id]);
 
-    return () => window.clearTimeout(timer);
-  }, [images, corners, borderWidth, borderColor, borderStyle, borderPos, padding, padColor, shadow, bg, format, quality]);
+  // Cleanup cached preview bitmap on unmount
+  useEffect(() => {
+    return () => {
+      if (previewBmpRef.current) {
+        previewBmpRef.current.bmp.close();
+        previewBmpRef.current = null;
+      }
+    };
+  }, []);
+
+  // True 60fps real-time canvas preview on every slider frame (ZERO toBlob during drag!)
+  useEffect(() => {
+    const canvas = previewCanvasRef.current;
+    const entry = previewBmpRef.current;
+    if (!canvas || !entry || !selectedImg || entry.id !== selectedImg.id) return;
+    const raf = window.requestAnimationFrame(() => {
+      paintRoundedToCanvas(
+        canvas,
+        entry.bmp,
+        corners,
+        borderWidth,
+        borderColor,
+        borderStyle,
+        borderPos,
+        padding,
+        padColor,
+        shadow,
+        bg,
+        format,
+        entry.scale
+      );
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [bmpReadyKey, selectedImg?.id, corners, borderWidth, borderColor, borderStyle, borderPos, padding, padColor, shadow, bg, format]);
 
   const getExt = (mime: string) =>
     mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
 
-  const downloadOne = (img: ImageFile) => {
-    const r = results.get(img.id);
-    if (!r) return;
-    const base = img.name.replace(/\.[^.]+$/, "");
-    saveAs(r.blob, `${base}_rounded.${getExt(r.mime)}`);
+  const downloadOne = async (img: ImageFile) => {
+    setIsExporting(true);
+    try {
+      const r = await renderImage(
+        img.file,
+        corners,
+        borderWidth,
+        borderColor,
+        borderStyle,
+        borderPos,
+        padding,
+        padColor,
+        shadow,
+        bg,
+        format,
+        quality
+      );
+      const base = img.name.replace(/\.[^.]+$/, "");
+      saveAs(r.blob, `${base}_rounded.${getExt(r.mime)}`);
+      URL.revokeObjectURL(r.url);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const downloadAll = async () => {
     if (images.length === 1 && selectedImg) {
-      downloadOne(selectedImg);
+      await downloadOne(selectedImg);
       return;
     }
-    const zip = new JSZip();
-    const used = new Set<string>();
-    images.forEach((img) => {
-      const r = results.get(img.id);
-      if (!r) return;
-      const base = img.name.replace(/\.[^.]+$/, "");
-      const ext = getExt(r.mime);
-      let name = `${base}_rounded.${ext}`;
-      let idx = 2;
-      while (used.has(name)) name = `${base}_rounded_${idx++}.${ext}`;
-      used.add(name);
-      zip.file(name, r.blob);
-    });
-    const content = await zip.generateAsync({ type: "blob" });
-    saveAs(content, `rounded_images_${images.length}.zip`);
+    setIsExporting(true);
+    try {
+      const zip = new JSZip();
+      const used = new Set<string>();
+      for (const img of images) {
+        const r = await renderImage(
+          img.file,
+          corners,
+          borderWidth,
+          borderColor,
+          borderStyle,
+          borderPos,
+          padding,
+          padColor,
+          shadow,
+          bg,
+          format,
+          quality
+        );
+        const base = img.name.replace(/\.[^.]+$/, "");
+        const ext = getExt(r.mime);
+        let name = `${base}_rounded.${ext}`;
+        let idx = 2;
+        while (used.has(name)) name = `${base}_rounded_${idx++}.${ext}`;
+        used.add(name);
+        zip.file(name, r.blob);
+        URL.revokeObjectURL(r.url);
+      }
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, `rounded_images_${images.length}.zip`);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const backdropStyle =
@@ -802,10 +888,10 @@ export function RoundedBorderPage() {
           </div>
 
           {selectedImg && (
-            <img
-              src={selectedResult?.url || selectedImg.url}
-              alt={selectedImg.name}
-              className="max-w-full max-h-full object-contain transition-opacity duration-150"
+            <canvas
+              ref={previewCanvasRef}
+              aria-label={selectedImg.name}
+              className="max-w-full max-h-full object-contain"
             />
           )}
 
@@ -1581,7 +1667,7 @@ export function RoundedBorderPage() {
           <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
             <button
               type="button"
-              disabled={isProcessing || !selectedResult}
+              disabled={isExporting || !selectedImg}
               onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
               className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
             >
