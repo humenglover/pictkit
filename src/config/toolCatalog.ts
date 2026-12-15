@@ -140,15 +140,6 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     relatedSlugs: ["compress-image", "color-adjust", "exif-viewer"],
   },
   {
-    slug: "meme-generator",
-    toolKey: "memeGenerator",
-    seoKey: "memeGenerator",
-    pageLocaleKey: "memeGenerator",
-    ogImage: "memeGenerator",
-    priority: 0.7,
-    relatedSlugs: ["annotate-image", "photo-frame", "collage-maker"],
-  },
-  {
     slug: "qr-generator",
     toolKey: "qrGenerator",
     seoKey: "qrGenerator",

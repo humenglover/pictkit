@@ -16,7 +16,6 @@ export const seoRouteMap: Record<string, string> = {
   "color-picker": "colorPicker",
   "palette-generator": "paletteGenerator",
   "image-compare": "imageCompare",
-  "meme-generator": "memeGenerator",
   "annotate-image": "annotateImage",
   "qr-generator": "qrGenerator",
   "qr-decoder": "qrDecoder",

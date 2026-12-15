@@ -111,8 +111,8 @@ export default async function HomePage({
               variant="bar"
               placeholder={
                 lang === "zh"
-                  ? "搜索 21 款图片工具..."
-                  : "Search 21 image tools..."
+                  ? "搜索 20 款图片工具..."
+                  : "Search 20 image tools..."
               }
             />
           </div>

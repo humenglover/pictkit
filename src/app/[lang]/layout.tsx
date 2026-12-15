@@ -59,7 +59,6 @@ const NAV_GROUPS: Array<{
       { toolKey: "exifViewer", path: "/exif-viewer" },
       { toolKey: "removeMetadata", path: "/remove-metadata" },
       { toolKey: "addWatermark", path: "/watermark" },
-      { toolKey: "memeGenerator", path: "/meme-generator" },
       { toolKey: "imageCompare", path: "/image-compare" },
     ],
   },

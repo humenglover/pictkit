@@ -62,7 +62,7 @@ export default {
     q3: "Is there a file size limit?",
     a3: "No hard limit—it depends on your device's available memory. Single images up to ~50MB work smoothly.",
     q4: "Is it free to use?",
-    a4: "Yes. All 21 tools are free to use with no account required."
+    a4: "Yes. All 20 tools are free to use with no account required."
   },
   privacyCards: {
     secure: {

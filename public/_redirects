@@ -116,10 +116,15 @@
 /en/compare /en/image-compare 301
 /en/compare/ /en/image-compare 301
 
-/zh/meme /zh/meme-generator 301
-/zh/meme/ /zh/meme-generator 301
-/en/meme /en/meme-generator 301
-/en/meme/ /en/meme-generator 301
+/zh/meme-generator /zh/annotate-image 301
+/zh/meme-generator/ /zh/annotate-image 301
+/en/meme-generator /en/annotate-image 301
+/en/meme-generator/ /en/annotate-image 301
+
+/zh/meme /zh/annotate-image 301
+/zh/meme/ /zh/annotate-image 301
+/en/meme /en/annotate-image 301
+/en/meme/ /en/annotate-image 301
 
 /zh/qr /zh/qr-generator 301
 /zh/qr/ /zh/qr-generator 301
@@ -219,8 +224,8 @@
 /image-compare/ /en/image-compare 301
 /image-filters /en/color-adjust 301
 /image-filters/ /en/color-adjust 301
-/meme-generator /en/meme-generator 301
-/meme-generator/ /en/meme-generator 301
+/meme-generator /en/annotate-image 301
+/meme-generator/ /en/annotate-image 301
 /palette-generator /en/palette-generator 301
 /palette-generator/ /en/palette-generator 301
 /palette /en/palette-generator 301

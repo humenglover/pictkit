@@ -2,7 +2,7 @@ import {
   Minimize2, Maximize2, Scissors,
   Droplets, SlidersHorizontal, Palette, Pipette,
   QrCode, ScanLine, FileImage, Image, Layers, SquareDashed,
-  GitCompare, MessageSquare, PenLine, Monitor,
+  GitCompare, PenLine, Monitor,
   Grid3X3, SplitSquareHorizontal, Shield,
 } from "lucide-react"
 
@@ -16,7 +16,6 @@ export const ALL_TOOLS = [
   { toolKey: "paletteGenerator", path: "/palette-generator", Icon: Palette, group: "filterAdjust", tags: ["palette", "color", "extract", "css", "tailwind", "色板", "配色", "提取", "主色调", "seban", "peise", "tiqu", "zhusediao"] },
   { toolKey: "addWatermark", path: "/watermark", Icon: PenLine, group: "markInfo", tags: ["watermark", "text", "stamp", "logo", "水印", "Text", "印章", "防盗", "shuiyin", "wenzhi", "fangdao"] },
   { toolKey: "annotateImage", path: "/annotate-image", Icon: PenLine, group: "markInfo", tags: ["annotate", "arrow", "text", "mark", "draw", "批注", "Arrow", "Brush", "标注", "涂鸦", "pizhu", "jiantou", "huabi", "biaozhu"] },
-  { toolKey: "memeGenerator", path: "/meme-generator", Icon: MessageSquare, group: "markInfo", tags: ["meme", "text", "sticker", "caption", "表情包", "搞笑", "加字", "作图", "biaoqingbao", "gaoxiao", "jiazi", "zuotu"] },
   { toolKey: "imageCompare", path: "/image-compare", Icon: GitCompare, group: "markInfo", tags: ["compare", "before", "after", "slider", "diff", "对比", "比较", "差异", "找茬", "duibi", "bijiao", "chayi", "zhaocha"] },
   { toolKey: "exifViewer", path: "/exif-viewer", Icon: Monitor, group: "markInfo", tags: ["exif", "metadata", "camera", "gps", "lens", "查看", "Info", "参数", "属性", "chakan", "xinxi", "canshu", "shuxing"] },
   { toolKey: "removeMetadata", path: "/remove-metadata", Icon: Shield, group: "markInfo", tags: ["metadata", "exif", "gps", "privacy", "strip", "清除", "隐私", "元数据", "位置", "安全", "qingchu", "yinsi", "weizhi"] },

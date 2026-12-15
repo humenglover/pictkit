@@ -506,171 +506,446 @@ export default function AnnotateImage() {
   ]
 
   const PropertyPanel = () => (
-    <div className="space-y-3">
-      <div className="flex gap-1.5 items-center flex-wrap">
-        {["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#000000", "#ffffff"].map(c => (
-          <button key={c} onClick={() => setConfig(p => ({ ...p, color: c }))}
-            className={cn("w-6 h-6 rounded-full border-2 transition-all", config.color === c ? "border-primary scale-110" : "border-border-default")}
-            style={{ backgroundColor: c }} />
-        ))}
-        <input type="color" value={config.color} onChange={e => setConfig(p => ({ ...p, color: e.target.value }))} className="w-6 h-6 rounded-full cursor-pointer border border-border-default p-0" />
-      </div>
-      <div className="flex gap-2 items-center text-[10px]">
-        <span className="font-bold text-secondary w-10">{t("pages.annotateImage.strokeWidth")}</span>
-        <input type="range" min="1" max="20" value={config.strokeWidth} onChange={e => setConfig(p => ({ ...p, strokeWidth: Math.max(1, Number(e.target.value) || 1) }))} className="flex-1 accent-blue" />
-        <span className="font-mono w-5 text-right">{config.strokeWidth}</span>
-      </div>
-      {(tool === "text" || activeToolType === "text") && <><div className="flex gap-2 items-center text-[10px]">
-        <span className="font-bold text-secondary w-10">{t("pages.annotateImage.fontSize")}</span>
-        <input type="range" min="12" max="72" value={config.fontSize} onChange={e => setConfig(p => ({ ...p, fontSize: Number(e.target.value) }))} className="flex-1 accent-blue" />
-        <span className="font-mono w-6 text-right">{config.fontSize}</span>
-      </div>
-      <button onClick={() => setConfig(p => ({ ...p, bold: !p.bold }))} className={cn("w-full py-1.5 rounded-lg text-[10px] font-bold border flex items-center justify-center gap-1", config.bold ? "bg-primary text-white border-primary" : "bg-bg-subtle text-secondary border-border-default")}><Bold size={12} /> {t("pages.annotateImage.bold")}</button></>}
-      {(tool === "rect" || tool === "circle" || activeToolType === "rect" || activeToolType === "circle") && <div className="flex gap-2 items-center text-[10px]">
-        <span className="font-bold text-secondary w-10">{t("pages.annotateImage.fillColor")}</span>
-        <input type="color" value={config.fillColor === "transparent" ? "#ffffff" : config.fillColor} onChange={e => setConfig(p => ({ ...p, fillColor: e.target.value }))} className="w-6 h-6 rounded-full cursor-pointer border border-border-default p-0" />
-        <button onClick={() => setConfig(p => ({ ...p, fillColor: "transparent" }))} className={cn("px-2 py-0.5 rounded text-[10px] border", config.fillColor === "transparent" ? "bg-primary text-white" : "bg-bg-subtle text-secondary")}>None</button>
-      </div>}
-
-      {/* mosaic removed */}
-    </div>
-  )
-
-  return (
-    <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-bg-base theme-transition w-full">
-      <input type="file" ref={fileInputRef} accept="image/jpeg,image/png,image/webp" className="hidden" onChange={e => { if (e.target.files?.[0]) loadImage(e.target.files[0]); e.target.value = "" }} />
-
-      {/* Mobile Header (Always Top) */}
-      <div className="md:hidden px-4 py-3 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface z-20 shadow-sm">
-        <h2 className="text-sm font-bold text-primary flex items-center gap-2">
-          <Pencil size={16} className="text-blue" />
-          {t("pages.annotateImage.title")}
-        </h2>
-        <button onClick={() => setShowArticle(true)} className="p-1.5 text-tertiary hover:text-blue transition-colors rounded-full bg-bg-muted">
-          <HelpCircle size={15} />
-        </button>
-      </div>
-
-      {/* Desktop Top Bar — full width above sidebar + canvas */}
-      <div className="hidden md:flex h-9 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-3 items-center justify-between">
-        <span className="text-[11px] font-bold text-primary flex items-center gap-2">
-          {t("pages.annotateImage.title")}
-          {imageName && <span className="text-secondary font-normal truncate max-w-[120px] text-[10px]" title={imageName}>{imageName}</span>}
-        </span>
-        <div className="flex items-center gap-1">
-          <button onClick={undo} disabled={!canUndo} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle disabled:opacity-30 flex items-center gap-0.5"><Undo2 size={12} /> {t("pages.annotateImage.undo")}</button>
-          <button onClick={redo} disabled={!canRedo} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle disabled:opacity-30 flex items-center gap-0.5"><Redo2 size={12} /> {t("pages.annotateImage.redo")}</button>
-          <button onClick={deleteSelected} disabled={!hasSelection} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-red hover:bg-red/10 disabled:opacity-30 flex items-center gap-0.5"><Trash2 size={12} /> {t("pages.annotateImage.delete")}</button>
-          <div className="relative">
-            <button onClick={(e) => { e.stopPropagation(); setShowExport(!showExport) }} className="px-2 py-1 rounded text-[10px] font-bold bg-primary text-white hover:opacity-90 flex items-center gap-0.5"><Download size={12} /> {t("pages.annotateImage.exportImage")}</button>
-            {showExport && <>
-              <div className="fixed inset-0 z-[9998]" onClick={() => setShowExport(false)} />
-              <div className="absolute right-0 md:top-full md:mt-1 bottom-full mb-1 md:bottom-auto md:mb-0 w-48 bg-white dark:bg-bg-surface border border-border-default rounded-xl shadow-lg z-[9999] p-2 space-y-1" onClick={e => e.stopPropagation()}>
-                <button onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); exportImage("png", 1) }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-bg-subtle">{t("pages.annotateImage.pngOriginal")}</button>
-                <button onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); exportImage("png", 2) }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-bg-subtle">{t("pages.annotateImage.png2x")}</button>
-                <button onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); exportImage("png", 3) }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-bg-subtle">{t("pages.annotateImage.png3x")}</button>
-                <div className="h-px bg-border-default my-1" />
-                <button onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); exportImage("jpg", 1, 0.92) }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-bg-subtle">{t("pages.annotateImage.jpegHigh")}</button>
-                <button onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); exportImage("jpg", 1, 0.7) }} className="w-full text-left px-3 py-2 rounded-lg text-xs font-medium hover:bg-bg-subtle">{t("pages.annotateImage.jpegSmall")}</button>
-              </div>
-            </>}
-          </div>
-          <span className="w-px h-3 bg-border-default mx-1" />
-          <button onClick={() => zoomTo(zoom - 0.2)} className="px-1.5 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle"><ZoomOut size={13} /></button>
-          <span className="text-[10px] font-mono w-8 text-center">{Math.round(zoom * 100)}%</span>
-          <button onClick={() => zoomTo(zoom + 0.2)} className="px-1.5 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle"><ZoomIn size={13} /></button>
-          <button onClick={() => zoomTo(1)} className="px-1.5 py-1 rounded text-[10px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle"><RotateCcw size={13} /></button>
-          <span className="w-px h-3 bg-border-default mx-0.5" />
-          <button onClick={handleClear} className="px-2 py-1 rounded text-[10px] font-bold text-secondary hover:text-red hover:bg-red/10 flex items-center gap-1"><X size={11} />{t("pages.annotateImage.clear")}</button>
-          <button onClick={() => setShowArticle(true)} className="ml-0.5 w-6 h-6 rounded-full flex items-center justify-center text-secondary hover:text-primary"><HelpCircle size={14} /></button>
+    <div className="space-y-3.5">
+      <div className="space-y-1.5">
+        <span className="text-[11.5px] font-medium text-secondary">{t("pages.annotateImage.color", "颜色")}</span>
+        <div className="flex gap-1.5 items-center flex-wrap">
+          {["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#1d1d1f", "#ffffff"].map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setConfig((p) => ({ ...p, color: c }))}
+              className={cn(
+                "w-6 h-6 rounded-full border border-black/15 transition-transform",
+                config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white scale-105"
+              )}
+              style={{ backgroundColor: c }}
+              aria-label={c}
+            />
+          ))}
+          <label className="w-6 h-6 rounded-full border border-dashed border-black/25 dark:border-white/25 flex items-center justify-center text-[11px] cursor-pointer relative overflow-hidden">
+            +
+            <input
+              type="color"
+              value={config.color}
+              onChange={(e) => setConfig((p) => ({ ...p, color: e.target.value }))}
+              className="opacity-0 absolute inset-0 cursor-pointer"
+            />
+          </label>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-row min-h-0 min-w-0">
-      {/* Desktop Left Toolbar */}
-      <div className="hidden md:flex flex-col w-[56px] shrink-0 bg-white dark:bg-bg-surface border-r border-border-default z-10 py-2 gap-0.5 items-center">
-        <button onClick={() => fileInputRef.current?.click()} className="w-10 h-10 rounded-xl flex items-center justify-center text-secondary hover:text-primary hover:bg-bg-subtle transition-all" title={t("pages.annotateImage.uploadHint")}><Upload size={18} /></button>
-        <div className="w-8 h-px bg-border-default my-1" />
-        {tools.map(t => (
-          <button key={t.id} onClick={() => handleTool(t.id)} disabled={!hasImage}
-            className={cn("w-10 h-10 rounded-xl flex items-center justify-center transition-all", tool === t.id ? "bg-blue/10 text-blue" : "text-secondary hover:text-primary hover:bg-bg-subtle", !hasImage && "opacity-30 cursor-not-allowed")}
-            title={t.label}><t.icon size={18} /></button>
-        ))}
-        <div className="w-8 h-px bg-border-default my-1" />
+      <div className="space-y-1">
+        <div className="flex justify-between text-[11.5px]">
+          <span className="text-secondary">{t("pages.annotateImage.strokeWidth")}</span>
+          <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">{config.strokeWidth}px</span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="20"
+          value={config.strokeWidth}
+          onChange={(e) => setConfig((p) => ({ ...p, strokeWidth: Math.max(1, Number(e.target.value) || 1) }))}
+          className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+        />
       </div>
 
-      {/* Desktop Right Panel */}
-      <div className="hidden md:flex flex-col w-[220px] shrink-0 bg-white dark:bg-bg-surface border-l border-border-default z-10 overflow-y-auto custom-scrollbar">
-        {/* Layers */}
-        {layers.length > 0 && (
-          <div className="p-3 border-b border-border-default">
-            <h3 className="text-[10px] font-bold text-secondary uppercase tracking-wider mb-2">{t("pages.annotateImage.layers")} ({layers.length})</h3>
-            <div className="space-y-0.5 max-h-[40vh] overflow-y-auto custom-scrollbar">
-              {[...layers].reverse().map((l, i) => (
-                <div
-                  key={l.id}
-                  className="group flex items-center gap-1 px-2 py-1.5 rounded-lg hover:bg-bg-subtle transition-all cursor-pointer"
-                  onClick={() => {
-                    const fc = fabricRef.current; if (!fc) return
-                    const obj = fc.getObjects().find((o: any) => o.id === l.id)
-                    if (obj) { setToolMode("select", true); fc.setActiveObject(obj); fc.renderAll(); setSelectedLayerId(l.id); setHasSelection(true) }
-                  }}
+      {(tool === "text" || activeToolType === "text") && (
+        <div className="space-y-2.5">
+          <div className="space-y-1">
+            <div className="flex justify-between text-[11.5px]">
+              <span className="text-secondary">{t("pages.annotateImage.fontSize")}</span>
+              <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">{config.fontSize}px</span>
+            </div>
+            <input
+              type="range"
+              min="12"
+              max="72"
+              value={config.fontSize}
+              onChange={(e) => setConfig((p) => ({ ...p, fontSize: Number(e.target.value) }))}
+              className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setConfig((p) => ({ ...p, bold: !p.bold }))}
+            className={cn(
+              "w-full h-8 rounded-xl text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors",
+              config.bold
+                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+            )}
+          >
+            <Bold size={13} />
+            <span>{t("pages.annotateImage.bold")}</span>
+          </button>
+        </div>
+      )}
+
+      {(tool === "rect" || tool === "circle" || activeToolType === "rect" || activeToolType === "circle") && (
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11.5px] text-secondary">{t("pages.annotateImage.fillColor")}</span>
+          <div className="flex items-center gap-1.5">
+            <label className="w-6 h-6 rounded-full border border-black/15 cursor-pointer relative overflow-hidden">
+              <span
+                className="block w-full h-full"
+                style={{ backgroundColor: config.fillColor === "transparent" ? "#ffffff" : config.fillColor }}
+              />
+              <input
+                type="color"
+                value={config.fillColor === "transparent" ? "#ffffff" : config.fillColor}
+                onChange={(e) => setConfig((p) => ({ ...p, fillColor: e.target.value }))}
+                className="opacity-0 absolute inset-0 cursor-pointer"
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => setConfig((p) => ({ ...p, fillColor: "transparent" }))}
+              className={cn(
+                "h-6 px-2.5 rounded-full text-[11px] font-medium transition-colors",
+                config.fillColor === "transparent"
+                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+              )}
+            >
+              无填充
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col flex-1 w-full min-h-0 overflow-hidden bg-bg-base">
+      <input
+        type="file"
+        ref={fileInputRef}
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files?.[0]) loadImage(e.target.files[0]);
+          e.target.value = "";
+        }}
+      />
+
+      {/* Mobile Top Strip (h-11, only when image loaded) */}
+      {image && (
+        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white truncate max-w-[140px]">
+            {imageName || t("pages.annotateImage.title")}
+          </span>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label="Upload"
+            >
+              <Upload className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={undo}
+              disabled={!canUndo}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+              aria-label="Undo"
+            >
+              <Undo2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={redo}
+              disabled={!canRedo}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary disabled:opacity-30"
+              aria-label="Redo"
+            >
+              <Redo2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={deleteSelected}
+              disabled={!hasSelection}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red disabled:opacity-30"
+              aria-label="Delete"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red"
+              aria-label="Clear"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowArticle(true)}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
+              aria-label="Help"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Main 2-Column Layout (LEFT 296px macOS Inspector always visible on md+) */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* LEFT Desktop Apple macOS Inspector */}
+        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+          <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
+            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              {imageName || t("tools.annotateImage", t("pages.annotateImage.title"))}
+            </span>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title={t("pages.annotateImage.uploadHint")}
+              >
+                <Upload className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={undo}
+                disabled={!canUndo}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30"
+                title={t("pages.annotateImage.undo")}
+              >
+                <Undo2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={redo}
+                disabled={!canRedo}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-30"
+                title={t("pages.annotateImage.redo")}
+              >
+                <Redo2 className="w-3.5 h-3.5" />
+              </button>
+              {image && (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-black/5 dark:hover:bg-white/10"
+                  title={t("pages.annotateImage.clear")}
                 >
-                  <span className="w-5 h-5 rounded bg-blue/10 text-blue flex items-center justify-center shrink-0 text-[9px] font-bold">{layers.length - i}</span>
-                  <span className="flex-1 text-[11px] font-medium text-secondary truncate">{l.type === "text" ? "Text" : l.type === "rect" ? "Rectangle" : l.type === "circle" ? "Circle" : l.type === "line" ? "Line" : l.type === "arrow" ? "Arrow" : l.type === "mosaic" ? "Mosaic" : l.type === "brush" ? "Brush" : l.type}</span>
-                  <div className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
-                    <button onClick={() => layerAction('up', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="Move Up"><ChevronUp size={9} /></button>
-                    <button onClick={() => layerAction('down', l.id)} className="w-4 h-4 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center" title="Move Down"><ChevronDown size={9} /></button>
-                    <button onClick={() => layerAction('top', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="Bring to Front">↑↑</button>
-                    <button onClick={() => layerAction('bottom', l.id)} className="w-4 h-4 rounded text-secondary hover:text-blue hover:bg-bg-muted flex items-center justify-center text-[7px] font-bold" title="Send to Back">↓↓</button>
-                    <button onClick={() => layerAction('delete', l.id)} className="w-4 h-4 rounded text-secondary hover:text-red hover:bg-red/10 flex items-center justify-center" title="Delete"><Trash2 size={9} /></button>
-                  </div>
-                </div>
-              ))}
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowArticle(true)}
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                title="Help"
+              >
+                <HelpCircle className="w-4 h-4" />
+              </button>
             </div>
           </div>
-        )}
-        {/* Properties — show when any non-select tool is active, OR when select tool has a selected annotation */}
-        {(tool !== "select" || hasSelection) && (
-          <div className="p-3">
-            <h3 className="text-[10px] font-bold text-secondary uppercase tracking-wider mb-2 flex items-center gap-1"><Palette size={12} /> {t("pages.annotateImage.properties")}</h3>
-            <PropertyPanel />
-          </div>
-        )}
-        {tool === "select" && !hasSelection && layers.length === 0 && (
-          <div className="flex-1 flex items-center justify-center p-4">
-            <p className="text-[10px] text-secondary/50 text-center">{t("pages.annotateImage.noAnnotations")}</p>
-          </div>
-        )}
-      </div>
 
-      {/* Main Canvas */}
-      <div className="flex-1 flex flex-col min-h-0 min-w-0 relative bg-bg-base z-0">
-        {image && (
-          <div className="md:hidden flex h-10 shrink-0 border-b border-border-default bg-white dark:bg-bg-surface px-3 items-center justify-between">
-            <span className="text-[11px] font-medium text-secondary truncate max-w-[140px]" title={imageName || undefined}>{imageName}</span>
-            <div className="flex items-center gap-1">
-              <button onClick={() => zoomTo(zoom - 0.2)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><ZoomOut size={14} /></button>
-              <span className="text-[10px] font-mono w-9 text-center">{Math.round(zoom * 100)}%</span>
-              <button onClick={() => zoomTo(zoom + 0.2)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><ZoomIn size={14} /></button>
-              <button onClick={() => zoomTo(1)} className="px-1.5 py-1 rounded text-secondary hover:text-primary bg-bg-subtle"><RotateCcw size={13} /></button>
+          <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+            {/* Annotation Tools Grid */}
+            <div className="space-y-2">
+              <span className="text-[12px] font-medium text-secondary">
+                {t("pages.annotateImage.moreTools", "标注工具")}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {tools.map((item) => {
+                  const active = tool === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleTool(item.id)}
+                      disabled={!hasImage}
+                      className={cn(
+                        "h-8 px-2.5 rounded-xl text-[12px] font-medium flex items-center gap-2 transition-colors",
+                        active
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary",
+                        !hasImage && "opacity-50 cursor-not-allowed"
+                      )}
+                    >
+                      <item.icon size={14} className="shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            {/* Properties */}
+            <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4">
+              <PropertyPanel />
+            </div>
+
+            {/* Zoom Controls */}
+            {image && (
+              <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-2">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-secondary">缩放</span>
+                  <span className="font-semibold tabular-nums">{Math.round(zoom * 100)}%</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => zoomTo(zoom - 0.2)}
+                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
+                  >
+                    <ZoomOut size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => zoomTo(1)}
+                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-secondary hover:text-primary"
+                  >
+                    100%
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => zoomTo(zoom + 0.2)}
+                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
+                  >
+                    <ZoomIn size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Layers */}
+            {layers.length > 0 && (
+              <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-2">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="font-medium text-secondary">
+                    {t("pages.annotateImage.layers")} ({layers.length})
+                  </span>
+                  {hasSelection && (
+                    <button
+                      type="button"
+                      onClick={deleteSelected}
+                      className="text-[11px] text-red hover:underline"
+                    >
+                      {t("pages.annotateImage.delete")}
+                    </button>
+                  )}
+                </div>
+                <div className="space-y-1">
+                  {[...layers].reverse().map((l, i) => (
+                    <div
+                      key={l.id}
+                      onClick={() => {
+                        const fc = fabricRef.current;
+                        if (!fc) return;
+                        const obj = fc.getObjects().find((o: any) => o.id === l.id);
+                        if (obj) {
+                          setToolMode("select", true);
+                          fc.setActiveObject(obj);
+                          fc.renderAll();
+                          setSelectedLayerId(l.id);
+                          setHasSelection(true);
+                        }
+                      }}
+                      className={cn(
+                        "group flex items-center gap-2 px-2.5 py-1.5 rounded-xl cursor-pointer transition-colors",
+                        selectedLayerId === l.id
+                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-primary hover:bg-black/[0.06]"
+                      )}
+                    >
+                      <span className="text-[10px] font-mono opacity-70 w-4">{layers.length - i}</span>
+                      <span className="flex-1 text-[11.5px] font-medium truncate">{l.label || l.type}</span>
+                      <div className="flex gap-0.5" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => layerAction("up", l.id)}
+                          className="w-5 h-5 rounded flex items-center justify-center opacity-70 hover:opacity-100"
+                        >
+                          <ChevronUp size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => layerAction("down", l.id)}
+                          className="w-5 h-5 rounded flex items-center justify-center opacity-70 hover:opacity-100"
+                        >
+                          <ChevronDown size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => layerAction("delete", l.id)}
+                          className="w-5 h-5 rounded flex items-center justify-center opacity-70 hover:opacity-100"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
-        )}
-        <div className="flex-1 bg-[#F9FAFB] dark:bg-[#1a1a2e] overflow-hidden relative"
-          style={image ? { height: mobileToolsOpen ? 'calc(100dvh - 36px - 44px - 22vh)' : 'calc(100dvh - 36px - 44px)' } : undefined}
-          onDragOver={e => e.preventDefault()}
-          onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadImage(f) }}>
-          {toast && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2.5 bg-white dark:bg-bg-surface border border-border-default rounded-xl shadow-lg text-xs font-bold text-primary animate-in slide-in-from-top-2 transition-all">
-              <AlertTriangle size={14} className="text-amber-500 shrink-0" />
-              {toast}
-              <button onClick={() => setToast(null)} className="ml-1 text-secondary hover:text-primary"><X size={12} /></button>
+
+          {/* Desktop Action Footer (only when image loaded) */}
+          {image && (
+            <div className="p-4 border-t border-black/[0.06] dark:border-white/[0.08] space-y-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => exportImage("png", 1)}
+                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t("pages.annotateImage.pngOriginal")}</span>
+              </button>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => exportImage("png", 2)}
+                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                >
+                  PNG 2x
+                </button>
+                <button
+                  type="button"
+                  onClick={() => exportImage("jpg", 1, 0.92)}
+                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                >
+                  JPG 92%
+                </button>
+              </div>
             </div>
           )}
-          <div ref={containerRef} className="w-full h-full flex items-center justify-center p-1">
-            <canvas ref={canvasRef} style={{ display: 'block', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+        </aside>
+
+        {/* RIGHT Main Canvas Stage */}
+        <div
+          className="flex-1 min-h-0 relative bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files[0];
+            if (f) loadImage(f);
+          }}
+        >
+          {toast && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1c1c1e] ring-1 ring-black/10 shadow-lg text-xs font-medium text-primary">
+              <AlertTriangle size={14} className="text-amber-500 shrink-0" />
+              <span>{toast}</span>
+              <button type="button" onClick={() => setToast(null)} className="text-secondary hover:text-primary">
+                <X size={12} />
+              </button>
+            </div>
+          )}
+
+          <div ref={containerRef} className="w-full h-full flex items-center justify-center p-2">
+            <canvas
+              ref={canvasRef}
+              style={{ display: "block", maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
+            />
           </div>
+
           {!image && (
             <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
               <div className="w-full max-w-2xl mx-auto">
@@ -683,10 +958,10 @@ export default function AnnotateImage() {
                     <Upload size={22} strokeWidth={1.85} />
                   </div>
                   <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                    {t("pages.annotateImage.empty.title", "Image Annotation")}
+                    {t("pages.annotateImage.empty.title", "图片标注")}
                   </div>
                   <div className="text-[12.5px] text-secondary max-w-sm">
-                    {t("pages.annotateImage.empty.desc", "Drag your images here to add arrows, shapes, text, and redactions locally.")}
+                    {t("pages.annotateImage.empty.desc", "选择或拖入图片，本地添加箭头、方框、画笔与文字标注")}
                   </div>
                 </button>
                 <ToolArticleBody toolKey="annotateImage" />
@@ -695,119 +970,159 @@ export default function AnnotateImage() {
           )}
         </div>
       </div>
-      </div> {/* close inner flex row */}
 
-      {/* Mobile bottom bar — flex item, pushes canvas up naturally */}
+      {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {image && (
-      <div className="md:hidden flex flex-col bg-white dark:bg-bg-surface border-t border-border-default shrink-0 z-20">
-        {/* Toggle bar */}
-        <div className="flex items-center px-3 py-1.5 gap-2">
-          <button onClick={() => fileInputRef.current?.click()} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-primary hover:bg-bg-subtle"><Upload size={16} /></button>
-          <button onClick={undo} disabled={!canUndo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Undo2 size={15} /></button>
-          <button onClick={redo} disabled={!canRedo} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary disabled:opacity-30 hover:text-primary"><Redo2 size={15} /></button>
-          <button onClick={deleteSelected} disabled={!hasSelection} className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-secondary hover:text-red hover:bg-red/10 disabled:opacity-30"><Trash2 size={14} /></button>
-          <span className="text-[10px] font-bold text-primary truncate flex-1 text-center">
-            <span className="truncate max-w-[140px]">{imageName || t("pages.annotateImage.title")}</span>
-          </span>
-          <button
-            onClick={() => setMobileToolsOpen(!mobileToolsOpen)}
-            className={cn("shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all",
-              mobileToolsOpen ? "bg-primary text-white" : "text-secondary hover:text-primary hover:bg-bg-subtle")}>
-            {mobileToolsOpen ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-          </button>
-        </div>
-        {/* Expandable panel with tabs */}
-        {mobileToolsOpen && (
-          <div className="border-t border-border-default/40">
-            {/* Tab bar */}
-            <div className="flex border-b border-border-default/40 px-3">
-              {([
-                { id: 'tools' as const, label: t("pages.annotateImage.moreTools") },
-                { id: 'layers' as const, label: `${t("pages.annotateImage.layers")} (${layers.length})` + (selectedLayerId ? ' ●' : '') },
-                { id: 'download' as const, label: t("pages.annotateImage.downloadTab") },
-              ]).map(tab => (
-                <button key={tab.id} onClick={() => setMobileTab(tab.id)}
-                  className={cn("flex-1 py-2 text-[11px] font-bold border-b-2 transition-all",
-                    mobileTab === tab.id ? "text-blue border-blue" : "text-secondary border-transparent"
-                  )}>{tab.label}</button>
-              ))}
-            </div>
-            {/* Tab content */}
-            <div className={cn("overflow-y-auto custom-scrollbar", mobileToolsOpen ? "h-[22vh]" : "")}>
-              {mobileTab === 'layers' && (
-                <div className="px-3 py-2">
-                  {layers.length === 0 ? (
-                    <p className="text-[11px] text-secondary/50 text-center py-4">{t("pages.annotateImage.noAnnotations")}</p>
-                  ) : (
-                    <div className="space-y-0.5">
-                      {[...layers].reverse().map((l, i) => (
-                        <div
-                          key={l.id}
-                          className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-bg-subtle hover:bg-bg-muted transition-all group"
-                        >
-                          <span className="w-5 h-5 rounded bg-blue/10 text-blue flex items-center justify-center shrink-0 text-[9px] font-bold cursor-pointer"
-                            onClick={() => {
-                              const fc = fabricRef.current; if (!fc) return
-                              const obj = fc.getObjects().find((o: any) => o.id === l.id)
-                              if (obj) { setToolMode("select", true); fc.setActiveObject(obj); fc.renderAll(); setSelectedLayerId(l.id); setHasSelection(true) }
-                            }}
-                          >{layers.length - i}</span>
-                          <span className="flex-1 text-[11px] font-medium text-primary truncate cursor-pointer"
-                            onClick={() => {
-                              const fc = fabricRef.current; if (!fc) return
-                              const obj = fc.getObjects().find((o: any) => o.id === l.id)
-                              if (obj) { setToolMode("select", true); fc.setActiveObject(obj); fc.renderAll(); setSelectedLayerId(l.id); setHasSelection(true) }
-                            }}
-                          >{l.type === "text" ? "Text" : l.type === "rect" ? "Rectangle" : l.type === "circle" ? "Circle" : l.type === "line" ? "Line" : l.type === "arrow" ? "Arrow" : l.type === "mosaic" ? "Mosaic" : l.type === "brush" ? "Brush" : l.type}</span>
-                          <div className="flex gap-0.5" onClick={e => e.stopPropagation()}>
-                            <button onClick={() => layerAction('up', l.id)} className="w-5 h-5 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center"><ChevronUp size={10} /></button>
-                            <button onClick={() => layerAction('down', l.id)} className="w-5 h-5 rounded text-secondary hover:text-primary hover:bg-bg-muted flex items-center justify-center"><ChevronDown size={10} /></button>
-                            <button onClick={() => layerAction('delete', l.id)} className="w-5 h-5 rounded text-secondary hover:text-red hover:bg-red/10 flex items-center justify-center"><Trash2 size={10} /></button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              {mobileTab === 'download' && (
-                <div className="px-3 py-3 space-y-2">
-                  <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">PNG</p>
-                  <button onClick={() => exportImage("png", 1)} className="w-full py-2.5 rounded-lg bg-bg-subtle hover:bg-bg-muted text-xs font-medium text-primary transition-all">{t("pages.annotateImage.pngOriginal")}</button>
-                  <button onClick={() => exportImage("png", 2)} className="w-full py-2.5 rounded-lg bg-bg-subtle hover:bg-bg-muted text-xs font-medium text-primary transition-all">{t("pages.annotateImage.png2x")}</button>
-                  <button onClick={() => exportImage("png", 3)} className="w-full py-2.5 rounded-lg bg-bg-subtle hover:bg-bg-muted text-xs font-medium text-primary transition-all">{t("pages.annotateImage.png3x")}</button>
-                  <div className="h-px bg-border-default my-1" />
-                  <p className="text-[10px] font-bold text-secondary uppercase tracking-wider">JPEG</p>
-                  <button onClick={() => exportImage("jpg", 1, 0.92)} className="w-full py-2.5 rounded-lg bg-bg-subtle hover:bg-bg-muted text-xs font-medium text-primary transition-all">{t("pages.annotateImage.jpegHigh")}</button>
-                  <button onClick={() => exportImage("jpg", 1, 0.7)} className="w-full py-2.5 rounded-lg bg-bg-subtle hover:bg-bg-muted text-xs font-medium text-primary transition-all">{t("pages.annotateImage.jpegSmall")}</button>
-                </div>
-              )}
-              {mobileTab === 'tools' && (
-                <>
-                  <div className="grid grid-cols-5 gap-0.5 px-2 pt-1 pb-1">
-                    {tools.map(t => (
-                      <button key={t.id} onClick={() => handleTool(t.id)} disabled={!hasImage}
-                        className={cn("flex flex-col items-center justify-center py-1.5 rounded-lg transition-all gap-0.5",
-                          tool === t.id ? "bg-blue/10 text-blue font-bold" : "text-secondary hover:text-primary hover:bg-bg-subtle",
-                          !hasImage && "opacity-30")}>
-                        <t.icon size={17} /><span className="text-[8px] leading-none">{t.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  {(tool !== "select" || hasSelection) && (
-                    <div className="px-3 pb-2.5 pt-0.5 border-t border-border-default/40">
-                      <PropertyPanel />
-                    </div>
-                  )}
-                </>
-              )}
-            </div>
+        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+          {/* Row 1: 1-tap Annotation Tools (always h-9) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+            {tools.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleTool(item.id)}
+                className={cn(
+                  "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 flex items-center gap-1.5 transition-colors",
+                  tool === item.id
+                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                )}
+              >
+                <item.icon size={13} />
+                <span>{item.label}</span>
+              </button>
+            ))}
           </div>
-        )}
-      </div>
+
+          {/* Row 2: Style/Layers Sheet + Export (always h-11) */}
+          <div className="flex items-center gap-2 h-11">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileTab("tools");
+                setMobileToolsOpen(true);
+              }}
+              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <Palette className="w-3.5 h-3.5" />
+              <span>{t("pages.annotateImage.properties")}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => exportImage("png", 1)}
+              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t("pages.annotateImage.exportImage")}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Properties & Layers Bottom Sheet (SOLID OPAQUE) */}
+      {mobileToolsOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
+          onClick={() => setMobileToolsOpen(false)}
+        >
+          <div
+            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {(
+                  [
+                    { id: "tools" as const, label: t("pages.annotateImage.properties") },
+                    { id: "layers" as const, label: `${t("pages.annotateImage.layers")} (${layers.length})` },
+                    { id: "download" as const, label: t("pages.annotateImage.downloadTab") },
+                  ]
+                ).map((tb) => (
+                  <button
+                    key={tb.id}
+                    type="button"
+                    onClick={() => setMobileTab(tb.id)}
+                    className={cn(
+                      "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
+                      mobileTab === tb.id
+                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
+                    )}
+                  >
+                    {tb.label}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileToolsOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {mobileTab === "tools" && <PropertyPanel />}
+
+            {mobileTab === "layers" && (
+              <div className="space-y-1.5">
+                {layers.length === 0 ? (
+                  <p className="text-[12px] text-secondary text-center py-6">
+                    {t("pages.annotateImage.noAnnotations")}
+                  </p>
+                ) : (
+                  [...layers].reverse().map((l, i) => (
+                    <div
+                      key={l.id}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]"
+                    >
+                      <span className="text-[11px] font-mono text-secondary w-5">{layers.length - i}</span>
+                      <span className="flex-1 text-[12.5px] font-medium truncate">{l.label || l.type}</span>
+                      <button
+                        type="button"
+                        onClick={() => layerAction("delete", l.id)}
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-secondary hover:text-red"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {mobileTab === "download" && (
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => exportImage("png", 1)}
+                  className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold"
+                >
+                  {t("pages.annotateImage.pngOriginal")}
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => exportImage("png", 2)}
+                    className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium"
+                  >
+                    PNG 2x
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => exportImage("jpg", 1, 0.92)}
+                    className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium"
+                  >
+                    JPG 92%
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="annotateImage" />
     </div>
-  )
+  );
 }
