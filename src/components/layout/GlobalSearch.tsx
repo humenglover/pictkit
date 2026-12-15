@@ -115,7 +115,7 @@ export function GlobalSearch({
         </div>
 
         {query.trim() && (
-          <div className="max-h-[50vh] overflow-y-auto p-3 custom-scrollbar bg-bg-base/50">
+          <div className="max-h-[50vh] overflow-y-auto p-3 bg-white dark:bg-[#1c1c1e]">
             {searchResults && searchResults.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
                 {searchResults.map((tool) => (

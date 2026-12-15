@@ -120,7 +120,7 @@ function MegaMenu({
         onMouseLeave={handleLeave}
         style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
         className={cn(
-          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-bg-raised/95 backdrop-blur-xl rounded-[20px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_16px_40px_rgba(0,0,0,0.10)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_20px_50px_rgba(0,0,0,0.45)] overflow-hidden z-50",
+          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-white dark:bg-[#1c1c1e] rounded-[20px] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_18px_48px_rgba(0,0,0,0.16)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.10),0_20px_50px_rgba(0,0,0,0.55)] overflow-hidden z-50",
           "transition-[opacity,transform] origin-top-left",
           open
             ? "duration-200 opacity-100 scale-100 translate-y-0 pointer-events-auto"

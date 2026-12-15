@@ -87,7 +87,7 @@ export function CookieConsentBar({
       <div
         className={cn(
           "pointer-events-auto w-full max-w-4xl",
-          "bg-white/95 dark:bg-bg-surface/95 backdrop-blur-md border border-border-default rounded-2xl",
+          "bg-white dark:bg-[#1c1c1e] border border-border-default rounded-2xl",
           "shadow-[0_8px_30px_rgba(0,0,0,0.10)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.35)]",
           "px-4 py-3 sm:px-5 sm:py-3.5"
         )}
