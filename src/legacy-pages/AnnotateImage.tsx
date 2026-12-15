@@ -1,13 +1,30 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react"
-import { useTranslation } from "react-i18next"
+import { useState, useRef, useEffect, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
-  Upload, Download, Undo2, Redo2, Trash2, MousePointer2,
-  Pencil, Type, ArrowUpRight, Square, Circle, Minus,
-  ZoomIn, ZoomOut, RotateCcw, HelpCircle, Palette,
-  Bold, X, ChevronDown, ChevronUp, AlertTriangle
-} from "lucide-react"
+  Upload,
+  Download,
+  Undo2,
+  Redo2,
+  Trash2,
+  MousePointer2,
+  Pencil,
+  Type,
+  ArrowUpRight,
+  Square,
+  Circle,
+  Minus,
+  ZoomIn,
+  ZoomOut,
+  HelpCircle,
+  Palette,
+  Bold,
+  X,
+  ChevronDown,
+  ChevronUp,
+  AlertTriangle,
+} from "lucide-react";
 import {
   Canvas as FabricCanvas,
   Image as FabricImage,
@@ -19,498 +36,1003 @@ import {
   IText,
   PencilBrush,
   util as fabricUtil,
-} from "fabric"
-import { cn } from "@/utils"
-import { useTheme } from "@/contexts/ThemeContext"
-import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog"
+} from "fabric";
+import { cn } from "@/utils";
+import { useTheme } from "@/contexts/ThemeContext";
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 
-type ToolType = "select" | "brush" | "text" | "arrow" | "rect" | "circle" | "line"
+type ToolType = "select" | "brush" | "text" | "arrow" | "rect" | "circle" | "line";
 
 interface ToolConfig {
-  color: string
-  fillColor: string
-  strokeWidth: number
-  fontSize: number
-  bold: boolean
-  opacity: number
+  color: string;
+  fillColor: string;
+  strokeWidth: number;
+  fontSize: number;
+  bold: boolean;
+  opacity: number;
+}
+
+interface BgBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  scale: number;
+  natW: number;
+  natH: number;
 }
 
 const DEFAULT_CONFIG: ToolConfig = {
   color: "#ef4444",
   fillColor: "transparent",
-  strokeWidth: 3,
-  fontSize: 24,
+  strokeWidth: 4,
+  fontSize: 28,
   bold: false,
   opacity: 1,
+};
+
+const QUICK_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#1d1d1f", "#ffffff"];
+const ALL_COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#1d1d1f", "#ffffff"];
+const STROKE_PRESETS = [2, 5, 10];
+const FONT_PRESETS = [20, 32, 48];
+
+const MAX_FILE_SIZE = 30 * 1024 * 1024; // 30 MB
+const MAX_PIXELS = 50_000_000; // 50 MP
+const uid = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+function applyControlStyle(obj: any) {
+  if (!obj) return;
+  obj.set({
+    cornerSize: 14,
+    touchCornerSize: 28,
+    cornerStyle: "circle",
+    transparentCorners: false,
+    cornerColor: "#ffffff",
+    cornerStrokeColor: "#1d1d1f",
+    borderColor: "#1d1d1f",
+    borderScaleFactor: 1.5,
+    padding: 6,
+  });
 }
 
-const MAX_FILE_SIZE = 30 * 1024 * 1024  // 30 MB
-const MAX_PIXELS   = 50_000_000         // 50 MP
-const uid = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+function getScenePointSafe(fc: FabricCanvas, opt: any): { x: number; y: number } {
+  if (typeof (fc as any).getScenePoint === "function") {
+    const p = (fc as any).getScenePoint(opt.e);
+    return { x: p.x, y: p.y };
+  }
+  if (typeof (fc as any).getPointer === "function") {
+    const p = (fc as any).getPointer(opt.e);
+    return { x: p.x, y: p.y };
+  }
+  return { x: 0, y: 0 };
+}
+
+function buildArrowGroup(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  color: string,
+  strokeWidth: number,
+  opacity: number,
+  id: string
+) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+  const headWidth = Math.max(12, strokeWidth * 3.8);
+  const headHeight = Math.max(16, strokeWidth * 4.8);
+  const len = Math.hypot(dx, dy);
+  const shorten = Math.min(len * 0.4, headHeight * 0.65);
+  const ux = len > 0 ? dx / len : 1;
+  const uy = len > 0 ? dy / len : 0;
+
+  const line = new FabricLine([x1, y1, x2 - ux * shorten, y2 - uy * shorten], {
+    stroke: color,
+    strokeWidth,
+    strokeLineCap: "round",
+  });
+  const head = new FabricTriangle({
+    left: x2,
+    top: y2,
+    width: headWidth,
+    height: headHeight,
+    fill: color,
+    angle: angleDeg,
+    originX: "center",
+    originY: "center",
+  });
+  const grp = new FabricGroup([line, head], {
+    opacity,
+  });
+  (grp as any).id = id;
+  (grp as any).toolType = "arrow";
+  (grp as any).stroke = color;
+  (grp as any).strokeWidth = strokeWidth;
+  applyControlStyle(grp);
+  return grp;
+}
 
 export default function AnnotateImage() {
-  const { t } = useTranslation()
-  const { theme } = useTheme()
-  const [showArticle, setShowArticle] = useState(false)
+  const { t } = useTranslation();
+  const { theme } = useTheme();
+  const [showArticle, setShowArticle] = useState(false);
 
-  const [image, setImage] = useState<string | null>(null)
-  const [imageName, setImageName] = useState("")
-  const [tool, setTool] = useState<ToolType>("select")
-  const [config, setConfig] = useState<ToolConfig>(() => ({ ...DEFAULT_CONFIG, strokeWidth: Math.max(1, DEFAULT_CONFIG.strokeWidth) }))
-  const [zoom, setZoom] = useState(1)
-  const [mobileToolsOpen, setMobileToolsOpen] = useState(false)
-  const [mobileTab, setMobileTab] = useState<'tools' | 'layers' | 'download'>('tools')
-  const [canUndo, setCanUndo] = useState(false)
-  const [canRedo, setCanRedo] = useState(false)
-  const [hasSelection, setHasSelection] = useState(false)
-  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null)
-  const [activeToolType, setActiveToolType] = useState<string | null>(null)
-  const [showExport, setShowExport] = useState(false)
-  const [toast, setToast] = useState<string | null>(null)
+  const [image, setImage] = useState<string | null>(null);
+  const [imageName, setImageName] = useState("");
+  const [tool, setTool] = useState<ToolType>("select");
+  const [config, setConfig] = useState<ToolConfig>(() => ({ ...DEFAULT_CONFIG }));
+  const [zoom, setZoom] = useState(1);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<"tools" | "layers" | "download">("tools");
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const [hasSelection, setHasSelection] = useState(false);
+  const [selectedLayerId, setSelectedLayerId] = useState<string | null>(null);
+  const [activeToolType, setActiveToolType] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [layers, setLayers] = useState<{ id: string; type: string; label: string }[]>([]);
 
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const fabricRef = useRef<FabricCanvas | null>(null)
-  const historyRef = useRef<{ undo: string[]; redo: string[] }>({ undo: [], redo: [] })
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const fabricRef = useRef<FabricCanvas | null>(null);
+  const historyRef = useRef<{ undo: string[]; redo: string[] }>({ undo: ["[]"], redo: [] });
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const bgBoundsRef = useRef<BgBounds | null>(null);
+  const loadedImgRef = useRef<HTMLImageElement | null>(null);
+  const isRestoringRef = useRef(false);
+  const isDrawingShapeRef = useRef(false);
+  const lastContainerSizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+  const toolRef = useRef<ToolType>(tool);
+  const configRef = useRef<ToolConfig>(config);
+  const hasImageRef = useRef<boolean>(false);
 
-  // ---- Init Fabric ----
+  toolRef.current = tool;
+  configRef.current = config;
+  hasImageRef.current = !!image;
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  }, []);
+
+  const updateUndoRedo = useCallback(() => {
+    setCanUndo(historyRef.current.undo.length > 1);
+    setCanRedo(historyRef.current.redo.length > 0);
+  }, []);
+
+  const refreshLayers = useCallback(() => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+    const objs = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image");
+    setLayers(
+      objs.map((o: any, i: number) => ({
+        id: o.id || String(i),
+        type: o.toolType || "unknown",
+        label:
+          o.toolType === "text" || o.type === "i-text" || o.type === "itext"
+            ? (o.text || "").slice(0, 12) || "Text"
+            : o.toolType || "Object",
+      }))
+    );
+  }, []);
+
+  const saveHistory = useCallback(() => {
+    const fc = fabricRef.current;
+    if (!fc || isRestoringRef.current || isDrawingShapeRef.current) return;
+    const objs = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image");
+    const serialized = objs.map((o: any) => {
+      const raw = typeof o.toObject === "function" ? o.toObject(["id", "toolType"]) : o.toJSON();
+      return { ...raw, id: o.id, toolType: o.toolType };
+    });
+    const json = JSON.stringify(serialized);
+    const { undo } = historyRef.current;
+    if (undo.length > 0 && undo[undo.length - 1] === json) return;
+    undo.push(json);
+    if (undo.length > 50) undo.shift();
+    historyRef.current.redo = [];
+    updateUndoRedo();
+    refreshLayers();
+  }, [updateUndoRedo, refreshLayers]);
+
+  const setToolMode = useCallback((t: ToolType, keepSelection = false) => {
+    setTool(t);
+    const fc = fabricRef.current;
+    if (!fc) return;
+    fc.isDrawingMode = false;
+    fc.selection = t === "select";
+    fc.defaultCursor = t === "select" ? "default" : "crosshair";
+    fc.getObjects().forEach((o: any) => {
+      if (o.toolType && o.toolType !== "image") {
+        o.selectable = t === "select";
+        o.evented = t === "select";
+      }
+    });
+    if (t === "brush") {
+      fc.isDrawingMode = true;
+      const brush = new PencilBrush(fc);
+      brush.color = configRef.current.color;
+      brush.width = Math.max(1, configRef.current.strokeWidth);
+      fc.freeDrawingBrush = brush;
+      fc.selection = false;
+    }
+    if (!keepSelection) fc.discardActiveObject();
+    fc.requestRenderAll();
+  }, []);
+
+  // ---- Init Fabric Canvas ----
   useEffect(() => {
-    if (!canvasRef.current || fabricRef.current) return
-    const container = containerRef.current
-    if (!container) return
-    const cw = container.clientWidth || 800
-    const ch = container.clientHeight || 600
+    if (!canvasRef.current || fabricRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const cw = Math.max(container.clientWidth, 300);
+    const ch = Math.max(container.clientHeight, 300);
+    lastContainerSizeRef.current = { w: cw, h: ch };
+
     const fc = new FabricCanvas(canvasRef.current, {
-      width: cw, height: ch,
-      backgroundColor: theme === "dark" ? "#1a1a2e" : "#ffffff",
+      width: cw,
+      height: ch,
+      backgroundColor: theme === "dark" ? "#121214" : "#f5f5f7",
       selection: true,
       preserveObjectStacking: true,
-    })
-    fabricRef.current = fc
+    });
+    fabricRef.current = fc;
 
-    const saveHistory = () => {
-      // Only save annotation objects — skip background image to keep memory low
-      const objs = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image")
-      const json = JSON.stringify(objs.map((o: any) => o.toJSON(["id", "toolType"])))
-      historyRef.current.undo.push(json)
-      if (historyRef.current.undo.length > 50) historyRef.current.undo.shift()
-      historyRef.current.redo = []
-      updateUndoRedo()
+    // Prevent mobile browser page scroll/bounce when drawing with finger
+    if (fc.upperCanvasEl) {
+      fc.upperCanvasEl.style.touchAction = "none";
     }
-    // Tag brush strokes with toolType+id so they appear in history & properties
+    if (fc.lowerCanvasEl) {
+      fc.lowerCanvasEl.style.touchAction = "none";
+    }
+
     fc.on("path:created", (e: any) => {
-      const path = e.path
-      if (path) { (path as any).toolType = "brush"; (path as any).id = uid() }
-    })
-    fc.on("object:modified", saveHistory)
-    fc.on("object:added", saveHistory)
-    fc.on("object:removed", saveHistory)
+      const path = e.path;
+      if (path) {
+        (path as any).toolType = "brush";
+        (path as any).id = uid();
+        applyControlStyle(path);
+        path.set({ selectable: toolRef.current === "select", evented: toolRef.current === "select" });
+        saveHistory();
+      }
+    });
 
-    const resize = () => {
-      const c = containerRef.current; const f = fabricRef.current
-      if (!c || !f) return
-      try { (f as any).setWidth(c.clientWidth); (f as any).setHeight(c.clientHeight); f.renderAll() } catch (_) {}
-    }
-    const ro = new ResizeObserver(resize)
-    ro.observe(container)
-    return () => { ro.disconnect(); fabricRef.current = null; fc.dispose() }
-  }, [])
+    fc.on("object:modified", () => saveHistory());
+    fc.on("object:added", () => {
+      if (!isRestoringRef.current && !isDrawingShapeRef.current) {
+        refreshLayers();
+      }
+    });
+    fc.on("object:removed", () => {
+      if (!isRestoringRef.current && !isDrawingShapeRef.current) {
+        refreshLayers();
+      }
+    });
 
-  // Resize canvas when mobile panel opens/closes
-  useEffect(() => {
-    if (!fabricRef.current || !containerRef.current) return
-    setTimeout(() => {
-      const c = containerRef.current!
-      const f = fabricRef.current!
-      try { (f as any).setWidth(c.clientWidth); (f as any).setHeight(c.clientHeight); f.renderAll() } catch (_) {}
-    }, 350) // wait for CSS transition
-  }, [mobileToolsOpen])
+    // ResizeObserver: resize canvas cleanly & keep image + annotations centered
+    const ro = new ResizeObserver(() => {
+      const c = containerRef.current;
+      const f = fabricRef.current;
+      if (!c || !f) return;
+      const nw = c.clientWidth;
+      const nh = c.clientHeight;
+      if (nw < 10 || nh < 10) return;
+      const prev = lastContainerSizeRef.current;
+      if (nw === prev.w && nh === prev.h) return;
+      const dx = (nw - prev.w) / 2;
+      const dy = (nh - prev.h) / 2;
+      lastContainerSizeRef.current = { w: nw, h: nh };
 
+      try {
+        f.setDimensions({ width: nw, height: nh });
+        f.getObjects().forEach((obj: any) => {
+          obj.set({ left: (obj.left || 0) + dx, top: (obj.top || 0) + dy });
+          obj.setCoords();
+        });
+        if (bgBoundsRef.current) {
+          bgBoundsRef.current = {
+            ...bgBoundsRef.current,
+            left: bgBoundsRef.current.left + dx,
+            top: bgBoundsRef.current.top + dy,
+          };
+        }
+        f.requestRenderAll();
+      } catch {
+        // ignore disposed canvas errors
+      }
+    });
+    ro.observe(container);
+
+    return () => {
+      ro.disconnect();
+      fabricRef.current = null;
+      fc.dispose();
+    };
+  }, [saveHistory, refreshLayers]);
+
+  // Sync canvas backdrop color with theme
   useEffect(() => {
     if (fabricRef.current) {
-      fabricRef.current.backgroundColor = theme === "dark" ? "#1a1a2e" : "#ffffff"
-      fabricRef.current.renderAll()
+      fabricRef.current.backgroundColor = theme === "dark" ? "#121214" : "#f5f5f7";
+      fabricRef.current.requestRenderAll();
     }
-  }, [theme])
+  }, [theme]);
 
-  const updateUndoRedo = () => {
-    setCanUndo(historyRef.current.undo.length > 1)
-    setCanRedo(historyRef.current.redo.length > 0)
-  }
+  // ---- Place & fit background image after layout settles ----
+  const placeBackgroundImage = useCallback(
+    (img: HTMLImageElement) => {
+      const fc = fabricRef.current;
+      const c = containerRef.current;
+      if (!fc || !c) return;
+      const cw = Math.max(c.clientWidth, 300);
+      const ch = Math.max(c.clientHeight, 300);
+      lastContainerSizeRef.current = { w: cw, h: ch };
+      fc.setDimensions({ width: cw, height: ch });
+
+      // Leave breathing room on mobile so floating pill & edges feel crisp
+      const padX = cw < 640 ? 20 : 40;
+      const padY = cw < 640 ? 24 : 40;
+      const availW = Math.max(100, cw - padX);
+      const availH = Math.max(100, ch - padY);
+      const s = Math.min(availW / img.width, availH / img.height, 2);
+
+      const fImg = new FabricImage(img, {
+        left: cw / 2,
+        top: ch / 2,
+        originX: "center",
+        originY: "center",
+        scaleX: s,
+        scaleY: s,
+        selectable: false,
+        evented: false,
+      });
+      (fImg as any).id = "bg";
+      (fImg as any).toolType = "image";
+
+      isRestoringRef.current = true;
+      fc.clear();
+      fc.backgroundColor = theme === "dark" ? "#121214" : "#f5f5f7";
+      fc.add(fImg);
+      fc.setZoom(1);
+      fc.setViewportTransform([1, 0, 0, 1, 0, 0]);
+      fc.requestRenderAll();
+      isRestoringRef.current = false;
+
+      bgBoundsRef.current = {
+        left: cw / 2 - (img.width * s) / 2,
+        top: ch / 2 - (img.height * s) / 2,
+        width: img.width * s,
+        height: img.height * s,
+        scale: s,
+        natW: img.width,
+        natH: img.height,
+      };
+      setZoom(1);
+      historyRef.current = { undo: ["[]"], redo: [] };
+      updateUndoRedo();
+      setLayers([]);
+      setHasSelection(false);
+      setSelectedLayerId(null);
+      setActiveToolType(null);
+    },
+    [theme, updateUndoRedo]
+  );
 
   // ---- Load image ----
-  const loadImage = useCallback((file: File) => {
-    if (file.size > MAX_FILE_SIZE) { showToast(t("pages.annotateImage.fileTooBig")); return }
-    const reader = new FileReader()
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string
-      setImage(dataUrl); setImageName(file.name)
-      const fc = fabricRef.current
-      if (!fc) { console.warn("No fabric canvas"); return }
-      const img = new window.Image()
-      img.onload = () => {
-        if (img.width * img.height > MAX_PIXELS) { showToast(t("pages.annotateImage.imageTooBig")); return }
-        const cw = fc.getWidth(), ch = fc.getHeight()
-        const s = Math.min(cw / img.width, ch / img.height, 5)
-        const fImg = new FabricImage(img, {
-          left: cw / 2, top: ch / 2, originX: "center", originY: "center",
-          scaleX: s, scaleY: s,
-        })
-        fImg.set({ id: "bg", toolType: "image", selectable: false, evented: false })
-        fc.clear(); fc.add(fImg); fc.renderAll()
-        historyRef.current = { undo: [], redo: [] }; updateUndoRedo()
-        setZoom(1); fc.setZoom(1)
+  const loadImage = useCallback(
+    (file: File) => {
+      if (file.size > MAX_FILE_SIZE) {
+        showToast(t("pages.annotateImage.fileTooBig"));
+        return;
       }
-      img.onerror = (err) => console.error("Failed to load image:", err)
-      img.src = dataUrl
-    }
-    reader.readAsDataURL(file)
-  }, [])
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        const img = new window.Image();
+        img.onload = () => {
+          if (img.width * img.height > MAX_PIXELS) {
+            showToast(t("pages.annotateImage.imageTooBig"));
+            return;
+          }
+          loadedImgRef.current = img;
+          setImage(dataUrl);
+          setImageName(file.name);
+          // Wait 2 animation frames so mobile top strip + bottom dock finish mounting
+          // and containerRef has its exact final height before fitting the image!
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              placeBackgroundImage(img);
+            });
+          });
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    },
+    [placeBackgroundImage, showToast, t]
+  );
 
   useEffect(() => {
     const h = (e: ClipboardEvent) => {
-      const items = e.clipboardData?.items; if (!items) return
-      for (let i = 0; i < items.length; i++) { if (items[i].type.startsWith("image")) { const f = items[i].getAsFile(); if (f) loadImage(f); break } }
-    }
-    window.addEventListener("paste", h); return () => window.removeEventListener("paste", h)
-  }, [loadImage])
-
-  // ---- Selection → Config reverse sync (read object props into config) ----
-  useEffect(() => {
-    const fc = fabricRef.current; if (!fc) return
-    const syncSelection = () => {
-      const obj = fc.getActiveObject()
-      if (!obj) { setHasSelection(false); return }
-      // Handle multi-selection — check type (both camelCase and lowercase)
-      const type = (obj as any).type || ''
-      if (type === 'activeselection' || type === 'activeSelection') {
-        const items = (obj as any)._objects || (obj as any).getObjects?.() || []
-        setHasSelection(items.length > 0)
-        return
-      }
-      const rawType = (obj as any).toolType as string | undefined
-      const valid = !!rawType && rawType !== "image"
-      setHasSelection(valid)
-      setSelectedLayerId(valid ? ((obj as any).id || null) : null)
-      if (valid) setActiveToolType(rawType!)
-      const t = rawType as ToolType
-      // Read object properties back into config
-      const stroke = (obj as any).stroke || config.color
-      const sw = (obj as any).strokeWidth || config.strokeWidth
-      const fill = (obj as any).fill || config.fillColor
-      setConfig(prev => ({
-        ...prev,
-        color: stroke === "transparent" ? prev.color : stroke as string,
-        strokeWidth: (typeof sw === 'number' && sw > 0) ? sw : Math.max(1, prev.strokeWidth),
-        fillColor: (typeof fill === 'string' && fill !== "rgba(0,0,0,0.05)") ? fill : "transparent",
-        ...(t === "text" ? {
-          fontSize: (obj as any).fontSize ?? prev.fontSize,
-          bold: (obj as any).fontWeight === "bold",
-        } : {}),
-      }))
-    }
-    fc.on("selection:created", syncSelection)
-    fc.on("selection:updated", syncSelection)
-    fc.on("selection:cleared", () => { setHasSelection(false); setSelectedLayerId(null); setActiveToolType(null) })
-    return () => { fc.off("selection:created", syncSelection); fc.off("selection:updated", syncSelection); fc.off("selection:cleared", () => setHasSelection(false)) }
-  }, [])
-
-  // ---- Config → active object / brush sync ----
-  useEffect(() => {
-    const fc = fabricRef.current; if (!fc) return
-    // Always keep freeDrawingBrush in sync (for brush tool)
-    if (fc.freeDrawingBrush) {
-      fc.freeDrawingBrush.color = config.color
-      fc.freeDrawingBrush.width = Math.max(1, config.strokeWidth)
-    }
-    // Update the active selected object if any
-    const obj = fc.getActiveObject(); if (!obj) return
-    const rawType = (obj as any).toolType as string | undefined
-    if (!rawType || rawType === "image") return
-    const t = rawType as ToolType
-
-    if (t === "text") {
-      obj.set({ fill: config.color, fontSize: config.fontSize, fontWeight: config.bold ? "bold" : "normal", opacity: config.opacity })
-    } else if (t === "rect" || t === "circle") {
-      obj.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth), fill: config.fillColor === "transparent" ? "rgba(0,0,0,0.05)" : config.fillColor, opacity: config.opacity })
-    } else if (t === "line") {
-      obj.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth), opacity: config.opacity })
-    } else if (t === "arrow") {
-      obj.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth), opacity: config.opacity })
-      // Update arrow children (line + triangle head)
-      const children = (obj as any)._objects || (obj as any).getObjects?.() || []
-      children.forEach((child: any) => {
-        if (child.type === 'line') child.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth) })
-        else if (child.type === 'triangle') child.set({ fill: config.color })
-      })
-    } else if (t === "brush") {
-      // brush path – update stroke color/width for selected path
-      (obj as any).set?.({ stroke: config.color, strokeWidth: config.strokeWidth, opacity: config.opacity })
-    }
-    fc.renderAll()
-  }, [config])
-
-  // ---- Tool switching ----
-  const setToolMode = (t: ToolType, keepSelection = false) => {
-    setTool(t)
-    const fc = fabricRef.current; if (!fc) return
-    fc.isDrawingMode = false
-    fc.selection = t === "select"
-    fc.getObjects().forEach((o: any) => { if (o.toolType && o.toolType !== "image") { o.selectable = t === "select"; o.evented = true } })
-    if (t === "brush") {
-      fc.isDrawingMode = true
-      fc.freeDrawingBrush = new PencilBrush(fc)
-      fc.freeDrawingBrush.color = config.color
-      fc.freeDrawingBrush.width = Math.max(1, config.strokeWidth)
-      fc.selection = false
-    }
-    if (!keepSelection) fc.discardActiveObject()
-    fc.renderAll()
-  }
-
-  const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 3000) }
-  const hasImage = !!image
-  const createObjectAt = (t: ToolType, x: number, y: number) => {
-    const fc = fabricRef.current; if (!fc) return
-    const id = uid()
-    if (t === "text") {
-      const txt = new IText("", { left: x, top: y, fontSize: config.fontSize, fontWeight: config.bold ? "bold" : "normal",
-        fill: config.color, opacity: config.opacity, id, toolType: t })
-      fc.add(txt); fc.setActiveObject(txt); fc.renderAll()
-      txt.enterEditing()
-      txt.once('editing:exited', () => { if (!txt.text) fc.remove(txt) })
-    } else if (t === "rect") {
-      const r = new FabricRect({ left: x, top: y,
-        width: 150, height: 100, rx: 4, ry: 4,
-        stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth),
-        fill: config.fillColor === "transparent" ? "rgba(0,0,0,0.05)" : config.fillColor, opacity: config.opacity, id, toolType: t })
-      fc.add(r); fc.setActiveObject(r); fc.renderAll()
-    } else if (t === "circle") {
-      const c = new FabricCircle({ left: x, top: y,
-        radius: 60, stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth),
-        fill: config.fillColor === "transparent" ? "rgba(0,0,0,0.05)" : config.fillColor, opacity: config.opacity, id, toolType: t })
-      fc.add(c); fc.setActiveObject(c); fc.renderAll()
-    } else if (t === "line") {
-      const l = new FabricLine([x, y, x + 160, y], {
-        stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth), opacity: config.opacity, id, toolType: t })
-      fc.add(l); fc.setActiveObject(l); fc.renderAll()
-    } else if (t === "arrow") {
-      const sw = config.strokeWidth
-      const line = new FabricLine([x, y, x + 110, y], { stroke: config.color, strokeWidth: sw })
-      const headLen = sw * 5 + 2
-      const head = new (FabricTriangle as any)({ left: x + 110, top: y, width: headLen, height: headLen * 1.6, fill: config.color, angle: 90, originX: "center", originY: "center" })
-      const grp = new (FabricGroup as any)([line, head], { id, toolType: t, opacity: config.opacity, stroke: config.color, strokeWidth: sw })
-      fc.add(grp); fc.setActiveObject(grp); fc.renderAll()
-    }
-  }
-
-  // Canvas click/drag handler — Fabric events (desktop) + native touch (mobile)
-  useEffect(() => {
-    const fc = fabricRef.current
-    const el = canvasRef.current
-    if (!fc || !el) return
-
-    const getPtr = (e: any) => {
-      const rect = el.getBoundingClientRect()
-      // Handle both Fabric event wrapper and native events
-      const raw = e.touches?.[0] || e.changedTouches?.[0] || e.e?.touches?.[0] || e.e?.changedTouches?.[0] || e.e || e
-      return { x: (raw.clientX || 0) - rect.left, y: (raw.clientY || 0) - rect.top }
-    }
-
-    const doAction = (e: any) => {
-      if (!hasImage) return
-      if (tool === "select" || tool === "brush") return
-      if (e.target && (e.target as any) !== el) return
-      const ptr = getPtr(e)
-      createObjectAt(tool, ptr.x, ptr.y)
-    }
-
-    fc.on("mouse:down", doAction)
-    el.addEventListener("touchstart", doAction, { passive: false })
-
-    return () => {
-      fc.off("mouse:down", doAction)
-      el.removeEventListener("touchstart", doAction)
-    }
-  }, [tool, hasImage, config])
-
-  const handleTool = (t: ToolType) => {
-    if (!hasImage) return
-    if (tool === t) {
-      const fc = fabricRef.current
-      if (fc) {
-        if (!fc.getActiveObject()) {
-          const last = [...fc.getObjects()].reverse().find((o: any) => o.toolType === t)
-          if (last) { fc.setActiveObject(last as any); fc.renderAll() }
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image")) {
+          const f = items[i].getAsFile();
+          if (f) loadImage(f);
+          break;
         }
       }
-      return
-    }
-    setTool(t)
-    const hadActive = !!fabricRef.current?.getActiveObject()
-    if (t === "select" || t === "brush") { setToolMode(t, hadActive) } // keep selection if switching to select
-    if (t === "select") {
-      // Refresh activeToolType from still-selected object
-      const active = fabricRef.current?.getActiveObject()
-      const tt = (active as any)?.toolType
-      setActiveToolType((tt && tt !== "image") ? tt : null)
-    } else if (t === "brush") {
-      setActiveToolType(null)
-    } else {
-      setActiveToolType(t)
-    }
-    if (t === "select" || t === "brush") return
-    // For shape/text tools: highlight tool, wait for canvas click
-    const fc = fabricRef.current; if (!fc) return
-    fc.isDrawingMode = false
-    fc.selection = false
-    fc.discardActiveObject()
-    fc.renderAll()
-  }
+    };
+    window.addEventListener("paste", h);
+    return () => window.removeEventListener("paste", h);
+  }, [loadImage]);
 
-  // ---- Mosaic (true pixel processing) ----
-  // ---- History ----
-  const undo = () => {
-    const fc = fabricRef.current; if (!fc) return
-    const { undo, redo } = historyRef.current
-    if (undo.length <= 1) return
-    redo.push(undo.pop()!)
-    restoreAnnotations(undo[undo.length - 1])
-  }
-  const redo = () => {
-    const fc = fabricRef.current; if (!fc) return
-    const { undo, redo } = historyRef.current
-    if (redo.length === 0) return
-    undo.push(redo.pop()!)
-    restoreAnnotations(undo[undo.length - 1])
-  }
-  const restoreAnnotations = (json: string) => {
-    const fc = fabricRef.current; if (!fc) return
-    // Remove all annotations, reload from saved JSON
-    const annots = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image")
-    annots.forEach(o => fc.remove(o))
-    const saved = JSON.parse(json)
-    ;(fabricUtil as any).enlivenObjects(saved, (objs: any[]) => {
-      objs.forEach((o: any) => fc.add(o))
-      fc.renderAll(); updateUndoRedo()
-    })
-  }
-  const deleteSelected = () => {
-    const fc = fabricRef.current; if (!fc) return
-    const active = fc.getActiveObject()
-    if (!active) return
-    const selType = (active as any).type || ''
-    if (selType === 'activeselection' || selType === 'activeSelection') {
-      ;((active as any)._objects || []).forEach((o: any) => { if (o.toolType !== 'image') fc.remove(o) })
-      fc.discardActiveObject()
-    } else if ((active as any).toolType !== 'image') {
-      fc.remove(active); fc.discardActiveObject()
+  // ---- Selection -> Config reverse sync ----
+  useEffect(() => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+    const syncSelection = () => {
+      const obj = fc.getActiveObject();
+      if (!obj) {
+        setHasSelection(false);
+        setSelectedLayerId(null);
+        setActiveToolType(null);
+        return;
+      }
+      const type = ((obj as any).type || "").toLowerCase();
+      if (type === "activeselection") {
+        const items = (obj as any)._objects || (obj as any).getObjects?.() || [];
+        setHasSelection(items.length > 0);
+        return;
+      }
+      const rawType = (obj as any).toolType as string | undefined;
+      const valid = !!rawType && rawType !== "image";
+      setHasSelection(valid);
+      setSelectedLayerId(valid ? (obj as any).id || null : null);
+      if (valid) setActiveToolType(rawType!);
+      const tt = rawType as ToolType;
+      const stroke = (obj as any).stroke || (tt === "text" ? (obj as any).fill : undefined);
+      const sw = (obj as any).strokeWidth;
+      const fill = (obj as any).fill;
+      setConfig((prev) => ({
+        ...prev,
+        color: typeof stroke === "string" && stroke !== "transparent" ? stroke : prev.color,
+        strokeWidth: typeof sw === "number" && sw > 0 ? sw : prev.strokeWidth,
+        fillColor:
+          tt === "rect" || tt === "circle"
+            ? typeof fill === "string" && fill !== "rgba(0,0,0,0.01)" && fill !== "transparent"
+              ? fill
+              : "transparent"
+            : prev.fillColor,
+        ...(tt === "text"
+          ? {
+              fontSize: (obj as any).fontSize ?? prev.fontSize,
+              bold: (obj as any).fontWeight === "bold",
+            }
+          : {}),
+      }));
+    };
+    const clearSel = () => {
+      setHasSelection(false);
+      setSelectedLayerId(null);
+      setActiveToolType(null);
+    };
+    fc.on("selection:created", syncSelection);
+    fc.on("selection:updated", syncSelection);
+    fc.on("selection:cleared", clearSel);
+    return () => {
+      fc.off("selection:created", syncSelection);
+      fc.off("selection:updated", syncSelection);
+      fc.off("selection:cleared", clearSel);
+    };
+  }, []);
+
+  // ---- Config -> active object / brush sync ----
+  useEffect(() => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+    if (fc.freeDrawingBrush) {
+      fc.freeDrawingBrush.color = config.color;
+      fc.freeDrawingBrush.width = Math.max(1, config.strokeWidth);
     }
-    fc.renderAll(); setHasSelection(false); setSelectedLayerId(null); setActiveToolType(null)
-  }
+    const obj = fc.getActiveObject();
+    if (!obj) return;
+    const rawType = (obj as any).toolType as string | undefined;
+    if (!rawType || rawType === "image") return;
+    const tt = rawType as ToolType;
+
+    if (tt === "text") {
+      obj.set({
+        fill: config.color,
+        fontSize: config.fontSize,
+        fontWeight: config.bold ? "bold" : "normal",
+        opacity: config.opacity,
+      });
+    } else if (tt === "rect" || tt === "circle") {
+      obj.set({
+        stroke: config.color,
+        strokeWidth: Math.max(1, config.strokeWidth),
+        fill: config.fillColor === "transparent" ? "rgba(0,0,0,0.01)" : config.fillColor,
+        opacity: config.opacity,
+      });
+    } else if (tt === "line") {
+      obj.set({
+        stroke: config.color,
+        strokeWidth: Math.max(1, config.strokeWidth),
+        opacity: config.opacity,
+      });
+    } else if (tt === "arrow") {
+      (obj as any).stroke = config.color;
+      (obj as any).strokeWidth = Math.max(1, config.strokeWidth);
+      obj.set({ opacity: config.opacity });
+      const children = (obj as any)._objects || (obj as any).getObjects?.() || [];
+      children.forEach((child: any) => {
+        const ctype = (child.type || "").toLowerCase();
+        if (ctype === "line") child.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth) });
+        else if (ctype === "triangle") child.set({ fill: config.color });
+      });
+    } else if (tt === "brush") {
+      obj.set({ stroke: config.color, strokeWidth: Math.max(1, config.strokeWidth), opacity: config.opacity });
+    }
+    fc.requestRenderAll();
+  }, [config]);
+
+  // ---- Unified Drag-to-Draw Handler (Mouse + Touch via Fabric events ONLY — zero duplicate creation!) ----
+  useEffect(() => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+
+    let startPt: { x: number; y: number } | null = null;
+    let draftObj: any = null;
+    let draftHead: any = null;
+
+    const onMouseDown = (opt: any) => {
+      if (!hasImageRef.current) return;
+      const curTool = toolRef.current;
+      if (curTool === "select" || curTool === "brush") return;
+
+      const pt = getScenePointSafe(fc, opt);
+      const cfg = configRef.current;
+      const id = uid();
+
+      if (curTool === "text") {
+        const txt = new IText(t("pages.annotateImage.defaultText", "点击输入文字"), {
+          left: pt.x,
+          top: pt.y,
+          originX: "left",
+          originY: "top",
+          fontSize: cfg.fontSize,
+          fontWeight: cfg.bold ? "bold" : "normal",
+          fill: cfg.color,
+          opacity: cfg.opacity,
+        });
+        (txt as any).id = id;
+        (txt as any).toolType = "text";
+        applyControlStyle(txt);
+        fc.add(txt);
+        setToolMode("select", true);
+        fc.setActiveObject(txt);
+        fc.requestRenderAll();
+        txt.enterEditing();
+        txt.selectAll();
+        txt.once("editing:exited", () => {
+          if (!txt.text?.trim()) {
+            fc.remove(txt);
+            fc.requestRenderAll();
+          } else {
+            saveHistory();
+          }
+        });
+        saveHistory();
+        return;
+      }
+
+      startPt = pt;
+      isDrawingShapeRef.current = true;
+      const sw = Math.max(1, cfg.strokeWidth);
+      const fillVal = cfg.fillColor === "transparent" ? "rgba(0,0,0,0.01)" : cfg.fillColor;
+
+      if (curTool === "rect") {
+        draftObj = new FabricRect({
+          left: pt.x,
+          top: pt.y,
+          originX: "left",
+          originY: "top",
+          width: 1,
+          height: 1,
+          rx: 4,
+          ry: 4,
+          stroke: cfg.color,
+          strokeWidth: sw,
+          fill: fillVal,
+          opacity: cfg.opacity,
+          selectable: false,
+          evented: false,
+        });
+        (draftObj as any).id = id;
+        (draftObj as any).toolType = "rect";
+        fc.add(draftObj);
+      } else if (curTool === "circle") {
+        draftObj = new FabricCircle({
+          left: pt.x,
+          top: pt.y,
+          originX: "center",
+          originY: "center",
+          radius: 1,
+          stroke: cfg.color,
+          strokeWidth: sw,
+          fill: fillVal,
+          opacity: cfg.opacity,
+          selectable: false,
+          evented: false,
+        });
+        (draftObj as any).id = id;
+        (draftObj as any).toolType = "circle";
+        fc.add(draftObj);
+      } else if (curTool === "line") {
+        draftObj = new FabricLine([pt.x, pt.y, pt.x, pt.y], {
+          stroke: cfg.color,
+          strokeWidth: sw,
+          strokeLineCap: "round",
+          opacity: cfg.opacity,
+          selectable: false,
+          evented: false,
+        });
+        (draftObj as any).id = id;
+        (draftObj as any).toolType = "line";
+        fc.add(draftObj);
+      } else if (curTool === "arrow") {
+        draftObj = new FabricLine([pt.x, pt.y, pt.x, pt.y], {
+          stroke: cfg.color,
+          strokeWidth: sw,
+          strokeLineCap: "round",
+          opacity: cfg.opacity,
+          selectable: false,
+          evented: false,
+        });
+        const headW = Math.max(12, sw * 3.8);
+        const headH = Math.max(16, sw * 4.8);
+        draftHead = new FabricTriangle({
+          left: pt.x,
+          top: pt.y,
+          width: headW,
+          height: headH,
+          fill: cfg.color,
+          opacity: cfg.opacity,
+          originX: "center",
+          originY: "center",
+          angle: 90,
+          selectable: false,
+          evented: false,
+        });
+        fc.add(draftObj, draftHead);
+      }
+      fc.requestRenderAll();
+    };
+
+    const onMouseMove = (opt: any) => {
+      if (!isDrawingShapeRef.current || !startPt || !draftObj) return;
+      const pt = getScenePointSafe(fc, opt);
+      const curTool = toolRef.current;
+
+      if (curTool === "rect") {
+        const left = Math.min(startPt.x, pt.x);
+        const top = Math.min(startPt.y, pt.y);
+        const width = Math.max(2, Math.abs(pt.x - startPt.x));
+        const height = Math.max(2, Math.abs(pt.y - startPt.y));
+        draftObj.set({ left, top, width, height });
+      } else if (curTool === "circle") {
+        const cx = (startPt.x + pt.x) / 2;
+        const cy = (startPt.y + pt.y) / 2;
+        const r = Math.max(2, Math.hypot(pt.x - startPt.x, pt.y - startPt.y) / 2);
+        draftObj.set({ left: cx, top: cy, radius: r });
+      } else if (curTool === "line") {
+        draftObj.set({ x2: pt.x, y2: pt.y });
+      } else if (curTool === "arrow" && draftHead) {
+        const dx = pt.x - startPt.x;
+        const dy = pt.y - startPt.y;
+        const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        draftObj.set({ x2: pt.x, y2: pt.y });
+        draftHead.set({ left: pt.x, top: pt.y, angle });
+      }
+      fc.requestRenderAll();
+    };
+
+    const onMouseUp = (opt: any) => {
+      if (!isDrawingShapeRef.current || !startPt) return;
+      const pt = getScenePointSafe(fc, opt);
+      const curTool = toolRef.current;
+      const cfg = configRef.current;
+      const dist = Math.hypot(pt.x - startPt.x, pt.y - startPt.y);
+      const sw = Math.max(1, cfg.strokeWidth);
+
+      let finalObj: any = draftObj;
+
+      if (curTool === "rect" && draftObj) {
+        if (dist < 8) {
+          draftObj.set({ left: startPt.x - 60, top: startPt.y - 40, width: 120, height: 80 });
+        }
+        applyControlStyle(draftObj);
+        draftObj.set({ selectable: true, evented: true });
+        draftObj.setCoords();
+      } else if (curTool === "circle" && draftObj) {
+        if (dist < 8) {
+          draftObj.set({ left: startPt.x, top: startPt.y, radius: 48 });
+        }
+        applyControlStyle(draftObj);
+        draftObj.set({ selectable: true, evented: true });
+        draftObj.setCoords();
+      } else if (curTool === "line" && draftObj) {
+        if (dist < 8) {
+          draftObj.set({ x1: startPt.x - 55, y1: startPt.y, x2: startPt.x + 55, y2: startPt.y });
+        }
+        applyControlStyle(draftObj);
+        draftObj.set({ selectable: true, evented: true });
+        draftObj.setCoords();
+      } else if (curTool === "arrow") {
+        if (draftObj) fc.remove(draftObj);
+        if (draftHead) fc.remove(draftHead);
+        const x1 = dist < 8 ? startPt.x - 55 : startPt.x;
+        const y1 = dist < 8 ? startPt.y : startPt.y;
+        const x2 = dist < 8 ? startPt.x + 55 : pt.x;
+        const y2 = dist < 8 ? startPt.y : pt.y;
+        finalObj = buildArrowGroup(x1, y1, x2, y2, cfg.color, sw, cfg.opacity, uid());
+        fc.add(finalObj);
+      }
+
+      startPt = null;
+      draftObj = null;
+      draftHead = null;
+      isDrawingShapeRef.current = false;
+
+      if (finalObj) {
+        // Auto-switch to select mode after placing shape/arrow (iOS Markup ergonomics!)
+        setToolMode("select", true);
+        fc.setActiveObject(finalObj);
+        fc.requestRenderAll();
+        saveHistory();
+      }
+    };
+
+    fc.on("mouse:down", onMouseDown);
+    fc.on("mouse:move", onMouseMove);
+    fc.on("mouse:up", onMouseUp);
+    return () => {
+      fc.off("mouse:down", onMouseDown);
+      fc.off("mouse:move", onMouseMove);
+      fc.off("mouse:up", onMouseUp);
+    };
+  }, [setToolMode, saveHistory, t]);
+
+  const handleTool = (t: ToolType) => {
+    if (!image) return;
+    setToolMode(t, t === "select");
+    if (t === "select") {
+      const active = fabricRef.current?.getActiveObject();
+      const tt = (active as any)?.toolType;
+      setActiveToolType(tt && tt !== "image" ? tt : null);
+    } else if (t === "brush") {
+      setActiveToolType("brush");
+    } else {
+      setActiveToolType(t);
+    }
+  };
+
+  // ---- History (Fabric v7 Promise-based enlivenObjects) ----
+  const restoreAnnotations = useCallback(
+    async (json: string) => {
+      const fc = fabricRef.current;
+      if (!fc) return;
+      isRestoringRef.current = true;
+      try {
+        const annots = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image");
+        annots.forEach((o) => fc.remove(o));
+        const saved = JSON.parse(json) as any[];
+        if (saved.length > 0) {
+          const objs: any[] = await (fabricUtil as any).enlivenObjects(saved);
+          objs.forEach((o: any, i: number) => {
+            o.id = saved[i]?.id || uid();
+            o.toolType = saved[i]?.toolType || "brush";
+            applyControlStyle(o);
+            o.selectable = toolRef.current === "select";
+            o.evented = toolRef.current === "select";
+            fc.add(o);
+          });
+        }
+        fc.discardActiveObject();
+        fc.requestRenderAll();
+      } finally {
+        isRestoringRef.current = false;
+        setHasSelection(false);
+        setSelectedLayerId(null);
+        setActiveToolType(null);
+        updateUndoRedo();
+        refreshLayers();
+      }
+    },
+    [updateUndoRedo, refreshLayers]
+  );
+
+  const undo = useCallback(() => {
+    const { undo: u, redo: r } = historyRef.current;
+    if (u.length <= 1) return;
+    r.push(u.pop()!);
+    restoreAnnotations(u[u.length - 1]);
+  }, [restoreAnnotations]);
+
+  const redo = useCallback(() => {
+    const { undo: u, redo: r } = historyRef.current;
+    if (r.length === 0) return;
+    u.push(r.pop()!);
+    restoreAnnotations(u[u.length - 1]);
+  }, [restoreAnnotations]);
+
+  const deleteSelected = useCallback(() => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+    const active = fc.getActiveObject();
+    if (!active) return;
+    const selType = ((active as any).type || "").toLowerCase();
+    if (selType === "activeselection") {
+      ((active as any)._objects || []).forEach((o: any) => {
+        if (o.toolType !== "image") fc.remove(o);
+      });
+      fc.discardActiveObject();
+    } else if ((active as any).toolType !== "image") {
+      fc.remove(active);
+      fc.discardActiveObject();
+    }
+    fc.requestRenderAll();
+    setHasSelection(false);
+    setSelectedLayerId(null);
+    setActiveToolType(null);
+    saveHistory();
+  }, [saveHistory]);
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.ctrlKey && e.key === "z") { e.preventDefault(); e.shiftKey ? redo() : undo() }
-      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelected() }
-    }
-    window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h)
-  }, [])
-
-  // ---- Export (uses Blob, avoids memory explosion from toDataURL) ----
-  const exportImage = (fmt: "png" | "jpg", scale: number = 1, quality: number = 0.95) => {
-    const fc = fabricRef.current; if (!fc) return
-    const bg = theme === "dark" ? "#1a1a2e" : "#ffffff"
-    const mime = fmt === "jpg" ? "jpeg" : "png"
-    const ext = fmt
-    const dataUrl = fc.toDataURL({ format: mime, quality, multiplier: scale } as any)
-    if (!dataUrl) return
-    if (fmt === "png") {
-      const img = new window.Image()
-      img.onload = () => {
-        const c = document.createElement("canvas"); c.width = img.width; c.height = img.height
-        const ctx = c.getContext("2d")!; ctx.fillStyle = bg; ctx.fillRect(0, 0, c.width, c.height)
-        ctx.drawImage(img, 0, 0)
-        c.toBlob(b => { if (b) { const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `annotated_${scale}x.${ext}`; a.click(); URL.revokeObjectURL(u) } }, `image/${mime}`)
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const active = fabricRef.current?.getActiveObject() as any;
+      if (active?.isEditing) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        e.shiftKey ? redo() : undo();
       }
-      img.src = dataUrl
-    } else {
-      const a = document.createElement("a"); a.href = dataUrl; a.download = `annotated.${ext}`; a.click()
-    }
-    setShowExport(false)
-  }
+      if (e.key === "Delete" || e.key === "Backspace") {
+        e.preventDefault();
+        deleteSelected();
+      }
+    };
+    window.addEventListener("keydown", h);
+    return () => window.removeEventListener("keydown", h);
+  }, [undo, redo, deleteSelected]);
+
+  // ---- Clean Tight Export (crops strictly to background image bounds at full original resolution!) ----
+  const exportImage = (fmt: "png" | "jpg", scale: number = 1, quality: number = 0.95) => {
+    const fc = fabricRef.current;
+    if (!fc) return;
+    fc.discardActiveObject();
+    const prevZoom = fc.getZoom();
+    const prevVpt = [...(fc.viewportTransform || [1, 0, 0, 1, 0, 0])];
+    fc.setZoom(1);
+    fc.setViewportTransform([1, 0, 0, 1, 0, 0]);
+    fc.renderAll();
+
+    const bounds = bgBoundsRef.current;
+    const mime = fmt === "jpg" ? "jpeg" : "png";
+    const multiplier = bounds ? Math.min(4, Math.max(1, scale / bounds.scale)) : scale;
+
+    const dataUrl = fc.toDataURL({
+      format: mime,
+      quality,
+      multiplier,
+      ...(bounds
+        ? {
+            left: bounds.left,
+            top: bounds.top,
+            width: bounds.width,
+            height: bounds.height,
+          }
+        : {}),
+    } as any);
+
+    fc.setZoom(prevZoom);
+    fc.setViewportTransform(prevVpt as any);
+    fc.requestRenderAll();
+
+    if (!dataUrl) return;
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    const baseName = imageName ? imageName.replace(/\.[^.]+$/, "") : "annotated";
+    a.download = `${baseName}_annotated${scale > 1 ? `_${scale}x` : ""}.${fmt}`;
+    a.click();
+    setMobileToolsOpen(false);
+  };
 
   const handleClear = () => {
-    const fc = fabricRef.current; if (!fc) return
-    setImage(null); setImageName(""); fc.clear(); fc.setZoom(1); setZoom(1); setLayers([])
-    historyRef.current = { undo: [], redo: [] }; updateUndoRedo()
-  }
+    const fc = fabricRef.current;
+    if (!fc) return;
+    setImage(null);
+    setImageName("");
+    loadedImgRef.current = null;
+    bgBoundsRef.current = null;
+    isRestoringRef.current = true;
+    fc.clear();
+    fc.setZoom(1);
+    isRestoringRef.current = false;
+    setZoom(1);
+    setLayers([]);
+    setHasSelection(false);
+    setSelectedLayerId(null);
+    setActiveToolType(null);
+    setTool("select");
+    historyRef.current = { undo: ["[]"], redo: [] };
+    updateUndoRedo();
+  };
 
-  const [layers, setLayers] = useState<{ id: string; type: string; label: string }[]>([])
+  // ---- Layer actions ----
+  const layerAction = useCallback(
+    (action: "up" | "down" | "delete", layerId: string) => {
+      const fc = fabricRef.current;
+      if (!fc) return;
+      const arr = (fc as any)._objects as any[];
+      const idx = arr.findIndex((o: any) => o.id === layerId);
+      if (idx < 0) return;
+      const obj = arr[idx];
 
-  const refreshLayers = () => {
-    const fc = fabricRef.current; if (!fc) return
-    const objs = fc.getObjects().filter((o: any) => o.toolType && o.toolType !== "image")
-    setLayers(objs.map((o: any, i: number) => ({ id: o.id || String(i), type: o.toolType || "unknown", label: o.type === "itext" ? (o as any).text?.slice(0, 12) || "Text" : o.toolType || "Objects" })))
-  }
-
-  // Refresh layers when canvas changes
-  useEffect(() => {
-    const fc = fabricRef.current; if (!fc) return
-    const handlers = { "object:added": refreshLayers, "object:removed": refreshLayers, "object:modified": refreshLayers }
-    Object.entries(handlers).forEach(([k, v]) => fc.on(k as any, v))
-    return () => { if (fc) Object.entries(handlers).forEach(([k, v]) => fc.off(k as any, v)) }
-  }, [])
-
-  // ---- Layer actions (up/down/top/bottom/delete) ----
-  const layerAction = useCallback((action: 'up' | 'down' | 'top' | 'bottom' | 'delete', layerId: string) => {
-    const fc = fabricRef.current; if (!fc) return
-    const arr = (fc as any)._objects as any[]
-    const idx = arr.findIndex((o: any) => o.id === layerId)
-    if (idx < 0) return
-    const obj = arr[idx]
-
-    if (action === 'delete') {
-      fc.remove(obj); fc.discardActiveObject(); setHasSelection(false)
-    } else if (action === 'top') {
-      arr.splice(idx, 1); arr.push(obj)
-    } else if (action === 'bottom') {
-      arr.splice(idx, 1); arr.unshift(obj)
-    } else if (action === 'up' && idx < arr.length - 1) {
-      arr[idx] = arr[idx + 1]; arr[idx + 1] = obj
-    } else if (action === 'down' && idx > 0) {
-      arr[idx] = arr[idx - 1]; arr[idx - 1] = obj
-    } else {
-      return
-    }
-    fc.setActiveObject(obj)
-    fc.renderAll()
-    refreshLayers()
-  }, [refreshLayers])
+      if (action === "delete") {
+        fc.remove(obj);
+        fc.discardActiveObject();
+        setHasSelection(false);
+        setSelectedLayerId(null);
+      } else if (action === "up" && idx < arr.length - 1) {
+        arr[idx] = arr[idx + 1];
+        arr[idx + 1] = obj;
+      } else if (action === "down" && idx > 1) {
+        // Keep index 0 reserved for background image
+        arr[idx] = arr[idx - 1];
+        arr[idx - 1] = obj;
+      } else {
+        return;
+      }
+      fc.requestRenderAll();
+      saveHistory();
+    },
+    [saveHistory]
+  );
 
   const zoomTo = (z: number) => {
-    const fc = fabricRef.current; if (!fc) return
-    const nz = Math.max(0.1, Math.min(5, z)); setZoom(nz); fc.setZoom(nz); fc.renderAll()
-  }
+    const fc = fabricRef.current;
+    if (!fc) return;
+    const nz = Math.max(0.25, Math.min(4, z));
+    setZoom(nz);
+    const center = fc.getCenterPoint();
+    fc.zoomToPoint(center, nz);
+    fc.requestRenderAll();
+  };
 
   const tools: { id: ToolType; icon: any; label: string }[] = [
     { id: "select", icon: MousePointer2, label: t("pages.annotateImage.select") },
-    { id: "brush", icon: Pencil, label: t("pages.annotateImage.brush") },
-    { id: "text", icon: Type, label: t("pages.annotateImage.text") },
     { id: "arrow", icon: ArrowUpRight, label: t("pages.annotateImage.arrow") },
     { id: "rect", icon: Square, label: t("pages.annotateImage.rect") },
+    { id: "brush", icon: Pencil, label: t("pages.annotateImage.brush") },
+    { id: "text", icon: Type, label: t("pages.annotateImage.text") },
     { id: "circle", icon: Circle, label: t("pages.annotateImage.circle") },
     { id: "line", icon: Minus, label: t("pages.annotateImage.line") },
-  ]
+  ];
+
+  const showMobileQuickPill = !!image && (tool !== "select" || hasSelection);
+  const isTextActive = tool === "text" || activeToolType === "text";
 
   const PropertyPanel = () => (
     <div className="space-y-3.5">
       <div className="space-y-1.5">
-        <span className="text-[11.5px] font-medium text-secondary">{t("pages.annotateImage.color", "颜色")}</span>
-        <div className="flex gap-1.5 items-center flex-wrap">
-          {["#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#1d1d1f", "#ffffff"].map((c) => (
+        <span className="text-[11.5px] font-medium text-secondary">
+          {t("pages.annotateImage.color", "颜色")}
+        </span>
+        <div className="flex gap-2 items-center flex-wrap px-0.5 py-0.5">
+          {ALL_COLORS.map((c) => (
             <button
               key={c}
               type="button"
@@ -550,7 +1072,7 @@ export default function AnnotateImage() {
         />
       </div>
 
-      {(tool === "text" || activeToolType === "text") && (
+      {isTextActive && (
         <div className="space-y-2.5">
           <div className="space-y-1">
             <div className="flex justify-between text-[11.5px]">
@@ -632,7 +1154,7 @@ export default function AnnotateImage() {
       {/* Mobile Top Strip (h-11, only when image loaded) */}
       {image && (
         <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white truncate max-w-[140px]">
+          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white truncate max-w-[130px]">
             {imageName || t("pages.annotateImage.title")}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -661,15 +1183,6 @@ export default function AnnotateImage() {
               aria-label="Redo"
             >
               <Redo2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={deleteSelected}
-              disabled={!hasSelection}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-red disabled:opacity-30"
-              aria-label="Delete"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
@@ -761,13 +1274,13 @@ export default function AnnotateImage() {
                       key={item.id}
                       type="button"
                       onClick={() => handleTool(item.id)}
-                      disabled={!hasImage}
+                      disabled={!image}
                       className={cn(
                         "h-8 px-2.5 rounded-xl text-[12px] font-medium flex items-center gap-2 transition-colors",
                         active
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
                           : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary",
-                        !hasImage && "opacity-50 cursor-not-allowed"
+                        !image && "opacity-50 cursor-not-allowed"
                       )}
                     >
                       <item.icon size={14} className="shrink-0" />
@@ -793,7 +1306,7 @@ export default function AnnotateImage() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => zoomTo(zoom - 0.2)}
+                    onClick={() => zoomTo(zoom - 0.25)}
                     className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
                   >
                     <ZoomOut size={14} />
@@ -807,7 +1320,7 @@ export default function AnnotateImage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => zoomTo(zoom + 0.2)}
+                    onClick={() => zoomTo(zoom + 0.25)}
                     className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
                   >
                     <ZoomIn size={14} />
@@ -844,7 +1357,7 @@ export default function AnnotateImage() {
                         if (obj) {
                           setToolMode("select", true);
                           fc.setActiveObject(obj);
-                          fc.renderAll();
+                          fc.requestRenderAll();
                           setSelectedLayerId(l.id);
                           setHasSelection(true);
                         }
@@ -939,12 +1452,83 @@ export default function AnnotateImage() {
             </div>
           )}
 
-          <div ref={containerRef} className="w-full h-full flex items-center justify-center p-2">
-            <canvas
-              ref={canvasRef}
-              style={{ display: "block", maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }}
-            />
+          {/* Fabric Canvas Container (touch-none prevents mobile page scroll during drawing) */}
+          <div ref={containerRef} className="w-full h-full touch-none select-none overflow-hidden">
+            <canvas ref={canvasRef} className="block" />
           </div>
+
+          {/* Mobile Quick Floating Pill (Color + Size + 1-tap Delete — SOLID OPAQUE, zero dock jitter) */}
+          {showMobileQuickPill && (
+            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-2 rounded-full bg-white dark:bg-[#1c1c1e] shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1 py-0.5">
+                {QUICK_COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setConfig((p) => ({ ...p, color: c }))}
+                    className={cn(
+                      "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-transform",
+                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white scale-110"
+                    )}
+                    style={{ backgroundColor: c }}
+                    aria-label={c}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0 border-l border-black/[0.08] dark:border-white/[0.12] pl-2">
+                {isTextActive
+                  ? FONT_PRESETS.map((fs, idx) => (
+                      <button
+                        key={fs}
+                        type="button"
+                        onClick={() => setConfig((p) => ({ ...p, fontSize: fs }))}
+                        className={cn(
+                          "w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors",
+                          Math.abs(config.fontSize - fs) <= 6
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            : "text-secondary"
+                        )}
+                      >
+                        {idx === 0 ? "小" : idx === 1 ? "中" : "大"}
+                      </button>
+                    ))
+                  : STROKE_PRESETS.map((sw) => (
+                      <button
+                        key={sw}
+                        type="button"
+                        onClick={() => setConfig((p) => ({ ...p, strokeWidth: sw }))}
+                        className={cn(
+                          "w-6 h-6 rounded-full flex items-center justify-center transition-colors",
+                          config.strokeWidth === sw
+                            ? "bg-[#1d1d1f] dark:bg-white"
+                            : "bg-transparent hover:bg-black/5"
+                        )}
+                        aria-label={`${sw}px`}
+                      >
+                        <span
+                          className={cn(
+                            "rounded-full",
+                            config.strokeWidth === sw ? "bg-white dark:bg-[#1d1d1f]" : "bg-[#1d1d1f] dark:bg-white"
+                          )}
+                          style={{ width: sw + 3, height: sw + 3 }}
+                        />
+                      </button>
+                    ))}
+
+                {hasSelection && (
+                  <button
+                    type="button"
+                    onClick={deleteSelected}
+                    className="w-7 h-7 ml-0.5 rounded-full bg-red/10 text-red flex items-center justify-center shrink-0"
+                    aria-label="Delete selected"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {!image && (
             <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
@@ -1074,13 +1658,29 @@ export default function AnnotateImage() {
                   [...layers].reverse().map((l, i) => (
                     <div
                       key={l.id}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]"
+                      onClick={() => {
+                        const fc = fabricRef.current;
+                        if (!fc) return;
+                        const obj = fc.getObjects().find((o: any) => o.id === l.id);
+                        if (obj) {
+                          setToolMode("select", true);
+                          fc.setActiveObject(obj);
+                          fc.requestRenderAll();
+                          setSelectedLayerId(l.id);
+                          setHasSelection(true);
+                          setMobileToolsOpen(false);
+                        }
+                      }}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer"
                     >
                       <span className="text-[11px] font-mono text-secondary w-5">{layers.length - i}</span>
                       <span className="flex-1 text-[12.5px] font-medium truncate">{l.label || l.type}</span>
                       <button
                         type="button"
-                        onClick={() => layerAction("delete", l.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          layerAction("delete", l.id);
+                        }}
                         className="w-7 h-7 rounded-full flex items-center justify-center text-secondary hover:text-red"
                       >
                         <Trash2 size={14} />
