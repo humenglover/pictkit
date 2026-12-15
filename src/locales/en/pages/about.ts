@@ -1,51 +1,51 @@
 import { SITE_NAME } from '@/constants/site';
 export default {
   title: `About ${SITE_NAME}`,
-  subtitle: "Explore, build, and redefine browser-based image processing. Seamless, secure, and blazingly fast.",
+  subtitle: "Image tools that run in your browser. No uploads, no sign-up.",
   intent: {
-    title: "Our Intention",
-    desc: "In an era of exploding digital content, processing images often means enduring bloated clients, slow uploads, or ad-filled free sites. We wanted to break this status quo by building a modern toolkit that runs entirely locally in your browser. It shouldn`t just be a tool, but a modern, elegant, and joyful way to work. Complete privacy, never uploading your data to someone else's server."
+    title: "Why PictKit",
+    desc: "Compressing a photo, converting a format, or checking EXIF shouldn't require heavy desktop apps or uploading files to an unknown server. PictKit puts 23 everyday image tools directly in your browser so your files stay on your device."
   },
   process: {
-    title: "How It Was Made",
-    desc: "Built from the ground up, we abandoned legacy architectures to embrace the latest frontend engineering standards. Every tool component is meticulously crafted, not only pursuing algorithmic optimization but also introducing modern product website-level design aesthetics: glassmorphism, fluid typography, soft shadows, and physics-based animations, striving for a native app-like experience."
+    title: "How it works",
+    desc: "Statically built with Next.js and powered locally by Canvas, WebAssembly, and Web Workers. There is no image-processing backend, and core tools keep working even offline."
   },
   tech: {
-    title: "Core Technology",
-    desc: "Powered by the most modern Web technologies, solely to provide a silky-smooth and robust experience:"
+    title: "Stack",
+    desc: "Core libraries and browser APIs:"
   },
   features: {
-    privacy: "Ultimate Privacy",
-    privacyDesc: "Pure frontend processing. No server intervention. Your images belong to you.",
-    performance: "Lightning Fast",
-    performanceDesc: "Utilizing modern Web APIs and WebAssembly, rivaling native apps.",
-    design: "Modern Design",
-    designDesc: "Meticulously crafted UI, turning tedious image processing into enjoyment."
+    privacy: "Local only",
+    privacyDesc: "Every pixel is processed in your browser. Nothing is uploaded.",
+    performance: "Non-blocking",
+    performanceDesc: "Web Workers and Canvas handle large images without freezing the tab.",
+    design: "Direct workflow",
+    designDesc: "No sign-up walls or clutter—open a tool, edit, and export."
   },
   techStack: "Built With",
   techItems: {
-    react: { name: "React 18", category: "Frontend Core", desc: "High-performance UI rendering engine" },
-    ts: { name: "TypeScript", category: "Language", desc: "Static type system" },
-    vite: { name: "Vite", category: "Build Tool", desc: "Lightning-fast build tooling" },
-    tailwind: { name: "Tailwind CSS", category: "Styling", desc: "Utility-first CSS framework" },
-    wasm: { name: "WebAssembly", category: "Core Engine", desc: "Low-level image algorithm acceleration" },
-    fabric: { name: "Fabric.js", category: "Canvas Engine", desc: "HTML5 interactive canvas rendering" },
-    router: { name: "React Router", category: "Routing", desc: "Application-level routing" },
-    framer: { name: "Framer Motion", category: "Animation", desc: "Declarative physics-based animations" },
-    zustand: { name: "Zustand", category: "State", desc: "Minimalist state management" },
-    i18next: { name: "i18next", category: "Localization", desc: "Global i18n engine" },
-    radix: { name: "Radix UI", category: "Component", desc: "Accessible primitive components" },
-    lucide: { name: "Lucide React", category: "Iconography", desc: "Modern vector icon set" },
+    react: { name: "React 19", category: "UI", desc: "UI rendering" },
+    ts: { name: "TypeScript", category: "Language", desc: "Static types" },
+    vite: { name: "Next.js", category: "Framework", desc: "Static export" },
+    tailwind: { name: "Tailwind CSS", category: "Styling", desc: "Utility CSS" },
+    wasm: { name: "WebAssembly", category: "Engine", desc: "Local image processing" },
+    fabric: { name: "Fabric.js", category: "Canvas", desc: "Interactive canvas" },
+    router: { name: "App Router", category: "Routing", desc: "Localized static routes" },
+    framer: { name: "Framer Motion", category: "Motion", desc: "UI transitions" },
+    zustand: { name: "Zustand", category: "State", desc: "Lightweight state" },
+    i18next: { name: "i18next", category: "i18n", desc: "Bilingual dictionaries" },
+    radix: { name: "Radix UI", category: "Primitives", desc: "Accessible components" },
+    lucide: { name: "Lucide", category: "Icons", desc: "Vector icons" },
   },
   contact: {
-    title: "Contact & Project Info",
-    desc: "PictKit is an independent, privacy-first project. If you have questions, feature requests, or feedback, contact the maintainer directly.",
-    emailTitle: "Support Email",
-    emailDesc: "For questions, bugs, and feature requests.",
+    title: "Contact",
+    desc: "Have a question, bug report, or suggestion? Reach out directly.",
+    emailTitle: "Email",
+    emailDesc: "For questions, bug reports, and feature requests.",
     email: "shengqiangwang666@gmail.com",
-    feedbackTitle: "Feedback & Updates",
-    feedbackDesc: "We read every message and publish regular content updates in the Resource Center.",
-    legalTitle: "Privacy & Terms",
-    legalDesc: "Review how your data is handled and the terms for using PictKit.",
+    feedbackTitle: "Maintenance",
+    feedbackDesc: "Maintained independently with public commit history on GitHub.",
+    legalTitle: "Policies",
+    legalDesc: "Read how data is handled and the terms of use.",
   }
 }

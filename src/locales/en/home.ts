@@ -56,13 +56,13 @@ export default {
   faq: {
     title: "FAQ",
     q1: "What image formats are supported?",
-    a1: "We support most major formats including JPG, PNG, WebP, GIF. Some tools even support SVG and ICO.",
-    q2: "Will my images be uploaded to a server?",
-    a2: "Absolutely not. The product relies entirely on your browser's computing power. We don't have servers to collect or process your images.",
+    a1: "JPG, PNG, WebP, and GIF across most tools, plus SVG and ICO in conversion and favicon tools.",
+    q2: "Are my images uploaded to a server?",
+    a2: "No. All processing happens locally in your browser; files never leave your device.",
     q3: "Is there a file size limit?",
-    a3: "There are no hard limits. However, since processing is done locally, it depends on your device's memory. Typically, processing raw files up to 50MB is smooth.",
-    q4: "Are these pro tools really free?",
-    a4: "Yes! Core features will always be free. To maintain development and server costs, we keep a minimal amount of non-intrusive ads that won't disrupt your workflow."
+    a3: "No hard limit—it depends on your device's available memory. Single images up to ~50MB work smoothly.",
+    q4: "Is it free to use?",
+    a4: "Yes. All 23 tools are free to use with no account required."
   },
   privacyCards: {
     secure: {
