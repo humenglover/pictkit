@@ -19,7 +19,7 @@ import {
   Check,
 } from "lucide-react";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
-import { ToolArticleDialog } from "@/components/ToolArticleDialog";
+import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
@@ -1125,22 +1125,17 @@ export default function CompressPage() {
             /* ==========================================================
                 CLEAN EMPTY STATE — Focused upload, zero filler text wall
             ========================================================== */
-            <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
-              <div className="w-full max-w-lg">
+            <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
+              <div className="w-full max-w-2xl mx-auto">
                 <div className="text-center mb-6">
                   <h2 className="text-[22px] sm:text-[26px] font-semibold text-primary tracking-[-0.025em] leading-tight">
                     {t("tools.compressImage", isZh ? "图片压缩" : "Compress Image")}
                   </h2>
-                  <p className="text-[13.5px] text-secondary mt-1.5 leading-relaxed">
-                    {isZh
-                      ? "批量减小 JPG / PNG / WebP 体积，支持指定 KB 大小 · 本地不上传"
-                      : "Batch compress JPG, PNG & WebP with custom quality or target KB · Local only"}
-                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => fileRef.current?.click()}
-                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group"
+                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
                 >
                   <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5">
                     <Upload size={22} strokeWidth={1.85} />
@@ -1152,16 +1147,7 @@ export default function CompressPage() {
                     {t("pages.compress.uploadHint")}
                   </div>
                 </button>
-                <div className="mt-4 flex items-center justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setShowArticle(true)}
-                    className="inline-flex items-center gap-1 text-[12.5px] text-secondary hover:text-primary transition-colors"
-                  >
-                    <HelpCircle size={13} />
-                    <span>{t("pages.compress.help")}</span>
-                  </button>
-                </div>
+                <ToolArticleBody toolKey="compress" />
               </div>
             </div>
           )}
