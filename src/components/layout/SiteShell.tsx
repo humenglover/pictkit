@@ -18,6 +18,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { PictKitLogo } from "@/components/PictKitLogo";
 import { GlobalSearch, openGlobalSearch, type SearchableTool } from "./GlobalSearch";
 import { CookieConsentBar, type CookieConsentLabels } from "./CookieConsentBar";
+import { NavigationProgress } from "./NavigationProgress";
 import type { Locale } from "@/lib/i18n";
 
 export interface NavCategoryItem {
@@ -509,6 +510,7 @@ export function SiteShell({
 
   return (
     <div className="h-[100dvh] overflow-hidden bg-bg-base text-primary flex flex-col font-sans transition-colors duration-200 relative">
+      <NavigationProgress />
       <header
         className={cn(
           "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 shrink-0",
