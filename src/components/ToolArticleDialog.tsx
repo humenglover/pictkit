@@ -10,8 +10,7 @@ interface ToolArticleDialogProps {
   toolKey: string // e.g. "collage"
 }
 
-export function ToolArticleBody({ toolKey, inDialog = false }: { toolKey: string; inDialog?: boolean }) {
-  if (!inDialog) return null
+export function ToolArticleBody({ toolKey }: { toolKey: string; inDialog?: boolean }) {
   const { t } = useTranslation()
   const baseKey = `pages.${toolKey}.article`
 

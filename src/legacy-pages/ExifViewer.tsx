@@ -322,6 +322,7 @@ export default function ExifViewer() {
                 {t('pages.exif.localProcessing')}
               </div>
             </div>
+            <ToolArticleBody toolKey="exif" />
           </div>
         </div>
       )

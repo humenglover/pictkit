@@ -103,7 +103,7 @@ export default async function HomePage({
         <HeroParticles />
 
         <div className="relative z-10 text-center space-y-4 px-4 w-full max-w-4xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.1] tracking-tight mb-4 md:mb-6">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight mb-4 md:mb-6">
             {heroH1}
           </h1>
           <p className="text-lg sm:text-xl md:text-2xl font-semibold text-secondary mb-6 md:mb-10">

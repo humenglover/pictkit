@@ -681,6 +681,7 @@ export default function AnnotateImage() {
                   <h3 className="text-xl font-bold text-primary mb-2">{t("pages.annotateImage.empty.title", "Image Annotation")}</h3>
                   <p className="text-sm text-secondary text-center max-w-sm">{t("pages.annotateImage.empty.desc", "Drag your images here to quickly add professional annotations entirely locally.")}</p>
                 </div>
+                <ToolArticleBody toolKey="annotateImage" />
               </div>
             </div>
           )}

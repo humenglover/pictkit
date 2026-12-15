@@ -255,8 +255,13 @@ function MobileDrawer({
     null;
   const [expanded, setExpanded] = useState<string | null>(activeCategory);
 
+  const prevPathnameRef = useRef(pathname);
+
   useEffect(() => {
-    onClose();
+    if (prevPathnameRef.current !== pathname) {
+      prevPathnameRef.current = pathname;
+      onClose();
+    }
   }, [pathname, onClose]);
 
   const nextLang: Locale = lang === "zh" ? "en" : "zh";
@@ -464,12 +469,12 @@ export function SiteShell({
   children,
 }: SiteShellProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const handleCloseDrawer = useRef(() => setDrawerOpen(false)).current;
   const { theme, toggle } = useTheme();
   const pathname = usePathname() || "";
   const mainRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
-  const isWorkspaceTool = /\/(photo-frame|compress-image)$/.test(pathname);
   const nextLang: Locale = lang === "zh" ? "en" : "zh";
   const switchHref = getOtherLangHref(pathname, lang);
 
@@ -622,7 +627,7 @@ export function SiteShell({
 
       <MobileDrawer
         open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
+        onClose={handleCloseDrawer}
         lang={lang}
         categories={categories}
         mobileQuickStart={mobileQuickStart}
@@ -641,12 +646,7 @@ export function SiteShell({
       <main
         ref={mainRef}
         onScroll={handleScroll}
-        className={cn(
-          "relative flex-1 flex flex-col w-full min-h-0 scroll-smooth",
-          isWorkspaceTool
-            ? "overflow-hidden"
-            : "overflow-y-auto custom-scrollbar overscroll-none"
-        )}
+        className="relative flex-1 flex flex-col w-full min-h-0 scroll-smooth overflow-y-auto custom-scrollbar overscroll-none"
       >
         <div className="w-full flex-1 flex flex-col min-h-0">{children}</div>
       </main>

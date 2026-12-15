@@ -335,6 +335,7 @@ export default function QrDecoder() {
                 {t('pages.qrDecoder.localProcessing', 'Fully local processing, protecting your privacy')}
               </div>
             </div>
+            <ToolArticleBody toolKey="qrDecoder" />
           </div>
         </div>
       )

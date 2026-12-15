@@ -832,6 +832,10 @@ export default function ColorPicker() {
         </div>
 
       </div>
+        {/* Documentation / FAQ Footer */}
+        <div className="mt-12 pt-8 border-t border-border-default">
+          <ToolArticleBody toolKey="colorPicker" />
+        </div>
       </div>
 
       {/* Mobile Bottom Tab Bar */}

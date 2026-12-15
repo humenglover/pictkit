@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight, Info, ArrowRight } from "lucide-react";
+import { ChevronRight, ArrowRight, ShieldCheck } from "lucide-react";
 import { getDictionary, localizePath, SITE_URL, type Locale } from "@/lib/i18n";
 import { getToolBySlug, type ToolCatalogEntry } from "@/config/toolCatalog";
 import {
@@ -54,7 +54,6 @@ export function ToolPageShell({
     .map((s) => getToolBySlug(s))
     .filter((t): t is ToolCatalogEntry => Boolean(t));
 
-  // Build FAQPage structured data from article features + privacy guarantee
   const faqItems: Array<{ question: string; answer: string }> = [];
   if (article?.whatIs && article?.whatIsDesc1) {
     faqItems.push({
@@ -80,7 +79,7 @@ export function ToolPageShell({
   }
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 bg-bg-base">
+    <div className="flex flex-col w-full bg-bg-base">
       <JsonLd
         id="json-ld-webapp"
         data={buildWebApplicationJsonLd({
@@ -101,139 +100,66 @@ export function ToolPageShell({
         <JsonLd id="json-ld-faq" data={buildFaqJsonLd(faqItems)} />
       )}
 
-      {/* Compact Semantic Header with Breadcrumb + Single H1 (Zero Visual Bloat) */}
-      <div className="w-full border-b border-border-default/60 bg-bg-surface/60 px-4 sm:px-6 py-2.5 shrink-0">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+      {/* Semantic H1 matching original AppLayout (no extra header bar added above workspace) */}
+      <h1 className="sr-only">{displayName}</h1>
+
+      {/* Full-viewport interactive tool workspace — exact original height & containment */}
+      <div className="relative w-full h-[calc(100dvh-56px)] md:h-[calc(100dvh-64px)] flex flex-col shrink-0 overflow-hidden">
+        {children}
+      </div>
+
+      {/* Static Server-Rendered Below-the-Fold SEO Footer: Breadcrumb, FAQ, Related Tools */}
+      <section className="w-full border-t border-border-default bg-bg-surface/40 px-4 sm:px-6 py-10 sm:py-14">
+        <div className="w-full max-w-4xl mx-auto space-y-10">
+          {/* Breadcrumb & Tool Summary */}
+          <div className="space-y-3">
             <nav
               aria-label="Breadcrumb"
-              className="hidden sm:flex items-center gap-1 text-xs text-secondary shrink-0"
+              className="flex items-center gap-1.5 text-xs text-secondary"
             >
               <Link href={lp("")} prefetch={false} className="hover:text-blue transition-colors">
                 {lang === "zh" ? "首页" : "Home"}
               </Link>
               <ChevronRight size={13} className="text-secondary/50" />
+              <span className="font-semibold text-primary">{displayName}</span>
             </nav>
-            <h1 className="text-sm sm:text-base font-extrabold text-primary tracking-tight truncate">
-              {displayName}
-            </h1>
+            <p className="text-sm text-secondary leading-relaxed">{seoDesc}</p>
+            {article?.principle && (
+              <div className="flex items-start gap-2 text-xs text-secondary bg-bg-subtle/80 border border-border-default rounded-xl px-4 py-3">
+                <ShieldCheck size={16} className="text-green-500 shrink-0 mt-0.5" />
+                <span>{article.principle}</span>
+              </div>
+            )}
           </div>
-          <p className="hidden lg:block text-xs text-secondary truncate max-w-xl">
-            {toolDescs[entry.toolKey]}
-          </p>
-        </div>
-      </div>
 
-      {/* Client Tool Canvas Island */}
-      <div className="flex-1 flex flex-col min-h-[72vh]">{children}</div>
-
-      {/* Static Server-Rendered SEO Content: Intro, Steps, Features/FAQ, Related Tools */}
-      <section className="w-full border-t border-border-default bg-bg-base px-4 sm:px-6 py-12 sm:py-16">
-        <div className="w-full max-w-4xl mx-auto space-y-12">
-          {article && (
-            <>
-              {/* 1. Tool Intro */}
-              {article.introTitle && (
-                <div>
-                  <h2 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
-                    <span className="w-1.5 h-6 bg-blue rounded-full" />
-                    {article.introTitle}
-                  </h2>
-                  <div className="text-secondary leading-relaxed space-y-4 text-[15px]">
-                    {article.introDesc && <p>{article.introDesc}</p>}
-
-                    {Array.isArray(article.badges) && article.badges.length > 0 && (
-                      <div className="flex flex-wrap gap-2 pt-1">
-                        {article.badges.map((badge, idx) => (
-                          <span
-                            key={idx}
-                            className="px-3 py-1 bg-blue-muted text-blue text-xs font-semibold rounded-full"
-                          >
-                            {badge}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    {article.principle && (
-                      <p className="p-4 bg-bg-subtle rounded-xl text-sm border border-border-default">
-                        {article.principle}
-                      </p>
-                    )}
+          {/* FAQ Section (Server-Rendered, matches FAQPage JSON-LD) */}
+          {faqItems.length > 0 && (
+            <div>
+              <h2 className="text-lg font-bold text-primary mb-4">
+                {lang === "zh" ? "常见问题" : "Frequently Asked Questions"}
+              </h2>
+              <div className="space-y-3">
+                {faqItems.map((faq, idx) => (
+                  <div
+                    key={idx}
+                    className="p-4 rounded-xl bg-bg-base border border-border-default"
+                  >
+                    <h3 className="text-sm font-bold text-primary mb-1.5">
+                      {faq.question}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-secondary leading-relaxed">
+                      {faq.answer}
+                    </p>
                   </div>
-                </div>
-              )}
-
-              {/* 2. How to Use */}
-              {article.howToUse && Array.isArray(article.steps) && article.steps.length > 0 && (
-                <div>
-                  <h2 className="flex items-center gap-2 text-xl font-bold text-primary mb-5">
-                    <span className="w-1.5 h-6 bg-green-500 rounded-full" />
-                    {article.howToUse}
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {article.steps.map((step, idx) => (
-                      <div
-                        key={idx}
-                        className="p-5 bg-bg-surface border border-border-default rounded-xl shadow-sm"
-                      >
-                        <div className="flex items-center gap-3 mb-2">
-                          <div className="w-6 h-6 rounded-full bg-green-muted text-green flex items-center justify-center font-bold text-sm shrink-0">
-                            {idx + 1}
-                          </div>
-                          <h3 className="font-bold text-primary">{step.title}</h3>
-                        </div>
-                        <p className="text-sm text-secondary leading-relaxed pl-9">
-                          {step.desc}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 3. Features / FAQ */}
-              {article.whatIs && (
-                <div>
-                  <h2 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
-                    <span className="w-1.5 h-6 bg-purple-500 rounded-full" />
-                    {article.whatIs}
-                  </h2>
-                  <div className="text-secondary leading-relaxed space-y-4 text-[15px]">
-                    {article.whatIsDesc1 && <p>{article.whatIsDesc1}</p>}
-                    {article.whatIsDesc2 && <p>{article.whatIsDesc2}</p>}
-
-                    {Array.isArray(article.features) && article.features.length > 0 && (
-                      <div className="mt-4 space-y-3">
-                        {article.features.map((feature, idx) => (
-                          <div
-                            key={idx}
-                            className="flex gap-3 items-start p-4 bg-bg-subtle rounded-xl border border-border-default"
-                          >
-                            <Info className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
-                            <div>
-                              <h3 className="font-bold text-primary mb-1">
-                                {feature.title}
-                              </h3>
-                              <p className="text-sm text-secondary leading-relaxed">
-                                {feature.desc}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </>
+                ))}
+              </div>
+            </div>
           )}
 
-          {/* 4. Contextual Related Tools Internal Links */}
+          {/* Contextual Related Tools Internal Links */}
           {relatedTools.length > 0 && (
-            <div className="pt-8 border-t border-border-default">
-              <h2 className="flex items-center gap-2 text-xl font-bold text-primary mb-4">
-                <span className="w-1.5 h-6 bg-blue rounded-full" />
+            <div className="pt-6 border-t border-border-default">
+              <h2 className="text-lg font-bold text-primary mb-4">
                 {lang === "zh" ? "相关图片处理工具" : "Related Image Tools"}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -242,12 +168,12 @@ export function ToolPageShell({
                     key={rel.slug}
                     href={lp(`/${rel.slug}`)}
                     prefetch={false}
-                    className="group flex flex-col p-5 rounded-2xl bg-bg-surface border border-border-default hover:border-blue/40 hover:shadow-md transition-all"
+                    className="group flex flex-col p-4 rounded-2xl bg-bg-base border border-border-default hover:border-blue/40 hover:shadow-sm transition-all"
                   >
-                    <h3 className="font-bold text-primary text-base mb-1.5 group-hover:text-blue transition-colors">
+                    <h3 className="font-bold text-primary text-sm mb-1 group-hover:text-blue transition-colors">
                       {toolNames[rel.toolKey]}
                     </h3>
-                    <p className="text-xs text-secondary leading-relaxed line-clamp-2 mb-3 flex-1">
+                    <p className="text-xs text-secondary leading-relaxed line-clamp-2 mb-2.5 flex-1">
                       {toolDescs[rel.toolKey]}
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-blue mt-auto">
