@@ -76,7 +76,7 @@ export function HeroSearchTrigger({ placeholder }: { placeholder: string }) {
         type="button"
         onClick={openGlobalSearch}
         className={cn(
-          "w-full pl-13 pr-5 h-[52px] sm:h-[56px] text-[15px] sm:text-base rounded-2xl text-left",
+          "w-full pl-12 pr-5 h-[52px] sm:h-[56px] text-[15px] sm:text-base rounded-2xl text-left",
           "bg-bg-surface/90 backdrop-blur-md border border-border-default/80",
           "shadow-[0_2px_16px_rgb(0,0,0,0.04)] dark:shadow-none",
           "hover:border-blue/40 hover:shadow-[0_4px_24px_rgb(0,0,0,0.06)]",
