@@ -70,7 +70,6 @@ const NAV_GROUPS: Array<{
     tools: [
       { toolKey: "qrDecoder", path: "/qr-decoder" },
       { toolKey: "qrGenerator", path: "/qr-generator" },
-      { toolKey: "photoFrame", path: "/photo-frame" },
       { toolKey: "collageMaker", path: "/collage-maker" },
       { toolKey: "splitImage", path: "/split-image" },
       { toolKey: "svgConverter", path: "/svg-converter" },
