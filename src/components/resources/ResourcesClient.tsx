@@ -4,9 +4,6 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Search,
-  ArrowRight,
-  Calendar,
-  Tag,
   ArrowUpDown,
   Check,
   ChevronLeft,
@@ -107,9 +104,10 @@ export function ResourcesClient({
 
   return (
     <>
-      <div className="max-w-md mx-auto mb-5">
+      {/* Apple Pill Search */}
+      <div className="max-w-xl mx-auto mb-6">
         <div className="relative">
-          <Search size={16} className="absolute left-3.5 top-3.5 text-secondary" />
+          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary/70" />
           <input
             type="text"
             value={search}
@@ -118,20 +116,21 @@ export function ResourcesClient({
               setActiveCategory(null);
             }}
             placeholder={labels.search}
-            className="w-full pl-10 pr-4 py-3 text-sm bg-white dark:bg-bg-surface border border-border-default rounded-xl text-primary placeholder:text-secondary/50 focus:outline-none focus:ring-2 focus:ring-blue/20 focus:border-blue/30 transition-all"
+            className="w-full pl-11 pr-4 h-[46px] text-[15px] bg-[#f5f5f7] dark:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] rounded-full text-primary placeholder:text-secondary/60 focus:outline-none focus:bg-bg-surface focus:shadow-[inset_0_0_0_1.5px_#0071e3] transition-[background-color,box-shadow] duration-150"
           />
         </div>
       </div>
 
-      <div className="flex items-center w-full gap-3 sm:gap-4 mb-8 sm:mb-10">
-        <div className="flex-1 min-w-0 overflow-x-auto custom-scrollbar flex items-center gap-2 pb-3 -mb-3">
+      {/* Category Filter Pills + Sort */}
+      <div className="flex items-center w-full gap-3 mb-8">
+        <div className="flex-1 min-w-0 overflow-x-auto custom-scrollbar flex items-center gap-1.5 pb-2 -mb-2">
           <button
             type="button"
             onClick={() => setActiveCategory(null)}
-            className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+            className={`emil-press shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors duration-150 ${
               activeCategory === null
-                ? "bg-blue text-white border-blue shadow-sm"
-                : "bg-white dark:bg-bg-surface text-secondary border-border-default hover:border-blue/30 hover:text-primary"
+                ? "bg-[#0071e3] text-white"
+                : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12]"
             }`}
           >
             {labels.all}
@@ -143,10 +142,10 @@ export function ResourcesClient({
               onClick={() =>
                 setActiveCategory(activeCategory === category ? null : category)
               }
-              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all border ${
+              className={`emil-press shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors duration-150 ${
                 activeCategory === category
-                  ? "bg-blue text-white border-blue shadow-sm"
-                  : "bg-white dark:bg-bg-surface text-secondary border-border-default hover:border-blue/30 hover:text-primary"
+                  ? "bg-[#0071e3] text-white"
+                  : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12]"
               }`}
             >
               {categoryLabels[category]}
@@ -158,7 +157,7 @@ export function ResourcesClient({
           <button
             type="button"
             onClick={() => setSortOpen(!sortOpen)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-secondary bg-white dark:bg-bg-surface border border-border-default hover:border-blue/30 hover:text-primary transition-all"
+            className="emil-press flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium text-secondary bg-[#f5f5f7] dark:bg-white/[0.07] hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] transition-colors duration-150"
           >
             <ArrowUpDown size={13} />
             <span>{sortOptions.find((o) => o.value === sortBy)?.label}</span>
@@ -166,7 +165,7 @@ export function ResourcesClient({
           {sortOpen && (
             <>
               <div className="fixed inset-0 z-10" onClick={() => setSortOpen(false)} />
-              <div className="absolute right-0 top-full mt-1 z-20 w-44 bg-white dark:bg-bg-surface border border-border-default rounded-xl shadow-lg py-1 overflow-hidden">
+              <div className="absolute right-0 top-full mt-1.5 z-20 w-44 bg-bg-surface rounded-[14px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_28px_-6px_rgba(0,0,0,0.12)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_12px_28px_-6px_rgba(0,0,0,0.5)] py-1 overflow-hidden">
                 {sortOptions.map((opt) => (
                   <button
                     type="button"
@@ -175,8 +174,10 @@ export function ResourcesClient({
                       setSortBy(opt.value);
                       setSortOpen(false);
                     }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2 text-xs font-medium transition-colors hover:bg-blue/5 ${
-                      sortBy === opt.value ? "text-blue" : "text-secondary"
+                    className={`w-full flex items-center justify-between px-3.5 py-2 text-[12px] font-medium transition-colors duration-150 hover:bg-[#f5f5f7] dark:hover:bg-white/[0.08] ${
+                      sortBy === opt.value
+                        ? "text-[#0071e3] dark:text-[#2997ff]"
+                        : "text-secondary"
                     }`}
                   >
                     {opt.label}
@@ -189,68 +190,70 @@ export function ResourcesClient({
         </div>
       </div>
 
+      {/* Article Grid */}
       <div
         ref={listRef}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4"
       >
         {paginated.map((article) => (
           <Link
             key={article.slug}
             href={`/${lang}/resources/${article.slug}`}
             prefetch={false}
-            className="group flex flex-col p-5 sm:p-6 rounded-[20px] transition-all duration-500 bg-white dark:bg-bg-surface border border-border-default hover:-translate-y-1.5 hover:shadow-[0_16px_32px_rgba(0,0,0,0.06)] dark:hover:shadow-[0_16px_32px_rgba(255,255,255,0.02)] hover:border-blue/30"
+            className="emil-tile emil-press group flex flex-col p-5 sm:p-6 rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.1]"
           >
-            <div className="flex items-center gap-2 text-[11px] text-secondary/70 mb-2">
-              <Calendar size={12} />
-              <span>{article.date}</span>
-              <span className="mx-0.5">·</span>
-              <Tag size={12} />
-              <span>{article.categoryLabel}</span>
+            <div className="flex items-center justify-between text-[11px] font-medium text-secondary/75 mb-2.5">
+              <span className="text-[#0071e3] dark:text-[#2997ff]">
+                {article.categoryLabel}
+              </span>
+              <time dateTime={article.date} className="tabular-nums">
+                {article.date}
+              </time>
             </div>
-            <h2 className="text-base sm:text-lg font-bold text-primary mb-2 line-clamp-2 group-hover:text-blue transition-colors">
+            <h2 className="text-[15px] sm:text-[16px] font-semibold text-primary tracking-[-0.01em] leading-snug mb-2 line-clamp-2 group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
               {article.title}
             </h2>
-            <p className="text-xs sm:text-sm text-secondary leading-relaxed line-clamp-3 mb-4 flex-1">
+            <p className="text-[12.5px] text-secondary leading-relaxed line-clamp-2 mb-4 flex-1">
               {article.excerpt}
             </p>
-            <div className="flex items-center gap-1.5 text-blue font-bold text-xs sm:text-sm mt-auto">
+            <span className="inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] font-medium text-[12px] mt-auto">
               {labels.read}
-              <ArrowRight
-                size={14}
-                className="group-hover:translate-x-1 transition-transform"
+              <ChevronRight
+                size={13}
+                className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5"
               />
-            </div>
+            </span>
           </Link>
         ))}
       </div>
 
       {filtered.length === 0 && (
         <div className="text-center py-16 text-secondary">
-          <p className="text-lg font-medium">{labels.empty}</p>
+          <p className="text-[15px] font-medium">{labels.empty}</p>
         </div>
       )}
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 mt-12">
+        <div className="flex items-center justify-center gap-1.5 mt-10">
           <button
             type="button"
             onClick={() => handlePageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-bg-surface border border-border-default text-secondary hover:text-primary hover:border-blue/30 disabled:opacity-50 disabled:pointer-events-none transition-all"
+            className="emil-press flex items-center justify-center w-9 h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150"
             aria-label={labels.prev}
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft size={16} />
           </button>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
               <button
                 type="button"
                 key={page}
                 onClick={() => handlePageChange(page)}
-                className={`flex items-center justify-center w-10 h-10 rounded-full text-sm font-bold transition-all ${
+                className={`emil-press flex items-center justify-center w-9 h-9 rounded-full text-[13px] font-medium tabular-nums transition-colors duration-150 ${
                   currentPage === page
-                    ? "bg-blue text-white shadow-sm ring-4 ring-blue/10"
-                    : "bg-white dark:bg-bg-surface border border-border-default text-secondary hover:text-primary hover:border-blue/30"
+                    ? "bg-[#0071e3] text-white"
+                    : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12]"
                 }`}
               >
                 {page}
@@ -261,10 +264,10 @@ export function ResourcesClient({
             type="button"
             onClick={() => handlePageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="flex items-center justify-center w-10 h-10 rounded-full bg-white dark:bg-bg-surface border border-border-default text-secondary hover:text-primary hover:border-blue/30 disabled:opacity-50 disabled:pointer-events-none transition-all"
+            className="emil-press flex items-center justify-center w-9 h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 disabled:pointer-events-none transition-colors duration-150"
             aria-label={labels.next}
           >
-            <ChevronRight size={18} />
+            <ChevronRight size={16} />
           </button>
         </div>
       )}

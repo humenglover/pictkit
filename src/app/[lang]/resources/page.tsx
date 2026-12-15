@@ -56,7 +56,7 @@ export default async function ResourcesPage({
   };
 
   return (
-    <div className="flex-1 bg-bg-base theme-transition">
+    <div className="flex-1 bg-bg-base text-primary selection:bg-blue/20">
       <JsonLd
         id="json-ld-breadcrumb"
         data={buildBreadcrumbJsonLd([
@@ -64,14 +64,11 @@ export default async function ResourcesPage({
           { name: dict.nav.resources, url: `${SITE_URL}${lp("/resources")}` },
         ])}
       />
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 md:py-16">
-        <div className="text-center mb-6 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-primary mb-3 tracking-tight">
+      <div className="max-w-5xl mx-auto px-4 pt-10 pb-16 sm:pt-14 sm:pb-20">
+        <div className="text-center mb-7">
+          <h1 className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight">
             {res.hero}
           </h1>
-          <p className="text-sm sm:text-base text-secondary max-w-2xl mx-auto leading-relaxed">
-            {res.desc}
-          </p>
         </div>
 
         <ResourcesClient

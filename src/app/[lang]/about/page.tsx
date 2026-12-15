@@ -10,12 +10,12 @@ import {
   Mail,
   MessageSquare,
   FileText,
+  ChevronRight,
 } from "lucide-react";
-import { cn } from "@/utils";
 import { isLocale, getDictionary, localizePath, SITE_URL, type Locale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import { JsonLd, buildBreadcrumbJsonLd } from "@/components/seo/JsonLd";
-import { HeroParticles, AboutConstellationIsland } from "@/components/home/HomeInteractive";
+import { AboutConstellationIsland } from "@/components/home/HomeInteractive";
 
 export async function generateMetadata({
   params,
@@ -54,7 +54,7 @@ export default async function AboutPage({
   }
 
   return (
-    <div className="min-h-screen bg-bg-base transition-colors duration-300 selection:bg-blue/30">
+    <div className="min-h-screen bg-bg-base text-primary selection:bg-blue/20">
       <JsonLd
         id="json-ld-breadcrumb"
         data={buildBreadcrumbJsonLd([
@@ -63,143 +63,167 @@ export default async function AboutPage({
         ])}
       />
 
-      <section className="relative w-full flex flex-col items-center justify-center overflow-hidden py-14 md:py-20">
-        <HeroParticles />
-        <div className="relative z-10 text-center space-y-5 px-4 w-full max-w-5xl mx-auto flex flex-col items-center">
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.15] tracking-tight">
+      {/* Quiet Header */}
+      <section className="w-full pt-10 pb-8 sm:pt-14 sm:pb-10 px-4">
+        <div className="max-w-5xl mx-auto text-center">
+          <h1
+            className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-3"
+            style={{ animationDelay: "0ms" }}
+          >
             {about.title}
           </h1>
-          <p className="text-lg md:text-xl text-secondary max-w-2xl mx-auto font-medium leading-relaxed text-balance">
+          <p
+            className="emil-enter text-[15px] sm:text-base text-secondary max-w-xl mx-auto leading-relaxed text-balance"
+            style={{ animationDelay: "40ms" }}
+          >
             {about.subtitle}
           </p>
         </div>
       </section>
 
-      <section className="relative z-10 max-w-6xl mx-auto px-4 pt-12 pb-16 md:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          <div className="bg-bg-surface/80 backdrop-blur-xl p-8 md:p-12 rounded-[32px] border border-border-default shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none transition-transform hover:-translate-y-1 duration-500 flex flex-col h-full">
-            <h2 className="flex items-center gap-4 text-2xl md:text-3xl font-extrabold text-primary mb-6 tracking-tight">
-              <div className="w-12 h-12 rounded-xl bg-primary text-bg-surface flex items-center justify-center shrink-0 shadow-sm">
-                <ServerOff size={24} strokeWidth={2} />
+      {/* Core Principles */}
+      <section className="w-full pb-12 px-4">
+        <div
+          className="emil-enter max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+          style={{ animationDelay: "80ms" }}
+        >
+          <div className="rounded-[20px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-9 h-9 rounded-[11px] bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff] flex items-center justify-center shrink-0">
+                <ServerOff size={18} strokeWidth={1.85} />
               </div>
-              {about.intent.title}
-            </h2>
-            <p className="text-secondary text-[16px] leading-relaxed font-medium">
+              <h2 className="text-[17px] sm:text-[18px] font-semibold text-primary tracking-[-0.015em]">
+                {about.intent.title}
+              </h2>
+            </div>
+            <p className="text-secondary text-[14px] leading-relaxed">
               {about.intent.desc}
             </p>
           </div>
 
-          <div className="bg-bg-surface/80 backdrop-blur-xl p-8 md:p-12 rounded-[32px] border border-border-default shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none transition-transform hover:-translate-y-1 duration-500 flex flex-col h-full">
-            <h2 className="flex items-center gap-4 text-2xl md:text-3xl font-extrabold text-primary mb-6 tracking-tight">
-              <div className="w-12 h-12 rounded-xl bg-blue/10 text-blue flex items-center justify-center shrink-0 shadow-sm">
-                <Code2 size={24} strokeWidth={2} />
+          <div className="rounded-[20px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-9 h-9 rounded-[11px] bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff] flex items-center justify-center shrink-0">
+                <Code2 size={18} strokeWidth={1.85} />
               </div>
-              {about.process.title}
-            </h2>
-            <p className="text-secondary text-[16px] leading-relaxed font-medium">
+              <h2 className="text-[17px] sm:text-[18px] font-semibold text-primary tracking-[-0.015em]">
+                {about.process.title}
+              </h2>
+            </div>
+            <p className="text-secondary text-[14px] leading-relaxed">
               {about.process.desc}
             </p>
           </div>
         </div>
       </section>
 
-      <section className="relative max-w-6xl mx-auto px-4 pt-16 pb-12 border-t border-border-default">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
-            {about.tech.title}
-          </h2>
-          <p className="mt-3 text-base md:text-lg text-secondary font-medium max-w-2xl mx-auto">
-            {about.tech.desc}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          {[
-            { key: "privacy" as const, icon: Shield, color: "text-green-500", bg: "bg-green-500/10" },
-            { key: "performance" as const, icon: Zap, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-            { key: "design" as const, icon: Palette, color: "text-purple-500", bg: "bg-purple-500/10" },
-          ].map((feat) => (
-            <div
-              key={feat.key}
-              className="bg-bg-base group p-6 md:p-8 rounded-[24px] border border-border-default hover:border-border-strong transition-all duration-300 hover:shadow-[0_20px_40px_rgb(0,0,0,0.05)] dark:hover:shadow-none relative overflow-hidden h-full"
-            >
-              <div className={cn("w-12 h-12 rounded-xl flex items-center justify-center mb-5 relative z-10", feat.bg, feat.color)}>
-                <feat.icon size={22} strokeWidth={2} />
+      {/* Tech Highlights + Starry Tech Constellation */}
+      <section className="w-full pb-14 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 mb-6">
+            {[
+              {
+                key: "privacy" as const,
+                icon: Shield,
+                badge: "bg-[#34c759]/10 text-[#16a34a] dark:bg-[#30d158]/15 dark:text-[#4ade80]",
+              },
+              {
+                key: "performance" as const,
+                icon: Zap,
+                badge: "bg-[#ff9500]/10 text-[#d97706] dark:bg-[#ff9f0a]/15 dark:text-[#ffb340]",
+              },
+              {
+                key: "design" as const,
+                icon: Palette,
+                badge: "bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff]",
+              },
+            ].map((feat) => (
+              <div
+                key={feat.key}
+                className="rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-5 sm:p-6"
+              >
+                <div className={`w-9 h-9 rounded-[11px] flex items-center justify-center mb-3.5 ${feat.badge}`}>
+                  <feat.icon size={18} strokeWidth={1.85} />
+                </div>
+                <h3 className="text-[15px] font-semibold text-primary mb-1.5 tracking-[-0.01em]">
+                  {about.features[feat.key]}
+                </h3>
+                <p className="text-secondary text-[13px] leading-relaxed">
+                  {about.features[`${feat.key}Desc` as keyof typeof about.features]}
+                </p>
               </div>
-              <h3 className="text-lg font-bold text-primary mb-2 tracking-tight relative z-10">
-                {about.features[feat.key]}
-              </h3>
-              <p className="text-secondary text-sm font-medium leading-relaxed relative z-10">
-                {about.features[`${feat.key}Desc` as keyof typeof about.features]}
-              </p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
 
-        <AboutConstellationIsland techNames={techNames} />
+          <AboutConstellationIsland techNames={techNames} />
+        </div>
       </section>
 
-      <section className="relative max-w-6xl mx-auto px-4 pt-16 pb-20 border-t border-border-default">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+      {/* Contact & Legal */}
+      <section className="w-full border-t border-border-default/60 py-12 sm:py-14 px-4">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/70 mb-4 px-1">
             {about.contact.title}
           </h2>
-          <p className="mt-3 text-base md:text-lg text-secondary font-medium max-w-2xl mx-auto leading-relaxed">
-            {about.contact.desc}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          <div className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
-            <div className="w-12 h-12 rounded-xl bg-blue/10 text-blue flex items-center justify-center mb-5">
-              <Mail size={22} />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5">
+            <div className="rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div className="w-9 h-9 rounded-[11px] bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff] flex items-center justify-center mb-3.5">
+                  <Mail size={18} strokeWidth={1.85} />
+                </div>
+                <h3 className="text-[15px] font-semibold text-primary mb-1.5">
+                  {about.contact.emailTitle}
+                </h3>
+                <p className="text-secondary text-[13px] leading-relaxed mb-4">
+                  {about.contact.emailDesc}
+                </p>
+              </div>
+              <a
+                href={`mailto:${about.contact.email}`}
+                className="inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] font-medium text-[13px] break-all hover:underline"
+              >
+                {about.contact.email}
+              </a>
             </div>
-            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
-              {about.contact.emailTitle}
-            </h3>
-            <p className="text-secondary text-sm leading-relaxed mb-4">
-              {about.contact.emailDesc}
-            </p>
-            <a
-              href={`mailto:${about.contact.email}`}
-              className="text-blue font-bold text-sm break-all hover:underline"
-            >
-              {about.contact.email}
-            </a>
-          </div>
 
-          <div className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
-            <div className="w-12 h-12 rounded-xl bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center mb-5">
-              <MessageSquare size={22} />
+            <div className="rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-5 sm:p-6">
+              <div className="w-9 h-9 rounded-[11px] bg-[#34c759]/10 text-[#16a34a] dark:bg-[#30d158]/15 dark:text-[#4ade80] flex items-center justify-center mb-3.5">
+                <MessageSquare size={18} strokeWidth={1.85} />
+              </div>
+              <h3 className="text-[15px] font-semibold text-primary mb-1.5">
+                {about.contact.feedbackTitle}
+              </h3>
+              <p className="text-secondary text-[13px] leading-relaxed">
+                {about.contact.feedbackDesc}
+              </p>
             </div>
-            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
-              {about.contact.feedbackTitle}
-            </h3>
-            <p className="text-secondary text-sm leading-relaxed">
-              {about.contact.feedbackDesc}
-            </p>
-          </div>
 
-          <div className="bg-bg-surface border border-border-default rounded-[24px] p-6 md:p-8">
-            <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-500 flex items-center justify-center mb-5">
-              <FileText size={22} />
-            </div>
-            <h3 className="text-lg font-bold text-primary mb-2 tracking-tight">
-              {about.contact.legalTitle}
-            </h3>
-            <p className="text-secondary text-sm leading-relaxed mb-4">
-              {about.contact.legalDesc}
-            </p>
-            <div className="flex flex-wrap gap-3 text-sm font-bold">
-              <Link href={lp("/privacy")} prefetch={false} className="text-blue hover:underline">
-                {dict.home.footer.privacyPolicy}
-              </Link>
-              <Link href={lp("/terms")} prefetch={false} className="text-blue hover:underline">
-                {dict.home.footer.termsOfService}
-              </Link>
-              <Link href={lp("/resources")} prefetch={false} className="text-blue hover:underline">
-                {dict.nav.resources}
-              </Link>
+            <div className="rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div className="w-9 h-9 rounded-[11px] bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff] flex items-center justify-center mb-3.5">
+                  <FileText size={18} strokeWidth={1.85} />
+                </div>
+                <h3 className="text-[15px] font-semibold text-primary mb-1.5">
+                  {about.contact.legalTitle}
+                </h3>
+                <p className="text-secondary text-[13px] leading-relaxed mb-4">
+                  {about.contact.legalDesc}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 text-[13px] font-medium">
+                <Link href={lp("/privacy")} prefetch={false} className="group inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] hover:underline">
+                  {dict.home.footer.privacyPolicy}
+                  <ChevronRight size={13} className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
+                </Link>
+                <Link href={lp("/terms")} prefetch={false} className="group inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] hover:underline">
+                  {dict.home.footer.termsOfService}
+                  <ChevronRight size={13} className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
+                </Link>
+                <Link href={lp("/resources")} prefetch={false} className="group inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] hover:underline">
+                  {dict.nav.resources}
+                  <ChevronRight size={13} className="transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0.5" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
