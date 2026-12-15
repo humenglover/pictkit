@@ -44,11 +44,11 @@ const NAV_GROUPS: Array<{
     titleKey: "filterAdjust",
     descKey: "filterAdjustDesc",
     tools: [
+      { toolKey: "colorPicker", path: "/color-picker" },
+      { toolKey: "paletteGenerator", path: "/palette-generator" },
       { toolKey: "imageFilters", path: "/image-filters" },
       { toolKey: "blurImage", path: "/blur-image" },
       { toolKey: "adjustImage", path: "/color-adjust" },
-      { toolKey: "colorPicker", path: "/color-picker" },
-      { toolKey: "paletteGenerator", path: "/palette-generator" },
     ],
   },
   {
@@ -57,12 +57,12 @@ const NAV_GROUPS: Array<{
     titleKey: "markInfo",
     descKey: "markInfoDesc",
     tools: [
-      { toolKey: "addWatermark", path: "/watermark" },
       { toolKey: "annotateImage", path: "/annotate-image" },
-      { toolKey: "memeGenerator", path: "/meme-generator" },
-      { toolKey: "imageCompare", path: "/image-compare" },
       { toolKey: "exifViewer", path: "/exif-viewer" },
       { toolKey: "removeMetadata", path: "/remove-metadata" },
+      { toolKey: "addWatermark", path: "/watermark" },
+      { toolKey: "memeGenerator", path: "/meme-generator" },
+      { toolKey: "imageCompare", path: "/image-compare" },
     ],
   },
   {
@@ -71,11 +71,11 @@ const NAV_GROUPS: Array<{
     titleKey: "combineConvert",
     descKey: "combineConvertDesc",
     tools: [
+      { toolKey: "qrDecoder", path: "/qr-decoder" },
+      { toolKey: "qrGenerator", path: "/qr-generator" },
       { toolKey: "photoFrame", path: "/photo-frame" },
       { toolKey: "collageMaker", path: "/collage-maker" },
       { toolKey: "splitImage", path: "/split-image" },
-      { toolKey: "qrGenerator", path: "/qr-generator" },
-      { toolKey: "qrDecoder", path: "/qr-decoder" },
       { toolKey: "svgConverter", path: "/svg-converter" },
       { toolKey: "faviconGenerator", path: "/favicon-generator" },
     ],
@@ -83,10 +83,10 @@ const NAV_GROUPS: Array<{
 ];
 
 const MOBILE_QUICK_KEYS = [
-  { toolKey: "compressImage", path: "/compress-image" },
-  { toolKey: "imageFilters", path: "/image-filters" },
-  { toolKey: "addWatermark", path: "/watermark" },
-  { toolKey: "qrGenerator", path: "/qr-generator" },
+  { toolKey: "annotateImage", path: "/annotate-image" },
+  { toolKey: "qrDecoder", path: "/qr-decoder" },
+  { toolKey: "exifViewer", path: "/exif-viewer" },
+  { toolKey: "colorPicker", path: "/color-picker" },
 ];
 
 export default async function LangLayout({

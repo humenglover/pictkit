@@ -34,13 +34,13 @@ function getGitLastMod(relPath) {
 
 const PAGES = [
   { path: "", priority: "1.0", file: "src/app/[lang]/page.tsx" },
-  { path: "annotate-image", priority: "0.9", file: "src/legacy-pages/AnnotateImage.tsx" },
+  { path: "annotate-image", priority: "0.95", file: "src/legacy-pages/AnnotateImage.tsx" },
+  { path: "qr-decoder", priority: "0.95", file: "src/legacy-pages/QrDecoder.tsx" },
+  { path: "exif-viewer", priority: "0.95", file: "src/legacy-pages/ExifViewer.tsx" },
+  { path: "color-picker", priority: "0.95", file: "src/legacy-pages/ColorPicker.tsx" },
   { path: "compress-image", priority: "0.9", file: "src/legacy-pages/CompressPage.tsx" },
   { path: "resize-image", priority: "0.9", file: "src/legacy-pages/ResizePage.tsx" },
   { path: "convert-image", priority: "0.9", file: "src/legacy-pages/ConvertImage.tsx" },
-  { path: "exif-viewer", priority: "0.85", file: "src/legacy-pages/ExifViewer.tsx" },
-  { path: "qr-decoder", priority: "0.85", file: "src/legacy-pages/QrDecoder.tsx" },
-  { path: "color-picker", priority: "0.85", file: "src/legacy-pages/ColorPicker.tsx" },
   { path: "transform-image", priority: "0.8", file: "src/legacy-pages/TransformPage.tsx" },
   { path: "image-filters", priority: "0.8", file: "src/legacy-pages/ImageFilters.tsx" },
   { path: "watermark", priority: "0.8", file: "src/legacy-pages/WatermarkPage.tsx" },

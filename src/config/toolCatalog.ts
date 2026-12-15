@@ -19,7 +19,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     seoKey: "annotateImage",
     pageLocaleKey: "annotateImage",
     ogImage: "annotateImage",
-    priority: 0.9,
+    priority: 0.95,
     relatedSlugs: ["blur-image", "watermark", "transform-image"],
   },
   {
@@ -28,7 +28,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     seoKey: "exifViewer",
     pageLocaleKey: "exif",
     ogImage: "exifViewer",
-    priority: 0.85,
+    priority: 0.95,
     relatedSlugs: ["remove-metadata", "compress-image", "image-compare"],
   },
   {
@@ -37,7 +37,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     seoKey: "qrDecoder",
     pageLocaleKey: "qrDecoder",
     ogImage: "qrDecoder",
-    priority: 0.85,
+    priority: 0.95,
     relatedSlugs: ["qr-generator", "annotate-image", "convert-image"],
   },
   {
@@ -46,7 +46,7 @@ export const TOOL_CATALOG: ToolCatalogEntry[] = [
     seoKey: "colorPicker",
     pageLocaleKey: "colorPicker",
     ogImage: "colorPicker",
-    priority: 0.85,
+    priority: 0.95,
     relatedSlugs: ["palette-generator", "color-adjust", "image-filters"],
   },
   {

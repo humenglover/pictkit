@@ -17,6 +17,13 @@ import {
   HomeFaqAccordion,
 } from "@/components/home/HomeInteractive";
 
+const FEATURED_TOOL_KEYS = [
+  { key: "annotateImage", iconBg: "bg-[#ff9500]/10 text-[#d97706] dark:bg-[#ff9f0a]/15 dark:text-[#ffb340]" },
+  { key: "qrDecoder", iconBg: "bg-[#34c759]/10 text-[#16a34a] dark:bg-[#30d158]/15 dark:text-[#4ade80]" },
+  { key: "exifViewer", iconBg: "bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff]" },
+  { key: "colorPicker", iconBg: "bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff]" },
+];
+
 const TOOL_GROUPS = [
   {
     id: "basicOps" as const,
@@ -113,10 +120,41 @@ export default async function HomePage({
       </section>
 
       {/* ================================================================
-          2. ALL 23 TOOLS — Clean visual app-icon grid, zero text clutter
+          2. FEATURED HIGH-DEMAND TOOLS + ALL 23 TOOLS
       ================================================================ */}
       <section id="all-tools" className="w-full pb-16 sm:pb-20 px-4">
         <div className="max-w-5xl mx-auto space-y-9">
+          {/* Top-of-page spotlight for highest-demand tools */}
+          <div className="emil-enter" style={{ animationDelay: "55ms" }}>
+            <h2 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/70 mb-3 px-1">
+              {lang === "zh" ? "高频常用" : "Most Used"}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+              {FEATURED_TOOL_KEYS.map(({ key, iconBg }) => {
+                const tool = ALL_TOOLS.find((t) => t.toolKey === key);
+                if (!tool) return null;
+                const Icon = tool.Icon;
+                return (
+                  <Link
+                    key={tool.path}
+                    href={lp(tool.path)}
+                    prefetch={false}
+                    className="emil-tile emil-press group flex items-center gap-3 px-4 py-3.5 rounded-[16px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.11]"
+                  >
+                    <div
+                      className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] ${iconBg}`}
+                    >
+                      <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
+                    </div>
+                    <span className="text-[14px] font-semibold text-primary tracking-[-0.01em] truncate">
+                      {toolNames[tool.toolKey]}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
           {TOOL_GROUPS.map((group, groupIdx) => {
             const tools = ALL_TOOLS.filter((t) => t.group === group.id);
             return (
