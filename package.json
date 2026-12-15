@@ -4,13 +4,13 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "postbuild": "node scripts/prerender-articles.mjs && node scripts/generate-sitemap.cjs && node scripts/generate-og-images.cjs",
+    "dev": "next dev",
+    "build": "next build && node scripts/copy-dist.mjs",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
     "sitemap": "node scripts/generate-sitemap.cjs",
     "og-images": "node scripts/generate-og-images.cjs",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "lint": "oxlint"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.16",
@@ -33,6 +33,7 @@
     "jsqr": "^1.4.0",
     "jszip": "^3.10.1",
     "lucide-react": "^1.23.0",
+    "next": "^16.3.4",
     "pica": "^10.0.2",
     "prismjs": "^1.30.0",
     "qrcode.react": "^4.2.0",
@@ -65,8 +66,8 @@
     "@types/node": "^20.14.0",
     "@types/pica": "^9.0.5",
     "@types/prismjs": "^1.26.6",
-    "@types/react": "^18.3.3",
-    "@types/react-dom": "^18.3.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.19",
     "marked": "^18.0.11",

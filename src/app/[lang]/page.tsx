@@ -1,0 +1,514 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  Shield,
+  Check,
+  Lock,
+  Zap,
+  ArrowRight,
+  ArrowDown,
+  Minimize2,
+  RefreshCw,
+  Wand2,
+  Monitor,
+  FileImage,
+} from "lucide-react";
+import { articles, getCategoryLabel } from "@/data/articles";
+import { isLocale, getDictionary, localizePath, type Locale } from "@/lib/i18n";
+import { buildPageMetadata } from "@/lib/seo";
+import {
+  JsonLd,
+  buildWebSiteJsonLd,
+  buildFaqJsonLd,
+} from "@/components/seo/JsonLd";
+import {
+  HeroParticles,
+  HeroSearchTrigger,
+  HomeConstellationIsland,
+  HomeFaqAccordion,
+} from "@/components/home/HomeInteractive";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang: rawLang } = await params;
+  if (!isLocale(rawLang)) return {};
+  const dict = getDictionary(rawLang);
+
+  return buildPageMetadata({
+    lang: rawLang,
+    path: "",
+    title: dict.home.seo.title,
+    description: dict.home.seo.description,
+    keywords: dict.home.seo.keywords,
+    ogImage: `/seo/${rawLang}/home.png`,
+  });
+}
+
+function DashedArrow() {
+  return (
+    <div className="flex flex-col md:flex-row items-center justify-center shrink-0 z-0">
+      <div className="hidden md:flex items-center w-8 lg:w-16 opacity-50">
+        <div className="flex-1 h-0 border-t-2 border-dashed border-border-default" />
+        <ArrowRight className="-ml-3 text-border-default" size={24} />
+      </div>
+      <div className="flex md:hidden flex-col items-center h-10 my-2 opacity-50">
+        <div className="flex-1 w-0 border-l-2 border-dashed border-border-default" />
+        <ArrowDown className="-mt-3 text-border-default" size={24} />
+      </div>
+    </div>
+  );
+}
+
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang: rawLang } = await params;
+  if (!isLocale(rawLang)) notFound();
+  const lang: Locale = rawLang;
+  const dict = getDictionary(lang);
+  const home = dict.home;
+  const toolNames = dict.tools as Record<string, string>;
+  const lp = (p: string) => localizePath(lang, p);
+
+  const faqItems = [
+    { question: home.faq.q1, answer: home.faq.a1 },
+    { question: home.faq.q2, answer: home.faq.a2 },
+    { question: home.faq.q3, answer: home.faq.a3 },
+    { question: home.faq.q4, answer: home.faq.a4 },
+  ];
+
+  // SEO #5: Home H1 incorporates core keyword ("免费在线图片处理工具" / "Free Online Image Processing Tools")
+  const heroH1 =
+    lang === "zh"
+      ? "免费在线图片处理工具"
+      : "Free Online Image Processing Tools";
+  const heroSubtitle = home.heroTitle;
+
+  return (
+    <div className="flex flex-col bg-bg-base theme-transition selection:bg-blue/30">
+      <JsonLd
+        id="json-ld-website"
+        data={buildWebSiteJsonLd(lang, home.seo.title, home.seo.description)}
+      />
+      <JsonLd id="json-ld-home-faq" data={buildFaqJsonLd(faqItems)} />
+
+      {/* PHASE 1: HERO SECTION */}
+      <section className="relative w-full min-h-[85vh] flex flex-col items-center justify-center pt-20 pb-16">
+        <HeroParticles />
+
+        <div className="relative z-10 text-center space-y-4 px-4 w-full max-w-4xl mx-auto">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-primary leading-[1.1] tracking-tight mb-4 md:mb-6">
+            {heroH1}
+          </h1>
+          <p className="text-lg sm:text-xl md:text-2xl font-semibold text-secondary mb-6 md:mb-10">
+            {heroSubtitle}
+          </p>
+
+          <HeroSearchTrigger placeholder={home.searchPlaceholder} />
+
+          <div className="flex flex-wrap items-center justify-center gap-6 mt-16 text-sm font-bold text-secondary">
+            <span className="flex items-center gap-1.5">
+              <Check className="w-4 h-4" /> {home.trust.local}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Check className="w-4 h-4" /> {home.trust.noupload}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Check className="w-4 h-4" /> {home.trust.free}
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* PHASE 2: PRODUCT CAPABILITIES */}
+      <section className="max-w-6xl mx-auto w-full px-4 py-24 space-y-32">
+        {/* Module 1: Compression */}
+        <div className="flex flex-col md:flex-row items-center gap-12">
+          <div className="flex-1 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue/10 text-blue text-xs font-bold uppercase tracking-widest border border-blue/20">
+              <Minimize2 size={14} /> {home.features.compress.tag}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+              {home.features.compress.title.split("\n").map((l, i) => (
+                <span key={i} className="block">
+                  {l}
+                </span>
+              ))}
+            </h2>
+            <p className="text-lg text-secondary">{home.features.compress.desc}</p>
+          </div>
+          <div className="flex-1 w-full">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+              <div className="absolute inset-0 bg-blue/5 group-hover:bg-blue/10 transition-colors" />
+              <div className="relative w-3/4 bg-bg-base rounded-2xl shadow-sm border border-border-default p-5">
+                <div className="flex justify-between items-center mb-6">
+                  <div className="w-1/3 h-2.5 bg-secondary/20 rounded-full" />
+                  <div className="text-xs font-bold text-blue bg-blue/10 px-2 py-1 rounded-md">
+                    - 80%
+                  </div>
+                </div>
+                <div className="flex gap-4">
+                  <div className="flex-1 h-28 bg-secondary/10 rounded-xl relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-secondary/10" />
+                  </div>
+                  <div className="flex-1 h-28 bg-blue/10 rounded-xl border-2 border-blue/30 relative overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-blue/10 to-blue/20" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Module 2: Format Conversion */}
+        <div className="flex flex-col md:flex-row-reverse items-center gap-12">
+          <div className="flex-1 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 text-xs font-bold uppercase tracking-widest border border-green-500/20">
+              <RefreshCw size={14} /> {home.features.convert.tag}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+              {home.features.convert.title.split("\n").map((l, i) => (
+                <span key={i} className="block">
+                  {l}
+                </span>
+              ))}
+            </h2>
+            <p className="text-lg text-secondary">{home.features.convert.desc}</p>
+          </div>
+          <div className="flex-1 w-full">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+              <div className="absolute inset-0 bg-green-500/5 group-hover:bg-green-500/10 transition-colors" />
+              <div className="flex items-center gap-6 relative">
+                <div className="px-6 py-4 rounded-2xl bg-bg-base border border-border-default font-bold text-secondary text-lg shadow-sm">
+                  PNG
+                </div>
+                <ArrowRight
+                  className="text-green-500/50 group-hover:text-green-500 group-hover:translate-x-1 transition-all"
+                  size={28}
+                />
+                <div className="px-6 py-4 rounded-2xl bg-green-500 text-white font-bold shadow-lg shadow-green-500/20 text-lg">
+                  WebP
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Module 3: Smart Editing */}
+        <div className="flex flex-col md:flex-row items-center gap-12">
+          <div className="flex-1 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-bold uppercase tracking-widest border border-cyan-500/20">
+              <Wand2 size={14} /> {home.features.smart.tag}
+            </div>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+              {home.features.smart.title.split("\n").map((l, i) => (
+                <span key={i} className="block">
+                  {l}
+                </span>
+              ))}
+            </h2>
+            <p className="text-lg text-secondary">{home.features.smart.desc}</p>
+          </div>
+          <div className="flex-1 w-full">
+            <div className="relative rounded-3xl bg-bg-surface border border-border-default shadow-xl overflow-hidden aspect-[4/3] flex items-center justify-center group hover:-translate-y-2 transition-transform duration-500">
+              <div className="absolute inset-0 bg-cyan-500/5 group-hover:bg-cyan-500/10 transition-colors" />
+              <div className="grid grid-cols-2 gap-4 relative w-3/4 p-4 bg-bg-base rounded-2xl shadow-sm border border-border-default">
+                <div className="h-20 rounded-xl bg-cyan-500/20 border border-cyan-500/20" />
+                <div className="h-20 rounded-xl bg-bg-surface border border-border-default" />
+                <div className="h-20 rounded-xl bg-bg-surface border border-border-default" />
+                <div className="h-20 rounded-xl bg-cyan-500/20 border border-cyan-500/20" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PHASE 3: TOOL CONSTELLATION & USAGE FLOW */}
+      <section className="max-w-[1400px] mx-auto w-full px-4 py-12 pb-24">
+        <div className="text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-primary mb-4 tracking-tight">
+            {lang === "zh" ? "全能影像工具站" : "All-in-One Image Tools"}
+          </h2>
+          <p className="text-secondary text-lg mb-8 max-w-2xl mx-auto">
+            {lang === "zh"
+              ? "探索超过 20 种专业级图像处理能力。点击任意星球，立即进入使用界面。"
+              : "Explore over 20 professional image processing capabilities. Click any planet to dive right in."}
+          </p>
+          <HomeConstellationIsland lang={lang} toolNames={toolNames} />
+        </div>
+      </section>
+
+      {/* 3-Step Flow */}
+      <section className="bg-bg-surface border-y border-border-default py-24">
+        <div className="max-w-6xl mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-primary mb-16 tracking-tight">
+            {home.flow.title}
+          </h2>
+          <div className="flex flex-col md:flex-row justify-center items-center relative">
+            <div className="relative z-10 flex flex-col items-center p-8 bg-bg-base border border-border-default shadow-sm rounded-3xl w-full max-w-sm md:w-72">
+              <div className="w-14 h-14 rounded-full bg-blue/10 text-blue font-black text-2xl flex items-center justify-center mb-6">
+                01
+              </div>
+              <h3 className="text-xl font-bold text-primary mb-2">
+                {home.flow.step1}
+              </h3>
+              <p className="text-base text-secondary">{home.flow.step1Desc}</p>
+            </div>
+
+            <DashedArrow />
+
+            <div className="relative z-10 flex flex-col items-center p-8 bg-bg-base border border-border-default shadow-sm rounded-3xl w-full max-w-sm md:w-72">
+              <div className="w-14 h-14 rounded-full bg-blue/10 text-blue font-black text-2xl flex items-center justify-center mb-6">
+                02
+              </div>
+              <h3 className="text-xl font-bold text-primary mb-2">
+                {home.flow.step2}
+              </h3>
+              <p className="text-base text-secondary">{home.flow.step2Desc}</p>
+            </div>
+
+            <DashedArrow />
+
+            <div className="relative z-10 flex flex-col items-center p-8 bg-bg-base border border-border-default shadow-sm rounded-3xl w-full max-w-sm md:w-72">
+              <div className="w-14 h-14 rounded-full bg-blue/10 text-blue font-black text-2xl flex items-center justify-center mb-6">
+                03
+              </div>
+              <h3 className="text-xl font-bold text-primary mb-2">
+                {home.flow.step3}
+              </h3>
+              <p className="text-base text-secondary">{home.flow.step3Desc}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PHASE 4: PRIVACY */}
+      <section className="py-32 px-4 max-w-4xl mx-auto text-center">
+        <div className="flex flex-col items-center">
+          <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center mb-8 shadow-[0_0_60px_rgba(34,197,94,0.2)]">
+            <Shield className="w-10 h-10 text-green-500" />
+          </div>
+          <h2 className="text-4xl md:text-5xl font-extrabold text-primary mb-6 tracking-tight">
+            {home.privacy.title}
+          </h2>
+          <p className="text-xl text-secondary max-w-2xl mx-auto mb-16 leading-relaxed">
+            {home.privacy.desc}
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full text-left">
+            <div className="p-8 bg-bg-surface border border-border-default rounded-3xl transition-transform hover:-translate-y-1">
+              <Lock className="text-green-500 mb-6" size={28} />
+              <h3 className="font-bold text-primary text-xl mb-3">
+                {home.privacyCards.secure.title}
+              </h3>
+              <p className="text-sm text-secondary leading-relaxed">
+                {home.privacyCards.secure.desc}
+              </p>
+            </div>
+            <div className="p-8 bg-bg-surface border border-border-default rounded-3xl transition-transform hover:-translate-y-1">
+              <Zap className="text-amber-500 mb-6" size={28} />
+              <h3 className="font-bold text-primary text-xl mb-3">
+                {home.privacyCards.speed.title}
+              </h3>
+              <p className="text-sm text-secondary leading-relaxed">
+                {home.privacyCards.speed.desc}
+              </p>
+            </div>
+            <div className="p-8 bg-bg-surface border border-border-default rounded-3xl transition-transform hover:-translate-y-1">
+              <Monitor className="text-blue mb-6" size={28} />
+              <h3 className="font-bold text-primary text-xl mb-3">
+                {home.privacyCards.offline.title}
+              </h3>
+              <p className="text-sm text-secondary leading-relaxed">
+                {home.privacyCards.offline.desc}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Articles */}
+      <section className="py-24 bg-bg-base border-t border-border-default">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-widest text-blue mb-2 block">
+                {lang === "zh" ? "知识库与技术指南" : "Guides & Insights"}
+              </span>
+              <h2 className="text-3xl md:text-4xl font-extrabold text-primary tracking-tight">
+                {lang === "zh" ? "精选文章与深度教程" : "Featured Guides & Articles"}
+              </h2>
+            </div>
+            <Link
+              href={lp("/resources")}
+              className="mt-4 sm:mt-0 inline-flex items-center gap-2 text-sm font-bold text-blue hover:underline"
+            >
+              {lang === "zh" ? "查看全部 25+ 篇教程" : "View all 25+ articles"}{" "}
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {articles.slice(0, 4).map((art) => (
+              <Link
+                key={art.slug}
+                href={lp(`/resources/${art.slug}`)}
+                className="p-6 rounded-2xl border border-border-default bg-bg-surface hover:border-blue/50 hover:shadow-md transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs text-secondary mb-3">
+                    <span className="font-semibold text-blue">
+                      {getCategoryLabel(art.category, lang)}
+                    </span>
+                    <time dateTime={art.date}>{art.date}</time>
+                  </div>
+                  <h3 className="font-bold text-primary text-base mb-2 group-hover:text-blue transition-colors line-clamp-2">
+                    {art.title[lang]}
+                  </h3>
+                  <p className="text-xs text-secondary leading-relaxed line-clamp-3 mb-4">
+                    {art.excerpt[lang]}
+                  </p>
+                </div>
+                <span className="text-xs font-bold text-blue inline-flex items-center gap-1 mt-auto">
+                  {lang === "zh" ? "阅读全文" : "Read more"} →
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-32 bg-bg-surface border-t border-border-default">
+        <div className="max-w-3xl mx-auto px-4">
+          <h2 className="text-3xl md:text-4xl font-extrabold text-primary mb-16 tracking-tight text-center">
+            {home.faq.title}
+          </h2>
+          <HomeFaqAccordion items={faqItems} />
+        </div>
+      </section>
+
+      {/* PHASE 5: FOOTER */}
+      <footer className="bg-bg-base border-t border-border-default pt-24 pb-8">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-12 md:gap-8 mb-20">
+            <div className="col-span-2">
+              <div className="flex items-center gap-3 mb-6 text-primary font-bold text-2xl tracking-tight">
+                <div className="w-10 h-10 bg-blue/10 rounded-xl flex items-center justify-center text-blue">
+                  <FileImage size={24} />
+                </div>
+                {home.brandName}
+              </div>
+              <p
+                className="text-base text-secondary leading-relaxed max-w-sm font-medium"
+                dangerouslySetInnerHTML={{ __html: home.footer.desc }}
+              />
+            </div>
+
+            <div>
+              <h4 className="font-bold text-primary mb-6 uppercase text-xs tracking-widest">
+                {home.footer.coreTools}
+              </h4>
+              <ul className="space-y-4 text-sm text-secondary font-medium">
+                <li>
+                  <Link href={lp("/compress-image")} className="hover:text-blue transition-colors">
+                    {home.footer.compress}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={lp("/convert-image")} className="hover:text-blue transition-colors">
+                    {home.footer.convert}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={lp("/image-filters")} className="hover:text-blue transition-colors">
+                    {home.footer.filters}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={lp("/remove-metadata")} className="hover:text-blue transition-colors">
+                    {home.footer.metadata}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-primary mb-6 uppercase text-xs tracking-widest">
+                {home.footer.resources}
+              </h4>
+              <ul className="space-y-4 text-sm text-secondary font-medium">
+                <li>
+                  <Link
+                    href={lp("/resources")}
+                    className="hover:text-blue transition-colors font-semibold text-primary"
+                  >
+                    {dict.nav.resources}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={lp("/manual")} className="hover:text-blue transition-colors">
+                    {home.footer.manual}
+                  </Link>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/humenglover/pictkit"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-blue transition-colors"
+                  >
+                    {home.footer.changelog}
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="mailto:shengqiangwang666@gmail.com"
+                    className="hover:text-blue transition-colors"
+                  >
+                    {home.footer.feedback}
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="font-bold text-primary mb-6 uppercase text-xs tracking-widest">
+                {home.footer.terms}
+              </h4>
+              <ul className="space-y-4 text-sm text-secondary font-medium">
+                <li>
+                  <Link href={lp("/privacy")} className="hover:text-blue transition-colors">
+                    {home.footer.privacyPolicy}
+                  </Link>
+                </li>
+                <li>
+                  <Link href={lp("/terms")} className="hover:text-blue transition-colors">
+                    {home.footer.termsOfService}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-border-default/50 text-sm text-secondary font-medium">
+            <p>
+              © 2026 {home.brandName}. {home.footer.rights}
+            </p>
+            <div className="mt-4 md:mt-0 flex gap-6">
+              <span className="flex items-center gap-1.5 hover:text-primary transition-colors">
+                <Shield size={16} /> {home.trust.local}
+              </span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

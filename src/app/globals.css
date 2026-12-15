@@ -1,0 +1,301 @@
+/*
+ * ══════════════════════════════════════════════════════
+ *  Design Token System — 内联定义（避免 @import 顺序问题）
+ * ══════════════════════════════════════════════════════
+ */
+
+/* ── LIGHT MODE（默认）────────────────────────────────────── */
+:root {
+  /* Background layer */
+  --color-bg-base: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-subtle: #f2f2f7;
+  --color-bg-muted: #e5e5ea;
+
+  /* Text */
+  --color-text-primary: #000000;
+  --color-text-secondary: rgba(60, 60, 67, .60);
+  --color-text-tertiary: rgba(60, 60, 67, .30);
+  --color-text-quaternary: rgba(60, 60, 67, .18);
+  --color-text-on-accent: #ffffff;
+
+  /* Border */
+  --color-border: rgba(60, 60, 67, .18);
+  --color-border-strong: rgba(60, 60, 67, .36);
+
+  /* Fill */
+  --color-fill-primary: rgba(120, 120, 128, .20);
+  --color-fill-secondary: rgba(120, 120, 128, .16);
+  --color-fill-tertiary: rgba(120, 120, 128, .12);
+  --color-fill-quaternary: rgba(120, 120, 128, .08);
+
+  /* 系统色 — Light */
+  --color-blue: #007AFF;
+  --color-blue-hover: #0066D6;
+  --color-blue-muted: rgba(0, 122, 255, .12);
+  --color-blue-foreground: #ffffff;
+
+  --color-green: #34C759;
+  --color-green-hover: #28A745;
+  --color-green-muted: rgba(52, 199, 89, .12);
+  --color-green-foreground: #ffffff;
+
+  --color-red: #FF3B30;
+  --color-red-hover: #D63027;
+  --color-red-muted: rgba(255, 59, 48, .12);
+  --color-red-foreground: #ffffff;
+
+  --color-orange: #FF9500;
+  --color-orange-hover: #CC7700;
+  --color-orange-muted: rgba(255, 149, 0, .12);
+  --color-orange-foreground: #ffffff;
+
+  --color-yellow: #FFCC00;
+  --color-yellow-hover: #D4A800;
+  --color-yellow-muted: rgba(255, 204, 0, .15);
+  --color-yellow-foreground: #000000;
+
+  --color-purple: #AF52DE;
+  --color-purple-hover: #8E3DB5;
+  --color-purple-muted: rgba(175, 82, 222, .12);
+  --color-purple-foreground: #ffffff;
+
+  --color-indigo: #5856D6;
+  --color-indigo-hover: #4240A8;
+  --color-indigo-muted: rgba(88, 86, 214, .12);
+  --color-indigo-foreground: #ffffff;
+
+  --color-pink: #FF2D55;
+  --color-pink-hover: #CC2444;
+  --color-pink-muted: rgba(255, 45, 85, .12);
+  --color-pink-foreground: #ffffff;
+
+  --color-teal: #30B0C7;
+  --color-teal-hover: #238CA0;
+  --color-teal-muted: rgba(48, 176, 199, .12);
+  --color-teal-foreground: #ffffff;
+
+  /* 灰阶 */
+  --color-gray-50: #f9f9f9;
+  --color-gray-100: #f2f2f7;
+  --color-gray-200: #e5e5ea;
+  --color-gray-300: #d1d1d6;
+  --color-gray-400: #aeaeb2;
+  --color-gray-500: #8e8e93;
+  --color-gray-600: #636366;
+  --color-gray-700: #48484a;
+  --color-gray-800: #3a3a3c;
+  --color-gray-900: #2c2c2e;
+  --color-gray-950: #1c1c1e;
+
+  /* 语义别名 */
+  --color-primary: var(--color-blue);
+  --color-primary-hover: var(--color-blue-hover);
+  --color-primary-muted: var(--color-blue-muted);
+  --color-primary-foreground: var(--color-blue-foreground);
+  --color-success: var(--color-green);
+  --color-success-muted: var(--color-green-muted);
+  --color-success-foreground: var(--color-green-foreground);
+  --color-warning: var(--color-yellow);
+  --color-warning-muted: var(--color-yellow-muted);
+  --color-warning-foreground: var(--color-yellow-foreground);
+  --color-danger: var(--color-red);
+  --color-danger-muted: var(--color-red-muted);
+  --color-danger-foreground: var(--color-red-foreground);
+  --color-info: var(--color-teal);
+  --color-info-muted: var(--color-teal-muted);
+  --color-info-foreground: var(--color-teal-foreground);
+
+  /* 圆角 */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, .10);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, .12);
+
+  /* 动效 */
+  --duration-fast: 100ms;
+  --duration-normal: 200ms;
+  --duration-slow: 350ms;
+  --ease-default: cubic-bezier(.25, .1, .25, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* ── DARK MODE ─────────────────────────────────────────────── */
+html.dark {
+  /* Background layer */
+  --color-bg-base: #000000;
+  --color-bg-surface: #1c1c1e;
+  --color-bg-raised: #2c2c2e;
+  --color-bg-subtle: #1c1c1e;
+  --color-bg-muted: #3a3a3c;
+
+  /* Text */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgba(235, 235, 245, .60);
+  --color-text-tertiary: rgba(235, 235, 245, .30);
+  --color-text-quaternary: rgba(235, 235, 245, .18);
+
+  /* Border */
+  --color-border: rgba(84, 84, 88, .55);
+  --color-border-strong: rgba(84, 84, 88, .80);
+
+  /* Fill */
+  --color-fill-primary: rgba(120, 120, 128, .36);
+  --color-fill-secondary: rgba(120, 120, 128, .32);
+  --color-fill-tertiary: rgba(120, 120, 128, .24);
+  --color-fill-quaternary: rgba(120, 120, 128, .18);
+
+  /* 系统色 — Dark（偏亮，保证对比度）*/
+  --color-blue: #409CFF;
+  --color-blue-hover: #73B9FF;
+  --color-blue-muted: rgba(64, 156, 255, .20);
+
+  --color-green: #30D158;
+  --color-green-hover: #28A745;
+  --color-green-muted: rgba(48, 209, 88, .20);
+
+  --color-red: #FF453A;
+  --color-red-hover: #FF6B63;
+  --color-red-muted: rgba(255, 69, 58, .20);
+
+  --color-orange: #FF9F0A;
+  --color-orange-hover: #FFBA45;
+  --color-orange-muted: rgba(255, 159, 10, .20);
+
+  --color-yellow: #FFD60A;
+  --color-yellow-hover: #FFDE45;
+  --color-yellow-muted: rgba(255, 214, 10, .20);
+  --color-yellow-foreground: #000000;
+
+  --color-purple: #BF5AF2;
+  --color-purple-hover: #CC7DF5;
+  --color-purple-muted: rgba(191, 90, 242, .20);
+
+  --color-indigo: #5E5CE6;
+  --color-indigo-hover: #7A79ED;
+  --color-indigo-muted: rgba(94, 92, 230, .20);
+
+  --color-pink: #FF375F;
+  --color-pink-hover: #FF6685;
+  --color-pink-muted: rgba(255, 55, 95, .20);
+
+  --color-teal: #40CBE0;
+  --color-teal-hover: #5FD5E8;
+  --color-teal-muted: rgba(64, 203, 224, .20);
+
+  /* 灰阶反转 */
+  --color-gray-50: #1c1c1e;
+  --color-gray-100: #2c2c2e;
+  --color-gray-200: #3a3a3c;
+  --color-gray-300: #48484a;
+  --color-gray-400: #636366;
+  --color-gray-500: #8e8e93;
+  --color-gray-600: #aeaeb2;
+  --color-gray-700: #d1d1d6;
+  --color-gray-800: #e5e5ea;
+  --color-gray-900: #f2f2f7;
+  --color-gray-950: #f9f9f9;
+
+  /* 阴影加深 */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .40);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .50);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, .60);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, .70);
+}
+
+/* ── Tailwind 指令（必须在变量之后）────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── 基础重置 ──────────────────────────────────────────────── */
+@layer base {
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI",
+      Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-bg-base);
+    color: var(--color-text-primary);
+    line-height: 1.5;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  /* 滚动条 — macOS 风格 */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-gray-300);
+    border-radius: 9999px;
+  }
+
+  /* Text选中 */
+  ::selection {
+    background: var(--color-blue-muted);
+    color: var(--color-blue);
+  }
+}
+
+/* ── 工具类 ──────────────────────────────────────────────────── */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .theme-transition {
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  @keyframes roll-in {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -20px, 0) rotate(-15deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+  }
+
+  .animate-roll-in {
+    animation: roll-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  /* Center markdown images */
+  .prose img {
+    margin-left: auto;
+    margin-right: auto;
+    display: block;
+  }
+}

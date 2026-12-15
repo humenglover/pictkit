@@ -1,38 +1,53 @@
-import { createContext, useContext, useEffect, useState } from "react"
+"use client";
 
-type Theme = "light" | "dark"
+import { createContext, useContext, useEffect, useState } from "react";
+
+type Theme = "light" | "dark";
 
 interface ThemeCtx {
-  theme: Theme
-  toggle: () => void
+  theme: Theme;
+  toggle: () => void;
 }
 
-const ThemeContext = createContext<ThemeCtx>({ theme: "light", toggle: () => {} })
+const ThemeContext = createContext<ThemeCtx>({ theme: "light", toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem("theme") as Theme | null
-    if (saved) return saved
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
-  })
+  const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const root = document.documentElement
-    if (theme === "dark") {
-      root.classList.add("dark")
-    } else {
-      root.classList.remove("dark")
+    try {
+      const saved = localStorage.getItem("theme") as Theme | null;
+      const initial: Theme =
+        saved === "dark" || saved === "light"
+          ? saved
+          : window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+      setTheme(initial);
+      document.documentElement.classList.toggle("dark", initial === "dark");
+    } catch {
+      // Ignore storage access issues
     }
-    localStorage.setItem("theme", theme)
-  }, [theme])
+  }, []);
 
-  const toggle = () => setTheme((t) => (t === "dark" ? "light" : "dark"))
+  const toggle = () => {
+    setTheme((prev) => {
+      const next: Theme = prev === "dark" ? "light" : "dark";
+      try {
+        document.documentElement.classList.toggle("dark", next === "dark");
+        localStorage.setItem("theme", next);
+      } catch {
+        // Ignore storage access issues
+      }
+      return next;
+    });
+  };
 
   return (
     <ThemeContext.Provider value={{ theme, toggle }}>
       {children}
     </ThemeContext.Provider>
-  )
+  );
 }
 
-export const useTheme = () => useContext(ThemeContext)
+export const useTheme = () => useContext(ThemeContext);
