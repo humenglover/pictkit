@@ -1,1 +1,155 @@
+# ==============================================================================
+# PictKit 301 Redirects (Cloudflare Pages)
+# Priority: High-traffic legacy URLs & historical renamed slugs -> canonical URLs
+# ==============================================================================
+
+# --- High-priority legacy slugs (Bing top traffic) ---
+/zh/annotate /zh/annotate-image 301
+/zh/annotate/ /zh/annotate-image 301
+/en/annotate /en/annotate-image 301
+/en/annotate/ /en/annotate-image 301
+
+# --- Historical renamed routes ---
+/zh/screenshot-editor /zh/annotate-image 301
+/zh/screenshot-editor/ /zh/annotate-image 301
+/en/screenshot-editor /en/annotate-image 301
+/en/screenshot-editor/ /en/annotate-image 301
+
+/zh/adjust-image /zh/color-adjust 301
+/zh/adjust-image/ /zh/color-adjust 301
+/en/adjust-image /en/color-adjust 301
+/en/adjust-image/ /en/color-adjust 301
+
+/zh/rounded-image /zh/rounded-border 301
+/zh/rounded-image/ /zh/rounded-border 301
+/en/rounded-image /en/rounded-border 301
+/en/rounded-image/ /en/rounded-border 301
+
+/zh/add-border /zh/rounded-border 301
+/zh/add-border/ /zh/rounded-border 301
+/en/add-border /en/rounded-border 301
+/en/add-border/ /en/rounded-border 301
+
+/zh/merge-images /zh/collage-maker 301
+/zh/merge-images/ /zh/collage-maker 301
+/en/merge-images /en/collage-maker 301
+/en/merge-images/ /en/collage-maker 301
+
+# --- Legacy short slugs ---
+/zh/collage /zh/collage-maker 301
+/zh/collage/ /zh/collage-maker 301
+/en/collage /en/collage-maker 301
+/en/collage/ /en/collage-maker 301
+
+/zh/resize /zh/resize-image 301
+/zh/resize/ /zh/resize-image 301
+/en/resize /en/resize-image 301
+/en/resize/ /en/resize-image 301
+
+/zh/crop /zh/transform-image 301
+/zh/crop/ /zh/transform-image 301
+/en/crop /en/transform-image 301
+/en/crop/ /en/transform-image 301
+
+/zh/transform /zh/transform-image 301
+/zh/transform/ /zh/transform-image 301
+/en/transform /en/transform-image 301
+/en/transform/ /en/transform-image 301
+
+/zh/compress /zh/compress-image 301
+/zh/compress/ /zh/compress-image 301
+/en/compress /en/compress-image 301
+/en/compress/ /en/compress-image 301
+
+/zh/convert /zh/convert-image 301
+/zh/convert/ /zh/convert-image 301
+/en/convert /en/convert-image 301
+/en/convert/ /en/convert-image 301
+
+/zh/filters /zh/image-filters 301
+/zh/filters/ /zh/image-filters 301
+/en/filters /en/image-filters 301
+/en/filters/ /en/image-filters 301
+
+/zh/filter /zh/image-filters 301
+/zh/filter/ /zh/image-filters 301
+/en/filter /en/image-filters 301
+/en/filter/ /en/image-filters 301
+
+/zh/blur /zh/blur-image 301
+/zh/blur/ /zh/blur-image 301
+/en/blur /en/blur-image 301
+/en/blur/ /en/blur-image 301
+
+/zh/exif /zh/exif-viewer 301
+/zh/exif/ /zh/exif-viewer 301
+/en/exif /en/exif-viewer 301
+/en/exif/ /en/exif-viewer 301
+
+/zh/metadata /zh/remove-metadata 301
+/zh/metadata/ /zh/remove-metadata 301
+/en/metadata /en/remove-metadata 301
+/en/metadata/ /en/remove-metadata 301
+
+/zh/color /zh/color-picker 301
+/zh/color/ /zh/color-picker 301
+/en/color /en/color-picker 301
+/en/color/ /en/color-picker 301
+
+/zh/palette /zh/palette-generator 301
+/zh/palette/ /zh/palette-generator 301
+/en/palette /en/palette-generator 301
+/en/palette/ /en/palette-generator 301
+
+/zh/compare /zh/image-compare 301
+/zh/compare/ /zh/image-compare 301
+/en/compare /en/image-compare 301
+/en/compare/ /en/image-compare 301
+
+/zh/meme /zh/meme-generator 301
+/zh/meme/ /zh/meme-generator 301
+/en/meme /en/meme-generator 301
+/en/meme/ /en/meme-generator 301
+
+/zh/qr /zh/qr-generator 301
+/zh/qr/ /zh/qr-generator 301
+/en/qr /en/qr-generator 301
+/en/qr/ /en/qr-generator 301
+
+/zh/qr-code /zh/qr-generator 301
+/zh/qr-code/ /zh/qr-generator 301
+/en/qr-code /en/qr-generator 301
+/en/qr-code/ /en/qr-generator 301
+
+/zh/svg /zh/svg-converter 301
+/zh/svg/ /zh/svg-converter 301
+/en/svg /en/svg-converter 301
+/en/svg/ /en/svg-converter 301
+
+/zh/favicon /zh/favicon-generator 301
+/zh/favicon/ /zh/favicon-generator 301
+/en/favicon /en/favicon-generator 301
+/en/favicon/ /en/favicon-generator 301
+
+/zh/frame /zh/photo-frame 301
+/zh/frame/ /zh/photo-frame 301
+/en/frame /en/photo-frame 301
+/en/frame/ /en/photo-frame 301
+
+/zh/split /zh/split-image 301
+/zh/split/ /zh/split-image 301
+/en/split /en/split-image 301
+/en/split/ /en/split-image 301
+
+/zh/rounded /zh/rounded-border 301
+/zh/rounded/ /zh/rounded-border 301
+/en/rounded /en/rounded-border 301
+/en/rounded/ /en/rounded-border 301
+
+/zh/border /zh/rounded-border 301
+/zh/border/ /zh/rounded-border 301
+/en/border /en/rounded-border 301
+/en/border/ /en/rounded-border 301
+
+# --- SPA fallback (ONLY for current Vite SPA hotfix; removed in Next.js static export) ---
 /* /index.html 200
