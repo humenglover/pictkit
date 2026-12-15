@@ -92,7 +92,6 @@ export function buildPageMetadata({
     },
     other: {
       "baidu-site-verification": "codeva-9B09fjFEnG",
-      "google-adsense-account": "ca-pub-8411665379717170",
     },
   };
 }

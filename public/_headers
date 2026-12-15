@@ -1,5 +1,26 @@
+# Immutable hashed build assets & static editorial images (1 year edge + browser)
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /content/images/*
   Cache-Control: public, max-age=31536000, immutable
 
-/_next/static/*
-  Cache-Control: public, max-age=31536000, immutable
+/seo/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/icons/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=86400
+
+# HTML pages: short browser cache (60s) + Cloudflare edge cache (1h) + SWR (24h)
+# Cloudflare Pages automatically invalidates edge cache on every new deployment
+/zh
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/en
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/zh/*
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400
+
+/en/*
+  Cache-Control: public, max-age=60, s-maxage=3600, stale-while-revalidate=86400

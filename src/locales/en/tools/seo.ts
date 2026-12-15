@@ -1,248 +1,246 @@
 export default {
   // ============ Basic Ops (4) ============
   compressImage: {
-    title: "Compress Image - Free Online JPG PNG WebP Target Size Compressor | PictKit",
+    h1: "Compress & Convert Image - Free Online JPG, PNG & WebP Compressor",
+    title: "Compress & Convert Image - Free JPG PNG WebP Target Size | PictKit",
     description:
-      "Free online image compressor for JPG, PNG, and WebP. Batch reduce file size or compress to an exact KB target with live before/after slider preview. Runs 100% locally in your browser with zero uploads.",
+      "Compress JPG, PNG, and WebP images or convert between PNG to JPG and JPG to WebP online. Hit exact KB targets with live preview — 100% local, no uploads.",
     keywords: [
       "compress image",
-      "image compressor online",
+      "convert png to jpg",
+      "jpg to webp converter",
       "compress jpg to 200kb",
-      "png compressor",
-      "webp compressor",
-      "batch compress images",
-      "free image compressor",
+      "batch image compressor",
     ],
   },
   resizeImage: {
-    title: "Resize Image - Free Online Pixel & Aspect Ratio Image Resizer | PictKit",
+    h1: "Resize Image Online - Free Pixel & Aspect Ratio Photo Resizer",
+    title: "Resize Image Online - Free Pixel & Aspect Ratio Resizer | PictKit",
     description:
-      "Free online image resizer to change photo dimensions by exact pixels, percentage, or max edge length while locking aspect ratio. Supports batch JPG, PNG, and WebP resizing locally in your browser.",
+      "Resize JPG, PNG, and WebP photos by exact pixel dimensions, percentage, or max edge length while locking aspect ratio. Fast batch resizing in your browser.",
     keywords: [
       "resize image",
       "image resizer online",
       "change image dimensions",
-      "resize photo in pixels",
-      "batch resize images",
-      "free image resizer",
+      "batch resize photos",
     ],
   },
   transformImage: {
-    title: "Crop & Rotate Image - Free Online Aspect Ratio Crop & Flip Tool | PictKit",
+    h1: "Crop, Rotate & Flip Image - Free Online Aspect Ratio Photo Cropper",
+    title: "Crop & Rotate Image - Free Aspect Ratio Crop & Flip Tool | PictKit",
     description:
-      "Free online image crop, rotate, and flip tool. Crop freely or lock 1:1, 4:3, 16:9, 3:2, and 9:16 ratios, rotate 90° left or right, and mirror horizontally or vertically with live pixel readout — 100% local.",
+      "Crop images freely or lock 1:1, 4:3, 16:9, 3:2, and 9:16 ratios, rotate 90° left or right, and mirror horizontally or vertically locally with live readout.",
     keywords: [
       "crop image online",
       "rotate image",
       "flip image horizontally",
       "aspect ratio cropper",
-      "free photo cropper",
     ],
   },
   roundedBorder: {
-    title: "Rounded Corners & Border - Free Online Circle Avatar & Card Tool | PictKit",
+    h1: "Rounded Corners, Border & Frame - Free Online Circle Avatar & Polaroid Card",
+    title: "Rounded Corners & Photo Frame - Free Border & Avatar Tool | PictKit",
     description:
-      "Free online rounded corners and image border editor. Create circle avatars, rounded app icons, and shadowed screenshot cards with transparent PNG or WebP export — processed privately in your browser.",
+      "Round image corners, crop circle avatars, and add minimalist borders, Polaroid-style framing, padding, or shadows. Export transparent PNG or WebP locally.",
     keywords: [
       "round image corners",
-      "image border tool",
+      "photo frame border",
+      "polaroid border online",
       "circle avatar maker",
-      "rounded screenshot shadow",
-      "transparent rounded png",
     ],
   },
 
   // ============ Filter & Adjust (4) ============
   blurImage: {
-    title: "Blur & Pixelate Image - Free Online Gaussian Blur & Mosaic Tool | PictKit",
+    h1: "Blur & Pixelate Image - Free Online Gaussian Blur & Mosaic Censor Tool",
+    title: "Blur & Pixelate Image - Free Gaussian Blur & Mosaic Tool | PictKit",
     description:
-      "Free online image blur and censor tool with Gaussian blur, mosaic pixelation, tilt-shift, radial, and motion blur. Preview changes live against the original and hide sensitive details locally with no uploads.",
+      "Apply Gaussian blur, mosaic pixelation, tilt-shift, radial, or motion blur to photos and screenshots. Hide sensitive info with live comparison — 100% local.",
     keywords: [
       "blur image online",
       "pixelate image",
       "mosaic censor tool",
       "gaussian blur photo",
-      "hide sensitive info screenshot",
     ],
   },
   adjustImage: {
-    title: "Photo Color Adjustment - Free Online Brightness, Contrast & Tone | PictKit",
+    h1: "Photo Color Adjustment & Filters - Free Brightness, B&W & Vintage Tone",
+    title: "Photo Color Adjustment & Filters - Brightness, B&W, Film | PictKit",
     description:
-      "Free online photo color adjustment tool to fine-tune brightness, contrast, exposure, highlights, shadows, saturation, and warmth with smooth 60fps live preview and split comparison — 100% local in browser.",
+      "Adjust brightness, contrast, exposure, shadows, saturation, and warmth, or dial in black-and-white and vintage film tones with 60fps local live preview.",
     keywords: [
-      "adjust image brightness",
-      "photo contrast editor",
-      "color correction online",
-      "exposure and warmth slider",
-      "free photo color adjustment",
+      "photo color adjustment",
+      "online photo filters",
+      "black and white photo filter",
+      "vintage film tone editor",
     ],
   },
   colorPicker: {
-    title: "Image Color Picker - Free Online Eyedropper for HEX, RGB & HSL | PictKit",
+    h1: "Image Color Picker - Free Online Eyedropper for HEX, RGB & HSL Codes",
+    title: "Image Color Picker - Free Online HEX, RGB & HSL Eyedropper | PictKit",
     description:
-      "Free online image color picker with an 11×11 pixel magnifier loupe. Sample exact colors from any photo, copy HEX, RGB, HSL, and CMYK codes, and check WCAG text contrast locally with zero uploads.",
+      "Sample exact pixel colors from any image using an 11×11 magnifier loupe. Copy HEX, RGB, HSL, and CMYK codes and check WCAG contrast locally with no uploads.",
     keywords: [
       "image color picker",
       "eyedropper tool online",
       "extract hex from image",
-      "rgb color finder",
       "wcag contrast checker",
     ],
   },
   paletteGenerator: {
-    title: "Color Palette Generator - Free Online Image Palette & CSS Exporter | PictKit",
+    h1: "Color Palette Generator - Free Online Image Palette & Tailwind CSS Tool",
+    title: "Color Palette Generator - Free Image Palette & CSS Tool | PictKit",
     description:
-      "Free online color palette extractor from images. Pull 3 to 12 dominant colors, generate Tailwind shades and CSS variables, preview color-blindness simulations, and export PNG swatch cards locally.",
+      "Extract 3 to 12 dominant colors from any photo, generate Tailwind CSS scales and CSS variables, preview color-blindness views, and export PNG swatch cards.",
     keywords: [
       "color palette generator from image",
       "extract dominant colors",
-      "css color variables",
       "tailwind palette extractor",
-      "free palette maker",
+      "css color variables",
     ],
   },
 
   // ============ Mark & Info (5) ============
   annotateImage: {
-    title: "Online Image Annotation Tool - Annotate Screenshots & Photos Free | PictKit",
+    h1: "Online Image Annotation Tool - Free Screenshot Markup & Meme Captioner",
+    title: "Online Image Annotation Tool - Markup Screenshots & Memes | PictKit",
     description:
-      "Free online image annotation tool to mark up screenshots and photos with drag-to-draw arrows, rectangles, circles, freehand pen, and text callouts. Full-resolution local export with zero uploads.",
+      "Annotate screenshots and photos with drag-to-draw arrows, boxes, circles, freehand pen, and bold text captions for guides or quick memes — 100% local export.",
     keywords: [
       "online image annotation",
       "annotate image free",
       "screenshot markup tool",
-      "add arrows to image",
-      "draw on photo online",
+      "add text meme maker",
     ],
   },
   exifViewer: {
-    title: "EXIF Viewer Online - Free Photo Camera Metadata & GPS Inspector | PictKit",
+    h1: "EXIF Viewer Online - Free Photo Camera Metadata & GPS Location Reader",
+    title: "EXIF Viewer Online - Free Camera Metadata & GPS Inspector | PictKit",
     description:
-      "Free online EXIF viewer to inspect hidden photo metadata: camera model, lens, aperture, shutter speed, ISO, focal length, timestamps, and GPS coordinates. Runs 100% locally so photos never leave your device.",
+      "Inspect hidden photo EXIF metadata instantly: camera model, lens, aperture, shutter speed, ISO, focal length, timestamps, and GPS coordinates — 100% local.",
     keywords: [
       "exif viewer online",
       "check photo metadata",
       "view camera settings from photo",
       "photo gps location viewer",
-      "free exif reader",
     ],
   },
   removeMetadata: {
-    title: "Remove Image Metadata - Free Online EXIF & GPS Privacy Stripper | PictKit",
+    h1: "Remove Image Metadata - Free Online Batch EXIF & GPS Privacy Stripper",
+    title: "Remove Image Metadata - Free Batch EXIF & GPS Stripper | PictKit",
     description:
-      "Free online EXIF metadata remover. Batch strip hidden GPS coordinates, camera serial details, and timestamps from JPG, PNG, and WebP photos without re-compressing quality — 100% private in your browser.",
+      "Batch strip hidden GPS coordinates, camera details, and timestamps from JPG, PNG, and WebP photos without losing image quality. Private local processing.",
     keywords: [
       "remove exif data",
       "strip gps from photo",
       "image metadata cleaner",
-      "photo privacy tool",
       "batch remove metadata",
     ],
   },
   addWatermark: {
-    title: "Add Watermark to Photo - Free Online Batch Text & Tiled Watermark | PictKit",
+    h1: "Add Watermark to Photo - Free Online Batch Text, Logo & Tiled Watermark",
+    title: "Add Watermark to Photo - Free Batch Text & Tiled Watermark | PictKit",
     description:
-      "Free online photo watermark maker. Add custom text, logo, or diagonal tiled copyright watermarks with real-time opacity, angle, and spacing controls. Batch export locally in your browser with no uploads.",
+      "Add custom text, logo, or diagonal tiled copyright watermarks with live opacity, angle, and spacing controls. Batch export locally in your browser for free.",
     keywords: [
       "add watermark to image",
       "batch photo watermark",
       "tiled text watermark",
       "logo watermark online",
-      "free copyright watermark",
     ],
   },
   imageCompare: {
-    title: "Image Compare Tool - Free Online Before & After Slider Diff Viewer | PictKit",
+    h1: "Image Compare Tool - Free Online Before & After Split Slider Diff Viewer",
+    title: "Image Compare Tool - Free Before & After Slider Diff | PictKit",
     description:
-      "Free online before-and-after image comparison tool with smooth split slider and side-by-side views. Inspect retouching edits, compression quality, or UI design diffs locally without uploading files.",
+      "Compare two images side by side or with an interactive before-and-after split slider. Check retouching edits, compression artifacts, or UI diffs locally.",
     keywords: [
       "image compare slider",
       "before and after photo compare",
       "compare two images online",
       "visual diff viewer",
-      "free image comparison",
     ],
   },
 
   // ============ Combine & Convert (6) ============
   qrDecoder: {
-    title: "QR Code Decoder - Free Online Image QR Scanner & Batch Reader | PictKit",
+    h1: "QR Code Decoder - Free Online Image QR Scanner & Batch Screenshot Reader",
+    title: "QR Code Decoder - Free Online Image QR Scanner & Reader | PictKit",
     description:
-      "Free online QR code decoder and image scanner. Upload, drag, or paste screenshots to decode URLs, Wi-Fi credentials, vCards, and plain text in batch with local history — zero data leaves your browser.",
+      "Decode QR codes from uploaded or pasted images right in your browser. Reads URLs, Wi-Fi logins, vCards, and text in batch with local history — zero uploads.",
     keywords: [
       "qr code decoder",
       "scan qr code from image",
       "online qr reader",
       "batch qr scanner",
-      "decode qr screenshot",
     ],
   },
   qrGenerator: {
-    title: "QR Code Generator - Free Online Live PNG & SVG QR Code Maker | PictKit",
+    h1: "QR Code Generator - Free Online Live PNG & SVG QR Code Maker",
+    title: "QR Code Generator - Free Live PNG & SVG Wi-Fi QR Maker | PictKit",
     description:
-      "Free online QR code generator with instant live preview for URLs, text, Wi-Fi login, vCards, email, and phone numbers. Customize colors, size, and error correction, and export crisp PNG or SVG locally.",
+      "Generate custom QR codes with instant live preview for URLs, Wi-Fi, text, vCards, email, and phone. Customize colors and error correction; export PNG or SVG.",
     keywords: [
       "qr code generator free",
       "create wifi qr code",
       "svg qr code maker",
       "custom color qr code",
-      "online qr creator",
     ],
   },
   collageMaker: {
-    title: "Photo Collage Maker - Free Online Grid & Long Image Stitcher | PictKit",
+    h1: "Photo Collage Maker - Free Online Multi-Photo Grid & Long Image Stitcher",
+    title: "Photo Collage Maker - Free Grid & Long Image Stitcher | PictKit",
     description:
-      "Free online photo collage maker supporting 2 to 25 photos in custom grid templates plus vertical and horizontal long-image stitching. Adjust aspect ratio, spacing, corners, and export HD files locally.",
+      "Combine 2 to 25 photos into custom grid layouts or stitch long vertical and horizontal images. Adjust ratios, spacing, corners, and export HD locally.",
     keywords: [
       "photo collage maker free",
       "grid photo collage",
       "stitch photos vertically",
       "merge images online",
-      "long image maker",
     ],
   },
   splitImage: {
-    title: "Split Image Online - Free 3×3 Grid Cutter & Custom Slice Splitter | PictKit",
+    h1: "Split Image Online - Free 3×3 Grid Cutter & Draggable Custom Slice Tool",
+    title: "Split Image Online - Free 3×3 Grid & Custom Slice Cutter | PictKit",
     description:
-      "Free online image splitter for 3×3 Instagram grids, custom rows/columns, and draggable split lines. Download individual tiles or export every slice in a single ZIP archive — processed locally in browser.",
+      "Split photos into 3×3 Instagram grids or custom rows and columns with draggable split lines. Download individual tiles or a full ZIP locally in your browser.",
     keywords: [
       "split image into grid",
       "3x3 instagram grid splitter",
       "cut image into pieces",
       "custom grid image cutter",
-      "free image splitter",
     ],
   },
   svgConverter: {
-    title: "SVG Editor & Converter - Free Online SVG Preview, Optimize & PNG | PictKit",
+    h1: "SVG Editor & Converter - Free Online Code Preview, Optimizer & SVG to PNG",
+    title: "SVG Editor & Converter - Free Preview, Optimize & PNG | PictKit",
     description:
-      "Free online SVG code editor and converter. Edit SVG markup with live split preview, rotate or flip paths, minify file size, browse built-in icons, and export 1x–4x transparent PNGs locally in your browser.",
+      "Edit SVG markup with live split preview, rotate or flip paths, optimize file size, browse built-in icons, and export 1x–4x transparent PNGs locally.",
     keywords: [
       "svg editor online",
       "svg to png converter",
       "optimize svg online",
       "live svg code preview",
-      "free vector editor",
     ],
   },
   faviconGenerator: {
-    title: "Favicon Generator - Free Online ICO, PNG & Webmanifest Icon Pack | PictKit",
+    h1: "Favicon Generator - Free Online ICO, PNG & Webmanifest Website Icon Pack",
+    title: "Favicon Generator - Free ICO, PNG & Webmanifest Maker | PictKit",
     description:
-      "Free online favicon generator. Upload a logo or fetch a site icon, crop to square, choose rounded or circular masks, preview browser tabs, and download a complete 16px–512px PNG, ICO, and manifest ZIP.",
+      "Upload a logo or fetch a site icon, crop to square, pick rounded or circle masks, preview browser tabs, and download a 16px–512px PNG, ICO, and manifest ZIP.",
     keywords: [
       "favicon generator",
       "png to ico converter",
       "website icon maker",
       "site webmanifest generator",
-      "free favicon pack",
     ],
   },
 
   // ============ Non-Tool Pages ============
   home: {
-    title: "PictKit - Free Online Image Editor & Browser Photo Tools",
+    title: "PictKit - Free Online Image Editor & 19 Browser Photo Tools",
     description:
-      "19 free browser-based image tools: compress, resize, crop, blur, adjust color, pick HEX, annotate screenshots, view or strip EXIF, watermark, scan/generate QR codes, collage, split, SVG, and favicon. 100% local, zero uploads.",
+      "19 free local browser image tools: compress, convert, resize, crop, blur, adjust color, pick HEX, annotate, view/strip EXIF, QR & collage. Zero uploads.",
     keywords: [
       "PictKit",
       "free online image editor",
@@ -251,37 +249,36 @@ export default {
       "online image annotation",
       "exif viewer",
       "qr decoder",
-      "local image tools",
     ],
   },
   manual: {
     title: "User Guide - How to Use PictKit Browser Image Tools | PictKit",
     description:
-      "Complete guide to PictKit's 19 local browser image tools: supported formats, performance tips for high-resolution photos, keyboard shortcuts, and how client-side processing keeps your files private.",
+      "Complete guide to PictKit's 19 local browser image tools: supported formats, large-photo tips, shortcuts, and how zero-upload processing protects your files.",
     keywords: ["PictKit guide", "online image tools manual", "browser photo editor help"],
   },
   privacy: {
-    title: "Privacy Policy | PictKit",
+    title: "Privacy Policy - Local Processing & AdSense Disclosures | PictKit",
     description:
-      "PictKit Privacy Policy: all images are processed locally inside your browser and never uploaded to servers. Full disclosure of cookies, Google AdSense opt-out controls, and GDPR/CCPA user rights.",
+      "PictKit processes all images locally in your browser with zero uploads. Full disclosure of cookies, Google AdSense opt-out options, and GDPR/CCPA rights.",
     keywords: ["PictKit privacy policy", "local image processing privacy", "GDPR", "CCPA", "Google AdSense"],
   },
   terms: {
-    title: "Terms of Service | PictKit",
+    title: "Terms of Service - Usage Rules & Disclaimers | PictKit",
     description:
-      "PictKit Terms of Service explaining client-side image processing, user copyright ownership, acceptable use rules, disclaimers, and third-party advertising disclosures.",
+      "PictKit Terms of Service covering local browser processing, 100% user copyright ownership, acceptable use rules, disclaimers, and third-party advertising.",
     keywords: ["PictKit terms of service", "user agreement", "copyright ownership", "disclaimer"],
   },
   about: {
     title: "About PictKit - Privacy-First Browser Image Toolkit | PictKit",
     description:
-      "Learn why we built PictKit as a 100% client-side image toolkit with 19 free tools. Zero server uploads, transparent architecture, and calm, fast tools for photographers, designers, and developers.",
+      "Why we built PictKit as a 100% client-side toolkit with 19 free image tools: zero server uploads, calm monochrome design, and fast local browser processing.",
     keywords: ["about PictKit", "client-side image tools", "privacy-first photo editor"],
   },
   resources: {
     title: "Guides & Resources - Photography, Color, Compression & Image SEO | PictKit",
     description:
-      "15 researched essays and practical guides on image compression, JPG/PNG/WebP formats, color theory, watermarking, QR code design, EXIF privacy, and Image SEO — illustrated with archival photography.",
+      "15 researched guides on image compression, JPG/PNG/WebP history, color theory, watermarking, QR design, EXIF privacy, and Image SEO with archival photos.",
     keywords: ["image compression guide", "image seo checklist", "color theory", "exif privacy", "svg format"],
   },
 };

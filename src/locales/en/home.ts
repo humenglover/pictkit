@@ -96,8 +96,8 @@ export default {
     rights: "All rights reserved."
   },
   seo: {
-    title: `${SITE_NAME} - Free Online Image Editor & Browser Photo Tools`,
-    description: "19 free browser-based image tools: compress, resize, crop, blur, adjust color, pick HEX, annotate screenshots, view or strip EXIF, watermark, scan/generate QR codes, collage, split, SVG, and favicon. 100% local, zero uploads.",
+    title: `${SITE_NAME} - Free Online Image Editor & 19 Browser Photo Tools`,
+    description: "19 free local browser image tools: compress, convert, resize, crop, blur, adjust color, pick HEX, annotate, view/strip EXIF, QR & collage. Zero uploads.",
     keywords: ["PictKit", "free online image editor", "browser photo tools", "image compressor", "online image annotation", "exif viewer", "qr decoder", "local image tools"],
   },
 }
