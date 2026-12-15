@@ -366,14 +366,14 @@ export function ImageCompareViewer({
           )}
         </div>
 
-        {/* Quiet floating corner labels (both PC & mobile — eliminates extra label bar) */}
+        {/* Crisp high-contrast floating corner labels */}
         {originalUrl && viewMode === "compare" && (
           <>
-            <span className="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white/95 text-[11px] font-medium tabular-nums">
+            <span className="pointer-events-none absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full bg-[#1d1d1f]/85 text-white text-[11px] font-medium tabular-nums shadow-sm">
               {_originalLabel}
               {fileExtension ? ` · ${fileExtension.toUpperCase()}` : ""}
             </span>
-            <span className="pointer-events-none absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md text-white/95 text-[11px] font-medium tabular-nums">
+            <span className="pointer-events-none absolute top-3 right-3 z-10 px-2.5 py-0.5 rounded-full bg-[#1d1d1f]/85 text-white text-[11px] font-medium tabular-nums shadow-sm">
               {_processedLabel}
               {processedExtension ? ` · ${processedExtension.toUpperCase()}` : ""}
             </span>
@@ -415,10 +415,10 @@ export function ImageCompareViewer({
           </div>
         )}
 
-        {/* Floating Apple-style Zoom Pill on PC (no heavy bottom toolbar bar) */}
+        {/* Solid high-contrast Zoom Pill on PC */}
         <div
           className={cn(
-            "absolute bottom-3 right-3 z-20 items-center gap-0.5 px-1.5 py-1 rounded-full bg-white/85 dark:bg-[#1c1c1e]/85 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.08)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.4)]",
+            "absolute bottom-3 right-3 z-20 items-center gap-0.5 px-1.5 py-1 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)]",
             compactMobile ? "hidden md:flex" : "flex"
           )}
         >

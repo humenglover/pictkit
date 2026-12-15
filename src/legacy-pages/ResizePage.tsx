@@ -1158,19 +1158,19 @@ export default function ResizePage() {
                   onDownload={downloadOne}
                 />
 
-                {/* Inline Mobile Floating Control Bar (0px dock shift, 0 extra modals!) */}
+                {/* Solid high-contrast floating control bar on mobile — crisp & readable */}
                 {method === "percentage" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
                     {SPEED_PRESETS.map((v) => (
                       <button
                         key={v}
                         type="button"
                         onClick={() => handlePctPreset(v)}
                         className={cn(
-                          "emil-press flex-1 shrink-0 h-7 px-2 rounded-full text-[11.5px] font-medium tabular-nums transition-colors",
+                          "emil-press flex-1 shrink-0 h-7 px-2 rounded-full text-[12px] font-medium tabular-nums transition-colors",
                           pct === v
                             ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "text-secondary"
+                            : "text-[#3a3a3c] dark:text-white/80"
                         )}
                       >
                         {v}%
@@ -1180,17 +1180,17 @@ export default function ResizePage() {
                 )}
 
                 {(method === "longEdge" || method === "shortEdge") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
                     {EDGE_PRESETS.map((px) => (
                       <button
                         key={px}
                         type="button"
                         onClick={() => setExactW(String(px))}
                         className={cn(
-                          "emil-press shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-medium tabular-nums transition-colors",
+                          "emil-press shrink-0 h-7 px-2.5 rounded-full text-[12px] font-medium tabular-nums transition-colors",
                           Number(exactW) === px
                             ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "text-secondary"
+                            : "text-[#3a3a3c] dark:text-white/80"
                         )}
                       >
                         {px}px
@@ -1202,13 +1202,13 @@ export default function ResizePage() {
                       value={exactW}
                       onChange={(e) => setExactW(e.target.value)}
                       placeholder="px"
-                      className="w-16 shrink-0 h-7 px-2 text-[11.5px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.1] rounded-full text-primary focus:outline-none"
+                      className="w-16 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                   </div>
                 )}
 
                 {(method === "exact" || method === "fitInside" || method === "fill") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-1.5">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1.5">
                     <input
                       type="number"
                       min="1"
@@ -1222,9 +1222,9 @@ export default function ResizePage() {
                         }
                       }}
                       placeholder={String(active.w)}
-                      className="w-0 flex-1 h-7 px-2.5 text-[12px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.1] rounded-full text-primary focus:outline-none"
+                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
-                    <span className="text-secondary/60 text-xs">×</span>
+                    <span className="text-[#636366] dark:text-white/60 text-xs font-medium">×</span>
                     <input
                       type="number"
                       min="1"
@@ -1238,19 +1238,19 @@ export default function ResizePage() {
                         }
                       }}
                       placeholder={String(active.h)}
-                      className="w-0 flex-1 h-7 px-2.5 text-[12px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.1] rounded-full text-primary focus:outline-none"
+                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                     <button
                       type="button"
                       onClick={() => setLockRatio(!lockRatio)}
                       className={cn(
-                        "emil-press w-7 h-7 rounded-full flex items-center justify-center shrink-0",
+                        "emil-press w-8 h-8 rounded-full flex items-center justify-center shrink-0",
                         lockRatio
                           ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.1] text-secondary"
+                          : "bg-[#ececf0] dark:bg-white/12 text-[#3a3a3c] dark:text-white/80"
                       )}
                     >
-                      {lockRatio ? <Lock size={12} /> : <Unlock size={12} />}
+                      {lockRatio ? <Lock size={13} /> : <Unlock size={13} />}
                     </button>
                   </div>
                 )}

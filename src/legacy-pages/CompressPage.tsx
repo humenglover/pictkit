@@ -963,10 +963,10 @@ export default function CompressPage() {
                   onDownload={downloadOne}
                 />
 
-                {/* Floating translucent contextual bar on mobile — 0px dock shift, 0 extra modal */}
+                {/* Solid high-contrast floating contextual bar on mobile — crisp & readable */}
                 {mode === "quality" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-3">
-                    <span className="text-[11.5px] font-medium text-secondary shrink-0">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-3.5 py-2 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
+                    <span className="text-[12px] font-medium text-[#1d1d1f] dark:text-white/90 shrink-0">
                       {t("pages.convert.quality")}
                     </span>
                     <input
@@ -975,16 +975,16 @@ export default function CompressPage() {
                       max="100"
                       value={quality}
                       onChange={(e) => setQuality(+e.target.value)}
-                      className="flex-1 accent-[#1d1d1f] dark:accent-white h-1.5 bg-black/10 dark:bg-white/15 rounded-full"
+                      className="flex-1 accent-[#1d1d1f] dark:accent-white h-1.5 bg-black/15 dark:bg-white/20 rounded-full"
                     />
-                    <span className="text-[12px] font-semibold tabular-nums text-primary w-8 text-right">
+                    <span className="text-[12px] font-semibold tabular-nums text-[#1d1d1f] dark:text-white w-9 text-right">
                       {quality}%
                     </span>
                   </div>
                 )}
 
                 {mode === "target" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white/92 dark:bg-[#1c1c1e]/92 backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.12)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
                     {SIZE_PRESETS.filter((p) => p.value > 0).map((p) => {
                       const selected = targetKB === p.value && !customTargetKB;
                       return (
@@ -996,10 +996,10 @@ export default function CompressPage() {
                             setCustomTargetKB("");
                           }}
                           className={cn(
-                            "emil-press shrink-0 h-7 px-2.5 rounded-full text-[11.5px] font-medium tabular-nums transition-colors",
+                            "emil-press shrink-0 h-7 px-2.5 rounded-full text-[12px] font-medium tabular-nums transition-colors",
                             selected
                               ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                              : "text-secondary"
+                              : "text-[#3a3a3c] dark:text-white/80 hover:bg-black/5"
                           )}
                         >
                           {p.label.replace(" ", "")}
@@ -1012,7 +1012,7 @@ export default function CompressPage() {
                       value={customTargetKB}
                       onChange={(e) => setCustomTargetKB(e.target.value)}
                       placeholder={isZh ? "自定义KB" : "KB"}
-                      className="w-16 shrink-0 h-7 px-2 text-[11.5px] tabular-nums bg-[#f5f5f7] dark:bg-white/[0.1] rounded-full text-primary placeholder:text-secondary/60 focus:outline-none"
+                      className="w-20 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                   </div>
                 )}
