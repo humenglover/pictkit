@@ -19,6 +19,7 @@ interface ImageCompareViewerProps {
   dimensions?: string
   fileSize?: string
   isSelected?: boolean
+  compactMobile?: boolean
   className?: string
   onReplace?: () => void
   onDownload?: () => void
@@ -42,6 +43,7 @@ export function ImageCompareViewer({
   dimensions,
   fileSize,
   isSelected: _isSelected,
+  compactMobile = false,
   className,
   onReplace: _onReplace,
   onDownload: _onDownload,
@@ -182,7 +184,7 @@ export function ImageCompareViewer({
     >
       {/* Top file info bar */}
       {(fileName || dimensions) && (
-        <div className="px-2 md:px-4 py-1.5 md:py-2.5 border-b border-border-default flex items-center justify-between shrink-0 bg-white dark:bg-bg-surface gap-1 md:gap-3">
+        <div className={cn("px-2 md:px-4 py-1.5 md:py-2.5 border-b border-border-default/60 items-center justify-between shrink-0 bg-white dark:bg-bg-surface gap-1 md:gap-3", compactMobile ? "hidden md:flex" : "flex")}>
           <div className="flex flex-col min-w-0 flex-1">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-xs md:text-sm font-semibold text-primary truncate">{fileName}</span>
@@ -224,7 +226,7 @@ export function ImageCompareViewer({
       )}
 
       {/* Label row */}
-      <div className="flex justify-between items-center px-2 md:px-4 py-1.5 bg-bg-subtle/60 border-b border-border-default shrink-0 select-none gap-2">
+      <div className={cn("justify-between items-center px-2 md:px-4 py-1.5 bg-bg-subtle/60 border-b border-border-default/60 shrink-0 select-none gap-2", compactMobile ? "hidden md:flex" : "flex")}>
         <span className="text-[10px] md:text-xs font-medium text-secondary flex items-center gap-1 md:gap-1.5 min-w-0">
           <span className="shrink-0">{_originalLabel}</span>
           {fileExtension && (
@@ -272,6 +274,18 @@ export function ImageCompareViewer({
           )}
         </div>
 
+        {/* Subtle floating labels on compactMobile */}
+        {compactMobile && originalUrl && viewMode === 'compare' && (
+          <>
+            <span className="md:hidden pointer-events-none absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white/90 text-[10px] font-medium">
+              {_originalLabel}
+            </span>
+            <span className="md:hidden pointer-events-none absolute top-2.5 right-2.5 z-10 px-2 py-0.5 rounded-full bg-black/45 backdrop-blur-sm text-white/90 text-[10px] font-medium">
+              {_processedLabel}
+            </span>
+          </>
+        )}
+
         {/* Placeholder text */}
         {!originalUrl && (
           <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
@@ -302,7 +316,7 @@ export function ImageCompareViewer({
       </div>
 
       {/* Toolbar */}
-      <div className="px-2 md:px-4 py-2 border-t border-border-default flex items-center justify-between shrink-0 bg-bg-base gap-2">
+      <div className={cn("px-2 md:px-4 py-2 border-t border-border-default/60 items-center justify-between shrink-0 bg-bg-base gap-2", compactMobile ? "hidden md:flex" : "flex")}>
         <div className="flex items-center gap-0.5 md:gap-1 bg-white dark:bg-bg-surface border border-border-default rounded-lg overflow-hidden px-0.5 md:px-1 py-0.5 md:py-1 shadow-sm">
           <button onClick={zoomOut} className="p-0.5 md:p-1 text-secondary hover:text-primary rounded transition-colors" title={t('pages.compress.zoomOut')}>
             <ZoomOut size={14} />

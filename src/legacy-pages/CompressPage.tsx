@@ -648,7 +648,7 @@ export default function CompressPage() {
                     className={cn(
                       "shrink-0 w-11 h-11 rounded-[10px] overflow-visible relative cursor-pointer transition-opacity",
                       i === activeIdx
-                        ? "ring-2 ring-[#0071e3] opacity-100"
+                        ? "ring-2 ring-primary opacity-100"
                         : "opacity-55 hover:opacity-100"
                     )}
                   >
@@ -839,7 +839,7 @@ export default function CompressPage() {
                   type="button"
                   onClick={downloadOne}
                   disabled={!hasValidResult}
-                  className="emil-press flex-1 h-10 bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-40 text-white font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
+                  className="emil-press flex-1 h-10 bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
                 >
                   <Download size={15} />
                   {t("pages.compress.download")}
@@ -895,10 +895,10 @@ export default function CompressPage() {
                   {hasValidResult && (
                     <span
                       className={cn(
-                        "text-[12px] font-semibold tabular-nums px-1.5 py-0.5 rounded-full shrink-0",
+                        "text-[11.5px] font-semibold tabular-nums shrink-0",
                         deltaPct >= 0
-                          ? "bg-[#34c759]/12 text-[#16a34a] dark:text-[#4ade80]"
-                          : "bg-amber-500/12 text-amber-600 dark:text-amber-400"
+                          ? "text-emerald-700 dark:text-emerald-400"
+                          : "text-amber-600 dark:text-amber-400"
                       )}
                     >
                       {deltaPct >= 0 ? `-${deltaPct}%` : `+${Math.abs(deltaPct)}%`}
@@ -936,6 +936,7 @@ export default function CompressPage() {
               {/* Preview Compare Canvas */}
               <div className="flex-1 min-h-0 w-full">
                 <ImageCompareViewer
+                  compactMobile
                   originalUrl={active.url}
                   processedUrl={hasValidResult ? result!.url : active.url}
                   originalLabel={t("pages.compress.original")}
@@ -968,9 +969,9 @@ export default function CompressPage() {
               </div>
 
               {/* ==========================================================
-                  MOBILE MATERIAL DESIGN 3 QUICK DOCK
+                  MOBILE CALM MONOCHROME DOCK — Zero loud saturation
               ========================================================== */}
-              <div className="md:hidden shrink-0 bg-[#f3f6fc] dark:bg-[#1e1f22] rounded-t-[24px] shadow-[0_-2px_16px_rgba(0,0,0,0.06)] dark:shadow-[0_-2px_16px_rgba(0,0,0,0.4)] px-3.5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-3">
+              <div className="md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
                 {/* Multi-image mini filmstrip (only when >1 image) */}
                 {images.length > 1 && (
                   <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide pb-0.5">
@@ -980,8 +981,8 @@ export default function CompressPage() {
                         type="button"
                         onClick={() => setActiveIdx(i)}
                         className={cn(
-                          "shrink-0 w-10 h-10 rounded-[12px] overflow-hidden transition-opacity",
-                          i === activeIdx ? "ring-2 ring-[#0071e3] opacity-100" : "opacity-55"
+                          "shrink-0 w-9 h-9 rounded-[9px] overflow-hidden transition-opacity",
+                          i === activeIdx ? "ring-2 ring-primary opacity-100" : "opacity-50"
                         )}
                       >
                         <img src={img.url} className="w-full h-full object-cover" alt="" />
@@ -990,8 +991,8 @@ export default function CompressPage() {
                   </div>
                 )}
 
-                {/* Row 1: Material 3 Filter Chips (1-tap mode switch) */}
-                <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+                {/* Row 1: Calm Neutral Filter Chips */}
+                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
                   {MODES.map((m) => {
                     const selected = mode === m.key;
                     return (
@@ -1004,13 +1005,13 @@ export default function CompressPage() {
                           if (m.key === "target") setMobileSheetOpen(true);
                         }}
                         className={cn(
-                          "emil-press shrink-0 h-8 px-3 rounded-[8px] text-[12.5px] font-medium inline-flex items-center gap-1.5 transition-colors duration-150",
+                          "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
                           selected
-                            ? "bg-[#d3e3fd] dark:bg-[#004a77] text-[#041e49] dark:text-[#c2e7ff]"
-                            : "bg-white dark:bg-white/[0.06] text-secondary shadow-[inset_0_0_0_1px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]"
+                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
                         )}
                       >
-                        {selected && <Check size={13} strokeWidth={2.5} />}
+                        {selected && <Check size={12} strokeWidth={2.5} />}
                         <span>{t(m.labelKey)}</span>
                       </button>
                     );
@@ -1029,25 +1030,25 @@ export default function CompressPage() {
                       max="100"
                       value={quality}
                       onChange={(e) => setQuality(+e.target.value)}
-                      className="flex-1 accent-[#0071e3] h-1.5 bg-[#d3e3fd] dark:bg-white/15 rounded-full"
+                      className="flex-1 accent-[#1d1d1f] dark:accent-white h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
                     />
-                    <span className="text-[12px] font-semibold tabular-nums text-[#0071e3] dark:text-[#7cacf8] w-9 text-right">
+                    <span className="text-[12px] font-semibold tabular-nums text-primary w-9 text-right">
                       {quality}%
                     </span>
                   </div>
                 )}
 
-                {/* Row 2: M3 Tonal Settings Button + M3 Extended FAB Download */}
-                <div className="flex items-center gap-2.5">
+                {/* Row 2: Neutral Tonal Buttons + Crisp Ink Download CTA */}
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setMobileSheetOpen(true)}
-                    className="emil-press h-12 px-4 rounded-[16px] bg-[#e1e8f5] dark:bg-white/[0.09] text-primary text-[13px] font-medium flex items-center gap-2 shrink-0"
+                    className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                   >
-                    <SlidersHorizontal size={16} className="text-[#0071e3] dark:text-[#7cacf8]" />
+                    <SlidersHorizontal size={15} className="text-secondary" />
                     <span>{activeFormatLabel}</span>
                     {(resizeW || resizeH) && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#0071e3]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                     )}
                   </button>
 
@@ -1056,9 +1057,9 @@ export default function CompressPage() {
                       type="button"
                       onClick={downloadAll}
                       disabled={isProc}
-                      className="emil-press h-12 px-4 rounded-[16px] bg-[#e1e8f5] dark:bg-white/[0.09] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                      className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                     >
-                      <Archive size={16} />
+                      <Archive size={15} className="text-secondary" />
                       <span>{queueProgress || "ZIP"}</span>
                     </button>
                   )}
@@ -1067,9 +1068,9 @@ export default function CompressPage() {
                     type="button"
                     onClick={downloadOne}
                     disabled={!hasValidResult}
-                    className="emil-press flex-1 h-12 rounded-[16px] bg-[#0071e3] hover:bg-[#0077ed] disabled:opacity-40 text-white text-[14px] font-medium shadow-[0_2px_8px_rgba(0,113,227,0.32)] flex items-center justify-center gap-2"
+                    className="emil-press flex-1 h-11 rounded-full bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
                   >
-                    <Download size={17} />
+                    <Download size={16} />
                     <span>{t("pages.compress.download")}</span>
                   </button>
                 </div>
