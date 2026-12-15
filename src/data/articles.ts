@@ -231,12 +231,17 @@ export const articles: Article[] = [
   {
     slug: 'image-seo',
     category: 'dev',
-    title: { zh: '图片 SEO 优化指南：让搜索引擎找到你的图片', en: 'Image SEO Guide: Make Search Engines Find Your Images' },
+    title: {
+      zh: '图片 SEO 优化完全清单（2026）：Alt 文本、文件命名、WebP 与 Sitemap',
+      en: 'Image SEO Checklist (2026): Alt Text, File Names, WebP & Sitemaps',
+    },
     date: '2026-07-10',
-    excerpt: { zh: '学习图片 SEO 的核心技巧：Alt 文本优化、文件名规范、结构化数据、图片 Sitemap。让你的图片在 Google 图片搜索中排名更靠前。', en: 'Master image SEO: alt text optimization, file naming conventions, structured data, and image sitemaps. Get your images ranking higher in Google Image Search.' },
+    excerpt: {
+      zh: '系统掌握图片 SEO 核心实战：Alt 属性写法、文件命名规范、WebP/AVIF 压缩、懒加载与图片 Sitemap 配置，全面提升 Google 与 Bing 图片搜索排名和自然点击率。',
+      en: 'Actionable Image SEO checklist to rank higher in Google Images: alt text formulas, SEO file naming, WebP/AVIF compression, lazy loading, and image sitemaps — with free browser tools.',
+    },
     tags: ['SEO', 'optimization', 'guide'],
     icon: 'compression',
-
   },
   {
     slug: 'image-compression-deep-dive',

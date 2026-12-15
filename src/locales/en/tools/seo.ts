@@ -225,9 +225,9 @@ export default {
     ],
   },
   exifViewer: {
-    title: "EXIF Viewer - Free Online Photo Metadata Viewer | PictKit",
+    title: "EXIF Viewer Online - Free Photo EXIF & Metadata Reader | PictKit",
     description:
-      "Free online EXIF viewer. See camera model, lens, aperture, shutter speed, ISO, GPS location from your photos. Supports JPG and PNG. All data stays on your device — complete privacy.",
+      "Free online EXIF viewer to inspect photo EXIF data instantly: camera model, lens, aperture, shutter speed, ISO, focal length, and GPS coordinates. 100% local in your browser with zero uploads.",
     keywords: [
       "EXIF viewer",
       "photo metadata",
@@ -301,9 +301,9 @@ export default {
     ],
   },
   annotateImage: {
-    title: "Image Annotator - Free Online Annotation & Drawing Tool | PictKit",
+    title: "Online Image Annotation Tool - Annotate Images Free | PictKit",
     description:
-      "Free online image annotation tool. Add arrows, text, drawings, and rectangles to images. Perfect for documentation, design reviews, and tutorials. All processing done locally.",
+      "Free online image annotation tool to annotate screenshots and photos with arrows, text, callouts, shapes, highlighter, and blur. Built for documentation and design reviews — 100% local in your browser.",
     keywords: [
       "annotate image",
       "image annotator",

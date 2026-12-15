@@ -66,10 +66,16 @@ export default async function AboutPage({
       {/* Quiet Header */}
       <section className="w-full pt-10 pb-8 sm:pt-14 sm:pb-10 px-4">
         <div className="max-w-5xl mx-auto text-center">
-          <h1 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-3">
+          <h1
+            className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-3"
+            style={{ animationDelay: "0ms" }}
+          >
             {about.title}
           </h1>
-          <p className="text-[15px] sm:text-base text-secondary max-w-xl mx-auto leading-relaxed text-balance">
+          <p
+            className="emil-enter text-[15px] sm:text-base text-secondary max-w-xl mx-auto leading-relaxed text-balance"
+            style={{ animationDelay: "40ms" }}
+          >
             {about.subtitle}
           </p>
         </div>
@@ -77,7 +83,10 @@ export default async function AboutPage({
 
       {/* Core Principles */}
       <section className="w-full pb-12 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
+        <div
+          className="emil-enter max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
+          style={{ animationDelay: "75ms" }}
+        >
           <div className="rounded-[20px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-9 h-9 rounded-[11px] bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff] flex items-center justify-center shrink-0">

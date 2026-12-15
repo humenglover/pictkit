@@ -151,4 +151,103 @@
 /en/border /en/rounded-border 301
 /en/border/ /en/rounded-border 301
 
+# --- Additional historical renamed slugs (GSC 2026-12-15 audit) ---
+/zh/color-extraction /zh/color-picker 301
+/zh/color-extraction/ /zh/color-picker 301
+/en/color-extraction /en/color-picker 301
+/en/color-extraction/ /en/color-picker 301
+
+/zh/crop-image /zh/transform-image 301
+/zh/crop-image/ /zh/transform-image 301
+/en/crop-image /en/transform-image 301
+/en/crop-image/ /en/transform-image 301
+
+/zh/rotate-image /zh/transform-image 301
+/zh/rotate-image/ /zh/transform-image 301
+/en/rotate-image /en/transform-image 301
+/en/rotate-image/ /en/transform-image 301
+
+/zh/text-on-image /zh/annotate-image 301
+/zh/text-on-image/ /zh/annotate-image 301
+/en/text-on-image /en/annotate-image 301
+/en/text-on-image/ /en/annotate-image 301
+
+# --- Legacy unprefixed paths (pre-i18n SPA routes -> default /en canonical) ---
+/annotate-image /en/annotate-image 301
+/annotate-image/ /en/annotate-image 301
+/annotate /en/annotate-image 301
+/annotate/ /en/annotate-image 301
+/screenshot-editor /en/annotate-image 301
+/screenshot-editor/ /en/annotate-image 301
+/text-on-image /en/annotate-image 301
+/text-on-image/ /en/annotate-image 301
+/blur-image /en/blur-image 301
+/blur-image/ /en/blur-image 301
+/collage-maker /en/collage-maker 301
+/collage-maker/ /en/collage-maker 301
+/collage /en/collage-maker 301
+/collage/ /en/collage-maker 301
+/merge-images /en/collage-maker 301
+/merge-images/ /en/collage-maker 301
+/color-adjust /en/color-adjust 301
+/color-adjust/ /en/color-adjust 301
+/adjust-image /en/color-adjust 301
+/adjust-image/ /en/color-adjust 301
+/color-picker /en/color-picker 301
+/color-picker/ /en/color-picker 301
+/color-extraction /en/color-picker 301
+/color-extraction/ /en/color-picker 301
+/compress-image /en/compress-image 301
+/compress-image/ /en/compress-image 301
+/convert-image /en/convert-image 301
+/convert-image/ /en/convert-image 301
+/exif-viewer /en/exif-viewer 301
+/exif-viewer/ /en/exif-viewer 301
+/favicon-generator /en/favicon-generator 301
+/favicon-generator/ /en/favicon-generator 301
+/image-compare /en/image-compare 301
+/image-compare/ /en/image-compare 301
+/image-filters /en/image-filters 301
+/image-filters/ /en/image-filters 301
+/meme-generator /en/meme-generator 301
+/meme-generator/ /en/meme-generator 301
+/palette-generator /en/palette-generator 301
+/palette-generator/ /en/palette-generator 301
+/palette /en/palette-generator 301
+/palette/ /en/palette-generator 301
+/photo-frame /en/photo-frame 301
+/photo-frame/ /en/photo-frame 301
+/qr-decoder /en/qr-decoder 301
+/qr-decoder/ /en/qr-decoder 301
+/qr-generator /en/qr-generator 301
+/qr-generator/ /en/qr-generator 301
+/remove-metadata /en/remove-metadata 301
+/remove-metadata/ /en/remove-metadata 301
+/resize-image /en/resize-image 301
+/resize-image/ /en/resize-image 301
+/rounded-border /en/rounded-border 301
+/rounded-border/ /en/rounded-border 301
+/split-image /en/split-image 301
+/split-image/ /en/split-image 301
+/svg-converter /en/svg-converter 301
+/svg-converter/ /en/svg-converter 301
+/transform-image /en/transform-image 301
+/transform-image/ /en/transform-image 301
+/crop-image /en/transform-image 301
+/crop-image/ /en/transform-image 301
+/rotate-image /en/transform-image 301
+/rotate-image/ /en/transform-image 301
+/watermark /en/watermark 301
+/watermark/ /en/watermark 301
+/about /en/about 301
+/about/ /en/about 301
+/resources /en/resources 301
+/resources/ /en/resources 301
+/manual /en/manual 301
+/manual/ /en/manual 301
+/privacy /en/privacy 301
+/privacy/ /en/privacy 301
+/terms /en/terms 301
+/terms/ /en/terms 301
+
 # Unknown paths return true HTTP 404 via Cloudflare Pages 404.html (no SPA 200 fallback)

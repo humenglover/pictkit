@@ -38,12 +38,12 @@ export function buildWebApplicationJsonLd(params: {
   const url = `${SITE_URL}${localizePath(params.lang, params.path)}`;
   return {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
+    "@type": "SoftwareApplication",
     name: params.name,
     description: params.description,
     url,
     applicationCategory: "MultimediaApplication",
-    operatingSystem: "Any",
+    operatingSystem: "Web",
     browserRequirements: "Requires a modern browser with JavaScript enabled",
     inLanguage: getHtmlLang(params.lang),
     offers: {
