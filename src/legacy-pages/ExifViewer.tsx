@@ -1,9 +1,9 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Upload,
   Trash2,
   Plus,
   HelpCircle,
@@ -52,7 +52,6 @@ export default function ExifViewer() {
   const [activeTab, setActiveTab] = useState<TabKey>("all");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const taskUrlsRef = useRef<Set<string>>(new Set());
@@ -251,42 +250,9 @@ export default function ExifViewer() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDragging
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入照片查看 EXIF" : "Select or drop photos to inspect EXIF"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? "JPG · PNG · WebP · HEIC · TIFF · 读取相机、镜头、快门与 GPS"
-              : "JPG · PNG · WebP · HEIC · TIFF · Camera, lens, shutter & GPS"}
-          </p>
-        </div>
+              : "JPG · PNG · WebP · HEIC · TIFF · Camera, lens, shutter & GPS"}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -311,9 +277,9 @@ export default function ExifViewer() {
 
       {/* Mobile Top Strip (h-11, only when file loaded) */}
       {activeFile && (
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
           <div className="flex items-center gap-2 min-w-0 text-[12px]">
-            <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="font-semibold text-primary truncate">
               {activeFile.file.name}
             </span>
             <span className="text-secondary shrink-0 tabular-nums">{totalTags} 项</span>
@@ -350,9 +316,9 @@ export default function ExifViewer() {
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
         {/* LEFT Desktop Inspector */}
-        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {activeFile?.file.name || t("tools.exifViewer", isZh ? "EXIF 查看器" : "EXIF Viewer")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -387,7 +353,7 @@ export default function ExifViewer() {
 
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
             {activeFile && (
-              <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-3 space-y-3">
+              <div className="rounded-2xl bg-bg-subtle p-3 space-y-3">
                 <div className="aspect-video rounded-xl overflow-hidden bg-black/5 dark:bg-black/30 flex items-center justify-center">
                   <img
                     src={activeFile.url}
@@ -397,7 +363,7 @@ export default function ExifViewer() {
                 </div>
                 <div className="flex items-center justify-between text-[11.5px] tabular-nums">
                   <span className="text-secondary">{fmtBytes(activeFile.file.size)}</span>
-                  <span className="font-semibold text-[#1d1d1f] dark:text-white">
+                  <span className="font-semibold text-primary">
                     {totalTags} {isZh ? "项元数据" : "tags"}
                   </span>
                 </div>
@@ -423,8 +389,8 @@ export default function ExifViewer() {
                       className={cn(
                         "h-8 px-2.5 rounded-xl text-[12px] font-medium flex items-center justify-between transition-colors",
                         active
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary hover:text-primary"
                       )}
                     >
                       <span className="truncate">{isZh ? tb.zh : tb.en}</span>
@@ -465,7 +431,7 @@ export default function ExifViewer() {
                       className={cn(
                         "relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 group",
                         f.id === activeFile?.id
-                          ? "border-[#1d1d1f] dark:border-white"
+                          ? "border-lime-600"
                           : "border-transparent opacity-75 hover:opacity-100"
                       )}
                     >
@@ -493,7 +459,7 @@ export default function ExifViewer() {
                 type="button"
                 disabled={!totalTags}
                 onClick={exportJSON}
-                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
               >
                 <Download className="w-4 h-4" />
                 <span>{t("pages.exif.exportJson")}</span>
@@ -502,7 +468,7 @@ export default function ExifViewer() {
                 type="button"
                 disabled={!totalTags}
                 onClick={exportCSV}
-                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 disabled:opacity-40"
+                className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 disabled:opacity-40"
               >
                 <span>{t("pages.exif.exportCsv")}</span>
               </button>
@@ -514,17 +480,17 @@ export default function ExifViewer() {
         {!activeFile ? (
           emptyStage
         ) : (
-          <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 md:p-6">
+          <div className="flex-1 min-h-0 overflow-y-auto pk-stage p-4 md:p-6">
             <div className="max-w-3xl mx-auto space-y-4">
               {/* Mobile Image Preview Card */}
-              <div className="md:hidden rounded-2xl bg-white dark:bg-[#1c1c1e] p-3 flex items-center gap-3 ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+              <div className="md:hidden rounded-2xl bg-bg-surface p-3 flex items-center gap-3 ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
                 <img
                   src={activeFile.url}
                   alt={activeFile.file.name}
                   className="w-14 h-14 rounded-xl object-cover shrink-0 bg-black/5"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+                  <div className="text-[13px] font-semibold text-primary truncate">
                     {activeFile.file.name}
                   </div>
                   <div className="text-[11.5px] text-secondary tabular-nums mt-0.5">
@@ -534,8 +500,8 @@ export default function ExifViewer() {
               </div>
 
               {visibleKeys.length === 0 ? (
-                <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] p-10 text-center ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
-                  <p className="text-[14px] font-medium text-[#1d1d1f] dark:text-white">
+                <div className="rounded-3xl bg-bg-surface p-10 text-center ring-1 ring-black/[0.06] dark:ring-white/[0.08]">
+                  <p className="text-[14px] font-medium text-primary">
                     {t("pages.exif.noData")}
                   </p>
                   <p className="text-[12px] text-secondary mt-1.5">
@@ -545,7 +511,7 @@ export default function ExifViewer() {
                   </p>
                 </div>
               ) : (
-                <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] ring-1 ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06]">
+                <div className="rounded-3xl bg-bg-surface ring-1 ring-black/[0.06] dark:ring-white/[0.08] overflow-hidden divide-y divide-black/[0.05] dark:divide-white/[0.06]">
                   {visibleKeys.map((k) => {
                     const raw = activeFile.data![k];
                     const val =
@@ -560,13 +526,13 @@ export default function ExifViewer() {
                         className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-black/[0.015] dark:hover:bg-white/[0.02]"
                       >
                         <div className="min-w-0 w-[140px] sm:w-[190px] shrink-0">
-                          <div className="text-[12.5px] font-medium text-[#1d1d1f] dark:text-white truncate">
+                          <div className="text-[12.5px] font-medium text-primary truncate">
                             {t(`pages.exif.tags.${k}`, k)}
                           </div>
                           <div className="text-[10.5px] font-mono text-secondary/75 truncate">{k}</div>
                         </div>
                         <div className="flex-1 min-w-0 flex items-center justify-end gap-2">
-                          <span className="text-[12.5px] font-mono text-[#1d1d1f] dark:text-white break-all text-right">
+                          <span className="text-[12.5px] font-mono text-primary break-all text-right">
                             {val}
                           </span>
                           {k === "latitude" && activeFile.data!["longitude"] !== undefined && (
@@ -574,7 +540,7 @@ export default function ExifViewer() {
                               href={`https://www.google.com/maps?q=${activeFile.data!["latitude"]},${activeFile.data!["longitude"]}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="h-7 px-2.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[11px] font-medium flex items-center gap-1 shrink-0"
+                              className="h-7 px-2.5 rounded-full pk-selected text-[11px] font-medium flex items-center gap-1 shrink-0"
                             >
                               <MapPin className="w-3 h-3" />
                               <span>{isZh ? "地图" : "Map"}</span>
@@ -605,7 +571,7 @@ export default function ExifViewer() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {activeFile && (
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
             {TABS.map((tb) => (
               <button
@@ -615,8 +581,8 @@ export default function ExifViewer() {
                 className={cn(
                   "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                   activeTab === tb.key
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary"
                 )}
               >
                 {isZh ? tb.zh : tb.en}
@@ -628,7 +594,7 @@ export default function ExifViewer() {
               type="button"
               disabled={!totalTags}
               onClick={exportCSV}
-              className="h-10 px-4 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium shrink-0 disabled:opacity-40"
+              className="h-10 px-4 rounded-full bg-bg-subtle text-primary text-[13px] font-medium shrink-0 disabled:opacity-40"
             >
               CSV
             </button>
@@ -636,7 +602,7 @@ export default function ExifViewer() {
               type="button"
               disabled={!totalTags}
               onClick={exportJSON}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
             >
               <Download className="w-4 h-4" />
               <span>{t("pages.exif.exportJson")}</span>

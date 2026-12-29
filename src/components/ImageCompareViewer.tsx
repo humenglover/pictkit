@@ -317,7 +317,7 @@ export function ImageCompareViewer({
       {/* Main GPU-composited Comparison Canvas */}
       <div
         ref={containerRef}
-        className="flex-1 relative bg-[#f2f2f5] dark:bg-[#141416] overflow-hidden select-none"
+        className="flex-1 relative pk-stage overflow-hidden select-none"
         onContextMenu={(e) => e.preventDefault()}
         onDoubleClick={() => setZoom(scaleRef.current > 1 ? 1 : 2)}
         onPointerDown={onCanvasPointerDown}

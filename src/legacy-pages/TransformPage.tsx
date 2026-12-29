@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -267,7 +268,7 @@ export default function TransformPage() {
           className={cn(
             "emil-press py-1.5 rounded-[9px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150",
             format === f.key
-              ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+              ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
               : "text-secondary hover:text-primary"
           )}
         >
@@ -312,14 +313,14 @@ export default function TransformPage() {
         {/* ==============================================================
             DESKTOP INSPECTOR SIDEBAR — Apple macOS Utility Panel
         ============================================================== */}
-        <aside className="hidden md:flex flex-col w-[296px] lg:w-[312px] shrink-0 bg-bg-base border-r border-border-default/60 z-10">
+        <aside className="pk-controls hidden md:flex flex-col w-[296px] lg:w-[312px] shrink-0 bg-bg-base border-r border-border-default/60 z-10">
           <div className="px-4 h-12 border-b border-border-default/60 shrink-0 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-[14px] font-semibold text-primary tracking-[-0.01em]">
                 {t("tools.transformImage", isZh ? "图片变换" : "Transform")}
               </span>
               {images.length > 0 && (
-                <span className="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary">
+                <span className="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-bg-subtle text-secondary">
                   {images.length}
                 </span>
               )}
@@ -356,7 +357,7 @@ export default function TransformPage() {
                     className={cn(
                       "shrink-0 w-11 h-11 rounded-[10px] overflow-visible relative cursor-pointer transition-opacity",
                       i === activeIdx
-                        ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
+                        ? "ring-2 ring-lime-600 opacity-100"
                         : "opacity-55 hover:opacity-100"
                     )}
                   >
@@ -367,7 +368,7 @@ export default function TransformPage() {
                         e.stopPropagation();
                         removeImg(img.id);
                       }}
-                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#1d1d1f] text-white rounded-full flex items-center justify-center z-10"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 pk-selected rounded-full flex items-center justify-center z-10"
                     >
                       <X size={9} />
                     </button>
@@ -379,7 +380,7 @@ export default function TransformPage() {
 
           <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-5">
             {active && (
-              <div className="rounded-[14px] bg-[#f5f5f7] dark:bg-white/[0.06] px-3.5 py-3">
+              <div className="rounded-[14px] bg-bg-subtle px-3.5 py-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12px] text-secondary tabular-nums truncate">
                     {active.w}×{active.h} → {outW}×{outH}
@@ -414,7 +415,7 @@ export default function TransformPage() {
                   type="button"
                   disabled={!active}
                   onClick={() => cropperRef.current?.rotateImage(-90, { normalize: true })}
-                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
+                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-bg-muted dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <RotateCcw size={14} />
                   <span>{isZh ? "左转 90°" : "Left 90°"}</span>
@@ -423,7 +424,7 @@ export default function TransformPage() {
                   type="button"
                   disabled={!active}
                   onClick={() => cropperRef.current?.rotateImage(90, { normalize: true })}
-                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
+                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-bg-muted dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <RotateCw size={14} />
                   <span>{isZh ? "右转 90°" : "Right 90°"}</span>
@@ -432,7 +433,7 @@ export default function TransformPage() {
                   type="button"
                   disabled={!active}
                   onClick={() => cropperRef.current?.flipImage(true, false)}
-                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
+                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-bg-muted dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <FlipHorizontal size={14} />
                   <span>{t("pages.transform.flipHorizontal")}</span>
@@ -441,7 +442,7 @@ export default function TransformPage() {
                   type="button"
                   disabled={!active}
                   onClick={() => cropperRef.current?.flipImage(false, true)}
-                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
+                  className="emil-press h-9 px-3 rounded-[10px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-bg-muted dark:hover:bg-white/[0.12] disabled:opacity-40 text-[12.5px] font-medium text-primary flex items-center justify-center gap-1.5 transition-colors"
                 >
                   <FlipVertical size={14} />
                   <span>{t("pages.transform.flipVertical")}</span>
@@ -463,7 +464,7 @@ export default function TransformPage() {
                     className={cn(
                       "emil-press py-1.5 rounded-[10px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150",
                       aspect.key === a.key
-                        ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                         : "text-secondary hover:text-primary"
                     )}
                   >
@@ -489,7 +490,7 @@ export default function TransformPage() {
                   type="button"
                   onClick={doDownload}
                   disabled={processing}
-                  className="emil-press flex-1 h-10 bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
+                  className="emil-press flex-1 h-10 pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
                 >
                   <Download size={15} />
                   {t("pages.compress.download")}
@@ -499,7 +500,7 @@ export default function TransformPage() {
                     type="button"
                     onClick={doDownloadAll}
                     disabled={processing}
-                    className="emil-press h-10 px-3.5 bg-[#f5f5f7] dark:bg-white/[0.08] hover:bg-[#ebebf0] dark:hover:bg-white/[0.14] text-primary font-medium text-[12.5px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
+                    className="emil-press h-10 px-3.5 bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.14] text-primary font-medium text-[12.5px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
                   >
                     <Archive size={14} />
                     ZIP
@@ -509,7 +510,7 @@ export default function TransformPage() {
                   type="button"
                   onClick={clearAll}
                   aria-label={t("pages.compress.clear")}
-                  className="emil-press w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] hover:bg-[#ebebf0] dark:hover:bg-white/[0.14] text-secondary hover:text-primary flex items-center justify-center shrink-0 transition-colors duration-150"
+                  className="emil-press w-10 h-10 rounded-full bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.14] text-secondary hover:text-primary flex items-center justify-center shrink-0 transition-colors duration-150"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -536,7 +537,7 @@ export default function TransformPage() {
           {active ? (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Mobile Single Compact Status Strip */}
-              <div className="md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
+              <div className="pk-status md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
                 <span className="text-[12.5px] text-secondary tabular-nums truncate">
                   {active.w}×{active.h} → <span className="text-primary font-medium">{outW}×{outH}</span>
                 </span>
@@ -598,12 +599,12 @@ export default function TransformPage() {
                 />
 
                 {/* Solid High-Contrast Floating Rotate/Flip Pill on Mobile */}
-                <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 p-1 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-0.5">
+                <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 p-1 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => cropperRef.current?.rotateImage(-90, { normalize: true })}
                     aria-label={t("pages.transform.rotateLeft90")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
                   >
                     <RotateCcw size={15} />
                   </button>
@@ -611,7 +612,7 @@ export default function TransformPage() {
                     type="button"
                     onClick={() => cropperRef.current?.rotateImage(90, { normalize: true })}
                     aria-label={t("pages.transform.rotateRight90")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
                   >
                     <RotateCw size={15} />
                   </button>
@@ -620,7 +621,7 @@ export default function TransformPage() {
                     type="button"
                     onClick={() => cropperRef.current?.flipImage(true, false)}
                     aria-label={t("pages.transform.flipHorizontal")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
                   >
                     <FlipHorizontal size={15} />
                   </button>
@@ -628,7 +629,7 @@ export default function TransformPage() {
                     type="button"
                     onClick={() => cropperRef.current?.flipImage(false, true)}
                     aria-label={t("pages.transform.flipVertical")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-[#1d1d1f] dark:text-white hover:bg-black/5 dark:hover:bg-white/10"
+                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
                   >
                     <FlipVertical size={15} />
                   </button>
@@ -638,7 +639,7 @@ export default function TransformPage() {
               {/* ==========================================================
                   MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
-              <div className="md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
+              <div className="pk-toolbar md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
                 {images.length > 1 && (
                   <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
                     {images.map((img, i) => (
@@ -649,7 +650,7 @@ export default function TransformPage() {
                           className={cn(
                             "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
                             i === activeIdx
-                              ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
+                              ? "ring-2 ring-lime-600 opacity-100"
                               : "opacity-50"
                           )}
                         >
@@ -660,7 +661,7 @@ export default function TransformPage() {
                             type="button"
                             onClick={() => removeImg(img.id)}
                             aria-label={isZh ? "移除图片" : "Remove image"}
-                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center shadow-sm"
+                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
                           >
                             <X size={9} />
                           </button>
@@ -682,7 +683,7 @@ export default function TransformPage() {
                         className={cn(
                           "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
                           selected
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
                         )}
                       >
@@ -698,7 +699,7 @@ export default function TransformPage() {
                   <button
                     type="button"
                     onClick={() => setMobileSheetOpen(true)}
-                    className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                    className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                   >
                     <SlidersHorizontal size={15} className="text-secondary" />
                     <span>{activeFormatLabel}</span>
@@ -709,7 +710,7 @@ export default function TransformPage() {
                       type="button"
                       onClick={doDownloadAll}
                       disabled={processing}
-                      className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                      className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                     >
                       <Archive size={15} className="text-secondary" />
                       <span>ZIP</span>
@@ -720,7 +721,7 @@ export default function TransformPage() {
                     type="button"
                     onClick={doDownload}
                     disabled={processing}
-                    className="emil-press flex-1 h-11 rounded-full bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
+                    className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
                   >
                     <Download size={16} />
                     <span>{t("pages.compress.download")}</span>
@@ -734,21 +735,7 @@ export default function TransformPage() {
             ========================================================== */
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
               <div className="w-full max-w-2xl mx-auto">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
-                >
-                  <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5">
-                    <Upload size={22} strokeWidth={1.85} />
-                  </div>
-                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                    {t("pages.compress.dropHere")}
-                  </div>
-                  <div className="text-[12.5px] text-secondary">
-                    {t("pages.compress.uploadHint")}
-                  </div>
-                </button>
+                <PictureStart pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
                 <ToolArticleBody toolKey="transform" />
               </div>
             </div>

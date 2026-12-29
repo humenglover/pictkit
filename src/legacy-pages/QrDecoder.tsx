@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDropzone } from "react-dropzone";
@@ -48,7 +49,8 @@ const classifyContent = (content: string): DecodedResult["type"] => {
 };
 
 export default function QrDecoder() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
 
   const [tasks, setTasks] = useState<DecodeTask[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -288,7 +290,7 @@ export default function QrDecoder() {
           href={result.content}
           target="_blank"
           rel="noreferrer"
-          className="text-[13.5px] font-medium text-[#1d1d1f] dark:text-white underline underline-offset-4 break-all hover:opacity-75"
+          className="text-[13.5px] font-medium text-primary underline underline-offset-4 break-all hover:opacity-75"
         >
           {result.content}
         </a>
@@ -301,13 +303,13 @@ export default function QrDecoder() {
         <div className="space-y-2 text-[13px] font-mono">
           <div className="flex justify-between gap-2">
             <span className="text-secondary">SSID</span>
-            <span className="font-semibold text-[#1d1d1f] dark:text-white">
+            <span className="font-semibold text-primary">
               {ssidMatch ? ssidMatch[1] : "N/A"}
             </span>
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-secondary">Password</span>
-            <span className="font-semibold text-[#1d1d1f] dark:text-white">
+            <span className="font-semibold text-primary">
               {passMatch ? passMatch[1] : "None"}
             </span>
           </div>
@@ -318,7 +320,7 @@ export default function QrDecoder() {
       );
     }
     return (
-      <div className="whitespace-pre-wrap break-all text-[13.5px] font-mono text-[#1d1d1f] dark:text-white leading-relaxed">
+      <div className="whitespace-pre-wrap break-all text-[13.5px] font-mono text-primary leading-relaxed">
         {result.content}
       </div>
     );
@@ -335,7 +337,7 @@ export default function QrDecoder() {
         history.map((item) => (
           <div
             key={item.id}
-            className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] transition-colors"
+            className="flex items-center gap-2.5 p-2.5 rounded-2xl bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.08] transition-colors"
           >
             {item.thumbnail ? (
               <img
@@ -358,7 +360,7 @@ export default function QrDecoder() {
                   })}
                 </span>
               </div>
-              <div className="text-[12px] font-medium text-[#1d1d1f] dark:text-white truncate">
+              <div className="text-[12px] font-medium text-primary truncate">
                 {item.content}
               </div>
             </div>
@@ -395,9 +397,9 @@ export default function QrDecoder() {
       />
 
       {/* LEFT Desktop Apple macOS Inspector (Always visible on md+) */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t("tools.qrDecoder", "二维码解析")}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -443,7 +445,7 @@ export default function QrDecoder() {
             <button
               type="button"
               onClick={() => copyToClipboard(activeTask.result!.content)}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               {copiedId === "current" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedId === "current" ? t("common.copied", "已复制") : t("common.copy", "复制结果")}</span>
@@ -453,10 +455,10 @@ export default function QrDecoder() {
                 href={activeTask.result.content}
                 target="_blank"
                 rel="noreferrer"
-                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10"
+                className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>打开链接</span>
+                <span>{isZh ? "打开链接" : "Open link"}</span>
               </a>
             )}
           </div>
@@ -467,8 +469,8 @@ export default function QrDecoder() {
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {/* Mobile Top Strip (h-11, when task loaded) */}
         {tasks.length > 0 && (
-          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-primary truncate">
               {activeTask?.result
                 ? t("pages.qrDecoder.decodeSuccess", "识别成功")
                 : activeTask?.error
@@ -515,10 +517,8 @@ export default function QrDecoder() {
           >
             <input {...getInputProps()} />
             <div className="w-full max-w-2xl mx-auto">
-              <div className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-12">
-                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-                  <ScanLine size={22} strokeWidth={1.85} />
-                </div>
+              <div className="pk-extra-drop emil-press w-full rounded-[24px] bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-12">
+                <ToolIcon name="qrDecoder" />
                 <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
                   {t("pages.qrDecoder.uploadHint", "选择或拖入二维码图片")}
                 </div>
@@ -532,12 +532,12 @@ export default function QrDecoder() {
         ) : (
           <div
             {...getRootProps()}
-            className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#f5f5f7] dark:bg-[#121214] outline-none"
+            className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pk-stage outline-none"
           >
             <input {...getInputProps()} />
             <div className="w-full max-w-2xl mx-auto space-y-4">
               {/* Preview Card */}
-              <div className="rounded-[24px] bg-white dark:bg-[#1c1c1e] p-4 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] flex flex-col items-center">
+              <div className="rounded-[24px] bg-bg-surface p-4 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] flex flex-col items-center">
                 <div className="w-full max-h-[300px] flex items-center justify-center">
                   <img
                     src={activeTask.url}
@@ -559,7 +559,7 @@ export default function QrDecoder() {
                         className={cn(
                           "w-12 h-12 rounded-xl overflow-hidden shrink-0 border-2 relative transition-transform",
                           activeIndex === idx
-                            ? "border-[#1d1d1f] dark:border-white scale-105"
+                            ? "border-lime-600 scale-105"
                             : "border-transparent opacity-65"
                         )}
                       >
@@ -569,7 +569,7 @@ export default function QrDecoder() {
                           className="w-full h-full object-cover"
                         />
                         {task.result && (
-                          <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-[#1d1d1f] text-white flex items-center justify-center">
+                          <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full pk-selected flex items-center justify-center">
                             <Check className="w-2.5 h-2.5" />
                           </span>
                         )}
@@ -580,22 +580,22 @@ export default function QrDecoder() {
               </div>
 
               {/* Decoded Result Card */}
-              <div className="rounded-[24px] bg-white dark:bg-[#1c1c1e] p-5 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] space-y-4">
+              <div className="rounded-[24px] bg-bg-surface p-5 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {activeTask.error ? (
                       <AlertTriangle className="w-4 h-4 text-red" />
                     ) : (
-                      <CheckCircle2 className="w-4 h-4 text-[#1d1d1f] dark:text-white" />
+                      <CheckCircle2 className="w-4 h-4 text-primary" />
                     )}
-                    <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white">
+                    <span className="text-[14px] font-semibold text-primary">
                       {activeTask.error
                         ? t("pages.qrDecoder.decodeFailed", "识别失败")
                         : t("pages.qrDecoder.decodeSuccess", "识别结果")}
                     </span>
                   </div>
                   {activeTask.result && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11px] font-semibold uppercase text-secondary">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bg-subtle text-[11px] font-semibold uppercase text-secondary">
                       {getTypeIcon(activeTask.result.type)}
                       {activeTask.result.type}
                     </span>
@@ -613,7 +613,7 @@ export default function QrDecoder() {
                     </p>
                   </div>
                 ) : activeTask.result ? (
-                  <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-4">
+                  <div className="rounded-2xl bg-bg-subtle p-4">
                     {renderContentDisplay(activeTask.result)}
                   </div>
                 ) : null}
@@ -624,12 +624,12 @@ export default function QrDecoder() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {tasks.length > 0 && (
-          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
             <div className="flex items-center gap-2 h-11">
               <button
                 type="button"
                 onClick={() => setMobileHistoryOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <History className="w-3.5 h-3.5" />
                 <span>{history.length}</span>
@@ -638,7 +638,7 @@ export default function QrDecoder() {
                 type="button"
                 disabled={!activeTask?.result}
                 onClick={() => activeTask?.result && copyToClipboard(activeTask.result.content)}
-                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
                 {copiedId === "current" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                 <span>
@@ -657,7 +657,7 @@ export default function QrDecoder() {
           onClick={() => setMobileHistoryOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[75dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[75dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -671,7 +671,7 @@ export default function QrDecoder() {
                     onClick={clearHistory}
                     className="h-8 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] text-secondary hover:text-red"
                   >
-                    清空
+                    {isZh ? "清空" : "Clear"}
                   </button>
                 )}
                 <button

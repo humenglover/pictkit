@@ -55,7 +55,7 @@ export default {
   generate: '生成二维码',
   empty: {
     title: '开始生成二维码',
-    desc: '在左侧面板选择类型并输入内容，二维码将在这里实时预览'
+    desc: '选择类型并输入内容，即可预览二维码。'
   },
   article: {
     introTitle: '工具说明',

@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Upload, X, Download, LayoutGrid, SquareSplitVertical, SquareSplitHorizontal, Info, Wand2, HelpCircle } from 'lucide-react'
@@ -11,7 +12,8 @@ import { ToolArticleDialog, ToolArticleBody } from '@/components/ToolArticleDial
 type SplitMode = 'horizontal' | 'vertical' | 'grid'
 
 export default function SplitImage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
   const [image, setImage] = useState<string | null>(null)
   const [originalSize, setOriginalSize] = useState({ w: 0, h: 0 })
   const [_fileSize, setFileSize] = useState<number>(0)
@@ -37,9 +39,9 @@ export default function SplitImage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0]
+  const acceptPictures = (files: FileList) => {
+    if (files && files[0]) {
+      const file = files[0]
       setFileSize(file.size)
 
       // Use FileReader instead of URL.createObjectURL to avoid cross-origin and mobile LAN blank screen issues
@@ -67,6 +69,9 @@ export default function SplitImage() {
       reader.readAsDataURL(file)
     }
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) acceptPictures(e.target.files)
   }
 
   const handleClear = () => {
@@ -267,21 +272,7 @@ export default function SplitImage() {
       return (
         <div className="flex-1 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
           <div className="w-full max-w-2xl mx-auto">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
-            >
-              <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-                <Upload size={22} strokeWidth={1.85} />
-              </div>
-              <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                {t('pages.split.uploadHint')}
-              </div>
-              <div className="text-[12.5px] text-secondary max-w-sm">
-                {t('pages.split.uploadDesc')}
-              </div>
-            </button>
+            <PictureStart pick={()=>fileInputRef.current?.click()} receive={acceptPictures}>{t('pages.split.uploadDesc')}</PictureStart>
             <ToolArticleBody toolKey="split" />
           </div>
         </div>
@@ -298,7 +289,7 @@ export default function SplitImage() {
     return (
       <div className="flex-1 flex flex-col min-h-0 w-full relative">
         {/* Image Canvas Container */}
-        <div className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden p-4 sm:p-8 lg:p-12 bg-[#f5f5f7] dark:bg-[#121214]">
+        <div className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden p-4 sm:p-8 lg:p-12 pk-stage">
           <div className="relative max-w-full max-h-full flex shadow-lg">
             <img
               src={`data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${originalSize.w + gap * (activeCols - 1)}' height='${originalSize.h + gap * (activeRows - 1)}'%3E%3C/svg%3E`}
@@ -373,7 +364,7 @@ export default function SplitImage() {
                   onMouseDown={(e) => startDrag(e, 'h', i)}
                   onTouchStart={(e) => startDrag(e, 'h', i)}
                 >
-                  <div className={cn("absolute left-2 right-2 top-1/2 -translate-y-1/2 h-0.5 transition-colors", isActive ? "bg-[#1d1d1f] dark:bg-white" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
+                  <div className={cn("absolute left-2 right-2 top-1/2 -translate-y-1/2 h-0.5 transition-colors", isActive ? "pk-selected" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
                   <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-transform flex items-center justify-center bg-[#1d1d1f]", isActive && "scale-125")}>
                     <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </div>
@@ -390,7 +381,7 @@ export default function SplitImage() {
                   onMouseDown={(e) => startDrag(e, 'v', i)}
                   onTouchStart={(e) => startDrag(e, 'v', i)}
                 >
-                  <div className={cn("absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-0.5 transition-colors", isActive ? "bg-[#1d1d1f] dark:bg-white" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
+                  <div className={cn("absolute top-2 bottom-2 left-1/2 -translate-x-1/2 w-0.5 transition-colors", isActive ? "pk-selected" : "bg-[#1d1d1f]/60 dark:bg-white/70")} />
                   <div className={cn("absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full border-2 border-white shadow-md transition-transform flex items-center justify-center bg-[#1d1d1f]", isActive && "scale-125")}>
                     <div className="w-1.5 h-1.5 rounded-full bg-white" />
                   </div>
@@ -406,7 +397,7 @@ export default function SplitImage() {
             {originalSize.w} × {originalSize.h} → {sliceW} × {sliceH}
             {hasCustomSplits ? ' (~)' : ''}
           </span>
-          <span className="font-medium text-[#1d1d1f] dark:text-white">
+          <span className="font-medium text-primary">
             {t('pages.split.partsCount', { count: totalParts })} · {exportFormat} {exportQuality}%
           </span>
         </div>
@@ -432,8 +423,8 @@ export default function SplitImage() {
               className={cn(
                 "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
                 mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary hover:text-primary"
               )}
             >
               {p.label}
@@ -445,7 +436,7 @@ export default function SplitImage() {
       {/* Mode */}
       <div className="space-y-2">
         <span className="text-[12px] font-medium text-secondary">{t('pages.split.splitOptions')}</span>
-        <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-bg-subtle">
           {[
             { id: 'grid' as const, label: t('pages.split.gridSplit') },
             { id: 'horizontal' as const, label: t('pages.split.horizontalSplit') },
@@ -458,7 +449,7 @@ export default function SplitImage() {
               className={cn(
                 "h-7 rounded-lg text-[11.5px] font-medium transition-all",
                 mode === m.id
-                  ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                  ? "bg-bg-surface text-primary shadow-sm"
                   : "text-secondary hover:text-primary"
               )}
             >
@@ -482,7 +473,7 @@ export default function SplitImage() {
               max="20"
               value={rows}
               onChange={e => { setRows(Number(e.target.value)); setHSplits(null) }}
-              className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+              className="w-full accent-lime-600 h-1.5 cursor-pointer"
             />
           </div>
         )}
@@ -498,7 +489,7 @@ export default function SplitImage() {
               max="20"
               value={cols}
               onChange={e => { setCols(Number(e.target.value)); setVSplits(null) }}
-              className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+              className="w-full accent-lime-600 h-1.5 cursor-pointer"
             />
           </div>
         )}
@@ -513,7 +504,7 @@ export default function SplitImage() {
             max="40"
             value={gap}
             onChange={e => setGap(Number(e.target.value))}
-            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            className="w-full accent-lime-600 h-1.5 cursor-pointer"
           />
         </div>
       </div>
@@ -527,7 +518,7 @@ export default function SplitImage() {
             onClick={() => setAddBorder(!addBorder)}
             className={cn(
               "w-10 h-6 rounded-full transition-colors relative",
-              addBorder ? "bg-[#1d1d1f] dark:bg-white" : "bg-black/15 dark:bg-white/15"
+              addBorder ? "pk-selected" : "bg-black/15 dark:bg-white/15"
             )}
           >
             <div
@@ -540,7 +531,7 @@ export default function SplitImage() {
         </div>
 
         {addBorder && (
-          <div className="space-y-3 p-3 rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05]">
+          <div className="space-y-3 p-3 rounded-2xl bg-bg-subtle">
             <div className="space-y-1">
               <div className="flex justify-between text-[11.5px]">
                 <span className="text-secondary">{t('pages.split.borderWidth')}</span>
@@ -552,7 +543,7 @@ export default function SplitImage() {
                 max="100"
                 value={borderWidth}
                 onChange={e => setBorderWidth(Number(e.target.value))}
-                className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+                className="w-full accent-lime-600 h-1.5 cursor-pointer"
               />
             </div>
             <div className="flex items-center justify-between">
@@ -579,8 +570,8 @@ export default function SplitImage() {
               className={cn(
                 "h-8 rounded-xl text-[12px] font-medium transition-colors",
                 exportFormat === fmt
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary hover:text-primary"
               )}
             >
               {fmt}
@@ -598,7 +589,7 @@ export default function SplitImage() {
             max="100"
             value={exportQuality}
             onChange={e => setExportQuality(Number(e.target.value))}
-            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            className="w-full accent-lime-600 h-1.5 cursor-pointer"
           />
         </div>
       </div>
@@ -616,9 +607,9 @@ export default function SplitImage() {
       />
 
       {/* LEFT Desktop Apple macOS Inspector */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t('tools.splitImage', '图片切割')}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -660,7 +651,7 @@ export default function SplitImage() {
             <button
               type="button"
               onClick={handleDownloadAll}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <Download className="w-4 h-4" />
               <span>{t('pages.split.downloadZip')} ({totalParts})</span>
@@ -672,9 +663,9 @@ export default function SplitImage() {
       {/* RIGHT Main Workspace */}
       <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
         {image && (
-          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white tabular-nums">
-              {activeRows}×{activeCols} · {totalParts} 张
+          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-primary tabular-nums">
+              {activeRows}×{activeCols} · {totalParts} {isZh ? "张" : "tiles"}
             </span>
             <div className="flex items-center gap-0.5">
               <button
@@ -709,7 +700,7 @@ export default function SplitImage() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {image && (
-          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
               {[
                 { r: 3, c: 3, label: '3×3' },
@@ -724,8 +715,8 @@ export default function SplitImage() {
                   className={cn(
                     "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 transition-colors",
                     mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary"
                   )}
                 >
                   {p.label}
@@ -736,15 +727,15 @@ export default function SplitImage() {
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
-                <span>参数</span>
+                <span>{isZh ? "参数" : "Grid"}</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownloadAll}
-                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 <span>{t('pages.split.downloadZip')}</span>
@@ -761,7 +752,7 @@ export default function SplitImage() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

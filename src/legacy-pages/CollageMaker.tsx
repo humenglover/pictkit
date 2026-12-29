@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Download, LayoutGrid, Type, AlignVerticalJustifyCenter, Trash2, HelpCircle, X, ImagePlus, Upload, ChevronDown } from 'lucide-react'
@@ -486,9 +487,9 @@ export default function CollageMaker() {
     return () => ro.disconnect()
   }, [computeCanvasSize])
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const newImages = Array.from(e.target.files).map(file => URL.createObjectURL(file))
+  const acceptPictures = (files: FileList) => {
+    if (files) {
+      const newImages = Array.from(files).map(file => URL.createObjectURL(file))
       setImages(prev => {
         let combined = [...prev, ...newImages]
         if (combined.length > 25) {
@@ -497,12 +498,15 @@ export default function CollageMaker() {
         }
         return combined
       })
-      if (images.length === 0 && e.target.files.length > 0) {
-        setImageCount(Math.max(2, Math.min(25, e.target.files.length)))
+      if (images.length === 0 && files.length > 0) {
+        setImageCount(Math.max(2, Math.min(25, files.length)))
       }
     }
     // reset input so the same file can be selected again if needed
     if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) acceptPictures(e.target.files)
   }
 
   const handleDragStart = (e: React.DragEvent, index: number) => {
@@ -797,14 +801,14 @@ export default function CollageMaker() {
 
   const renderLayoutContent = () => (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+      <div className="grid grid-cols-2 p-1 rounded-xl bg-bg-subtle">
         <button
           type="button"
           onClick={() => setMode('grid')}
           className={cn(
             "h-7 rounded-lg text-[12px] font-medium transition-all",
             mode === 'grid'
-              ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+              ? "bg-bg-surface text-primary shadow-sm"
               : "text-secondary hover:text-primary"
           )}
         >
@@ -816,7 +820,7 @@ export default function CollageMaker() {
           className={cn(
             "h-7 rounded-lg text-[12px] font-medium transition-all",
             mode === 'long'
-              ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+              ? "bg-bg-surface text-primary shadow-sm"
               : "text-secondary hover:text-primary"
           )}
         >
@@ -838,8 +842,8 @@ export default function CollageMaker() {
                 className={cn(
                   "w-8 h-8 shrink-0 flex items-center justify-center rounded-xl text-[12.5px] font-semibold transition-colors",
                   imageCount === num
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary hover:text-primary"
                 )}
               >
                 {num}
@@ -853,8 +857,8 @@ export default function CollageMaker() {
                 className={cn(
                   "h-8 px-2.5 flex items-center justify-center gap-1 rounded-xl text-[12.5px] font-semibold transition-colors focus:outline-none",
                   imageCount >= 7
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary hover:text-primary"
                 )}
               >
                 {imageCount >= 7 ? imageCount : "7+"}
@@ -863,7 +867,7 @@ export default function CollageMaker() {
 
               <div
                 className={cn(
-                  "absolute top-full right-0 mt-1 w-20 max-h-48 overflow-y-auto bg-white dark:bg-[#1c1c1e] ring-1 ring-black/10 dark:ring-white/15 rounded-xl shadow-xl z-50 transition-all origin-top-right",
+                  "absolute top-full right-0 mt-1 w-20 max-h-48 overflow-y-auto bg-bg-surface ring-1 ring-black/10 dark:ring-white/15 rounded-xl shadow-xl z-50 transition-all origin-top-right",
                   showMoreMenu ? "opacity-100 scale-100 visible" : "opacity-0 scale-95 invisible"
                 )}
               >
@@ -881,7 +885,7 @@ export default function CollageMaker() {
                       className={cn(
                         "w-full px-3 py-1.5 text-[12.5px] text-center font-medium transition-colors",
                         imageCount === n
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          ? "pk-selected"
                           : "text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/10"
                       )}
                     >
@@ -900,9 +904,9 @@ export default function CollageMaker() {
                 type="button"
                 onClick={() => setLayoutIndex(i)}
                 className={cn(
-                  "aspect-square border-2 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-xl p-1 transition-all relative overflow-hidden",
+                  "aspect-square border-2 bg-bg-subtle rounded-xl p-1 transition-all relative overflow-hidden",
                   layoutIndex === i
-                    ? "border-[#1d1d1f] dark:border-white"
+                    ? "border-lime-600"
                     : "border-transparent hover:border-black/20 dark:hover:border-white/20"
                 )}
               >
@@ -933,8 +937,8 @@ export default function CollageMaker() {
             className={cn(
               "h-9 rounded-xl text-[12.5px] font-medium transition-colors",
               longDirection === 'vertical'
-                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                ? "pk-selected"
+                : "bg-bg-subtle text-secondary hover:text-primary"
             )}
           >
             {t('pages.collage.vertical' as any, '竖向长图')}
@@ -945,8 +949,8 @@ export default function CollageMaker() {
             className={cn(
               "h-9 rounded-xl text-[12.5px] font-medium transition-colors",
               longDirection === 'horizontal'
-                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                ? "pk-selected"
+                : "bg-bg-subtle text-secondary hover:text-primary"
             )}
           >
             {t('pages.collage.horizontal' as any, '横向长图')}
@@ -972,8 +976,8 @@ export default function CollageMaker() {
                 className={cn(
                   "h-8 text-[11.5px] font-medium rounded-xl transition-colors",
                   aspectRatio === ratio
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary hover:text-primary"
                 )}
               >
                 {ratio}
@@ -995,7 +999,7 @@ export default function CollageMaker() {
             max="100"
             value={padding}
             onChange={(e) => setPadding(Number(e.target.value))}
-            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            className="w-full accent-lime-600 h-1.5 cursor-pointer"
           />
         </div>
         <div className="space-y-1">
@@ -1009,7 +1013,7 @@ export default function CollageMaker() {
             max="100"
             value={spacing}
             onChange={(e) => setSpacing(Number(e.target.value))}
-            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            className="w-full accent-lime-600 h-1.5 cursor-pointer"
           />
         </div>
         <div className="space-y-1">
@@ -1023,7 +1027,7 @@ export default function CollageMaker() {
             max="50"
             value={radius}
             onChange={(e) => setRadius(Number(e.target.value))}
-            className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+            className="w-full accent-lime-600 h-1.5 cursor-pointer"
           />
         </div>
 
@@ -1037,7 +1041,7 @@ export default function CollageMaker() {
                 onClick={() => setBgColor(color)}
                 className={cn(
                   "w-6 h-6 rounded-full border border-black/15 transition-shadow shrink-0",
-                  bgColor === color && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white",
+                  bgColor === color && "ring-2 ring-offset-1 ring-lime-600",
                   color === 'transparent'
                     ? "bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYNgfQEhQ+J9Ex8xMRh7GMCbAMBkNxGgYBwM4Yh3NAEYehmEMDAxsFwEAh9Yy73h0w+8AAAAASUVORK5CYII=')]"
                     : ""
@@ -1067,8 +1071,8 @@ export default function CollageMaker() {
               className={cn(
                 "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
                 exportSize === sz
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary hover:text-primary"
               )}
             >
               {t(`pages.collage.size.${sz}` as any)}
@@ -1088,7 +1092,7 @@ export default function CollageMaker() {
           max="100"
           value={exportQuality}
           onChange={(e) => setExportQuality(Number(e.target.value))}
-          className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          className="w-full accent-lime-600 h-1.5 cursor-pointer"
         />
       </div>
 
@@ -1101,8 +1105,8 @@ export default function CollageMaker() {
             className={cn(
               "h-8 rounded-xl text-[12px] font-medium transition-colors",
               exportFormat === fmt
-                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                ? "pk-selected"
+                : "bg-bg-subtle text-secondary hover:text-primary"
             )}
           >
             {fmt}
@@ -1131,9 +1135,9 @@ export default function CollageMaker() {
       />
 
       {/* LEFT Desktop Apple macOS Inspector (Always visible on md+) */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t('tools.collageMaker', '照片拼图')}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -1168,7 +1172,7 @@ export default function CollageMaker() {
 
         {/* Segmented Tabs */}
         <div className="px-4 pt-3 pb-2 shrink-0">
-          <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+          <div className="grid grid-cols-3 p-1 rounded-xl bg-bg-subtle">
             {(
               [
                 { id: 'layout' as const, label: t('pages.collage.tabs.layout') },
@@ -1183,7 +1187,7 @@ export default function CollageMaker() {
                 className={cn(
                   "h-7 rounded-lg text-[12px] font-medium transition-all",
                   desktopTab === tb.id
-                    ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                    ? "bg-bg-surface text-primary shadow-sm"
                     : "text-secondary hover:text-primary"
                 )}
               >
@@ -1204,7 +1208,7 @@ export default function CollageMaker() {
             <button
               type="button"
               onClick={handleDownload}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <Download className="w-4 h-4" />
               <span>{t('pages.collage.download')} ({exportFormat})</span>
@@ -1217,8 +1221,8 @@ export default function CollageMaker() {
       <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
         {/* Mobile Top Strip (when images loaded) */}
         {images.length > 0 && (
-          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white">
+          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-primary">
               {images.length} 张 · {mode === 'grid' ? aspectRatio : t('pages.collage.longImage')}
             </span>
             <div className="flex items-center gap-0.5">
@@ -1258,27 +1262,13 @@ export default function CollageMaker() {
             images.length === 0
               ? "overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base"
               : mode === 'grid'
-              ? "overflow-hidden flex items-center justify-center p-4 sm:p-6 bg-[#f5f5f7] dark:bg-[#121214]"
-              : "overflow-hidden p-4 sm:p-6 flex flex-col items-center justify-start bg-[#f5f5f7] dark:bg-[#121214]"
+              ? "overflow-hidden flex items-center justify-center p-4 sm:p-6 pk-stage"
+              : "overflow-hidden p-4 sm:p-6 flex flex-col items-center justify-start pk-stage"
           )}
         >
           {images.length === 0 ? (
             <div className="w-full max-w-2xl mx-auto">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
-              >
-                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-                  <Upload size={22} strokeWidth={1.85} />
-                </div>
-                <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                  {t('pages.collage.selectImages', '选择多张图片开始拼图')}
-                </div>
-                <div className="text-[12.5px] text-secondary max-w-sm">
-                  {t('pages.collage.autoLayoutHint', '支持 2–25 张网格拼图与长图拼接，自动匹配布局')}
-                </div>
-              </button>
+              <PictureStart pick={()=>fileInputRef.current?.click()} receive={acceptPictures}>{t('pages.collage.autoLayoutHint', '支持 2–25 张网格拼图与长图拼接，自动匹配布局')}</PictureStart>
               <ToolArticleBody toolKey="collage" />
             </div>
           ) : mode === 'long' ? (
@@ -1432,7 +1422,7 @@ export default function CollageMaker() {
             onClick={() => setPickerForCell(null)}
           >
             <div
-              className="bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden"
+              className="bg-bg-surface rounded-2xl shadow-2xl w-full max-w-md max-h-[80vh] overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-5 py-4 border-b border-black/[0.06] dark:border-white/[0.08]">
@@ -1451,7 +1441,7 @@ export default function CollageMaker() {
                 <button
                   type="button"
                   onClick={() => cellFileInputRef.current?.click()}
-                  className="w-full h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] flex items-center justify-center gap-2 text-[13px] font-medium text-primary"
+                  className="w-full h-10 rounded-full bg-bg-subtle flex items-center justify-center gap-2 text-[13px] font-medium text-primary"
                 >
                   <Upload size={15} />
                   {t('pages.collage.uploadNew' as any)}
@@ -1470,7 +1460,7 @@ export default function CollageMaker() {
                             className={cn(
                               "aspect-square rounded-xl overflow-hidden border-2 transition-all",
                               images[pickerForCell] === img
-                                ? "border-[#1d1d1f] dark:border-white"
+                                ? "border-lime-600"
                                 : "border-transparent"
                             )}
                           >
@@ -1500,7 +1490,7 @@ export default function CollageMaker() {
                   className={cn(
                     "relative w-11 h-11 shrink-0 rounded-xl overflow-hidden cursor-move group",
                     inUse
-                      ? "ring-2 ring-[#1d1d1f] dark:ring-white"
+                      ? "ring-2 ring-lime-600"
                       : "opacity-60"
                   )}
                 >
@@ -1521,7 +1511,7 @@ export default function CollageMaker() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-11 h-11 shrink-0 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] flex items-center justify-center text-secondary hover:text-primary"
+              className="w-11 h-11 shrink-0 rounded-xl bg-bg-subtle flex items-center justify-center text-secondary hover:text-primary"
             >
               <ImagePlus size={16} />
             </button>
@@ -1530,12 +1520,12 @@ export default function CollageMaker() {
 
         {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
         {images.length > 0 && (
-          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
             <div className="flex items-center gap-2 h-11">
               <button
                 type="button"
                 onClick={() => setMobileSheet('layout')}
-                className="h-10 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>{t('pages.collage.tabs.layout')}</span>
@@ -1543,7 +1533,7 @@ export default function CollageMaker() {
               <button
                 type="button"
                 onClick={() => setMobileSheet('style')}
-                className="h-10 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
                 <span>{t('pages.collage.tabs.style')}</span>
@@ -1551,7 +1541,7 @@ export default function CollageMaker() {
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <Download className="w-4 h-4" />
                 <span>{t('pages.collage.download')}</span>
@@ -1568,7 +1558,7 @@ export default function CollageMaker() {
           onClick={() => setMobileSheet(null)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[78dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[78dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1587,7 +1577,7 @@ export default function CollageMaker() {
                     className={cn(
                       "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
                       mobileSheet === tb.id
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        ? "pk-selected"
                         : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
                     )}
                   >

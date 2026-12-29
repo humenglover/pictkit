@@ -81,7 +81,7 @@ export function CookieConsentBar({
     <aside
       aria-label={labels.title}
       className={cn(
-        "fixed bottom-3 left-3 right-3 sm:left-4 sm:right-4 z-[60] pointer-events-none flex justify-center"
+        "pk-consent fixed bottom-3 left-3 right-3 sm:left-4 sm:right-4 z-[60] pointer-events-none flex justify-center"
       )}
     >
       <div
@@ -99,7 +99,7 @@ export function CookieConsentBar({
                 <Cookie size={15} className="text-blue" />
               </div>
               <p className="text-xs text-secondary leading-snug">
-                <span className="font-bold text-primary mr-1.5">{labels.title}:</span>
+                <span className="font-bold text-primary mr-1.5">{labels.title}</span>
                 {labels.desc}{" "}
                 <Link
                   href={`/${lang}/privacy`}

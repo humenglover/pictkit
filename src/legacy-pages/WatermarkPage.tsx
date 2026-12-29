@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -275,7 +276,6 @@ export default function WatermarkPage() {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [bmpReadyKey, setBmpReadyKey] = useState(0);
 
@@ -463,42 +463,9 @@ export default function WatermarkPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDragging
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片添加水印" : "Select or drop images to add watermark"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `文字水印 · Logo 水印 · 全屏斜向平铺 · 最多 ${MAX_FILES} 张`
-              : `Text · Logo · Full-frame diagonal tiling · Up to ${MAX_FILES}`}
-          </p>
-        </div>
+              : `Text · Logo · Full-frame diagonal tiling · Up to ${MAX_FILES}`}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -530,8 +497,8 @@ export default function WatermarkPage() {
 
       {/* Mobile Top Strip */}
       {selectedImg && (
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <span className="text-[12px] font-semibold text-primary truncate">
             {selectedImg.w} × {selectedImg.h}
           </span>
           <div className="flex items-center gap-0.5">
@@ -569,9 +536,9 @@ export default function WatermarkPage() {
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {selectedImg?.name || t("tools.addWatermark", isZh ? "图片水印" : "Watermark")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -624,8 +591,8 @@ export default function WatermarkPage() {
                   className={cn(
                     "h-8 rounded-xl text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors",
                     cfg.type === k
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary hover:text-primary"
                   )}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -641,7 +608,7 @@ export default function WatermarkPage() {
                   onChange={(e) => up("text", e.target.value)}
                   rows={2}
                   placeholder={isZh ? "输入水印文字..." : "Enter watermark text..."}
-                  className="w-full rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] px-3 py-2 text-[12.5px] outline-none resize-none"
+                  className="w-full rounded-xl bg-bg-subtle px-3 py-2 text-[12.5px] outline-none resize-none"
                 />
                 <div className="space-y-1">
                   <div className="flex justify-between text-[11.5px]">
@@ -654,7 +621,7 @@ export default function WatermarkPage() {
                     max={180}
                     value={cfg.fontSize}
                     onChange={(e) => up("fontSize", Number(e.target.value))}
-                    className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                    className="w-full h-1.5 accent-lime-600"
                   />
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -666,7 +633,7 @@ export default function WatermarkPage() {
                       style={{ backgroundColor: c }}
                       className={cn(
                         "w-6 h-6 rounded-full border border-black/15",
-                        cfg.color === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+                        cfg.color === c && "ring-2 ring-offset-1 ring-lime-600"
                       )}
                     />
                   ))}
@@ -704,7 +671,7 @@ export default function WatermarkPage() {
                       step={0.05}
                       value={cfg.logoScale}
                       onChange={(e) => up("logoScale", Number(e.target.value))}
-                      className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                      className="w-full h-1.5 accent-lime-600"
                     />
                   </div>
                 )}
@@ -727,8 +694,8 @@ export default function WatermarkPage() {
                   className={cn(
                     "h-6 px-2.5 rounded-full text-[11px] font-medium transition-colors",
                     cfg.position === "tile"
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary"
                   )}
                 >
                   {isZh ? "全屏平铺" : "Tile"}
@@ -743,8 +710,8 @@ export default function WatermarkPage() {
                     className={cn(
                       "h-7 rounded-lg text-[10.5px] font-medium transition-colors",
                       cfg.position === pos
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                        ? "pk-selected"
+                        : "bg-bg-subtle text-secondary hover:text-primary"
                     )}
                   >
                     ●
@@ -767,7 +734,7 @@ export default function WatermarkPage() {
                   step={0.02}
                   value={cfg.opacity}
                   onChange={(e) => up("opacity", Number(e.target.value))}
-                  className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                  className="w-full h-1.5 accent-lime-600"
                 />
               </div>
               <div className="space-y-1">
@@ -781,7 +748,7 @@ export default function WatermarkPage() {
                   max={180}
                   value={cfg.rotation}
                   onChange={(e) => up("rotation", Number(e.target.value))}
-                  className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                  className="w-full h-1.5 accent-lime-600"
                 />
               </div>
               {cfg.position === "tile" && (
@@ -796,7 +763,7 @@ export default function WatermarkPage() {
                     max={360}
                     value={cfg.tileSpacing}
                     onChange={(e) => up("tileSpacing", Number(e.target.value))}
-                    className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                    className="w-full h-1.5 accent-lime-600"
                   />
                 </div>
               )}
@@ -806,7 +773,7 @@ export default function WatermarkPage() {
                     type="checkbox"
                     checked={cfg.shadow}
                     onChange={(e) => up("shadow", e.target.checked)}
-                    className="rounded accent-[#1d1d1f]"
+                    className="rounded accent-lime-600"
                   />
                   <span>{isZh ? "阴影" : "Shadow"}</span>
                 </label>
@@ -815,7 +782,7 @@ export default function WatermarkPage() {
                     type="checkbox"
                     checked={cfg.stroke}
                     onChange={(e) => up("stroke", e.target.checked)}
-                    className="rounded accent-[#1d1d1f]"
+                    className="rounded accent-lime-600"
                   />
                   <span>{isZh ? "描边" : "Stroke"}</span>
                 </label>
@@ -845,8 +812,8 @@ export default function WatermarkPage() {
                       className={cn(
                         "h-7 rounded-lg text-[11px] font-medium",
                         format === f.key
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary"
                       )}
                     >
                       {isZh ? f.zh : f.en}
@@ -869,7 +836,7 @@ export default function WatermarkPage() {
                       onClick={() => setSelectedId(im.id)}
                       className={cn(
                         "relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 group",
-                        im.id === selectedImg?.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-75"
+                        im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-75"
                       )}
                     >
                       <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
@@ -896,7 +863,7 @@ export default function WatermarkPage() {
                 type="button"
                 disabled={isExporting}
                 onClick={() => downloadOne(selectedImg)}
-                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
               >
                 <Download className="w-4 h-4" />
                 <span>{isExporting ? (isZh ? "导出中..." : "Exporting...") : isZh ? "下载原分辨率" : "Download Full-Res"}</span>
@@ -906,7 +873,7 @@ export default function WatermarkPage() {
                   type="button"
                   disabled={isExporting}
                   onClick={downloadAll}
-                  className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5"
+                  className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12px] font-medium flex items-center justify-center gap-1.5"
                 >
                   <Archive className="w-3.5 h-3.5" />
                   <span>{isZh ? `打包下载全部 (${images.length})` : `Download ZIP (${images.length})`}</span>
@@ -920,7 +887,7 @@ export default function WatermarkPage() {
         {!selectedImg ? (
           emptyStage
         ) : (
-          <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden select-none">
+          <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 pk-stage overflow-hidden select-none">
             <canvas
               ref={previewCanvasRef}
               aria-label={selectedImg.name}
@@ -929,7 +896,7 @@ export default function WatermarkPage() {
 
             {/* Mobile Solid Floating Control Bar */}
             <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-              <div className="h-11 px-3 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2">
+              <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2">
                 {mobileTab === "content" && (
                   <>
                     <input
@@ -973,7 +940,7 @@ export default function WatermarkPage() {
                         className={cn(
                           "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
                           cfg.position === p.k
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
                         )}
                       >
@@ -992,7 +959,7 @@ export default function WatermarkPage() {
                       step={0.02}
                       value={cfg.opacity}
                       onChange={(e) => up("opacity", Number(e.target.value))}
-                      className="flex-1 h-1.5 accent-[#1d1d1f] dark:accent-white"
+                      className="flex-1 h-1.5 accent-lime-600"
                     />
                     <span className="text-[11.5px] font-semibold tabular-nums w-9 text-right shrink-0">
                       {Math.round(cfg.opacity * 100)}%
@@ -1007,7 +974,7 @@ export default function WatermarkPage() {
 
       {/* Mobile Fixed-Height Bottom Dock */}
       {selectedImg && (
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
           <div className="flex items-center gap-1.5 h-9">
             {(
               [
@@ -1023,8 +990,8 @@ export default function WatermarkPage() {
                 className={cn(
                   "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                   mobileTab === tb.k
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary"
                 )}
               >
                 {isZh ? tb.zh : tb.en}
@@ -1035,7 +1002,7 @@ export default function WatermarkPage() {
             <button
               type="button"
               onClick={() => setMobileSheetOpen(true)}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{isZh ? "细调" : "Tune"}</span>
@@ -1045,7 +1012,7 @@ export default function WatermarkPage() {
                 type="button"
                 disabled={isExporting}
                 onClick={downloadAll}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <Archive className="w-3.5 h-3.5" />
                 <span>ZIP</span>
@@ -1055,7 +1022,7 @@ export default function WatermarkPage() {
               type="button"
               disabled={isExporting}
               onClick={() => downloadOne(selectedImg)}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
@@ -1071,7 +1038,7 @@ export default function WatermarkPage() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1095,7 +1062,7 @@ export default function WatermarkPage() {
                 max={180}
                 value={cfg.fontSize}
                 onChange={(e) => up("fontSize", Number(e.target.value))}
-                className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                className="w-full h-1.5 accent-lime-600"
               />
             </div>
             <div className="space-y-1">
@@ -1109,7 +1076,7 @@ export default function WatermarkPage() {
                 max={180}
                 value={cfg.rotation}
                 onChange={(e) => up("rotation", Number(e.target.value))}
-                className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                className="w-full h-1.5 accent-lime-600"
               />
             </div>
             <div className="flex items-center gap-2">
@@ -1121,7 +1088,7 @@ export default function WatermarkPage() {
                   style={{ backgroundColor: c }}
                   className={cn(
                     "w-7 h-7 rounded-full border border-black/15",
-                    cfg.color === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+                    cfg.color === c && "ring-2 ring-offset-1 ring-lime-600"
                   )}
                 />
               ))}

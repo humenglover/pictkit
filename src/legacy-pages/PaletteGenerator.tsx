@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -144,7 +145,6 @@ export default function PaletteGenerator() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const objectUrlRef = useRef<string | null>(null);
@@ -332,42 +332,9 @@ export default function PaletteGenerator() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(true);
-          }}
-          onDragLeave={() => setIsDraggingFile(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(false);
-            if (e.dataTransfer.files?.[0]) loadFile(e.dataTransfer.files[0]);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDraggingFile
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片提取色板" : "Select or drop an image to extract palette"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={files=>loadFile(files[0])}>{isZh
               ? "提取主色 · Tailwind 色阶 · 导出色卡 PNG / CSS / JSON"
-              : "Dominant colors · Tailwind scale · Export PNG / CSS / JSON"}
-          </p>
-        </div>
+              : "Dominant colors · Tailwind scale · Export PNG / CSS / JSON"}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -395,13 +362,13 @@ export default function PaletteGenerator() {
 
       {/* Mobile Top Strip (h-11) */}
       {imageUrl && (
-      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className="w-5 h-5 rounded-full border border-black/15 shrink-0"
             style={{ backgroundColor: baseColorHex }}
           />
-          <span className="text-[13px] font-mono font-semibold text-[#1d1d1f] dark:text-white">
+          <span className="text-[13px] font-mono font-semibold text-primary">
             {baseColorHex}
           </span>
           <span className="text-[11px] text-secondary">· {palette.length} 色</span>
@@ -441,11 +408,11 @@ export default function PaletteGenerator() {
         {!imageUrl ? (
           emptyStage
         ) : (
-        <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 md:p-6">
+        <div className="flex-1 min-h-0 overflow-y-auto pk-stage p-4 md:p-6">
           <div className="max-w-3xl mx-auto space-y-5">
             {/* Image + Extracted Palette Card (always visible on PC or mobile 'palette' tab) */}
             <div className={cn("space-y-4", viewTab !== "palette" && "hidden md:block")}>
-              <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] p-4 shadow-sm ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
+              <div className="rounded-3xl bg-bg-surface p-4 shadow-sm ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
                 <div className="rounded-2xl overflow-hidden bg-[#f5f5f7] dark:bg-black/30 max-h-[240px] flex items-center justify-center">
                   <img
                     src={imageUrl}
@@ -469,7 +436,7 @@ export default function PaletteGenerator() {
                         style={{ backgroundColor: c.hex, color: fg }}
                         className={cn(
                           "h-20 rounded-2xl p-2.5 flex flex-col justify-between text-left transition-transform hover:scale-[1.02] ring-1 ring-black/10",
-                          active && "ring-2 ring-offset-2 ring-[#1d1d1f] dark:ring-white"
+                          active && "ring-2 ring-offset-2 ring-lime-600"
                         )}
                       >
                         <span className="text-[10px] opacity-80">{c.ratio}%</span>
@@ -485,14 +452,14 @@ export default function PaletteGenerator() {
 
             {/* Harmonies */}
             <div className={cn("space-y-3", viewTab !== "harmonies" && "hidden md:block")}>
-              <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
+              <h3 className="text-[13px] font-semibold text-primary">
                 {isZh ? `基于 ${baseColorHex} 的配色方案` : `Harmonies for ${baseColorHex}`}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {harmonies.map((h) => (
                   <div
                     key={h.key}
-                    className="rounded-2xl bg-white dark:bg-[#1c1c1e] p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-2.5"
+                    className="rounded-2xl bg-bg-surface p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] font-medium text-secondary">
@@ -526,7 +493,7 @@ export default function PaletteGenerator() {
             {/* Tailwind 50-950 Scale */}
             <div className={cn("space-y-3", viewTab !== "scale" && "hidden md:block")}>
               <div className="flex items-center justify-between">
-                <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
+                <h3 className="text-[13px] font-semibold text-primary">
                   {isZh ? "Tailwind 50–950 色阶" : "Tailwind 50–950 Scale"}
                 </h3>
                 <button
@@ -537,7 +504,7 @@ export default function PaletteGenerator() {
                   {copiedId === "tw-top" ? (isZh ? "已复制配置" : "Copied") : isZh ? "复制 Tailwind" : "Copy Tailwind"}
                 </button>
               </div>
-              <div className="rounded-2xl bg-white dark:bg-[#1c1c1e] p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-11 gap-1">
+              <div className="rounded-2xl bg-bg-surface p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-11 gap-1">
                 {tailwindScale.map((st) => (
                   <button
                     key={st.name}
@@ -558,11 +525,11 @@ export default function PaletteGenerator() {
 
             {/* Accessibility & Color Blindness */}
             <div className={cn("space-y-3", viewTab !== "a11y" && "hidden md:block")}>
-              <h3 className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
+              <h3 className="text-[13px] font-semibold text-primary">
                 {isZh ? "无障碍对比度与色盲模拟" : "Accessibility & Color Blindness"}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white dark:bg-[#1c1c1e] p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-2 gap-2">
+                <div className="rounded-2xl bg-bg-surface p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-2 gap-2">
                   {[
                     { label: isZh ? "白字" : "White", ratio: whiteRatio, fg: "#ffffff" },
                     { label: isZh ? "黑字" : "Black", ratio: blackRatio, fg: "#1d1d1f" },
@@ -582,7 +549,7 @@ export default function PaletteGenerator() {
                     </div>
                   ))}
                 </div>
-                <div className="rounded-2xl bg-white dark:bg-[#1c1c1e] p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-4 gap-2">
+                <div className="rounded-2xl bg-bg-surface p-3.5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] grid grid-cols-4 gap-2">
                   {(
                     [
                       { k: "protanopia", zh: "红色盲", en: "Protan" },
@@ -607,9 +574,9 @@ export default function PaletteGenerator() {
         )}
 
         {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
-        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {imageName || t("tools.paletteGenerator", isZh ? "调色板生成" : "Palette")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -645,7 +612,7 @@ export default function PaletteGenerator() {
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[12px]">
                 <span className="text-secondary">{isZh ? "提取颜色数量" : "Color Count"}</span>
-                <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">
+                <span className="font-semibold tabular-nums text-primary">
                   {colorCount}
                 </span>
               </div>
@@ -656,7 +623,7 @@ export default function PaletteGenerator() {
                 step={1}
                 value={colorCount}
                 onChange={(e) => setColorCount(Number(e.target.value))}
-                className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+                className="w-full h-1.5 accent-lime-600 cursor-pointer"
               />
             </div>
 
@@ -675,13 +642,13 @@ export default function PaletteGenerator() {
                     className="opacity-0 absolute inset-0 cursor-pointer"
                   />
                 </label>
-                <div className="flex-1 text-[12px] font-mono font-semibold text-[#1d1d1f] dark:text-white">
+                <div className="flex-1 text-[12px] font-mono font-semibold text-primary">
                   {baseColorHex}
                 </div>
                 <button
                   type="button"
                   onClick={() => copyText(baseColorHex, "base-hex")}
-                  className="h-8 px-2.5 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] text-secondary hover:text-primary"
+                  className="h-8 px-2.5 rounded-lg bg-bg-subtle text-[11.5px] text-secondary hover:text-primary"
                 >
                   {copiedId === "base-hex" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
@@ -703,7 +670,7 @@ export default function PaletteGenerator() {
                     key={item.id}
                     type="button"
                     onClick={() => copyText(item.fn(), item.id)}
-                    className="w-full h-9 px-3 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] text-[12px] font-medium text-[#1d1d1f] dark:text-white flex items-center justify-between"
+                    className="w-full h-9 px-3 rounded-xl bg-bg-subtle hover:bg-black/[0.06] dark:hover:bg-white/[0.1] text-[12px] font-medium text-primary flex items-center justify-between"
                   >
                     <span>{item.label}</span>
                     {copiedId === item.id ? (
@@ -722,7 +689,7 @@ export default function PaletteGenerator() {
             <button
               type="button"
               onClick={downloadPaletteCard}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <Download className="w-4 h-4" />
               <span>{isZh ? "下载色卡 PNG" : "Download Palette PNG"}</span>
@@ -734,7 +701,7 @@ export default function PaletteGenerator() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {imageUrl && (
-      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {/* Row 1: 4 View Tabs (always h-9) */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
           {(
@@ -752,8 +719,8 @@ export default function PaletteGenerator() {
               className={cn(
                 "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                 viewTab === tab.k
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary"
               )}
             >
               {isZh ? tab.zh : tab.en}
@@ -766,7 +733,7 @@ export default function PaletteGenerator() {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{isZh ? "数量/代码" : "Export"}</span>
@@ -774,7 +741,7 @@ export default function PaletteGenerator() {
           <button
             type="button"
             onClick={downloadPaletteCard}
-            className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
           >
             <Download className="w-4 h-4" />
             <span>{isZh ? "下载色卡" : "Download PNG"}</span>
@@ -790,7 +757,7 @@ export default function PaletteGenerator() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -816,7 +783,7 @@ export default function PaletteGenerator() {
                 max={12}
                 value={colorCount}
                 onChange={(e) => setColorCount(Number(e.target.value))}
-                className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                className="w-full h-1.5 accent-lime-600"
               />
             </div>
             <div className="space-y-2">
@@ -829,7 +796,7 @@ export default function PaletteGenerator() {
                   key={item.id}
                   type="button"
                   onClick={() => copyText(item.fn(), item.id)}
-                  className="w-full h-10 px-4 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[13px] font-medium flex items-center justify-between"
+                  className="w-full h-10 px-4 rounded-xl bg-bg-subtle text-[13px] font-medium flex items-center justify-between"
                 >
                   <span>{item.label}</span>
                   {copiedId === item.id ? (

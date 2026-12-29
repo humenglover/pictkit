@@ -64,13 +64,18 @@ export default async function ResourcesPage({
           { name: dict.nav.resources, url: `${SITE_URL}${lp("/resources")}` },
         ])}
       />
-      <div className="max-w-5xl mx-auto px-4 pt-10 pb-16 sm:pt-14 sm:pb-20">
-        <div className="text-center mb-7">
-          <h1 className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight">
-            {res.hero}
-          </h1>
-        </div>
-
+      <div className="pk-guides">
+        <header className="pk-banner">
+          <div>
+            <h1>{res.hero}</h1>
+            <p>{lang === "zh" ? "从图片压缩到配色，学会为不同场景处理图片。" : "Practical tips for resizing, color, file formats and privacy."}</p>
+          </div>
+          <div className="pk-guide-art" aria-hidden="true">
+            {["transformImage","paletteGenerator","annotateImage"].map(key =>
+              <img key={key} src={`/tools/${key}.svg`} width={128} height={96} alt="" />
+            )}
+          </div>
+        </header>
         <ResourcesClient
           lang={lang}
           items={items}

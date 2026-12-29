@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDropzone } from 'react-dropzone'
@@ -45,7 +46,8 @@ const POPULAR_ICONS = [
 ]
 
 export default function SvgConverter() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
   const [showArticle, setShowArticle] = useState(false)
   const [mobileTab, setMobileTab] = useState<MobileTab>('canvas')
   
@@ -540,7 +542,7 @@ export default function SvgConverter() {
   const renderTopToolbar = () => (
     <div className="h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] bg-bg-base flex items-center justify-between gap-2">
       {/* View Mode Segmented Control */}
-      <div className="flex items-center p-0.5 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] shrink-0">
+      <div className="flex items-center p-0.5 rounded-lg bg-bg-subtle shrink-0">
         {(
           [
             { id: 'preview' as const, icon: Eye, label: t('pages.svgConverter.toolbar.preview') },
@@ -558,7 +560,7 @@ export default function SvgConverter() {
               !svgCode
                 ? "opacity-30 cursor-not-allowed"
                 : viewMode === vm.id
-                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                ? "bg-bg-surface text-primary shadow-sm"
                 : "text-secondary hover:text-primary"
             )}
           >
@@ -636,7 +638,7 @@ export default function SvgConverter() {
               className={cn(
                 "w-7 h-7 rounded-lg flex items-center justify-center transition-colors disabled:opacity-30",
                 bgMode === bg.id
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                  ? "pk-selected"
                   : "text-secondary hover:text-primary"
               )}
             >
@@ -662,25 +664,30 @@ export default function SvgConverter() {
       <div className="w-full max-w-2xl mx-auto">
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-12"
+          className="pk-extra-drop emil-press w-full rounded-[24px] bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-12"
         >
-          <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-            <Code2 size={22} strokeWidth={1.85} />
-          </div>
+          <ToolIcon name="svgConverter" />
           <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-            {t('pages.svgConverter.upload')} / URL / {t('pages.svgConverter.library')}
+            {t('tools.svgConverter')}
           </div>
           <div className="text-[12.5px] text-secondary max-w-sm mb-5">
             {t('pages.svgConverter.empty.desc')}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap justify-center items-center gap-2">
+            <button
+              type="button"
+              className="pk-cta"
+              onClick={(e) => { e.stopPropagation(); fileInputRef.current?.click() }}
+            >
+              <Upload size={15} /> {isZh ? '打开 SVG' : 'Open SVG'}
+            </button>
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowUrlPrompt(true);
               }}
-              className="h-9 px-4 rounded-full bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
+              className="h-9 px-4 rounded-full bg-bg-surface text-primary text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
             >
               <LinkIcon size={14} /> URL
             </button>
@@ -690,7 +697,7 @@ export default function SvgConverter() {
                 e.stopPropagation();
                 setShowLibrary(true);
               }}
-              className="h-9 px-4 rounded-full bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
+              className="h-9 px-4 rounded-full bg-bg-surface text-primary text-[12.5px] font-medium shadow-sm ring-1 ring-black/[0.08] dark:ring-white/[0.12] flex items-center gap-1.5 hover:opacity-85"
             >
               <Library size={14} /> {t('pages.svgConverter.library')}
             </button>
@@ -709,15 +716,15 @@ export default function SvgConverter() {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
+          className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
         >
           <Upload size={13} />
-          <span>上传</span>
+          <span>{t('pages.svgConverter.upload')}</span>
         </button>
         <button
           type="button"
           onClick={() => setShowUrlPrompt(true)}
-          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
+          className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
         >
           <LinkIcon size={13} />
           <span>URL</span>
@@ -725,10 +732,10 @@ export default function SvgConverter() {
         <button
           type="button"
           onClick={() => setShowLibrary(true)}
-          className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
+          className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 flex items-center justify-center gap-1"
         >
           <Library size={13} />
-          <span>图标库</span>
+          <span>{t('pages.svgConverter.library')}</span>
         </button>
       </div>
 
@@ -744,7 +751,7 @@ export default function SvgConverter() {
               type="button"
               disabled={!svgCode}
               onClick={() => handleTransform(op)}
-              className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
+              className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
             >
               <RotateCw size={12} /> {(i + 1) * 90}°
             </button>
@@ -755,7 +762,7 @@ export default function SvgConverter() {
             type="button"
             disabled={!svgCode}
             onClick={() => handleTransform('flipH')}
-            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
+            className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
           >
             <FlipHorizontal size={12} /> {t('pages.svgConverter.transform.flipH')}
           </button>
@@ -763,7 +770,7 @@ export default function SvgConverter() {
             type="button"
             disabled={!svgCode}
             onClick={() => handleTransform('flipV')}
-            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
+            className="h-8 rounded-xl bg-bg-subtle text-[12px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1"
           >
             <FlipVertical size={12} /> {t('pages.svgConverter.transform.flipV')}
           </button>
@@ -783,14 +790,14 @@ export default function SvgConverter() {
             )}
           </span>
         </div>
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-bg-subtle">
           <button
             type="button"
             onClick={() => setOptimizeMode('safe')}
             className={cn(
               "h-7 rounded-lg text-[11.5px] font-medium transition-all",
               optimizeMode === 'safe'
-                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                ? "bg-bg-surface text-primary shadow-sm"
                 : "text-secondary"
             )}
           >
@@ -802,7 +809,7 @@ export default function SvgConverter() {
             className={cn(
               "h-7 rounded-lg text-[11.5px] font-medium transition-all",
               optimizeMode === 'aggressive'
-                ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                ? "bg-bg-surface text-primary shadow-sm"
                 : "text-secondary"
             )}
           >
@@ -813,17 +820,17 @@ export default function SvgConverter() {
           type="button"
           disabled={!svgCode || isOptimizing}
           onClick={handleOptimize}
-          className="w-full h-9 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5"
+          className="w-full h-9 rounded-full pk-selected text-[12.5px] font-semibold disabled:opacity-40 flex items-center justify-center gap-1.5"
         >
           <CheckCircle size={13} />
-          {isOptimizing ? '优化中...' : t('pages.svgConverter.optimize.btnOptimize')}
+          {isOptimizing ? (isZh ? '优化中…' : 'Optimizing…') : t('pages.svgConverter.optimize.btnOptimize')}
         </button>
         <div className="grid grid-cols-2 gap-1.5">
           <button
             type="button"
             disabled={!svgCode}
             onClick={handleCopySVG}
-            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-primary disabled:opacity-40"
+            className="h-8 rounded-xl bg-bg-subtle text-[11.5px] font-medium text-primary disabled:opacity-40"
           >
             {t('pages.svgConverter.optimize.copySvg')}
           </button>
@@ -838,9 +845,9 @@ export default function SvgConverter() {
                 toast.success(t('pages.svgConverter.optimize.restored'));
               }
             }}
-            className="h-8 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-primary disabled:opacity-40"
+            className="h-8 rounded-xl bg-bg-subtle text-[11.5px] font-medium text-primary disabled:opacity-40"
           >
-            还原原码
+            {isZh ? '还原源码' : 'Restore source'}
           </button>
         </div>
       </div>
@@ -854,7 +861,7 @@ export default function SvgConverter() {
           <select
             value={exportScale}
             onChange={(e) => setExportScale(Number(e.target.value))}
-            className="h-8 px-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] text-primary outline-none"
+            className="h-8 px-2.5 rounded-xl bg-bg-subtle text-[12px] text-primary outline-none"
           >
             <option value={1}>1x</option>
             <option value={2}>2x</option>
@@ -863,7 +870,7 @@ export default function SvgConverter() {
           <select
             value={exportBg}
             onChange={(e) => setExportBg(e.target.value)}
-            className="h-8 px-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[12px] text-primary outline-none"
+            className="h-8 px-2.5 rounded-xl bg-bg-subtle text-[12px] text-primary outline-none"
           >
             <option value="transparent">{t('pages.svgConverter.export.bgTransparent')}</option>
             <option value="white">{t('pages.svgConverter.export.bgWhite')}</option>
@@ -874,10 +881,10 @@ export default function SvgConverter() {
           type="button"
           onClick={handleExportPNG}
           disabled={!svgCode || isExporting}
-          className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1.5"
+          className="w-full h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium text-primary hover:bg-black/10 disabled:opacity-40 flex items-center justify-center gap-1.5"
         >
           <Upload size={13} className="rotate-180" />
-          {isExporting ? '导出中...' : t('pages.svgConverter.export.btnExportPng')}
+          {isExporting ? (isZh ? '导出中…' : 'Exporting…') : t('pages.svgConverter.export.btnExportPng')}
         </button>
       </div>
     </div>
@@ -897,9 +904,9 @@ export default function SvgConverter() {
       />
 
       {/* LEFT Desktop Apple macOS Inspector */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t('tools.svgConverter', 'SVG 编辑器')}
           </span>
           <button
@@ -921,7 +928,7 @@ export default function SvgConverter() {
             <button
               type="button"
               onClick={handleDownloadSVG}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <Upload size={15} className="rotate-180" />
               <span>{t('pages.svgConverter.export.downloadSvg')}</span>
@@ -951,7 +958,7 @@ export default function SvgConverter() {
                   )}
                 >
                   <div className="flex items-center justify-between px-4 py-2 border-b border-[#2d2d2d] bg-[#252526]">
-                    <span className="text-xs font-medium text-white/70">SVG Source</span>
+                    <span className="text-xs font-medium text-white/70">{isZh ? 'SVG 源码' : 'SVG source'}</span>
                     <button
                       type="button"
                       onClick={handleCopySVG}
@@ -984,7 +991,7 @@ export default function SvgConverter() {
                 <div
                   className={cn(
                     "flex-1 flex flex-col items-center justify-center overflow-auto relative p-4",
-                    bgMode === 'light' ? "bg-white" : bgMode === 'dark' ? "bg-[#121214]" : "bg-[#f5f5f7] dark:bg-[#121214]"
+                    bgMode === 'light' ? "bg-white" : bgMode === 'dark' ? "bg-[#121214]" : "pk-stage"
                   )}
                   style={
                     bgMode === 'grid'
@@ -1009,20 +1016,20 @@ export default function SvgConverter() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {svgCode && (
-          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
             <div className="flex items-center gap-2 h-11">
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>工具与优化</span>
+                <span>{isZh ? '工具与优化' : 'Tools & optimization'}</span>
               </button>
               <button
                 type="button"
                 onClick={handleDownloadSVG}
-                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <Upload size={15} className="rotate-180" />
                 <span>{t('pages.svgConverter.export.downloadSvg')}</span>
@@ -1039,7 +1046,7 @@ export default function SvgConverter() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1066,7 +1073,7 @@ export default function SvgConverter() {
           onClick={() => setShowLibrary(false)}
         >
           <div
-            className="w-full max-w-4xl max-h-[85vh] bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-4xl max-h-[85vh] bg-bg-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-black/[0.06] dark:border-white/[0.08] shrink-0">
@@ -1093,7 +1100,7 @@ export default function SvgConverter() {
                     setLibraryLimit(30)
                   }}
                   placeholder={t('pages.svgConverter.libraryModal.search')}
-                  className="w-full pl-9 pr-4 py-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-full text-sm outline-none"
+                  className="w-full pl-9 pr-4 py-2.5 bg-bg-subtle rounded-full text-sm outline-none"
                 />
               </div>
             </div>
@@ -1107,7 +1114,7 @@ export default function SvgConverter() {
                       key={name}
                       type="button"
                       onClick={() => handleLoadPreset(name)}
-                      className="flex flex-col items-center justify-center gap-2 aspect-square rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-black/10 dark:hover:bg-white/10 text-primary transition-colors"
+                      className="flex flex-col items-center justify-center gap-2 aspect-square rounded-2xl bg-bg-subtle hover:bg-black/10 dark:hover:bg-white/10 text-primary transition-colors"
                     >
                       <img
                         src={`/icons/svg/${name}.svg`}
@@ -1127,7 +1134,7 @@ export default function SvgConverter() {
                   <button
                     type="button"
                     onClick={() => setLibraryLimit((l) => l + 30)}
-                    className="h-9 px-6 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold"
+                    className="h-9 px-6 rounded-full pk-selected text-[12.5px] font-semibold"
                   >
                     {t('pages.svgConverter.libraryModal.loadMore')}
                   </button>
@@ -1145,7 +1152,7 @@ export default function SvgConverter() {
           onClick={() => setShowUrlPrompt(false)}
         >
           <div
-            className="w-full max-w-md bg-white dark:bg-[#1c1c1e] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+            className="w-full max-w-md bg-bg-surface rounded-2xl shadow-2xl flex flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-4 border-b border-black/[0.06] dark:border-white/[0.08]">
@@ -1171,7 +1178,7 @@ export default function SvgConverter() {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleLoadFromURL()
                 }}
-                className="w-full px-4 py-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-xl text-sm outline-none"
+                className="w-full px-4 py-2.5 bg-bg-subtle rounded-xl text-sm outline-none"
               />
               <div className="flex justify-end gap-2 pt-1">
                 <button
@@ -1185,9 +1192,9 @@ export default function SvgConverter() {
                   type="button"
                   onClick={handleLoadFromURL}
                   disabled={!urlInput || isLoading}
-                  className="h-9 px-5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold disabled:opacity-40"
+                  className="h-9 px-5 rounded-full pk-selected text-[13px] font-semibold disabled:opacity-40"
                 >
-                  {isLoading ? '加载中...' : t('pages.svgConverter.urlModal.load')}
+                  {isLoading ? (isZh ? '加载中…' : 'Loading…') : t('pages.svgConverter.urlModal.load')}
                 </button>
               </div>
             </div>

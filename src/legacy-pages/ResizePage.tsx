@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -583,7 +584,7 @@ export default function ResizePage() {
             className={cn(
               "emil-press py-1.5 rounded-[9px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150",
               selected
-                ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                 : "text-secondary hover:text-primary"
             )}
           >
@@ -608,7 +609,7 @@ export default function ResizePage() {
                   applyPreset(p.w, p.h);
                   setMobileSheetOpen(false);
                 }}
-                className="emil-press px-2.5 py-1 rounded-[9px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] text-[11.5px] text-primary font-medium tabular-nums transition-colors"
+                className="emil-press px-2.5 py-1 rounded-[9px] bg-[#f5f5f7] dark:bg-white/[0.07] hover:bg-bg-muted dark:hover:bg-white/[0.12] text-[11.5px] text-primary font-medium tabular-nums transition-colors"
               >
                 {t(p.labelKey)}
                 <span className="text-secondary/70 ml-1 text-[10.5px]">
@@ -642,7 +643,7 @@ export default function ResizePage() {
           max="100"
           value={quality}
           onChange={(e) => setQuality(+e.target.value)}
-          className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
+          className="w-full accent-lime-600 h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
         />
       </div>
 
@@ -659,7 +660,7 @@ export default function ResizePage() {
               className={cn(
                 "emil-press py-1.5 rounded-[9px] text-[12px] font-medium transition-[background-color,color,box-shadow] duration-150",
                 algorithm === a.key
-                  ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                  ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                   : "text-secondary hover:text-primary"
               )}
             >
@@ -683,7 +684,7 @@ export default function ResizePage() {
                 className={cn(
                   "emil-press py-1.5 rounded-[9px] text-[12px] font-medium transition-colors",
                   bgColor === b.key
-                    ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                    ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                     : "text-secondary hover:text-primary"
                 )}
               >
@@ -699,7 +700,7 @@ export default function ResizePage() {
           type="checkbox"
           checked={preventUp}
           onChange={(e) => setPreventUp(e.target.checked)}
-          className="rounded accent-[#1d1d1f] dark:accent-white"
+          className="rounded accent-lime-600"
         />
         <span>{t("pages.resize.preventUpscaling")}</span>
       </label>
@@ -738,14 +739,14 @@ export default function ResizePage() {
         {/* ==============================================================
             DESKTOP INSPECTOR SIDEBAR — Clean Apple macOS Utility Panel
         ============================================================== */}
-        <aside className="hidden md:flex flex-col w-[296px] lg:w-[312px] shrink-0 bg-bg-base border-r border-border-default/60 z-10">
+        <aside className="pk-controls hidden md:flex flex-col w-[296px] lg:w-[312px] shrink-0 bg-bg-base border-r border-border-default/60 z-10">
           <div className="px-4 h-12 border-b border-border-default/60 shrink-0 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="text-[14px] font-semibold text-primary tracking-[-0.01em]">
                 {t("tools.resizeImage", isZh ? "图片缩放" : "Resize")}
               </span>
               {images.length > 0 && (
-                <span className="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary">
+                <span className="text-[11px] font-medium tabular-nums px-1.5 py-0.5 rounded-md bg-bg-subtle text-secondary">
                   {images.length}
                 </span>
               )}
@@ -782,7 +783,7 @@ export default function ResizePage() {
                     className={cn(
                       "shrink-0 w-11 h-11 rounded-[10px] overflow-visible relative cursor-pointer transition-opacity",
                       i === activeIdx
-                        ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
+                        ? "ring-2 ring-lime-600 opacity-100"
                         : "opacity-55 hover:opacity-100"
                     )}
                   >
@@ -793,7 +794,7 @@ export default function ResizePage() {
                         e.stopPropagation();
                         removeImg(img.id);
                       }}
-                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#1d1d1f] text-white rounded-full flex items-center justify-center z-10"
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 pk-selected rounded-full flex items-center justify-center z-10"
                     >
                       <X size={9} />
                     </button>
@@ -806,7 +807,7 @@ export default function ResizePage() {
           <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-5">
             {/* Compact Output Summary */}
             {active && (
-              <div className="rounded-[14px] bg-[#f5f5f7] dark:bg-white/[0.06] px-3.5 py-3">
+              <div className="rounded-[14px] bg-bg-subtle px-3.5 py-3">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[12px] text-secondary tabular-nums truncate">
                     {active.w}×{active.h} → {actualOut.ow}×{actualOut.oh}
@@ -837,7 +838,7 @@ export default function ResizePage() {
                     className={cn(
                       "emil-press py-2 px-2.5 rounded-[10px] text-[12.5px] font-medium transition-[background-color,color,box-shadow] duration-150 truncate",
                       method === m.key
-                        ? "bg-white dark:bg-[#2c2c2e] text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
+                        ? "bg-bg-surface text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]"
                         : "text-secondary hover:text-primary"
                     )}
                   >
@@ -860,7 +861,7 @@ export default function ResizePage() {
                   max="200"
                   value={pct}
                   onChange={(e) => handlePctPreset(+e.target.value)}
-                  className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
+                  className="w-full accent-lime-600 h-1.5 bg-[#e5e5ea] dark:bg-white/15 rounded-full"
                 />
                 <div className="grid grid-cols-6 gap-1">
                   {SPEED_PRESETS.map((v) => (
@@ -871,7 +872,7 @@ export default function ResizePage() {
                       className={cn(
                         "emil-press py-1.5 rounded-[8px] text-[11px] font-medium tabular-nums transition-colors",
                         pct === v
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          ? "pk-selected"
                           : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                       )}
                     >
@@ -913,7 +914,7 @@ export default function ResizePage() {
                       className={cn(
                         "emil-press py-1.5 rounded-[8px] text-[11.5px] font-medium tabular-nums transition-colors",
                         Number(exactW) === px
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          ? "pk-selected"
                           : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                       )}
                     >
@@ -968,7 +969,7 @@ export default function ResizePage() {
                     className={cn(
                       "emil-press w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-colors",
                       lockRatio
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        ? "pk-selected"
                         : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
                     )}
                   >
@@ -996,7 +997,7 @@ export default function ResizePage() {
                         className={cn(
                           "emil-press py-1.5 rounded-[8px] text-[10.5px] font-medium transition-colors",
                           selected
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                         )}
                       >
@@ -1047,7 +1048,7 @@ export default function ResizePage() {
                   type="button"
                   onClick={downloadOne}
                   disabled={!hasValidResult}
-                  className="emil-press flex-1 h-10 bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
+                  className="emil-press flex-1 h-10 pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] font-medium text-[13px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
                 >
                   <Download size={15} />
                   {t("pages.resize.download")}
@@ -1057,7 +1058,7 @@ export default function ResizePage() {
                     type="button"
                     onClick={downloadAll}
                     disabled={isProc}
-                    className="emil-press h-10 px-3.5 bg-[#f5f5f7] dark:bg-white/[0.08] hover:bg-[#ebebf0] dark:hover:bg-white/[0.14] text-primary font-medium text-[12.5px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
+                    className="emil-press h-10 px-3.5 bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.14] text-primary font-medium text-[12.5px] rounded-full flex items-center justify-center gap-1.5 transition-colors duration-150"
                   >
                     <Archive size={14} />
                     {queueProgress || "ZIP"}
@@ -1067,7 +1068,7 @@ export default function ResizePage() {
                   type="button"
                   onClick={clearAll}
                   aria-label={t("pages.compress.clear")}
-                  className="emil-press w-10 h-10 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] hover:bg-[#ebebf0] dark:hover:bg-white/[0.14] text-secondary hover:text-primary flex items-center justify-center shrink-0 transition-colors duration-150"
+                  className="emil-press w-10 h-10 rounded-full bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.14] text-secondary hover:text-primary flex items-center justify-center shrink-0 transition-colors duration-150"
                 >
                   <Trash2 size={15} />
                 </button>
@@ -1094,7 +1095,7 @@ export default function ResizePage() {
           {active ? (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Mobile Top Status Strip (fixed height, zero shift) */}
-              <div className="md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
+              <div className="pk-status md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
                 <div
                   className={cn(
                     "flex items-center gap-2 min-w-0 transition-opacity duration-150",
@@ -1164,7 +1165,7 @@ export default function ResizePage() {
 
                 {/* Solid high-contrast floating control bar on mobile — crisp & readable */}
                 {method === "percentage" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
                     {SPEED_PRESETS.map((v) => (
                       <button
                         key={v}
@@ -1173,7 +1174,7 @@ export default function ResizePage() {
                         className={cn(
                           "emil-press flex-1 shrink-0 h-7 px-2 rounded-full text-[12px] font-medium tabular-nums transition-colors",
                           pct === v
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "text-[#3a3a3c] dark:text-white/80"
                         )}
                       >
@@ -1184,7 +1185,7 @@ export default function ResizePage() {
                 )}
 
                 {(method === "longEdge" || method === "shortEdge") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
                     {EDGE_PRESETS.map((px) => (
                       <button
                         key={px}
@@ -1193,7 +1194,7 @@ export default function ResizePage() {
                         className={cn(
                           "emil-press shrink-0 h-7 px-2.5 rounded-full text-[12px] font-medium tabular-nums transition-colors",
                           Number(exactW) === px
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "text-[#3a3a3c] dark:text-white/80"
                         )}
                       >
@@ -1206,13 +1207,13 @@ export default function ResizePage() {
                       value={exactW}
                       onChange={(e) => setExactW(e.target.value)}
                       placeholder="px"
-                      className="w-16 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                      className="w-16 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                   </div>
                 )}
 
                 {(method === "exact" || method === "fitInside" || method === "fill") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1.5">
+                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1.5">
                     <input
                       type="number"
                       min="1"
@@ -1226,7 +1227,7 @@ export default function ResizePage() {
                         }
                       }}
                       placeholder={String(active.w)}
-                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                     <span className="text-[#636366] dark:text-white/60 text-xs font-medium">×</span>
                     <input
@@ -1242,7 +1243,7 @@ export default function ResizePage() {
                         }
                       }}
                       placeholder={String(active.h)}
-                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-[#1d1d1f] dark:text-white placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
                     />
                     <button
                       type="button"
@@ -1250,7 +1251,7 @@ export default function ResizePage() {
                       className={cn(
                         "emil-press w-8 h-8 rounded-full flex items-center justify-center shrink-0",
                         lockRatio
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          ? "pk-selected"
                           : "bg-[#ececf0] dark:bg-white/12 text-[#3a3a3c] dark:text-white/80"
                       )}
                     >
@@ -1263,7 +1264,7 @@ export default function ResizePage() {
               {/* ==========================================================
                   MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
-              <div className="md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
+              <div className="pk-toolbar md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
                 {images.length > 1 && (
                   <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
                     {images.map((img, i) => (
@@ -1274,7 +1275,7 @@ export default function ResizePage() {
                           className={cn(
                             "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
                             i === activeIdx
-                              ? "ring-2 ring-[#1d1d1f] dark:ring-white opacity-100"
+                              ? "ring-2 ring-lime-600 opacity-100"
                               : "opacity-50"
                           )}
                         >
@@ -1285,7 +1286,7 @@ export default function ResizePage() {
                             type="button"
                             onClick={() => removeImg(img.id)}
                             aria-label={isZh ? "移除图片" : "Remove image"}
-                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#1d1d1f] dark:bg-white text-white dark:text-[#1d1d1f] flex items-center justify-center shadow-sm"
+                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
                           >
                             <X size={9} />
                           </button>
@@ -1307,7 +1308,7 @@ export default function ResizePage() {
                         className={cn(
                           "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
                           selected
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
                         )}
                       >
@@ -1323,7 +1324,7 @@ export default function ResizePage() {
                   <button
                     type="button"
                     onClick={() => setMobileSheetOpen(true)}
-                    className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                    className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                   >
                     <SlidersHorizontal size={15} className="text-secondary" />
                     <span>{activeFormatLabel}</span>
@@ -1334,7 +1335,7 @@ export default function ResizePage() {
                       type="button"
                       onClick={downloadAll}
                       disabled={isProc}
-                      className="emil-press h-11 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                      className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                     >
                       <Archive size={15} className="text-secondary" />
                       <span>{queueProgress || "ZIP"}</span>
@@ -1345,7 +1346,7 @@ export default function ResizePage() {
                     type="button"
                     onClick={downloadOne}
                     disabled={!hasValidResult}
-                    className="emil-press flex-1 h-11 rounded-full bg-[#1d1d1f] hover:bg-black dark:bg-white dark:hover:bg-white/90 disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
+                    className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
                   >
                     <Download size={16} />
                     <span>{t("pages.resize.download")}</span>
@@ -1359,21 +1360,7 @@ export default function ResizePage() {
             ========================================================== */
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
               <div className="w-full max-w-2xl mx-auto">
-                <button
-                  type="button"
-                  onClick={() => fileRef.current?.click()}
-                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
-                >
-                  <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5">
-                    <Upload size={22} strokeWidth={1.85} />
-                  </div>
-                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                    {t("pages.compress.dropHere")}
-                  </div>
-                  <div className="text-[12.5px] text-secondary">
-                    {t("pages.compress.uploadHint")}
-                  </div>
-                </button>
+                <PictureStart pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
                 <ToolArticleBody toolKey="resize" />
               </div>
             </div>

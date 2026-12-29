@@ -7,22 +7,22 @@
 /* ── LIGHT MODE（默认）────────────────────────────────────── */
 :root {
   /* Background layer */
-  --color-bg-base: #ffffff;
+  --color-bg-base: #fafbf6;
   --color-bg-surface: #ffffff;
   --color-bg-raised: #ffffff;
-  --color-bg-subtle: #f2f2f7;
-  --color-bg-muted: #e5e5ea;
+  --color-bg-subtle: #f3f6ef;
+  --color-bg-muted: #eaf0e6;
 
   /* Text */
-  --color-text-primary: #000000;
-  --color-text-secondary: rgba(60, 60, 67, .60);
-  --color-text-tertiary: rgba(60, 60, 67, .30);
+  --color-text-primary: #26372e;
+  --color-text-secondary: #586a5e;
+  --color-text-tertiary: #617166;
   --color-text-quaternary: rgba(60, 60, 67, .18);
   --color-text-on-accent: #ffffff;
 
   /* Border */
-  --color-border: rgba(60, 60, 67, .18);
-  --color-border-strong: rgba(60, 60, 67, .36);
+  --color-border: #e2e9df;
+  --color-border-strong: #cad8c6;
 
   /* Fill */
   --color-fill-primary: rgba(120, 120, 128, .20);
@@ -31,9 +31,9 @@
   --color-fill-quaternary: rgba(120, 120, 128, .08);
 
   /* 系统色 — Light */
-  --color-blue: #007AFF;
-  --color-blue-hover: #0066D6;
-  --color-blue-muted: rgba(0, 122, 255, .12);
+  --color-blue: #28744e;
+  --color-blue-hover: #145836;
+  --color-blue-muted: #e7f5d9;
   --color-blue-foreground: #ffffff;
 
   --color-green: #34C759;
@@ -85,9 +85,9 @@
   --color-gray-500: #8e8e93;
   --color-gray-600: #636366;
   --color-gray-700: #48484a;
-  --color-gray-800: #3a3a3c;
-  --color-gray-900: #2c2c2e;
-  --color-gray-950: #1c1c1e;
+  --color-gray-800: #405046;
+  --color-gray-900: #323f39;
+  --color-gray-950: #2b3731;
 
   /* 语义别名 */
   --color-primary: var(--color-blue);
@@ -182,21 +182,21 @@
 /* ── DARK MODE ─────────────────────────────────────────────── */
 html.dark {
   /* Background layer */
-  --color-bg-base: #000000;
-  --color-bg-surface: #1c1c1e;
-  --color-bg-raised: #2c2c2e;
-  --color-bg-subtle: #1c1c1e;
-  --color-bg-muted: #3a3a3c;
+  --color-bg-base: #222c28;
+  --color-bg-surface: #2b3731;
+  --color-bg-raised: #323f39;
+  --color-bg-subtle: #2b3731;
+  --color-bg-muted: #405046;
 
   /* Text */
   --color-text-primary: #ffffff;
-  --color-text-secondary: rgba(235, 235, 245, .60);
-  --color-text-tertiary: rgba(235, 235, 245, .30);
+  --color-text-secondary: #c0cec2;
+  --color-text-tertiary: #a6b9ac;
   --color-text-quaternary: rgba(235, 235, 245, .18);
 
   /* Border */
-  --color-border: rgba(84, 84, 88, .55);
-  --color-border-strong: rgba(84, 84, 88, .80);
+  --color-border: #405046;
+  --color-border-strong: #546859;
 
   /* Fill */
   --color-fill-primary: rgba(120, 120, 128, .36);
@@ -205,9 +205,9 @@ html.dark {
   --color-fill-quaternary: rgba(120, 120, 128, .18);
 
   /* 系统色 — Dark（偏亮，保证对比度）*/
-  --color-blue: #409CFF;
-  --color-blue-hover: #73B9FF;
-  --color-blue-muted: rgba(64, 156, 255, .20);
+  --color-blue: #b8e87c;
+  --color-blue-hover: #d1fc54;
+  --color-blue-muted: #3a503b;
 
   --color-green: #30D158;
   --color-green-hover: #28A745;
@@ -243,9 +243,9 @@ html.dark {
   --color-teal-muted: rgba(64, 203, 224, .20);
 
   /* 灰阶反转 */
-  --color-gray-50: #1c1c1e;
-  --color-gray-100: #2c2c2e;
-  --color-gray-200: #3a3a3c;
+  --color-gray-50: #2b3731;
+  --color-gray-100: #323f39;
+  --color-gray-200: #405046;
   --color-gray-300: #48484a;
   --color-gray-400: #636366;
   --color-gray-500: #8e8e93;

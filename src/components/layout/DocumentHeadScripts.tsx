@@ -13,11 +13,12 @@ const THEME_INIT_SCRIPT = `
 export function DocumentHeadAssets() {
   return (
     <>
-      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-      <link rel="icon" type="image/x-icon" href="/logo.ico" />
+      <link rel="icon" type="image/x-icon" href="/favicon.ico?v=peak" />
+      <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=peak" />
+      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
       <meta name="google-adsense-account" content="ca-pub-8411665379717170" />
-      <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-      <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+      <meta name="theme-color" content="#fafbf5" media="(prefers-color-scheme: light)" />
+      <meta name="theme-color" content="#212b25" media="(prefers-color-scheme: dark)" />
       <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       <script async src="https://www.googletagmanager.com/gtag/js?id=G-HL7L2HEE3F" />
       <script

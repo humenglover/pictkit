@@ -4,7 +4,7 @@ export default {
   subtitle: "Image tools that run in your browser. No uploads, no sign-up.",
   intent: {
     title: "Why PictKit",
-    desc: "Compressing a photo, converting a format, or checking EXIF shouldn't require heavy desktop apps or uploading files to an unknown server. PictKit puts 23 everyday image tools directly in your browser so your files stay on your device."
+    desc: "Compressing a photo, converting a format, or checking EXIF shouldn't require heavy desktop apps or uploading files to an unknown server. PictKit puts 19 everyday image tools directly in your browser so your files stay on your device."
   },
   process: {
     title: "How it works",

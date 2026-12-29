@@ -63,26 +63,16 @@ export default async function AboutPage({
         ])}
       />
 
-      {/* Quiet Header */}
-      <section className="w-full pt-10 pb-8 sm:pt-14 sm:pb-10 px-4">
-        <div className="max-w-5xl mx-auto text-center">
-          <h1
-            className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-3"
-            style={{ animationDelay: "0ms" }}
-          >
-            {about.title}
-          </h1>
-          <p
-            className="emil-enter text-[15px] sm:text-base text-secondary max-w-xl mx-auto leading-relaxed text-balance"
-            style={{ animationDelay: "40ms" }}
-          >
-            {about.subtitle}
-          </p>
-        </div>
+      <section className="px-4">
+        <header className="pk-banner pk-about">
+          <img src="/brand/mark.svg" alt="" width={80} height={80} />
+          <div><h1>{about.title}</h1><p>{about.subtitle}</p></div>
+          <Link href={lp("")} className="pk-cta">{lang === "zh" ? "打开工具箱" : "Explore tools"}<ChevronRight size={16} /></Link>
+        </header>
       </section>
 
       {/* Core Principles */}
-      <section className="w-full pb-12 px-4">
+      <section className="w-full pb-4 px-4">
         <div
           className="emil-enter max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"
           style={{ animationDelay: "75ms" }}
@@ -118,7 +108,7 @@ export default async function AboutPage({
       </section>
 
       {/* Tech Highlights + Starry Tech Constellation */}
-      <section className="w-full pb-14 px-4">
+      <section className="w-full pb-7 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 mb-6">
             {[
@@ -155,7 +145,10 @@ export default async function AboutPage({
             ))}
           </div>
 
-          <AboutConstellationIsland techNames={techNames} />
+          <details className="pk-tech">
+            <summary>{lang === "zh" ? "查看 PictKit 技术星图" : "Explore the PictKit technology map"}</summary>
+            <AboutConstellationIsland techNames={techNames} />
+          </details>
         </div>
       </section>
 

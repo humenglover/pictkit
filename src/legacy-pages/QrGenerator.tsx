@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { QRCodeSVG, QRCodeCanvas } from "qrcode.react";
@@ -32,7 +33,8 @@ const LEVEL_OPTIONS: { id: ErrorCorrectionLevel; label: string }[] = [
 ];
 
 export default function QrGenerator() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
   const [showArticle, setShowArticle] = useState(false);
   const [activeTab, setActiveTab] = useState<TabType>("text");
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
@@ -129,7 +131,7 @@ export default function QrGenerator() {
   ];
 
   const inputCls =
-    "w-full px-3 py-2.5 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] text-[13px] text-[#1d1d1f] dark:text-white placeholder:text-secondary/60 outline-none focus:ring-2 focus:ring-[#1d1d1f]/20 dark:focus:ring-white/25 transition-all";
+    "w-full px-3 py-2.5 rounded-xl bg-bg-subtle text-[13px] text-primary placeholder:text-secondary/60 outline-none focus:ring-2 focus:ring-[#1d1d1f]/20 dark:focus:ring-white/25 transition-all";
 
   const ContentForm = () => (
     <div className="space-y-2.5">
@@ -180,7 +182,7 @@ export default function QrGenerator() {
           >
             <option value="WPA">WPA/WPA2</option>
             <option value="WEP">WEP</option>
-            <option value="nopass">无密码</option>
+            <option value="nopass">{isZh ? "无密码" : "No password"}</option>
           </select>
         </div>
       )}
@@ -272,7 +274,7 @@ export default function QrGenerator() {
   const StylePanel = () => (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2.5">
-        <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer">
+        <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer">
           <input
             type="color"
             value={fgColor}
@@ -284,7 +286,7 @@ export default function QrGenerator() {
             <div className="text-[11.5px] font-mono font-medium uppercase">{fgColor}</div>
           </div>
         </label>
-        <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer">
+        <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer">
           <input
             type="color"
             value={bgColor}
@@ -311,8 +313,8 @@ export default function QrGenerator() {
               className={cn(
                 "h-8 rounded-xl text-[12px] font-medium tabular-nums transition-colors",
                 size === s
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary hover:text-primary"
               )}
             >
               {s}
@@ -334,8 +336,8 @@ export default function QrGenerator() {
               className={cn(
                 "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
                 level === opt.id
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary hover:text-primary"
               )}
             >
               {opt.id}
@@ -364,9 +366,9 @@ export default function QrGenerator() {
       )}
 
       {/* LEFT Desktop Apple macOS Inspector */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t("tools.qrGenerator", "二维码生成")}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -405,8 +407,8 @@ export default function QrGenerator() {
                   className={cn(
                     "h-8 px-2 rounded-xl text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors",
                     active
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary hover:text-primary"
                   )}
                 >
                   <Icon size={13} />
@@ -428,7 +430,7 @@ export default function QrGenerator() {
             <button
               type="button"
               onClick={() => downloadQR("PNG")}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <Download className="w-4 h-4" />
               <span>{t("pages.qrGenerator.preview.download")} (PNG)</span>
@@ -439,7 +441,7 @@ export default function QrGenerator() {
                   key={fmt}
                   type="button"
                   onClick={() => downloadQR(fmt)}
-                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                  className="h-8 rounded-full bg-bg-subtle text-[11.5px] font-medium text-primary hover:bg-black/10"
                 >
                   {fmt}
                 </button>
@@ -452,9 +454,9 @@ export default function QrGenerator() {
       {/* RIGHT Main Preview Stage + Mobile Responsive Flow */}
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {/* Mobile Top Bar */}
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-          <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white">
-            {t("tools.qrGenerator", "二维码生成")}
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+          <span className="text-[13px] font-semibold text-primary">
+            {isZh ? "二维码内容" : "QR content"}
           </span>
           <div className="flex items-center gap-0.5">
             {generatedContent && (
@@ -494,8 +496,8 @@ export default function QrGenerator() {
                       className={cn(
                         "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 flex items-center gap-1.5 transition-colors",
                         active
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary"
                       )}
                     >
                       <Icon size={13} />
@@ -509,7 +511,7 @@ export default function QrGenerator() {
 
             {/* Live QR Preview Card (Pixel-aligned max-w-2xl) */}
             {generatedContent ? (
-              <div className="rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] p-6 sm:p-10 flex flex-col items-center justify-center text-center shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+              <div className="rounded-[24px] bg-bg-subtle p-6 sm:p-10 flex flex-col items-center justify-center text-center shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                 <div
                   className="p-4 rounded-2xl shadow-sm ring-1 ring-black/[0.06]"
                   style={{ backgroundColor: bgColor }}
@@ -526,14 +528,12 @@ export default function QrGenerator() {
                   />
                 </div>
                 <div className="mt-4 text-[12px] text-secondary tabular-nums">
-                  {size} × {size} px · 容错 {level}
+                  {size} × {size} px · {isZh ? "容错" : "ECC"} {level}
                 </div>
               </div>
             ) : (
-              <div className="rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center">
-                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4">
-                  <QrCode size={22} strokeWidth={1.85} />
-                </div>
+              <div className="pk-extra-drop rounded-[24px] bg-bg-subtle shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center">
+                <ToolIcon name="qrGenerator" />
                 <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
                   {t("pages.qrGenerator.empty.title", "输入内容实时生成二维码")}
                 </div>
@@ -548,21 +548,21 @@ export default function QrGenerator() {
         </div>
 
         {/* Mobile Fixed-Height Bottom Dock */}
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
           <div className="flex items-center gap-2 h-11">
             <button
               type="button"
               onClick={() => setMobileSheetOpen(true)}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>样式</span>
+              <span>{isZh ? "样式" : "Style"}</span>
             </button>
             <button
               type="button"
               disabled={!generatedContent}
               onClick={() => downloadQR("PNG")}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
             >
               <Download className="w-4 h-4" />
               <span>{t("pages.qrGenerator.preview.download")}</span>
@@ -578,11 +578,11 @@ export default function QrGenerator() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">样式与导出格式</span>
+              <span className="text-[14px] font-semibold">{isZh ? "样式与导出格式" : "Style and export format"}</span>
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(false)}

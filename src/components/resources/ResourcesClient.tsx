@@ -104,12 +104,12 @@ export function ResourcesClient({
 
   return (
     <>
-      {/* Apple Pill Search */}
-      <div className="max-w-xl mx-auto mb-6">
+      <div className="pk-guide-search">
         <div className="relative">
           <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary/70" />
           <input
-            type="text"
+            type="search"
+            aria-label={labels.search}
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -122,10 +122,11 @@ export function ResourcesClient({
       </div>
 
       {/* Category Filter Pills + Sort */}
-      <div className="flex items-center w-full gap-3 mb-8">
+      <div className="pk-categories flex items-center w-full gap-3 mb-6">
         <div className="flex-1 min-w-0 overflow-x-auto custom-scrollbar flex items-center gap-1.5 pb-2 -mb-2">
           <button
             type="button"
+            aria-pressed={activeCategory === null}
             onClick={() => setActiveCategory(null)}
             className={`emil-press shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-medium transition-colors duration-150 ${
               activeCategory === null
@@ -139,6 +140,7 @@ export function ResourcesClient({
             <button
               type="button"
               key={category}
+              aria-pressed={activeCategory === category}
               onClick={() =>
                 setActiveCategory(activeCategory === category ? null : category)
               }
@@ -156,6 +158,7 @@ export function ResourcesClient({
         <div className="relative shrink-0">
           <button
             type="button"
+            aria-expanded={sortOpen}
             onClick={() => setSortOpen(!sortOpen)}
             className="emil-press flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-medium text-secondary bg-[#f5f5f7] dark:bg-white/[0.07] hover:text-primary hover:bg-[#ebebf0] dark:hover:bg-white/[0.12] transition-colors duration-150"
           >
@@ -200,20 +203,20 @@ export function ResourcesClient({
             key={article.slug}
             href={`/${lang}/resources/${article.slug}`}
             prefetch={false}
-            className="emil-tile emil-press group flex flex-col p-5 sm:p-6 rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.1]"
+            className="pk-guide-entry emil-press group flex flex-col p-5 sm:p-6 rounded-[18px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.1]"
           >
             <div className="flex items-center justify-between text-[11px] font-medium text-secondary/75 mb-2.5">
-              <span className="text-[#0071e3] dark:text-[#2997ff]">
+              <span className="pk-category-tag" data-category={article.category}>
                 {article.categoryLabel}
               </span>
               <time dateTime={article.date} className="tabular-nums">
                 {article.date}
               </time>
             </div>
-            <h2 className="text-[15px] sm:text-[16px] font-semibold text-primary tracking-[-0.01em] leading-snug mb-2 line-clamp-2 group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
+            <h2 className="text-[15px] sm:text-[16px] font-semibold text-primary tracking-[-0.01em] leading-snug mb-2 group-hover:text-[#0071e3] dark:group-hover:text-[#2997ff] transition-colors duration-150">
               {article.title}
             </h2>
-            <p className="text-[12.5px] text-secondary leading-relaxed line-clamp-2 mb-4 flex-1">
+            <p className="text-[14px] text-secondary leading-relaxed line-clamp-2 mb-4">
               {article.excerpt}
             </p>
             <span className="inline-flex items-center gap-0.5 text-[#0071e3] dark:text-[#2997ff] font-medium text-[12px] mt-auto">

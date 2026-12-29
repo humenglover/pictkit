@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -149,7 +150,6 @@ export default function ColorPicker() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [hasEyeDropper, setHasEyeDropper] = useState(false);
 
   // Real-time magnifier loupe state
@@ -380,42 +380,9 @@ export default function ColorPicker() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12 space-y-4">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(true);
-          }}
-          onDragLeave={() => setIsDraggingFile(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(false);
-            if (e.dataTransfer.files?.[0]) loadFile(e.dataTransfer.files[0]);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDraggingFile
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片取色" : "Select or drop an image to pick colors"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={files=>loadFile(files[0])}>{isZh
               ? "放大镜像素级取色 · HEX / RGB / HSL / CMYK · WCAG 对比度"
-              : "Pixel magnifier · HEX / RGB / HSL / CMYK · WCAG contrast"}
-          </p>
-        </div>
+              : "Pixel magnifier · HEX / RGB / HSL / CMYK · WCAG contrast"}</PictureStart>
 
         {/* Mobile quick EyeDropper strip (desktop already has full inspector on left) */}
         <div className="md:hidden flex flex-wrap items-center justify-center gap-2">
@@ -423,7 +390,7 @@ export default function ColorPicker() {
             <button
               type="button"
               onClick={openEyeDropper}
-              className="h-9 px-4 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-medium flex items-center gap-1.5 hover:opacity-90"
+              className="h-9 px-4 rounded-full pk-selected text-[12.5px] font-medium flex items-center gap-1.5 hover:opacity-90"
             >
               <Pipette className="w-3.5 h-3.5" />
               <span>{isZh ? "屏幕吸管取色" : "Screen EyeDropper"}</span>
@@ -475,10 +442,10 @@ export default function ColorPicker() {
             key={row.id}
             type="button"
             onClick={() => copyText(row.val, row.id)}
-            className="w-full h-9 px-3 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-between text-left transition-colors"
+            className="w-full h-9 px-3 rounded-xl bg-bg-subtle hover:bg-black/[0.06] dark:hover:bg-white/[0.1] flex items-center justify-between text-left transition-colors"
           >
             <span className="text-[11px] font-medium text-secondary w-11 shrink-0">{row.label}</span>
-            <span className="text-[12px] font-mono text-[#1d1d1f] dark:text-white truncate flex-1">
+            <span className="text-[12px] font-mono text-primary truncate flex-1">
               {row.val}
             </span>
             <span className="text-secondary ml-2 shrink-0">
@@ -514,13 +481,13 @@ export default function ColorPicker() {
             }
           }}
           placeholder="#1D1D1F"
-          className="flex-1 h-9 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] px-3 text-[12.5px] font-mono outline-none"
+          className="flex-1 h-9 rounded-xl bg-bg-subtle px-3 text-[12.5px] font-mono outline-none"
         />
         {hasEyeDropper && (
           <button
             type="button"
             onClick={openEyeDropper}
-            className="w-9 h-9 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary shrink-0"
+            className="w-9 h-9 rounded-xl bg-bg-subtle flex items-center justify-center text-secondary hover:text-primary shrink-0"
             title={isZh ? "屏幕吸管" : "Screen EyeDropper"}
           >
             <Pipette className="w-4 h-4" />
@@ -571,7 +538,7 @@ export default function ColorPicker() {
                 title={`${c.hex} (${c.ratio}%)`}
                 className={cn(
                   "aspect-square rounded-xl border border-black/10 transition-transform hover:scale-105",
-                  currentColorHex === c.hex && "ring-2 ring-offset-2 ring-[#1d1d1f] dark:ring-white"
+                  currentColorHex === c.hex && "ring-2 ring-offset-2 ring-lime-600"
                 )}
               />
             ))}
@@ -639,7 +606,7 @@ export default function ColorPicker() {
                 title={hex}
                 className={cn(
                   "w-6 h-6 rounded-full border border-black/15",
-                  currentColorHex === hex && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+                  currentColorHex === hex && "ring-2 ring-offset-1 ring-lime-600"
                 )}
               />
             ))}
@@ -664,7 +631,7 @@ export default function ColorPicker() {
 
       {/* Mobile Top Strip (h-11) */}
       {imageUrl && (
-      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <button
           type="button"
           onClick={() => copyText(currentColorHex, "m-top-hex")}
@@ -674,7 +641,7 @@ export default function ColorPicker() {
             className="w-5 h-5 rounded-full border border-black/15 shrink-0"
             style={{ backgroundColor: currentColorHex }}
           />
-          <span className="text-[13px] font-mono font-semibold text-[#1d1d1f] dark:text-white">
+          <span className="text-[13px] font-mono font-semibold text-primary">
             {currentColorHex}
           </span>
           <span className="text-[11px] text-secondary">
@@ -716,7 +683,7 @@ export default function ColorPicker() {
         {!imageUrl ? (
           emptyStage
         ) : (
-        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden select-none">
+        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pk-stage overflow-hidden select-none">
           <div className="relative inline-flex max-w-full max-h-full">
             <canvas
               ref={canvasRef}
@@ -749,7 +716,7 @@ export default function ColorPicker() {
                     <div className="w-2 h-2 border border-white ring-1 ring-black/60" />
                   </div>
                 </div>
-                <span className="mt-1 px-2 py-0.5 rounded-full bg-[#1d1d1f] text-white text-[10.5px] font-mono font-semibold shadow">
+                <span className="mt-1 px-2 py-0.5 rounded-full pk-selected text-[10.5px] font-mono font-semibold shadow">
                   {loupe.hex}
                 </span>
               </div>
@@ -759,9 +726,9 @@ export default function ColorPicker() {
         )}
 
         {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
-        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {imageName || t("tools.colorPicker", isZh ? "取色器" : "Color Picker")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -798,7 +765,7 @@ export default function ColorPicker() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter, px-1 prevents left ring clipping!) */}
       {imageUrl && (
-      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {/* Row 1: Extracted Dominant Swatches (always h-9, px-1.5 so ring-2 never clips on left/right!) */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar h-9 px-1.5">
           {(extractedColors.length ? extractedColors.map((c) => c.hex) : historyColors).map((hex) => (
@@ -810,7 +777,7 @@ export default function ColorPicker() {
               aria-label={hex}
               className={cn(
                 "w-7 h-7 rounded-full shrink-0 border border-black/15 transition-transform",
-                currentColorHex === hex && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white scale-105"
+                currentColorHex === hex && "ring-2 ring-offset-1 ring-lime-600 scale-105"
               )}
             />
           ))}
@@ -821,7 +788,7 @@ export default function ColorPicker() {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{isZh ? "色值与配色" : "Details"}</span>
@@ -829,7 +796,7 @@ export default function ColorPicker() {
           <button
             type="button"
             onClick={() => copyText(currentColorHex, "m-copy")}
-            className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
           >
             {copiedId === "m-copy" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             <span>
@@ -851,7 +818,7 @@ export default function ColorPicker() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

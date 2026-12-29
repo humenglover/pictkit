@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, Info, Trash2, Image as ImageIcon, Link as LinkIcon, FileArchive, Settings, Eye } from 'lucide-react'
@@ -16,7 +17,8 @@ type BgEffectType = 'transparent' | 'solid'
 type DownloadFormat = 'PNG' | 'ICO' | 'SVG'
 
 export default function FaviconGenerator() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
   const [showArticle, setShowArticle] = useState(false)
 
   const [image, setImage] = useState<string | null>(null)
@@ -276,7 +278,7 @@ export default function FaviconGenerator() {
   const SettingsPanel = () => (
     <div className="space-y-5">
       {image && (
-        <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] p-3 flex flex-col items-center gap-3 overflow-hidden">
+        <div className="rounded-2xl bg-bg-subtle p-3 flex flex-col items-center gap-3 overflow-hidden">
           <ReactCrop
             crop={crop}
             onChange={(c) => setCrop(c)}
@@ -310,7 +312,7 @@ export default function FaviconGenerator() {
         <span className="text-[12px] font-medium text-secondary">
           {t("pages.faviconGenerator.settings.shape")}
         </span>
-        <div className="grid grid-cols-3 p-1 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06]">
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-bg-subtle">
           {(["square", "rounded", "circle"] as ShapeType[]).map((s) => (
             <button
               key={s}
@@ -319,7 +321,7 @@ export default function FaviconGenerator() {
               className={cn(
                 "h-7 rounded-lg text-[11.5px] font-medium transition-all",
                 shape === s
-                  ? "bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-sm"
+                  ? "bg-bg-surface text-primary shadow-sm"
                   : "text-secondary hover:text-primary"
               )}
             >
@@ -345,7 +347,7 @@ export default function FaviconGenerator() {
           max="40"
           value={padding}
           onChange={(e) => setPadding(Number(e.target.value))}
-          className="w-full accent-[#1d1d1f] dark:accent-white h-1.5 cursor-pointer"
+          className="w-full accent-lime-600 h-1.5 cursor-pointer"
         />
       </div>
 
@@ -360,7 +362,7 @@ export default function FaviconGenerator() {
             onClick={() => setBgEffect("transparent")}
             className={cn(
               "w-7 h-7 rounded-full border border-black/15 flex items-center justify-center transition-shadow",
-              bgEffect === "transparent" && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+              bgEffect === "transparent" && "ring-2 ring-offset-1 ring-lime-600"
             )}
             title="Transparent"
           >
@@ -368,8 +370,8 @@ export default function FaviconGenerator() {
           </button>
           <label
             className={cn(
-              "flex items-center gap-2 px-2.5 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer transition-shadow",
-              bgEffect === "solid" && "ring-2 ring-[#1d1d1f] dark:ring-white"
+              "flex items-center gap-2 px-2.5 h-8 rounded-full bg-bg-subtle cursor-pointer transition-shadow",
+              bgEffect === "solid" && "ring-2 ring-lime-600"
             )}
           >
             <input
@@ -394,9 +396,9 @@ export default function FaviconGenerator() {
       <canvas ref={canvasRef} className="hidden" />
 
       {/* LEFT Desktop Apple macOS Inspector */}
-      <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+      <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
         <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-          <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="text-[14px] font-semibold text-primary truncate">
             {t("tools.faviconGenerator", "Favicon 生成")}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -430,7 +432,7 @@ export default function FaviconGenerator() {
             <button
               type="button"
               onClick={downloadAll}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
             >
               <FileArchive className="w-4 h-4" />
               <span>{t("pages.faviconGenerator.download.all")}</span>
@@ -441,7 +443,7 @@ export default function FaviconGenerator() {
                   key={fmt}
                   type="button"
                   onClick={() => downloadFormat(fmt)}
-                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                  className="h-8 rounded-full bg-bg-subtle text-[11.5px] font-medium text-primary hover:bg-black/10"
                 >
                   {fmt}
                 </button>
@@ -454,8 +456,8 @@ export default function FaviconGenerator() {
       {/* RIGHT Main Workspace */}
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {image && (
-          <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-[#1d1d1f] dark:text-white">
+          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
+            <span className="text-[12.5px] font-semibold text-primary">
               {t("tools.faviconGenerator", "Favicon 生成")}
             </span>
             <div className="flex items-center gap-0.5">
@@ -485,14 +487,12 @@ export default function FaviconGenerator() {
               <div
                 {...getRootProps()}
                 className={cn(
-                  "emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-4",
+                  "pk-extra-drop emil-press w-full rounded-[24px] bg-bg-subtle hover:bg-bg-muted dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors duration-150 group mb-4",
                   isDragActive && "ring-2 ring-[#1d1d1f]"
                 )}
               >
                 <input {...getInputProps()} />
-                <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-                  <ImageIcon size={22} strokeWidth={1.85} />
-                </div>
+                <ToolIcon name="faviconGenerator" />
                 <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
                   {t("pages.faviconGenerator.empty.title", "选择或拖入 Logo 生成 Favicon")}
                 </div>
@@ -509,7 +509,7 @@ export default function FaviconGenerator() {
                     value={urlInput}
                     onChange={(e) => setUrlInput(e.target.value)}
                     placeholder={t("pages.faviconGenerator.settings.urlPlaceholder", "或输入网址提取网站图标 (如 apple.com)")}
-                    className="w-full h-10 pl-9 pr-3 bg-[#f5f5f7] dark:bg-white/[0.06] rounded-full text-[13px] text-primary placeholder:text-secondary/60 outline-none"
+                    className="w-full h-10 pl-9 pr-3 bg-bg-subtle rounded-full text-[13px] text-primary placeholder:text-secondary/60 outline-none"
                     onKeyDown={(e) => e.key === "Enter" && handleFetchUrl()}
                   />
                 </div>
@@ -517,7 +517,7 @@ export default function FaviconGenerator() {
                   type="button"
                   onClick={handleFetchUrl}
                   disabled={!urlInput || isFetching}
-                  className="h-10 px-5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12.5px] font-semibold disabled:opacity-40 shrink-0"
+                  className="h-10 px-5 rounded-full pk-selected text-[12.5px] font-semibold disabled:opacity-40 shrink-0"
                 >
                   {isFetching
                     ? t("pages.faviconGenerator.settings.fetching")
@@ -529,17 +529,17 @@ export default function FaviconGenerator() {
             </div>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[#f5f5f7] dark:bg-[#121214]">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 pk-stage">
             <div className="w-full max-w-2xl mx-auto space-y-4">
               {/* Browser Tab Mockup */}
-              <div className="rounded-[24px] bg-white dark:bg-[#1c1c1e] p-5 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] space-y-5">
-                <span className="text-[13px] font-semibold text-[#1d1d1f] dark:text-white block">
+              <div className="rounded-[24px] bg-bg-surface p-5 sm:p-6 shadow-sm ring-1 ring-black/[0.05] dark:ring-white/[0.08] space-y-5">
+                <span className="text-[13px] font-semibold text-primary block">
                   {t("pages.faviconGenerator.preview.title")}
                 </span>
 
                 <div className="w-full max-w-md mx-auto">
                   <div className="bg-[#e5e5ea] dark:bg-[#2c2c2e] px-2 pt-2 rounded-t-xl flex items-end gap-2">
-                    <div className="flex items-center gap-2 px-3.5 py-2 bg-white dark:bg-[#1c1c1e] rounded-t-lg min-w-[180px] relative">
+                    <div className="flex items-center gap-2 px-3.5 py-2 bg-bg-surface rounded-t-lg min-w-[180px] relative">
                       {previewUrl ? (
                         <img src={previewUrl} className="w-4 h-4 rounded-sm object-contain" alt="Tab icon" />
                       ) : (
@@ -549,7 +549,7 @@ export default function FaviconGenerator() {
                       <X size={11} className="ml-auto text-secondary" />
                     </div>
                   </div>
-                  <div className="h-3 bg-white dark:bg-[#1c1c1e] border border-[#e5e5ea] dark:border-[#2c2c2e] border-t-0 rounded-b-lg" />
+                  <div className="h-3 bg-bg-surface border border-[#e5e5ea] dark:border-[#2c2c2e] border-t-0 rounded-b-lg" />
                 </div>
 
                 {/* Multi-size grid */}
@@ -581,20 +581,20 @@ export default function FaviconGenerator() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {image && (
-          <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
             <div className="flex items-center gap-2 h-11">
               <button
                 type="button"
                 onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <Settings className="w-3.5 h-3.5" />
-                <span>裁剪与样式</span>
+                <span>{isZh ? "裁剪与样式" : "Crop & style"}</span>
               </button>
               <button
                 type="button"
                 onClick={downloadAll}
-                className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
               >
                 <FileArchive className="w-4 h-4" />
                 <span>{t("pages.faviconGenerator.download.all")}</span>
@@ -611,7 +611,7 @@ export default function FaviconGenerator() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -638,7 +638,7 @@ export default function FaviconGenerator() {
                   }}
                   className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
                 >
-                  下载 {fmt}
+                  {isZh ? "下载" : "Download"} {fmt}
                 </button>
               ))}
             </div>

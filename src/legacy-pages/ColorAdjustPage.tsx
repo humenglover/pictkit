@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -283,7 +284,6 @@ export default function ColorAdjustPage() {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [openSections, setOpenSections] = useState({ light: true, color: true, export: false });
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [srcReadyKey, setSrcReadyKey] = useState(0);
 
@@ -500,42 +500,9 @@ export default function ColorAdjustPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(true);
-          }}
-          onDragLeave={() => setIsDraggingFile(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDraggingFile(false);
-            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDraggingFile
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片" : "Select or drop images"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `光影 · 色温 · 胶片预设 · 60fps 实时调色 · 最多 ${MAX_FILES} 张`
-              : `Light · Color · Presets · Real-time 60fps grading · Up to ${MAX_FILES}`}
-          </p>
-        </div>
+              : `Light · Color · Presets · Real-time 60fps grading · Up to ${MAX_FILES}`}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -552,7 +519,7 @@ export default function ColorAdjustPage() {
     <div key={k} className="space-y-1">
       <div className="flex items-center justify-between text-[11.5px]">
         <span className="text-secondary">{label}</span>
-        <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">
+        <span className="font-semibold tabular-nums text-primary">
           {cs[k] > 0 ? `+${cs[k]}` : cs[k]}
           {unit}
         </span>
@@ -572,7 +539,7 @@ export default function ColorAdjustPage() {
           draggingSliderRef.current = false;
         }}
         onChange={(e) => pushState({ ...cs, [k]: Number(e.target.value) }, null)}
-        className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+        className="w-full h-1.5 accent-lime-600 cursor-pointer"
       />
     </div>
   );
@@ -593,9 +560,9 @@ export default function ColorAdjustPage() {
 
       {/* Mobile Top Strip (h-11) */}
       {selectedImg && (
-      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
-          <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
+          <span className="font-semibold text-primary truncate">
             {selectedImg ? `${selectedImg.w} × ${selectedImg.h}` : ""}
           </span>
         </div>
@@ -651,7 +618,7 @@ export default function ColorAdjustPage() {
         {!selectedImg ? (
           emptyStage
         ) : (
-        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden select-none">
+        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 pk-stage overflow-hidden select-none">
           {/* Hold / Click to Compare Original Pill (solid opaque) */}
           <button
             type="button"
@@ -662,8 +629,8 @@ export default function ColorAdjustPage() {
             className={cn(
               "absolute top-3 right-3 z-20 h-7 px-3 rounded-full text-[11.5px] font-medium flex items-center gap-1.5 shadow-[0_2px_10px_rgba(0,0,0,0.14)] ring-1 transition-colors",
               showOriginal
-                ? "bg-[#1d1d1f] text-white ring-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-white dark:bg-[#242426] text-[#1d1d1f] dark:text-white ring-black/[0.12] dark:ring-white/15"
+                ? "pk-selected ring-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
+                : "bg-bg-surface text-primary ring-black/[0.12] dark:ring-white/15"
             )}
           >
             <Eye className="w-3.5 h-3.5" />
@@ -680,7 +647,7 @@ export default function ColorAdjustPage() {
 
           {/* Mobile Solid Floating Control Bar (60fps slider or 1-tap presets — 0px dock jitter!) */}
           <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-            <div className="h-11 px-3 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
               {mobileControl === "preset" ? (
                 <>
                   {PRESETS.map((p) => (
@@ -694,7 +661,7 @@ export default function ColorAdjustPage() {
                       className={cn(
                         "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
                         activePreset === p.id
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                          ? "pk-selected"
                           : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
                       )}
                     >
@@ -726,9 +693,9 @@ export default function ColorAdjustPage() {
                           draggingSliderRef.current = false;
                         }}
                         onChange={(e) => pushState({ ...cs, [mobileControl]: Number(e.target.value) }, null)}
-                        className="flex-1 h-1.5 accent-[#1d1d1f] dark:accent-white"
+                        className="flex-1 h-1.5 accent-lime-600"
                       />
-                      <span className="text-[12px] font-semibold tabular-nums text-[#1d1d1f] dark:text-white w-10 text-right shrink-0">
+                      <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
                         {val > 0 ? `+${val}` : val}
                         {meta.unit}
                       </span>
@@ -742,11 +709,11 @@ export default function ColorAdjustPage() {
         )}
 
         {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
-        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           {/* Header */}
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              <span className="text-[14px] font-semibold text-primary truncate">
                 {selectedImg?.name || t("tools.adjustImage", isZh ? "色彩调整" : "Color Adjust")}
               </span>
               {images.length > 1 && (
@@ -812,11 +779,11 @@ export default function ColorAdjustPage() {
           {/* Scrollable Controls */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
             {selectedImg && (
-              <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
+              <div className="rounded-2xl bg-bg-subtle px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
                 <span className="text-secondary">
                   {selectedImg.w} × {selectedImg.h} px
                 </span>
-                <span className="font-semibold text-[#1d1d1f] dark:text-white">
+                <span className="font-semibold text-primary">
                   {fmtBytes(selectedImg.size)}
                 </span>
               </div>
@@ -839,7 +806,7 @@ export default function ColorAdjustPage() {
                     className={cn(
                       "h-7 px-2.5 rounded-full text-[11.5px] font-medium transition-colors",
                       activePreset === p.id
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        ? "pk-selected"
                         : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary hover:text-primary"
                     )}
                   >
@@ -921,8 +888,8 @@ export default function ColorAdjustPage() {
                         className={cn(
                           "h-7 rounded-lg text-[11px] font-medium transition-colors",
                           format === f.key
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                            ? "pk-selected"
+                            : "bg-bg-subtle text-secondary hover:text-primary"
                         )}
                       >
                         {isZh ? f.zh : f.en}
@@ -941,7 +908,7 @@ export default function ColorAdjustPage() {
                         max={100}
                         value={quality}
                         onChange={(e) => setQuality(Number(e.target.value))}
-                        className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                        className="w-full h-1.5 accent-lime-600"
                       />
                     </div>
                   )}
@@ -963,7 +930,7 @@ export default function ColorAdjustPage() {
                       className={cn(
                         "relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 group",
                         im.id === selectedImg?.id
-                          ? "border-[#1d1d1f] dark:border-white"
+                          ? "border-lime-600"
                           : "border-transparent opacity-75 hover:opacity-100"
                       )}
                     >
@@ -993,7 +960,7 @@ export default function ColorAdjustPage() {
               type="button"
               disabled={isExporting || !selectedImg}
               onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? (isZh ? "导出中..." : "Exporting...") : isZh ? "下载原分辨率" : "Download Full-Res"}</span>
@@ -1003,7 +970,7 @@ export default function ColorAdjustPage() {
                 type="button"
                 disabled={isExporting}
                 onClick={downloadAll}
-                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15"
+                className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15"
               >
                 <Archive className="w-3.5 h-3.5" />
                 <span>{isZh ? `打包下载全部 (${images.length})` : `Download ZIP (${images.length})`}</span>
@@ -1016,7 +983,7 @@ export default function ColorAdjustPage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {selectedImg && (
-      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {images.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {images.map((im) => (
@@ -1025,7 +992,7 @@ export default function ColorAdjustPage() {
                 onClick={() => setSelectedId(im.id)}
                 className={cn(
                   "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                  im.id === selectedImg?.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-70"
+                  im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70"
                 )}
               >
                 <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
@@ -1042,8 +1009,8 @@ export default function ColorAdjustPage() {
             className={cn(
               "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
               mobileControl === "preset"
-                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                ? "pk-selected"
+                : "bg-bg-subtle text-secondary"
             )}
           >
             {isZh ? "预设" : "Presets"}
@@ -1059,8 +1026,8 @@ export default function ColorAdjustPage() {
                 className={cn(
                   "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors flex items-center gap-1",
                   mobileControl === k
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary"
                 )}
               >
                 <span>{isZh ? meta.zh : meta.en}</span>
@@ -1068,7 +1035,7 @@ export default function ColorAdjustPage() {
                   <span
                     className={cn(
                       "w-1.5 h-1.5 rounded-full",
-                      mobileControl === k ? "bg-white dark:bg-[#1d1d1f]" : "bg-[#1d1d1f] dark:bg-white"
+                      mobileControl === k ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected"
                     )}
                   />
                 )}
@@ -1082,7 +1049,7 @@ export default function ColorAdjustPage() {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{activeFormatLabel}</span>
@@ -1092,7 +1059,7 @@ export default function ColorAdjustPage() {
               type="button"
               disabled={isExporting}
               onClick={downloadAll}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <Archive className="w-3.5 h-3.5" />
               <span>ZIP</span>
@@ -1102,7 +1069,7 @@ export default function ColorAdjustPage() {
             type="button"
             disabled={isExporting || !selectedImg}
             onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-            className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
           >
             <Download className="w-4 h-4" />
             <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
@@ -1118,7 +1085,7 @@ export default function ColorAdjustPage() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1142,8 +1109,8 @@ export default function ColorAdjustPage() {
                   className={cn(
                     "h-9 rounded-xl text-[12px] font-medium",
                     format === f.key
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary"
                   )}
                 >
                   {isZh ? f.zh : f.en}
@@ -1162,7 +1129,7 @@ export default function ColorAdjustPage() {
                   max={100}
                   value={quality}
                   onChange={(e) => setQuality(Number(e.target.value))}
-                  className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                  className="w-full h-1.5 accent-lime-600"
                 />
               </div>
             )}

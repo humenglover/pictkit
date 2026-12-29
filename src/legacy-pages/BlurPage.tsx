@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -448,7 +449,6 @@ export default function BlurPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imagesRef = useRef<ImageFile[]>([]);
@@ -665,42 +665,9 @@ export default function BlurPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDragging
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片" : "Select or drop images"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `高斯 · 马赛克 · 移轴景深 · 运动 · 径向 · 最多 ${MAX_FILES} 张`
-              : `Gaussian · Mosaic · Tilt-Shift · Motion · Radial · Up to ${MAX_FILES}`}
-          </p>
-        </div>
+              : `Gaussian · Mosaic · Tilt-Shift · Motion · Radial · Up to ${MAX_FILES}`}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -726,9 +693,9 @@ export default function BlurPage() {
 
       {/* Mobile Top Strip (h-11) */}
       {selectedImg && (
-      <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
         <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
-          <span className="font-semibold text-[#1d1d1f] dark:text-white shrink-0">
+          <span className="font-semibold text-primary shrink-0">
             {activeModeLabel}
           </span>
           {selectedImg && (
@@ -780,7 +747,7 @@ export default function BlurPage() {
         {!selectedImg ? (
           emptyStage
         ) : (
-        <div className="flex-1 min-h-0 relative flex flex-col bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden">
+        <div className="flex-1 min-h-0 relative flex flex-col pk-stage overflow-hidden">
           {selectedImg && (
             <ImageCompareViewer
               originalUrl={selectedImg.url}
@@ -806,7 +773,7 @@ export default function BlurPage() {
 
           {/* Mobile Solid Floating Primary Slider (stays inside preview stage so dock never jitters) */}
           <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[350px]">
-            <div className="h-10 px-3.5 rounded-full bg-white dark:bg-[#242426] ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
+            <div className="h-10 px-3.5 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
               <span className="text-[11.5px] font-medium text-secondary shrink-0">
                 {mobilePrimarySlider.label}
               </span>
@@ -817,9 +784,9 @@ export default function BlurPage() {
                 step={1}
                 value={mobilePrimarySlider.value}
                 onChange={(e) => mobilePrimarySlider.onChange(Number(e.target.value))}
-                className="flex-1 h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+                className="flex-1 h-1.5 accent-lime-600 cursor-pointer"
               />
-              <span className="text-[12px] font-semibold tabular-nums text-[#1d1d1f] dark:text-white w-10 text-right shrink-0">
+              <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
                 {mobilePrimarySlider.value}
                 {mobilePrimarySlider.unit}
               </span>
@@ -829,11 +796,11 @@ export default function BlurPage() {
         )}
 
         {/* Desktop LEFT Inspector (always visible on md+, matching CompressPage) */}
-        <aside className="hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex md:order-first w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           {/* Header */}
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+              <span className="text-[14px] font-semibold text-primary truncate">
                 {selectedImg?.name || t("tools.blurImage", isZh ? "图片模糊" : "Image Blur")}
               </span>
               {images.length > 1 && (
@@ -881,11 +848,11 @@ export default function BlurPage() {
           {/* Scrollable Body */}
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
             {selectedImg && (
-              <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
+              <div className="rounded-2xl bg-bg-subtle px-3.5 py-2.5 flex items-center justify-between text-[11.5px] tabular-nums">
                 <span className="text-secondary">
                   {selectedImg.w} × {selectedImg.h} px
                 </span>
-                <span className="font-semibold text-[#1d1d1f] dark:text-white">
+                <span className="font-semibold text-primary">
                   {fmtBytes(selectedImg.size)}
                 </span>
               </div>
@@ -907,8 +874,8 @@ export default function BlurPage() {
                       className={cn(
                         "h-8 px-2.5 rounded-xl text-[12px] font-medium transition-colors text-left truncate",
                         active
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary hover:text-primary"
                       )}
                     >
                       {isZh ? m.zh : m.en}
@@ -974,8 +941,8 @@ export default function BlurPage() {
                         className={cn(
                           "h-7 rounded-lg text-[11.5px] font-medium transition-colors",
                           params.radialType === rt
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                            ? "pk-selected"
+                            : "bg-bg-subtle text-secondary"
                         )}
                       >
                         {t(`pages.blur.${rt}`)}
@@ -1031,8 +998,8 @@ export default function BlurPage() {
                         className={cn(
                           "h-7 rounded-lg text-[11.5px] font-medium transition-colors",
                           params.gradientType === gt
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                            ? "pk-selected"
+                            : "bg-bg-subtle text-secondary"
                         )}
                       >
                         {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
@@ -1093,8 +1060,8 @@ export default function BlurPage() {
                         className={cn(
                           "h-7 rounded-lg text-[11px] font-medium transition-colors",
                           format === f.key
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                            ? "pk-selected"
+                            : "bg-bg-subtle text-secondary hover:text-primary"
                         )}
                       >
                         {isZh ? f.shortZh : f.shortEn}
@@ -1129,7 +1096,7 @@ export default function BlurPage() {
                       className={cn(
                         "relative aspect-square rounded-lg overflow-hidden cursor-pointer border-2 group",
                         im.id === selectedImg?.id
-                          ? "border-[#1d1d1f] dark:border-white"
+                          ? "border-lime-600"
                           : "border-transparent opacity-75 hover:opacity-100"
                       )}
                     >
@@ -1159,7 +1126,7 @@ export default function BlurPage() {
               type="button"
               disabled={isProcessing || isExporting || !selectedImg}
               onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-              className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
+              className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40 transition-opacity"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? (isZh ? "渲染导出中..." : "Exporting...") : isZh ? "下载原分辨率" : "Download Full-Res"}</span>
@@ -1169,7 +1136,7 @@ export default function BlurPage() {
                 type="button"
                 disabled={isExporting}
                 onClick={downloadAll}
-                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15"
+                className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10 dark:hover:bg-white/15"
               >
                 <Archive className="w-3.5 h-3.5" />
                 <span>{isZh ? `打包下载全部 (${images.length})` : `Download ZIP (${images.length})`}</span>
@@ -1182,7 +1149,7 @@ export default function BlurPage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter across all 7 modes!) */}
       {selectedImg && (
-      <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
         {images.length > 1 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
             {images.map((im) => (
@@ -1191,7 +1158,7 @@ export default function BlurPage() {
                 onClick={() => setSelectedId(im.id)}
                 className={cn(
                   "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                  im.id === selectedImg?.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-70"
+                  im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70"
                 )}
               >
                 <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
@@ -1210,8 +1177,8 @@ export default function BlurPage() {
               className={cn(
                 "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                 params.type === m.key
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary"
               )}
             >
               {isZh ? m.shortZh : m.shortEn}
@@ -1224,7 +1191,7 @@ export default function BlurPage() {
           <button
             type="button"
             onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{isZh ? "参数" : "Tune"}</span>
@@ -1234,7 +1201,7 @@ export default function BlurPage() {
               type="button"
               disabled={isExporting}
               onClick={downloadAll}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <Archive className="w-3.5 h-3.5" />
               <span>ZIP</span>
@@ -1244,7 +1211,7 @@ export default function BlurPage() {
             type="button"
             disabled={isProcessing || isExporting || !selectedImg}
             onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-            className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
           >
             <Download className="w-4 h-4" />
             <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
@@ -1260,7 +1227,7 @@ export default function BlurPage() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1298,8 +1265,8 @@ export default function BlurPage() {
                       className={cn(
                         "h-9 rounded-xl text-[12.5px] font-medium",
                         params.radialType === rt
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary"
                       )}
                     >
                       {t(`pages.blur.${rt}`)}
@@ -1333,8 +1300,8 @@ export default function BlurPage() {
                       className={cn(
                         "h-9 rounded-xl text-[12.5px] font-medium",
                         params.gradientType === gt
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary"
                       )}
                     >
                       {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
@@ -1358,8 +1325,8 @@ export default function BlurPage() {
                     className={cn(
                       "h-9 rounded-xl text-[12px] font-medium",
                       format === f.key
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                        ? "pk-selected"
+                        : "bg-bg-subtle text-secondary"
                     )}
                   >
                     {isZh ? f.shortZh : f.shortEn}
@@ -1400,7 +1367,7 @@ function SliderRow({
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-[12px]">
         <span className="text-secondary">{label}</span>
-        <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">
+        <span className="font-semibold tabular-nums text-primary">
           {value}
           {unit}
         </span>
@@ -1412,7 +1379,7 @@ function SliderRow({
         step={1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+        className="w-full h-1.5 accent-lime-600 cursor-pointer"
       />
     </div>
   );

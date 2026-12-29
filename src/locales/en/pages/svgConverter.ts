@@ -5,7 +5,7 @@ export default {
   library: 'Icon Library',
   empty: {
     welcome: 'Welcome to SVG Editor',
-    desc: 'Drag & drop SVG file here, or click "Upload/Icon Library", or paste code with Ctrl/Cmd+V',
+    desc: 'Open a file, drop an SVG or paste its code.',
     startFromExample: 'Start from examples',
     startFromExampleDesc: 'Click on any icon below, or upload your own SVG.',
     keyboardHint: 'Shortcuts: Ctrl + Scroll | Ctrl+± | Ctrl+0 Reset'

@@ -55,7 +55,7 @@ export default {
   generate: 'Generate QR Code',
   empty: {
     title: 'Generate QR Code',
-    desc: 'Select a type on the left panel and input content to preview your QR code here in real time.'
+    desc: 'Choose a type and enter your content to preview the QR code.'
   },
   article: {
     introTitle: 'Tool Overview',

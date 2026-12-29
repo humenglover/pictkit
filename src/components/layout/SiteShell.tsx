@@ -1,671 +1,287 @@
-"use client";
+'use client'
 
-import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   Menu,
   X,
-  ChevronDown,
-  ChevronRight,
   Search,
   Sun,
   Moon,
-  Languages,
-} from "lucide-react";
-import { cn } from "@/utils";
-import { useTheme } from "@/contexts/ThemeContext";
-import { PictKitLogo } from "@/components/PictKitLogo";
-import { GlobalSearch, openGlobalSearch, type SearchableTool } from "./GlobalSearch";
-import { CookieConsentBar, type CookieConsentLabels } from "./CookieConsentBar";
-import { NavigationProgress } from "./NavigationProgress";
-import type { Locale } from "@/lib/i18n";
+  Globe2,
+  ChevronLeft,
+  ChevronRight,
+  History,
+  Heart,
+  LayoutGrid,
+  BookOpen,
+  Info,
+  ShieldCheck,
+  NotebookText,
+  FileText,
+  Ellipsis,
+} from 'lucide-react'
+import { useTheme } from '@/contexts/ThemeContext'
+import { PictKitLogo } from '@/components/PictKitLogo'
+import { GlobalSearch, openGlobalSearch } from './GlobalSearch'
+import { CookieConsentBar, type CookieConsentLabels } from './CookieConsentBar'
+import { NavigationProgress } from './NavigationProgress'
+import { ToolContext, forgetOtherFiles, type Area, type Entry } from './ToolContext'
+import type { Locale } from '@/lib/i18n'
 
-export interface NavCategoryItem {
-  column: 1 | 2;
-  id: string;
-  title: string;
-  desc: string;
-  tools: Array<{ toolKey: string; path: string; name: string }>;
+interface Props {
+  lang: Locale
+  searchableTools: Entry[]
+  cookieLabels: CookieConsentLabels
+  children: React.ReactNode
 }
-
-export interface SiteShellLabels {
-  tools: string;
-  resources: string;
-  about: string;
-  quickStart: string;
-  allTools: string;
-  language: string;
-  theme: string;
-  darkMode: string;
-  openMenuHint: string;
-  searchPlaceholder: string;
-  noResults: string;
+function lookup(key: string, tools: Entry[]) {
+  try {
+    const data = JSON.parse(localStorage.getItem('pictkit:' + key) || '[]')
+    if (Array.isArray(data)) return data.filter((p: string) => tools.some((t) => t.path === p)) as string[]
+  } catch {}
+  return []
 }
-
-export interface SiteShellProps {
-  lang: Locale;
-  categories: NavCategoryItem[];
-  mobileQuickStart: Array<{ toolKey: string; path: string; name: string }>;
-  searchableTools: SearchableTool[];
-  labels: SiteShellLabels;
-  cookieLabels: CookieConsentLabels;
-  children: React.ReactNode;
+function save(key: string, value: string[]) {
+  try {
+    localStorage.setItem('pictkit:' + key, JSON.stringify(value))
+  } catch {}
 }
-
-function getOtherLangHref(pathname: string, currentLang: Locale): string {
-  const nextLang: Locale = currentLang === "zh" ? "en" : "zh";
-  const stripped = pathname.replace(/^\/(zh|en)(?=\/|$)/, "").replace(/\/+$/, "");
-  return stripped ? `/${nextLang}${stripped}` : `/${nextLang}`;
-}
-
-function MegaMenu({
-  lang,
-  categories,
-  toolsLabel,
-}: {
-  lang: Locale;
-  categories: NavCategoryItem[];
-  toolsLabel: string;
-}) {
-  const [open, setOpen] = useState(false);
-  const pathname = usePathname() || "";
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
+export function SiteShell({ lang, searchableTools: tools, cookieLabels, children }: Props) {
+  const zh = lang === 'zh',
+    base = '/' + lang
+  const { theme, toggle } = useTheme()
+  const router = useRouter()
+  const pathname = usePathname() || base
+  const route = pathname.slice(base.length).replace(/\/+$/, '')
+  const home = !route
+  const active = tools.find((t) => t.path === route)
+  const [saved, setSaved] = useState<string[]>([])
+  const [recent, setRecent] = useState<string[]>([])
+  const [section, setSection] = useState<Area>('all')
+  const main = useRef<HTMLElement>(null)
+  const menu = useRef<HTMLDialogElement>(null)
+  const other = zh ? 'en' : 'zh'
+  const links = [
+    { slug: '/resources', label: zh ? '使用指南' : 'Guides', Icon: BookOpen },
+    { slug: '/manual', label: zh ? '工具手册' : 'Manual', Icon: NotebookText },
+    { slug: '/about', label: zh ? '关于' : 'About', Icon: Info },
+    { slug: '/privacy', label: zh ? '隐私政策' : 'Privacy', Icon: ShieldCheck },
+    { slug: '/terms', label: zh ? '使用条款' : 'Terms', Icon: FileText },
+  ]
+  const views = [
+    { id: 'all', label: zh ? '工具' : 'Tools', Icon: LayoutGrid },
+    { id: 'recent', label: zh ? '最近' : 'Recent', Icon: History },
+    { id: 'saved', label: zh ? '收藏' : 'Saved', Icon: Heart },
+  ] as const
+  const favorite = (path: string) => {
+    const next = saved.includes(path) ? saved.filter((s) => s !== path) : [path, ...saved]
+    setSaved(next)
+    save('saved', next)
+  }
+  function visit(id: Area) {
+    setSection(id)
+    if (!home) router.push(base)
+    main.current?.scrollTo(0, 0)
+  }
   useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  const localize = (p: string) => `/${lang}${p}`;
-  const isToolActive = categories.some((cat) =>
-    cat.tools.some((t) => pathname === localize(t.path))
-  );
-
-  const handleEnter = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setOpen(true);
-  };
-  const handleLeave = () => {
-    closeTimer.current = setTimeout(() => setOpen(false), 200);
-  };
-
-  const leftCategories = categories.filter((c) => c.column === 1);
-  const rightCategories = categories.filter((c) => c.column === 2);
-
-  return (
-    <div
-      className="relative h-full flex items-center"
-      onMouseEnter={handleEnter}
-      onMouseLeave={handleLeave}
+    const sync = () => {
+      setSaved(lookup('saved', tools))
+      setRecent(lookup('recent', tools))
+    }
+    sync()
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [tools])
+  useEffect(() => {
+    menu.current?.close()
+    main.current?.scrollTo(0, 0)
+    forgetOtherFiles(route)
+    if (!active) return
+    const list = [route, ...lookup('recent', tools).filter((p) => p !== route)].slice(0, 12)
+    save('recent', list)
+    setRecent(list)
+  }, [route, active, tools])
+  const title = active?.name || links.find((l) => route.startsWith(l.slug))?.label
+  const switchLang = (
+    <a
+      className="pk-lang"
+      href={'/' + other + route}
+      hrefLang={other}
+      aria-label={zh ? 'Switch to English' : '切换为中文'}
+      onClick={() => {
+        try {
+          localStorage.setItem('lang', other)
+        } catch {}
+      }}
     >
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={cn(
-          "flex items-center gap-1.5 px-4 py-2 text-[15px] font-semibold transition-colors rounded-full",
-          open || isToolActive
-            ? "text-primary bg-bg-subtle"
-            : "text-secondary hover:text-primary hover:bg-bg-subtle"
-        )}
-      >
-        {toolsLabel}
-        <ChevronDown
-          size={14}
-          className={cn("transition-transform duration-300", open && "rotate-180")}
-        />
-      </button>
-
+      <Globe2 />
+      <span>{zh ? 'EN' : '中文'}</span>
+    </a>
+  )
+  const changeTheme = (
+    <button
+      className="pk-action"
+      onClick={toggle}
+      aria-label={theme === 'dark' ? (zh ? '浅色模式' : 'Light mode') : zh ? '深色模式' : 'Dark mode'}
+    >
+      {theme === 'dark' ? <Sun /> : <Moon />}
+    </button>
+  )
+  const sections = views.map(({ id, Icon, label }) => (
+    <button key={id} aria-pressed={home && section === id} onClick={() => visit(id)}>
+      <i>
+        <Icon />
+      </i>
+      {label}
+    </button>
+  ))
+  return (
+    <ToolContext.Provider
+      value={{
+        lang,
+        tools,
+        active,
+        saved,
+        recent,
+        favorite,
+        clear: () => {
+          setRecent([])
+          save('recent', [])
+        },
+        section,
+        visit,
+      }}
+    >
       <div
-        onMouseEnter={handleEnter}
-        onMouseLeave={handleLeave}
-        style={{ transitionTimingFunction: "cubic-bezier(0.23, 1, 0.32, 1)" }}
-        className={cn(
-          "absolute top-[calc(100%+4px)] left-0 w-[680px] bg-white dark:bg-[#1c1c1e] rounded-[20px] shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_18px_48px_rgba(0,0,0,0.16)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.10),0_20px_50px_rgba(0,0,0,0.55)] overflow-hidden z-50",
-          "transition-[opacity,transform] origin-top-left",
-          open
-            ? "duration-200 opacity-100 scale-100 translate-y-0 pointer-events-auto"
-            : "duration-150 opacity-0 scale-[0.97] -translate-y-1 pointer-events-none"
-        )}
+        className={'pk-site ' + (active ? 'pk-work' : home ? 'pk-home' : 'pk-reading')}
+        data-tool={active?.toolKey}
       >
-        <div className="grid grid-cols-[1fr_1fr]">
-          {[leftCategories, rightCategories].map((colCats, colIdx) => (
-            <div
-              key={colIdx}
-              className={cn(
-                "p-4 flex flex-col gap-3",
-                colIdx === 0 && "border-r border-border-default/50"
-              )}
-            >
-              {colCats.map((category) => (
-                <div key={category.id}>
-                  <h4 className="text-[12px] font-black text-primary tracking-wide mb-0.5 px-1.5">
-                    {category.title}
-                  </h4>
-                  <p className="text-[10px] text-secondary mb-1.5 px-1.5">
-                    {category.desc}
-                  </p>
-                  <div className="grid grid-cols-2 gap-0.5">
-                    {category.tools.map((tool) => {
-                      const isActive = pathname === localize(tool.path);
-                      return (
-                        <Link
-                          key={tool.path}
-                          href={localize(tool.path)}
-                          prefetch={false}
-                          className={cn(
-                            "flex items-center justify-between gap-1 px-2.5 py-1.5 rounded-[8px] transition-colors group/item",
-                            isActive ? "bg-blue/10" : "hover:bg-bg-subtle"
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              "text-[12px] font-semibold transition-colors truncate",
-                              isActive
-                                ? "text-blue"
-                                : "text-primary group-hover/item:text-blue"
-                            )}
-                          >
-                            {tool.name}
-                          </span>
-                          <ChevronRight
-                            size={11}
-                            className={cn(
-                              "shrink-0 transition-all ml-0.5",
-                              isActive
-                                ? "text-blue translate-x-0.5"
-                                : "text-secondary/20 group-hover/item:text-blue group-hover/item:translate-x-0.5"
-                            )}
-                          />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MobileNavHint({ lang, hintText }: { lang: Locale; hintText: string }) {
-  const pathname = usePathname() || "";
-  const isHome = pathname === `/${lang}` || pathname === `/${lang}/`;
-  if (!isHome) return null;
-
-  return (
-    <div className="absolute top-[46px] right-[32px] md:hidden pointer-events-none flex flex-col items-center z-50 mt-1">
-      <svg
-        width="60"
-        height="60"
-        viewBox="0 0 100 100"
-        className="text-blue/90 drop-shadow-sm ml-6"
-      >
-        <path
-          d="M 20 90 C 10 60, 40 40, 60 60 C 80 80, 50 100, 40 80 C 30 60, 50 30, 80 10"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="animate-[draw_1s_ease-out_forwards]"
-          strokeDasharray="250"
-          strokeDashoffset="250"
-        />
-        <path
-          d="M 65 5 L 80 10 L 70 25"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="animate-[draw_0.3s_ease-out_forwards]"
-          strokeDasharray="40"
-          strokeDashoffset="40"
-          style={{ animationDelay: "1s" }}
-        />
-      </svg>
-      <div className="font-caveat text-blue/90 text-[16px] font-bold tracking-wide -rotate-[6deg] mt-1 opacity-0 animate-[fade-in_0.5s_ease-out_forwards] [animation-delay:1.3s] whitespace-nowrap">
-        {hintText}
-      </div>
-    </div>
-  );
-}
-
-function MobileDrawer({
-  open,
-  onClose,
-  lang,
-  categories,
-  mobileQuickStart,
-  labels,
-}: {
-  open: boolean;
-  onClose: () => void;
-  lang: Locale;
-  categories: NavCategoryItem[];
-  mobileQuickStart: Array<{ toolKey: string; path: string; name: string }>;
-  labels: SiteShellLabels;
-}) {
-  const { theme, toggle } = useTheme();
-  const pathname = usePathname() || "";
-  const localize = (p: string) => (p === "/" ? `/${lang}` : `/${lang}${p}`);
-  const activeCategory =
-    categories.find((c) => c.tools.some((t) => pathname === localize(t.path)))?.id ||
-    null;
-  const [expanded, setExpanded] = useState<string | null>(activeCategory);
-
-  const prevPathnameRef = useRef(pathname);
-
-  useEffect(() => {
-    if (prevPathnameRef.current !== pathname) {
-      prevPathnameRef.current = pathname;
-      onClose();
-    }
-  }, [pathname, onClose]);
-
-  const nextLang: Locale = lang === "zh" ? "en" : "zh";
-  const switchHref = getOtherLangHref(pathname, lang);
-  const isToolRoute = categories.some((cat) =>
-    cat.tools.some((t) => pathname === `/${lang}${t.path}`)
-  );
-
-  return (
-    <>
-      <div
-        style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
-        className={cn(
-          "fixed inset-0 bg-black/30 backdrop-blur-[2px] z-40 transition-opacity",
-          open ? "duration-300 opacity-100 pointer-events-auto" : "duration-200 opacity-0 pointer-events-none"
-        )}
-        onClick={onClose}
-      />
-
-      <aside
-        style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
-        className={cn(
-          "fixed top-0 left-0 h-[100dvh] w-[300px] bg-bg-surface z-50 shadow-2xl flex flex-col",
-          "transition-transform",
-          open ? "duration-[360ms] translate-x-0" : "duration-[240ms] -translate-x-full"
-        )}
-      >
-        <div className="flex items-center justify-between px-6 h-[56px] border-b border-border-default shrink-0">
-          <Link href={`/${lang}`} prefetch={false} onClick={onClose} className="flex items-center gap-2">
-            <img
-              src="/images/logo.png"
-              alt="PictKit"
-              className="w-[20px] h-[20px] object-contain dark:invert"
-            />
-            <PictKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
-          </Link>
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-full hover:bg-bg-subtle text-secondary transition-colors"
-            aria-label={lang === "zh" ? "关闭菜单" : "Close menu"}
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-6 custom-scrollbar">
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-1">
-              {labels.quickStart}
-            </h4>
-            {mobileQuickStart.map((tool) => {
-              const isActive = pathname === localize(tool.path);
-              return (
-                <Link
-                  key={tool.path}
-                  href={localize(tool.path)}
-                  prefetch={false}
-                  className={cn(
-                    "flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]",
-                    isActive
-                      ? "bg-blue/10 text-blue"
-                      : "hover:bg-bg-subtle text-primary"
-                  )}
-                >
-                  {tool.name}
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="w-full h-px bg-border-default" />
-
-          <div className="space-y-1.5">
-            <h4 className="text-[11px] font-black text-secondary/70 uppercase tracking-widest px-2 mb-1">
-              {labels.allTools}
-            </h4>
-            {categories.map((category) => {
-              const isExpanded = expanded === category.id;
-              const hasActiveTool = category.tools.some(
-                (t) => pathname === localize(t.path)
-              );
-              return (
-                <div key={category.id} className="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => setExpanded(isExpanded ? null : category.id)}
-                    className={cn(
-                      "flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors w-full text-left",
-                      hasActiveTool && !isExpanded ? "bg-blue/5" : ""
-                    )}
-                  >
-                    <div className="flex flex-col">
-                      <span
-                        className={cn(
-                          "font-semibold text-[13px]",
-                          hasActiveTool && !isExpanded ? "text-blue" : "text-primary"
-                        )}
-                      >
-                        {category.title}
-                      </span>
-                      <span className="text-[10px] text-secondary font-medium mt-0.5 line-clamp-1 pr-4">
-                        {category.desc}
-                      </span>
-                    </div>
-                    <ChevronRight
-                      size={15}
-                      className={cn(
-                        "text-secondary transition-transform duration-300 shrink-0",
-                        isExpanded && "rotate-90"
-                      )}
-                    />
-                  </button>
-                  <div
-                    className={cn(
-                      "overflow-hidden transition-all duration-300",
-                      isExpanded ? "max-h-[600px] opacity-100 mt-1" : "max-h-0 opacity-0"
-                    )}
-                  >
-                    <div className="flex flex-col gap-0.5 pl-4 border-l-2 border-border-default ml-5 py-1.5">
-                      {category.tools.map((tool) => {
-                        const isActive = pathname === localize(tool.path);
-                        return (
-                          <Link
-                            key={tool.path}
-                            href={localize(tool.path)}
-                            prefetch={false}
-                            className={cn(
-                              "px-3 py-2 rounded-xl transition-colors font-semibold text-[12px]",
-                              isActive
-                                ? "bg-blue/10 text-blue"
-                                : "hover:bg-bg-subtle text-secondary hover:text-primary"
-                            )}
-                          >
-                            {tool.name}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="w-full h-px bg-border-default" />
-
-          <div className="space-y-1">
-            {/* Real <a> link for language switching (SEO requirement) */}
-            <a
-              href={switchHref}
-              hrefLang={nextLang === "zh" ? "zh-CN" : "en"}
-              onClick={() => {
-                try {
-                  localStorage.setItem("lang", nextLang);
-                } catch {}
-              }}
-              className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]"
-            >
-              {labels.language}
-              <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">
-                {lang === "zh" ? "EN" : "中文"}
-              </span>
-            </a>
-            <button
-              type="button"
-              onClick={toggle}
-              className="w-full flex items-center justify-between px-4 py-2.5 rounded-[14px] hover:bg-bg-subtle transition-colors text-secondary font-semibold text-[13px]"
-            >
-              {labels.theme}
-              <span className="text-primary bg-bg-subtle px-2 py-0.5 rounded-md text-[11px]">
-                {lang === "zh" ? (theme === "dark" ? "深色" : "浅色") : (theme === "dark" ? "Dark" : "Light")}
-              </span>
-            </button>
-            {[
-              { path: "/resources", label: labels.resources },
-              { path: "/about", label: labels.about },
-            ].map((item) => {
-              const isActive = pathname.startsWith(`/${lang}${item.path}`);
-              return (
-                <Link
-                  key={item.path}
-                  href={`/${lang}${item.path}`}
-                  prefetch={false}
-                  className={cn(
-                    "w-full flex items-center px-4 py-2.5 rounded-[14px] transition-colors font-semibold text-[13px]",
-                    isActive
-                      ? "text-blue bg-blue/10"
-                      : "text-secondary hover:bg-bg-subtle"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </aside>
-    </>
-  );
-}
-
-export function SiteShell({
-  lang,
-  categories,
-  mobileQuickStart,
-  searchableTools,
-  labels,
-  cookieLabels,
-  children,
-}: SiteShellProps) {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const handleCloseDrawer = useRef(() => setDrawerOpen(false)).current;
-  const { theme, toggle } = useTheme();
-  const pathname = usePathname() || "";
-  const mainRef = useRef<HTMLElement>(null);
-  const [scrolled, setScrolled] = useState(false);
-
-  const nextLang: Locale = lang === "zh" ? "en" : "zh";
-  const switchHref = getOtherLangHref(pathname, lang);
-  const isToolRoute = categories.some((cat) =>
-    cat.tools.some((t) => pathname === `/${lang}${t.path}`)
-  );
-
-  useEffect(() => {
-    const handleNavScroll = (e: Event) => {
-      const customEvent = e as CustomEvent<boolean>;
-      setScrolled(customEvent.detail);
-    };
-    window.addEventListener("nav-scroll", handleNavScroll);
-    return () => window.removeEventListener("nav-scroll", handleNavScroll);
-  }, []);
-
-  useEffect(() => {
-    if (mainRef.current) {
-      mainRef.current.scrollTop = 0;
-    }
-    setScrolled(false);
-  }, [pathname]);
-
-  const handleScroll = (e: React.UIEvent<HTMLElement>) => {
-    setScrolled(e.currentTarget.scrollTop > 20);
-  };
-
-  return (
-    <div className="h-[100dvh] overflow-hidden bg-bg-base text-primary flex flex-col font-sans transition-colors duration-200 relative">
-      <NavigationProgress />
-      <header
-        className={cn(
-          "sticky top-0 z-40 transition-[background-color,border-color,backdrop-filter] duration-200 shrink-0",
-          "h-[56px] md:h-[64px] flex items-center px-4 md:px-8",
-          scrolled
-            ? "bg-white/75 dark:bg-black/75 backdrop-blur-[20px] backdrop-saturate-[180%] border-b border-black/[0.06] dark:border-white/[0.08]"
-            : "bg-transparent border-b border-transparent"
-        )}
-      >
-        {/* Mobile Nav */}
-        <div className="md:hidden flex items-center justify-between w-full">
-          <Link href={`/${lang}`} prefetch={false} className="flex items-center gap-2 shrink-0">
-            <img
-              src="/images/logo.png"
-              alt="PictKit"
-              className="w-[24px] h-[24px] object-contain dark:invert"
-            />
-            <PictKitLogo className="h-[22px] w-auto text-primary dark:text-white" />
-          </Link>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openGlobalSearch}
-              aria-label={lang === "zh" ? "搜索工具" : "Search tools"}
-              className="p-2 rounded-full text-secondary hover:bg-bg-subtle hover:text-primary transition-colors"
-            >
-              <Search size={20} />
-            </button>
-            <button
-              type="button"
-              aria-label={lang === "zh" ? "打开菜单" : "Open menu"}
-              className="p-2 rounded-full text-secondary hover:bg-bg-subtle hover:text-primary transition-colors"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <Menu size={22} />
-            </button>
-          </div>
-          <MobileNavHint lang={lang} hintText={labels.openMenuHint} />
-        </div>
-
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center justify-between w-full max-w-7xl mx-auto">
-          <div className="flex items-center gap-10">
-            <Link
-              href={`/${lang}`}
-              prefetch={false}
-              className="flex items-center gap-2.5 shrink-0 group"
-            >
-              <img
-                src="/images/logo.png"
-                alt="PictKit"
-                className="w-[28px] h-[28px] object-contain group-hover:scale-105 transition-transform dark:invert"
-              />
-              <PictKitLogo className="h-[26px] w-auto text-primary dark:text-white group-hover:text-blue transition-colors" />
+        <NavigationProgress />
+        <header className="pk-top">
+          <div className="pk-top-inner">
+            <Link className="pk-home-link" href={base} prefetch={false} onClick={() => setSection('all')}>
+              <PictKitLogo />
             </Link>
-
-            <nav className="flex items-center gap-2">
-              <MegaMenu
-                lang={lang}
-                categories={categories}
-                toolsLabel={labels.tools}
-              />
-              {[
-                { path: "/resources", label: labels.resources },
-                { path: "/about", label: labels.about },
-              ].map((item) => {
-                const isActive = pathname.startsWith(`/${lang}${item.path}`);
-                return (
-                  <Link
-                    key={item.path}
-                    href={`/${lang}${item.path}`}
-                    prefetch={false}
-                    className={cn(
-                      "px-4 py-2 text-[15px] font-semibold transition-colors rounded-full",
-                      isActive
-                        ? "text-blue bg-blue/10"
-                        : "text-secondary hover:text-primary hover:bg-bg-subtle"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
+            {!home && (
+              <Link
+                className="pk-back"
+                href={route.startsWith('/resources/') ? base + '/resources' : base}
+                prefetch={false}
+              >
+                <ChevronLeft />
+                <strong>{title}</strong>
+              </Link>
+            )}
+            <nav className="pk-main-links">
+              <Link
+                prefetch={false}
+                href={base}
+                aria-current={home || active ? 'page' : undefined}
+                onClick={() => setSection('all')}
+              >
+                {zh ? '图片工具' : 'Tools'}
+              </Link>
+              {links.slice(0, 3).map((l) => (
+                <Link
+                  key={l.slug}
+                  href={base + l.slug}
+                  prefetch={false}
+                  aria-current={route.startsWith(l.slug) ? 'page' : undefined}
+                >
+                  {l.label}
+                </Link>
+              ))}
             </nav>
+            <div className="pk-actions">
+              <button
+                className="pk-search-trigger"
+                onClick={openGlobalSearch}
+                aria-label={zh ? '搜索工具' : 'Search tools'}
+              >
+                <Search />
+                <span>{zh ? '搜索工具' : 'Search tools'}</span>
+                <kbd>Ctrl K</kbd>
+              </button>
+              {active && (
+                <button
+                  className="pk-action pk-pin"
+                  aria-label={zh ? '收藏工具' : 'Save tool'}
+                  aria-pressed={saved.includes(route)}
+                  onClick={() => favorite(route)}
+                >
+                  <Heart />
+                </button>
+              )}
+              {switchLang}
+              {changeTheme}
+              <button
+                className="pk-action pk-menu-trigger"
+                aria-label={zh ? '打开菜单' : 'Open menu'}
+                onClick={() => menu.current?.showModal()}
+              >
+                {active ? <Ellipsis /> : <Menu />}
+              </button>
+            </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={openGlobalSearch}
-              className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors"
-              title={lang === "zh" ? "搜索工具" : "Search tools"}
-              aria-label={lang === "zh" ? "搜索工具" : "Search tools"}
-            >
-              <Search size={18} />
-            </button>
-            <div className="w-px h-4 bg-border-default mx-1" />
-            {/* Real <a> link for language switching (SEO requirement #11) */}
-            <a
-              href={switchHref}
-              hrefLang={nextLang === "zh" ? "zh-CN" : "en"}
-              title={labels.language}
-              onClick={() => {
-                try {
-                  localStorage.setItem("lang", nextLang);
-                } catch {}
-              }}
-              className="px-3 py-1.5 rounded-full text-[13px] font-bold text-secondary hover:text-primary hover:bg-bg-subtle transition-colors flex items-center gap-1.5"
-            >
-              <Languages size={15} />
-              {lang === "zh" ? "EN" : "CN"}
-            </a>
-            <button
-              type="button"
-              onClick={toggle}
-              title={labels.darkMode}
-              aria-label={labels.darkMode}
-              className="p-2.5 rounded-full text-secondary hover:text-primary hover:bg-bg-subtle transition-colors"
-            >
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
+        </header>
+        <dialog
+          className="pk-modal pk-menu"
+          ref={menu}
+          onClick={(e) => {
+            if (e.target === menu.current) menu.current.close()
+          }}
+        >
+          <div>
+            <div className="pk-modal-head">
+              <PictKitLogo />
+              <button onClick={() => menu.current?.close()} aria-label={zh ? '关闭菜单' : 'Close menu'}>
+                <X />
+              </button>
+            </div>
+            <div className="pk-menu-settings">
+              {switchLang}
+              {changeTheme}
+            </div>
+            <div className="pk-menu-sections" onClick={() => menu.current?.close()}>
+              {sections}
+            </div>
+            {links.map(({ slug, label, Icon }) => (
+              <Link key={slug} prefetch={false} href={base + slug} onClick={() => menu.current?.close()}>
+                <Icon />
+                {label}
+                <ChevronRight />
+              </Link>
+            ))}
           </div>
-        </div>
-      </header>
-
-      <MobileDrawer
-        open={drawerOpen}
-        onClose={handleCloseDrawer}
-        lang={lang}
-        categories={categories}
-        mobileQuickStart={mobileQuickStart}
-        labels={labels}
-      />
-
-      <GlobalSearch
-        lang={lang}
-        tools={searchableTools}
-        placeholder={labels.searchPlaceholder}
-        noResults={labels.noResults}
-      />
-
-      <CookieConsentBar lang={lang} labels={cookieLabels} />
-
-      <main
-        ref={mainRef}
-        onScroll={handleScroll}
-        className={cn(
-          "relative flex-1 flex flex-col w-full min-h-0 scroll-smooth",
-          isToolRoute
-            ? "overflow-hidden"
-            : "overflow-y-auto custom-scrollbar overscroll-none"
+        </dialog>
+        <GlobalSearch
+          lang={lang}
+          tools={tools}
+          placeholder={zh ? '搜索工具、格式或用途' : 'Search tools or formats'}
+          noResults={zh ? '没有匹配的工具，试试“裁剪”或“PNG”' : 'No matching tools. Try “crop” or “PNG”.'}
+        />
+        <CookieConsentBar lang={lang} labels={cookieLabels} />
+        <main ref={main} className="pk-main">
+          {children}
+        </main>
+        {!active && (
+          <nav className="pk-dock" aria-label={zh ? '主导航' : 'Navigation'}>
+            {sections}
+            <Link
+              prefetch={false}
+              href={base + '/resources'}
+              aria-current={route.startsWith('/resources') ? 'page' : undefined}
+            >
+              <i>
+                <BookOpen />
+              </i>
+              {zh ? '指南' : 'Guides'}
+            </Link>
+          </nav>
         )}
-      >
-        <div className="w-full flex-1 flex flex-col min-h-0">{children}</div>
-      </main>
-    </div>
-  );
+      </div>
+    </ToolContext.Provider>
+  )
 }

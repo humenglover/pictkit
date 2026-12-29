@@ -25,6 +25,7 @@ export function buildWebSiteJsonLd(lang: Locale, title: string, description: str
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: SITE_URL + "/images/logo.png",
     },
   };
 }
@@ -108,6 +109,7 @@ export function buildArticleJsonLd(params: {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
+      logo: SITE_URL + "/images/logo.png",
     },
     mainEntityOfPage: {
       "@type": "WebPage",

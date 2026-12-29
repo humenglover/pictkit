@@ -1,5 +1,5 @@
 export default {
-  hero: 'Resources',
+  hero: 'Guides',
   desc: 'Explore image processing tips, tool guides, and best practices. Updated regularly to help you master image editing.',
   search: 'Search articles...',
   read: 'Read more',

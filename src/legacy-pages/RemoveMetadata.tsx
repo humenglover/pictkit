@@ -1,9 +1,9 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Upload,
   Trash2,
   Download,
   ShieldCheck,
@@ -45,7 +45,6 @@ export default function RemoveMetadata() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isProcessingAll, setIsProcessingAll] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const createdUrlsRef = useRef<Set<string>>(new Set());
@@ -210,42 +209,9 @@ export default function RemoveMetadata() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={() => fileInputRef.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setIsDragging(true);
-          }}
-          onDragLeave={() => setIsDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setIsDragging(false);
-            if (e.dataTransfer.files) addFiles(e.dataTransfer.files);
-          }}
-          className={cn(
-            "w-full min-h-[240px] sm:min-h-[280px] rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all select-none border",
-            isDragging
-              ? "border-[#1d1d1f] dark:border-white bg-neutral-100/90 dark:bg-white/10 scale-[1.005]"
-              : "border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06]"
-          )}
-        >
-          <div className="w-12 h-12 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 dark:ring-white/10 flex items-center justify-center mb-4">
-            <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-          </div>
-          <p className="text-[17px] font-semibold tracking-tight text-[#1d1d1f] dark:text-white">
-            {isZh ? "选择或拖入图片清除隐私元数据" : "Select or drop photos to strip metadata"}
-          </p>
-          <p className="text-[13px] text-secondary mt-1.5">
-            {isZh
+        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `一键去除 GPS 定位、相机型号与拍摄时间 · 最多 ${MAX_FILES} 张`
-              : `Remove GPS location, camera model & timestamps · Up to ${MAX_FILES}`}
-          </p>
-        </div>
+              : `Remove GPS location, camera model & timestamps · Up to ${MAX_FILES}`}</PictureStart>
       </div>
 
       <div className="w-full max-w-2xl mx-auto px-4 pb-16">
@@ -272,9 +238,9 @@ export default function RemoveMetadata() {
 
       {/* Mobile Top Strip (h-11) */}
       {activeFile && (
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
           <div className="flex items-center gap-2 min-w-0 text-[12px]">
-            <span className="font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="font-semibold text-primary truncate">
               {activeFile.file.name}
             </span>
             <span className="text-secondary shrink-0 tabular-nums">
@@ -316,9 +282,9 @@ export default function RemoveMetadata() {
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {t("tools.removeMetadata", isZh ? "清除元数据" : "Remove Metadata")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -352,7 +318,7 @@ export default function RemoveMetadata() {
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
-            <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.05] px-3.5 py-3 text-[12px] text-secondary leading-relaxed">
+            <div className="rounded-2xl bg-bg-subtle px-3.5 py-3 text-[12px] text-secondary leading-relaxed">
               {isZh
                 ? "本地重绘去除 GPS 位置、拍摄设备、快门参数、XMP 与缩略图等全部隐含信息。"
                 : "Strips GPS coordinates, camera model, timestamps, and embedded XMP locally in your browser."}
@@ -373,7 +339,7 @@ export default function RemoveMetadata() {
                         className={cn(
                           "p-2 rounded-xl flex items-center gap-2.5 cursor-pointer border transition-colors group",
                           active
-                            ? "border-[#1d1d1f] dark:border-white bg-[#f5f5f7] dark:bg-white/[0.08]"
+                            ? "border-lime-600 bg-bg-subtle"
                             : "border-transparent hover:bg-[#f5f5f7]/60 dark:hover:bg-white/[0.04]"
                         )}
                       >
@@ -383,7 +349,7 @@ export default function RemoveMetadata() {
                           className="w-10 h-10 rounded-lg object-cover shrink-0"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="text-[12px] font-medium text-[#1d1d1f] dark:text-white truncate">
+                          <div className="text-[12px] font-medium text-primary truncate">
                             {item.file.name}
                           </div>
                           <div className="text-[11px] text-secondary flex items-center gap-1.5">
@@ -425,7 +391,7 @@ export default function RemoveMetadata() {
                 type="button"
                 disabled={isProcessingAll || allDone}
                 onClick={handleProcessAll}
-                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90 disabled:opacity-40"
               >
                 <ShieldCheck className="w-4 h-4" />
                 <span>
@@ -448,7 +414,7 @@ export default function RemoveMetadata() {
                 onClick={() =>
                   files.length === 1 && activeFile ? downloadSingle(activeFile) : downloadZip()
                 }
-                className="w-full h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10"
+                className="w-full h-9 rounded-full bg-bg-subtle text-primary text-[12px] font-medium flex items-center justify-center gap-1.5 hover:bg-black/10"
               >
                 {files.length > 1 ? <Archive className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
                 <span>
@@ -469,9 +435,9 @@ export default function RemoveMetadata() {
         {!activeFile ? (
           emptyStage
         ) : (
-          <div className="flex-1 min-h-0 overflow-y-auto bg-[#f5f5f7] dark:bg-[#121214] p-4 md:p-6">
+          <div className="flex-1 min-h-0 overflow-y-auto pk-stage p-4 md:p-6">
             <div className="max-w-3xl mx-auto space-y-4">
-              <div className="rounded-3xl bg-white dark:bg-[#1c1c1e] p-4 md:p-5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
+              <div className="rounded-3xl bg-bg-surface p-4 md:p-5 ring-1 ring-black/[0.06] dark:ring-white/[0.08] space-y-4">
                 <div className="rounded-2xl overflow-hidden bg-[#f5f5f7] dark:bg-black/30 max-h-[300px] flex items-center justify-center">
                   <img
                     src={activeFile.preview}
@@ -503,7 +469,7 @@ export default function RemoveMetadata() {
                   <button
                     type="button"
                     onClick={() => downloadSingle(activeFile)}
-                    className="h-8 px-3.5 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90"
+                    className="h-8 px-3.5 rounded-full pk-selected text-[12px] font-semibold flex items-center gap-1.5 hover:opacity-90"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{isZh ? "下载此图" : "Download"}</span>
@@ -511,11 +477,11 @@ export default function RemoveMetadata() {
                 </div>
 
                 {exifEntries.length > 0 && (
-                  <div className="rounded-2xl bg-[#f5f5f7] dark:bg-white/[0.04] divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden">
+                  <div className="rounded-2xl bg-bg-subtle divide-y divide-black/[0.05] dark:divide-white/[0.06] overflow-hidden">
                     {exifEntries.map(([k, v]) => (
                       <div key={k} className="px-3.5 py-2 flex items-center justify-between gap-3 text-[12px]">
                         <span className="font-mono text-secondary shrink-0">{k}</span>
-                        <span className="font-mono text-[#1d1d1f] dark:text-white truncate text-right">
+                        <span className="font-mono text-primary truncate text-right">
                           {v instanceof Date ? v.toLocaleString() : typeof v === "object" ? JSON.stringify(v) : String(v)}
                         </span>
                       </div>
@@ -530,7 +496,7 @@ export default function RemoveMetadata() {
 
       {/* Mobile Fixed-Height Bottom Dock */}
       {activeFile && (
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
           {files.length > 1 && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
               {files.map((item) => (
@@ -539,7 +505,7 @@ export default function RemoveMetadata() {
                   onClick={() => setActiveId(item.id)}
                   className={cn(
                     "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                    item.id === activeFile.id ? "border-[#1d1d1f] dark:border-white" : "border-transparent opacity-70"
+                    item.id === activeFile.id ? "border-lime-600" : "border-transparent opacity-70"
                   )}
                 >
                   <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
@@ -553,7 +519,7 @@ export default function RemoveMetadata() {
                 type="button"
                 disabled={isProcessingAll}
                 onClick={downloadZip}
-                className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
               >
                 <Archive className="w-3.5 h-3.5" />
                 <span>ZIP</span>
@@ -563,7 +529,7 @@ export default function RemoveMetadata() {
               type="button"
               disabled={isProcessingAll}
               onClick={() => (allDone ? downloadSingle(activeFile) : handleProcessAll())}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
             >
               {allDone ? <Download className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
               <span>

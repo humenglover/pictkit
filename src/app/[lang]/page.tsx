@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shield, ChevronRight } from "lucide-react";
 import { articles, getCategoryLabel } from "@/data/articles";
-import { ALL_TOOLS } from "@/data/tools";
 import { isLocale, getDictionary, localizePath, type Locale } from "@/lib/i18n";
 import { buildPageMetadata } from "@/lib/seo";
 import {
@@ -11,37 +10,8 @@ import {
   buildWebSiteJsonLd,
   buildFaqJsonLd,
 } from "@/components/seo/JsonLd";
-import {
-  HeroSearchTrigger,
-  HomeConstellationIsland,
-  HomeFaqAccordion,
-} from "@/components/home/HomeInteractive";
-
-const FEATURED_TOOL_KEYS = [
-  { key: "annotateImage", iconBg: "bg-[#ff9500]/10 text-[#d97706] dark:bg-[#ff9f0a]/15 dark:text-[#ffb340]" },
-  { key: "qrDecoder", iconBg: "bg-[#34c759]/10 text-[#16a34a] dark:bg-[#30d158]/15 dark:text-[#4ade80]" },
-  { key: "exifViewer", iconBg: "bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff]" },
-  { key: "colorPicker", iconBg: "bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff]" },
-];
-
-const TOOL_GROUPS = [
-  {
-    id: "basicOps" as const,
-    iconBg: "bg-[#007aff]/10 text-[#007aff] dark:bg-[#0a84ff]/15 dark:text-[#4da3ff]",
-  },
-  {
-    id: "filterAdjust" as const,
-    iconBg: "bg-[#af52de]/10 text-[#9333ea] dark:bg-[#bf5af2]/15 dark:text-[#c77dff]",
-  },
-  {
-    id: "markInfo" as const,
-    iconBg: "bg-[#ff9500]/10 text-[#d97706] dark:bg-[#ff9f0a]/15 dark:text-[#ffb340]",
-  },
-  {
-    id: "combineConvert" as const,
-    iconBg: "bg-[#34c759]/10 text-[#16a34a] dark:bg-[#30d158]/15 dark:text-[#4ade80]",
-  },
-];
+import { HomeFaqAccordion } from "@/components/home/HomeInteractive";
+import {Toolbox} from "@/components/home/Toolbox";
 
 export async function generateMetadata({
   params,
@@ -72,7 +42,6 @@ export default async function HomePage({
   const lang: Locale = rawLang;
   const dict = getDictionary(lang);
   const home = dict.home;
-  const toolNames = dict.tools as Record<string, string>;
   const lp = (p: string) => localizePath(lang, p);
 
   const faqItems = [
@@ -82,130 +51,14 @@ export default async function HomePage({
     { question: home.faq.q4, answer: home.faq.a4 },
   ];
 
-  const heroH1 =
-    lang === "zh"
-      ? "免费在线图片处理工具"
-      : "Free Online Image Tools";
-
-  return (
-    <div className="flex flex-col bg-bg-base text-primary selection:bg-blue/20">
+  return <Toolbox>
       <JsonLd
         id="json-ld-website"
         data={buildWebSiteJsonLd(lang, home.seo.title, home.seo.description)}
       />
       <JsonLd id="json-ld-home-faq" data={buildFaqJsonLd(faqItems)} />
 
-      {/* ================================================================
-          1. QUIET HEADER + SEARCH — Zero marketing paragraphs
-      ================================================================ */}
-      <section className="w-full pt-10 pb-8 sm:pt-14 sm:pb-10 px-4">
-        <div className="max-w-5xl mx-auto text-center">
-          <h1
-            className="emil-enter text-2xl sm:text-3xl md:text-[34px] font-semibold text-primary tracking-[-0.025em] leading-tight mb-5"
-            style={{ animationDelay: "0ms" }}
-          >
-            {heroH1}
-          </h1>
-          <div className="emil-enter" style={{ animationDelay: "40ms" }}>
-            <HeroSearchTrigger
-              variant="bar"
-              placeholder={
-                lang === "zh"
-                  ? "搜索 20 款图片工具..."
-                  : "Search 20 image tools..."
-              }
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* ================================================================
-          2. FEATURED HIGH-DEMAND TOOLS + ALL 23 TOOLS
-      ================================================================ */}
-      <section id="all-tools" className="w-full pb-16 sm:pb-20 px-4">
-        <div className="max-w-5xl mx-auto space-y-9">
-          {/* Top-of-page spotlight for highest-demand tools */}
-          <div className="emil-enter" style={{ animationDelay: "55ms" }}>
-            <h2 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/70 mb-3 px-1">
-              {lang === "zh" ? "高频常用" : "Most Used"}
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-              {FEATURED_TOOL_KEYS.map(({ key, iconBg }) => {
-                const tool = ALL_TOOLS.find((t) => t.toolKey === key);
-                if (!tool) return null;
-                const Icon = tool.Icon;
-                return (
-                  <Link
-                    key={tool.path}
-                    href={lp(tool.path)}
-                    prefetch={false}
-                    className="emil-tile emil-press group flex items-center gap-3 px-4 py-3.5 rounded-[16px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.07)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.11]"
-                  >
-                    <div
-                      className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] ${iconBg}`}
-                    >
-                      <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
-                    </div>
-                    <span className="text-[14px] font-semibold text-primary tracking-[-0.01em] truncate">
-                      {toolNames[tool.toolKey]}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {TOOL_GROUPS.map((group, groupIdx) => {
-            const tools = ALL_TOOLS.filter((t) => t.group === group.id);
-            return (
-              <div
-                key={group.id}
-                className="emil-enter"
-                style={{ animationDelay: `${65 + groupIdx * 35}ms` }}
-              >
-                <h2 className="text-[12px] font-semibold uppercase tracking-wider text-secondary/70 mb-3 px-1">
-                  {dict.nav[group.id]}
-                </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 sm:gap-3">
-                  {tools.map((tool) => {
-                    const Icon = tool.Icon;
-                    return (
-                      <Link
-                        key={tool.path}
-                        href={lp(tool.path)}
-                        prefetch={false}
-                        className="emil-tile emil-press group flex items-center gap-3 px-3.5 py-3 rounded-[16px] bg-[#f5f5f7] dark:bg-white/[0.06] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] hover:bg-[#ebebf0] dark:hover:bg-white/[0.11]"
-                      >
-                        <div
-                          className={`w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04] ${group.iconBg}`}
-                        >
-                          <Icon className="w-[18px] h-[18px]" strokeWidth={1.85} />
-                        </div>
-                        <span className="text-[13.5px] font-medium text-primary tracking-[-0.01em] truncate">
-                          {toolNames[tool.toolKey]}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* ================================================================
-          2.5. STARRY CONSTELLATION — Interactive visual map, zero text bloat
-      ================================================================ */}
-      <section className="w-full pb-14 sm:pb-18 px-4">
-        <div className="max-w-5xl mx-auto">
-          <HomeConstellationIsland lang={lang} toolNames={toolNames} />
-        </div>
-      </section>
-
-      {/* ================================================================
-          3. GUIDES — Clean single-line list, zero excerpt walls
-      ================================================================ */}
+      <div className="pk-after">
       <section className="w-full bg-[#f5f5f7]/60 dark:bg-white/[0.02] border-t border-border-default/60 py-12 sm:py-14 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="flex items-center justify-between mb-4 px-1">
@@ -271,6 +124,7 @@ export default async function HomePage({
       {/* ================================================================
           5. MINIMAL FOOTER — Single quiet row
       ================================================================ */}
+      </div>
       <footer className="w-full border-t border-border-default/60 py-7 px-4">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-secondary">
           <div className="flex items-center gap-3">
@@ -315,6 +169,5 @@ export default async function HomePage({
           </nav>
         </div>
       </footer>
-    </div>
-  );
+    </Toolbox>
 }

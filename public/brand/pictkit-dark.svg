@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100">
+<title>PictKit</title>
+<g id="symbol">
+<defs>
+  <linearGradient id="top" x2="1" y2=".75"><stop stop-color="#20CE90"/><stop offset="1" stop-color="#00A37C"/></linearGradient>
+  <linearGradient id="hill" x2=".1" y2="1"><stop stop-color="#A0E635"/><stop offset="1" stop-color="#43C879"/></linearGradient>
+  <linearGradient id="ridgeColor" x2=".65" y2=".8"><stop stop-color="#1ACC83"/><stop offset="1" stop-color="#008262"/></linearGradient>
+</defs>
+<path id="frame" fill="url(#top)" d="M8 85V21A16 16 0 0 1 24 5H56A34 34 0 0 1 86 55L56 69H19Z"/>
+<path id="sky" fill="#F1FFF4" d="M24 56V27Q24 20 31 20H55A19 19 0 0 1 55 58H24Z"/>
+<circle id="sun" fill="#B5ED2E" cx="38.5" cy="34.5" r="8.5"/>
+<path id="foothill" fill="url(#hill)" d="M8 85V60L20.5 47.5Q25 43 29.5 47.5L46 64Z"/>
+<path id="ridge" fill="url(#ridgeColor)" d="M8 85C8 78 11 73 19 66L52 36Q59.5 29 67 36L86 55Q64 73 37 70Z"/>
+<path id="fold" fill="#47DEAB" d="M8 85C8 60 70 70 86 55A34 34 0 0 1 56 73H36L19 92C15 97 8 96 8 88Z"/>
+</g>
+<g id="name" transform="translate(110 3)">
+<g fill="#F1FFF4">
+  <path fill-rule="evenodd" d="M0 82V23Q0 16 7 16H27C43 16 52.5 24.3 52.5 38.4S42.5 61 27 61H14.5V82ZM14.5 28.5V48.5H26.7C34 48.5 38 45 38 38.4S34 28.5 26.7 28.5Z"/>
+  <circle cx="65.3" cy="19.3" r="8"/>
+  <path d="M58.5 33H72V82H58.5Z"/>
+  <path d="M125.5 44.3L115.1 50.7C112.6 46.8 109.1 44.2 104 44.2C96.7 44.2 91.6 49.9 91.6 57.5C91.6 65.1 96.7 70.8 104 70.8C109.1 70.8 112.6 68.2 115.1 64.3L125.5 70.7C121 78.5 113.5 83.2 103.8 83.2C88.6 83.2 77.8 72.6 77.8 57.5C77.8 42.4 88.6 31.8 103.8 31.8C113.5 31.8 121 36.5 125.5 44.3Z"/>
+  <path transform="translate(2)" d="M134 20H147.5V33H160V44.5H147.5V64.3Q147.5 71.1 154.1 71.1Q157.3 71.1 160 69.7V81.4Q156.5 83 151.5 83Q134 83 134 65.4V44.5H127V33H134Z"/>
+</g>
+<g transform="translate(4)" fill="#54E4AF">
+  <path d="M168 16H182.5V44.7L207 16H224.8L198.3 46.2L226 82H207.6L188.6 56.4L182.5 63.2V82H168Z"/>
+  <circle cx="237" cy="19.3" r="8"/>
+  <path d="M230.2 33H243.8V82H230.2Z"/>
+  <path transform="translate(2)" d="M256 20H269.5V33H282V44.5H269.5V64.3Q269.5 71.1 276.1 71.1Q279.3 71.1 282 69.7V81.4Q278.5 83 273.5 83Q256 83 256 65.4V44.5H249V33H256Z"/>
+</g>
+</g>
+</svg>

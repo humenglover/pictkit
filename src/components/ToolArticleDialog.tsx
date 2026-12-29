@@ -45,7 +45,7 @@ export function ToolArticleBody({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className={cn("w-full mx-auto space-y-10", inDialog ? "max-w-2xl" : "max-w-3xl")}>
+    <div className={cn("pk-instructions w-full mx-auto space-y-10", inDialog ? "max-w-2xl" : "max-w-3xl")}>
       {/* 1. Overview Card */}
       <section className="rounded-[22px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-7">
         <h3 className="text-[19px] sm:text-[21px] font-semibold text-primary tracking-[-0.02em] leading-snug mb-2.5">

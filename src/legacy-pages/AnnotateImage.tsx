@@ -1,5 +1,6 @@
 "use client";
 
+import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -154,7 +155,8 @@ function buildArrowGroup(
 }
 
 export default function AnnotateImage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isZh = i18n.language.startsWith("zh");
   const { theme } = useTheme();
   const [showArticle, setShowArticle] = useState(false);
 
@@ -1039,7 +1041,7 @@ export default function AnnotateImage() {
               onClick={() => setConfig((p) => ({ ...p, color: c }))}
               className={cn(
                 "w-6 h-6 rounded-full border border-black/15 transition-transform",
-                config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white scale-105"
+                config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-lime-600 scale-105"
               )}
               style={{ backgroundColor: c }}
               aria-label={c}
@@ -1060,7 +1062,7 @@ export default function AnnotateImage() {
       <div className="space-y-1">
         <div className="flex justify-between text-[11.5px]">
           <span className="text-secondary">{t("pages.annotateImage.strokeWidth")}</span>
-          <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">{config.strokeWidth}px</span>
+          <span className="font-semibold tabular-nums text-primary">{config.strokeWidth}px</span>
         </div>
         <input
           type="range"
@@ -1068,7 +1070,7 @@ export default function AnnotateImage() {
           max="20"
           value={config.strokeWidth}
           onChange={(e) => setConfig((p) => ({ ...p, strokeWidth: Math.max(1, Number(e.target.value) || 1) }))}
-          className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+          className="w-full h-1.5 accent-lime-600 cursor-pointer"
         />
       </div>
 
@@ -1077,7 +1079,7 @@ export default function AnnotateImage() {
           <div className="space-y-1">
             <div className="flex justify-between text-[11.5px]">
               <span className="text-secondary">{t("pages.annotateImage.fontSize")}</span>
-              <span className="font-semibold tabular-nums text-[#1d1d1f] dark:text-white">{config.fontSize}px</span>
+              <span className="font-semibold tabular-nums text-primary">{config.fontSize}px</span>
             </div>
             <input
               type="range"
@@ -1085,7 +1087,7 @@ export default function AnnotateImage() {
               max="72"
               value={config.fontSize}
               onChange={(e) => setConfig((p) => ({ ...p, fontSize: Number(e.target.value) }))}
-              className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white cursor-pointer"
+              className="w-full h-1.5 accent-lime-600 cursor-pointer"
             />
           </div>
           <button
@@ -1094,8 +1096,8 @@ export default function AnnotateImage() {
             className={cn(
               "w-full h-8 rounded-xl text-[12px] font-medium flex items-center justify-center gap-1.5 transition-colors",
               config.bold
-                ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                ? "pk-selected"
+                : "bg-bg-subtle text-secondary hover:text-primary"
             )}
           >
             <Bold size={13} />
@@ -1126,11 +1128,11 @@ export default function AnnotateImage() {
               className={cn(
                 "h-6 px-2.5 rounded-full text-[11px] font-medium transition-colors",
                 config.fillColor === "transparent"
-                  ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                  : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary"
+                  ? "pk-selected"
+                  : "bg-bg-subtle text-secondary"
               )}
             >
-              无填充
+              {isZh ? "无填充" : "No fill"}
             </button>
           </div>
         </div>
@@ -1153,8 +1155,8 @@ export default function AnnotateImage() {
 
       {/* Mobile Top Strip (h-11, only when image loaded) */}
       {image && (
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white truncate max-w-[130px]">
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <span className="text-[12px] font-semibold text-primary truncate max-w-[130px]">
             {imageName || t("pages.annotateImage.title")}
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
@@ -1207,9 +1209,9 @@ export default function AnnotateImage() {
       {/* Main 2-Column Layout (LEFT 296px macOS Inspector always visible on md+) */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
         {/* LEFT Desktop Apple macOS Inspector */}
-        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {imageName || t("tools.annotateImage", t("pages.annotateImage.title"))}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -1278,8 +1280,8 @@ export default function AnnotateImage() {
                       className={cn(
                         "h-8 px-2.5 rounded-xl text-[12px] font-medium flex items-center gap-2 transition-colors",
                         active
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary",
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-secondary hover:text-primary",
                         !image && "opacity-50 cursor-not-allowed"
                       )}
                     >
@@ -1300,28 +1302,28 @@ export default function AnnotateImage() {
             {image && (
               <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4 space-y-2">
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-secondary">缩放</span>
+                  <span className="text-secondary">{isZh ? "缩放" : "Zoom"}</span>
                   <span className="font-semibold tabular-nums">{Math.round(zoom * 100)}%</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => zoomTo(zoom - 0.25)}
-                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
+                    className="h-8 flex-1 rounded-lg bg-bg-subtle flex items-center justify-center text-secondary hover:text-primary"
                   >
                     <ZoomOut size={14} />
                   </button>
                   <button
                     type="button"
                     onClick={() => zoomTo(1)}
-                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium text-secondary hover:text-primary"
+                    className="h-8 flex-1 rounded-lg bg-bg-subtle text-[11.5px] font-medium text-secondary hover:text-primary"
                   >
                     100%
                   </button>
                   <button
                     type="button"
                     onClick={() => zoomTo(zoom + 0.25)}
-                    className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center text-secondary hover:text-primary"
+                    className="h-8 flex-1 rounded-lg bg-bg-subtle flex items-center justify-center text-secondary hover:text-primary"
                   >
                     <ZoomIn size={14} />
                   </button>
@@ -1365,8 +1367,8 @@ export default function AnnotateImage() {
                       className={cn(
                         "group flex items-center gap-2 px-2.5 py-1.5 rounded-xl cursor-pointer transition-colors",
                         selectedLayerId === l.id
-                          ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                          : "bg-[#f5f5f7] dark:bg-white/[0.06] text-primary hover:bg-black/[0.06]"
+                          ? "pk-selected"
+                          : "bg-bg-subtle text-primary hover:bg-black/[0.06]"
                       )}
                     >
                       <span className="text-[10px] font-mono opacity-70 w-4">{layers.length - i}</span>
@@ -1407,7 +1409,7 @@ export default function AnnotateImage() {
               <button
                 type="button"
                 onClick={() => exportImage("png", 1)}
-                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
               >
                 <Download className="w-4 h-4" />
                 <span>{t("pages.annotateImage.pngOriginal")}</span>
@@ -1416,14 +1418,14 @@ export default function AnnotateImage() {
                 <button
                   type="button"
                   onClick={() => exportImage("png", 2)}
-                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                  className="h-8 rounded-full bg-bg-subtle text-[11.5px] font-medium text-primary hover:bg-black/10"
                 >
                   PNG 2x
                 </button>
                 <button
                   type="button"
                   onClick={() => exportImage("jpg", 1, 0.92)}
-                  className="h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[11.5px] font-medium text-[#1d1d1f] dark:text-white hover:bg-black/10"
+                  className="h-8 rounded-full bg-bg-subtle text-[11.5px] font-medium text-primary hover:bg-black/10"
                 >
                   JPG 92%
                 </button>
@@ -1434,7 +1436,7 @@ export default function AnnotateImage() {
 
         {/* RIGHT Main Canvas Stage */}
         <div
-          className="flex-1 min-h-0 relative bg-[#f5f5f7] dark:bg-[#121214] overflow-hidden"
+          className="flex-1 min-h-0 relative pk-stage overflow-hidden"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
@@ -1443,7 +1445,7 @@ export default function AnnotateImage() {
           }}
         >
           {toast && (
-            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-[#1c1c1e] ring-1 ring-black/10 shadow-lg text-xs font-medium text-primary">
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-4 py-2 rounded-full bg-bg-surface ring-1 ring-black/10 shadow-lg text-xs font-medium text-primary">
               <AlertTriangle size={14} className="text-amber-500 shrink-0" />
               <span>{toast}</span>
               <button type="button" onClick={() => setToast(null)} className="text-secondary hover:text-primary">
@@ -1459,7 +1461,7 @@ export default function AnnotateImage() {
 
           {/* Mobile Quick Floating Pill (Color + Size + 1-tap Delete — SOLID OPAQUE, zero dock jitter) */}
           {showMobileQuickPill && (
-            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-1 rounded-full bg-white dark:bg-[#1c1c1e] shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
+            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-1 rounded-full bg-bg-surface shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-1.5 py-1.5">
                 {QUICK_COLORS.map((c) => (
                   <button
@@ -1468,7 +1470,7 @@ export default function AnnotateImage() {
                     onClick={() => setConfig((p) => ({ ...p, color: c }))}
                     className={cn(
                       "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-shadow",
-                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-[#1d1d1f] dark:ring-white"
+                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-lime-600"
                     )}
                     style={{ backgroundColor: c }}
                     aria-label={c}
@@ -1486,11 +1488,11 @@ export default function AnnotateImage() {
                         className={cn(
                           "w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors",
                           Math.abs(config.fontSize - fs) <= 6
-                            ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                            ? "pk-selected"
                             : "text-secondary"
                         )}
                       >
-                        {idx === 0 ? "小" : idx === 1 ? "中" : "大"}
+                        {(isZh ? ["小", "中", "大"] : ["S", "M", "L"])[idx]}
                       </button>
                     ))
                   : STROKE_PRESETS.map((sw) => (
@@ -1501,7 +1503,7 @@ export default function AnnotateImage() {
                         className={cn(
                           "w-6 h-6 rounded-full flex items-center justify-center transition-colors",
                           config.strokeWidth === sw
-                            ? "bg-[#1d1d1f] dark:bg-white"
+                            ? "pk-selected"
                             : "bg-transparent hover:bg-black/5"
                         )}
                         aria-label={`${sw}px`}
@@ -1509,7 +1511,7 @@ export default function AnnotateImage() {
                         <span
                           className={cn(
                             "rounded-full",
-                            config.strokeWidth === sw ? "bg-white dark:bg-[#1d1d1f]" : "bg-[#1d1d1f] dark:bg-white"
+                            config.strokeWidth === sw ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected"
                           )}
                           style={{ width: sw + 3, height: sw + 3 }}
                         />
@@ -1533,21 +1535,7 @@ export default function AnnotateImage() {
           {!image && (
             <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
               <div className="w-full max-w-2xl mx-auto">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="emil-press w-full rounded-[24px] bg-[#f5f5f7] dark:bg-white/[0.05] hover:bg-[#ededf2] dark:hover:bg-white/[0.08] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center transition-colors duration-150 group mb-12"
-                >
-                  <div className="w-12 h-12 rounded-[14px] bg-[#1d1d1f]/8 dark:bg-white/10 text-primary flex items-center justify-center mb-4 transition-transform duration-200 group-hover:-translate-y-0.5">
-                    <Upload size={22} strokeWidth={1.85} />
-                  </div>
-                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                    {t("pages.annotateImage.empty.title", "图片标注")}
-                  </div>
-                  <div className="text-[12.5px] text-secondary max-w-sm">
-                    {t("pages.annotateImage.empty.desc", "选择或拖入图片，本地添加箭头、方框、画笔与文字标注")}
-                  </div>
-                </button>
+                <PictureStart pick={()=>fileInputRef.current?.click()} receive={files=>loadImage(files[0])}></PictureStart>
                 <ToolArticleBody toolKey="annotateImage" />
               </div>
             </div>
@@ -1557,7 +1545,7 @@ export default function AnnotateImage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {image && (
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
           {/* Row 1: 1-tap Annotation Tools (always h-9) */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
             {tools.map((item) => (
@@ -1568,8 +1556,8 @@ export default function AnnotateImage() {
                 className={cn(
                   "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 flex items-center gap-1.5 transition-colors",
                   tool === item.id
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary"
                 )}
               >
                 <item.icon size={13} />
@@ -1586,7 +1574,7 @@ export default function AnnotateImage() {
                 setMobileTab("tools");
                 setMobileToolsOpen(true);
               }}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <Palette className="w-3.5 h-3.5" />
               <span>{t("pages.annotateImage.properties")}</span>
@@ -1594,7 +1582,7 @@ export default function AnnotateImage() {
             <button
               type="button"
               onClick={() => exportImage("png", 1)}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4" />
               <span>{t("pages.annotateImage.exportImage")}</span>
@@ -1610,7 +1598,7 @@ export default function AnnotateImage() {
           onClick={() => setMobileToolsOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1629,7 +1617,7 @@ export default function AnnotateImage() {
                     className={cn(
                       "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
                       mobileTab === tb.id
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
+                        ? "pk-selected"
                         : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
                     )}
                   >
@@ -1671,7 +1659,7 @@ export default function AnnotateImage() {
                           setMobileToolsOpen(false);
                         }
                       }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.06] cursor-pointer"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer"
                     >
                       <span className="text-[11px] font-mono text-secondary w-5">{layers.length - i}</span>
                       <span className="flex-1 text-[12.5px] font-medium truncate">{l.label || l.type}</span>
@@ -1696,7 +1684,7 @@ export default function AnnotateImage() {
                 <button
                   type="button"
                   onClick={() => exportImage("png", 1)}
-                  className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold"
+                  className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold"
                 >
                   {t("pages.annotateImage.pngOriginal")}
                 </button>
@@ -1704,14 +1692,14 @@ export default function AnnotateImage() {
                   <button
                     type="button"
                     onClick={() => exportImage("png", 2)}
-                    className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium"
+                    className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
                   >
                     PNG 2x
                   </button>
                   <button
                     type="button"
                     onClick={() => exportImage("jpg", 1, 0.92)}
-                    className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[12.5px] font-medium"
+                    className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
                   >
                     JPG 92%
                   </button>

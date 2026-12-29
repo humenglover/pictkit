@@ -1,5 +1,6 @@
 "use client";
 
+import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -259,7 +260,7 @@ export default function ImageCompare() {
                   e.preventDefault();
                   if (e.dataTransfer.files?.[0]) loadImage(e.dataTransfer.files[0], side);
                 }}
-                className="min-h-[210px] rounded-3xl border border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06] p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all overflow-hidden"
+                className="pk-extra-drop min-h-[210px] rounded-3xl border border-black/10 dark:border-white/10 bg-[#f5f5f7]/80 dark:bg-white/[0.04] hover:bg-[#f5f5f7] dark:hover:bg-white/[0.06] p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-all overflow-hidden"
               >
                 {slot ? (
                   <>
@@ -268,7 +269,7 @@ export default function ImageCompare() {
                       alt={slot.name}
                       className="max-h-[130px] rounded-xl object-contain mb-2"
                     />
-                    <span className="text-[12px] font-medium text-[#1d1d1f] dark:text-white truncate max-w-full">
+                    <span className="text-[12px] font-medium text-primary truncate max-w-full">
                       {side}: {slot.name}
                     </span>
                     <span className="text-[11px] text-secondary tabular-nums">
@@ -277,10 +278,8 @@ export default function ImageCompare() {
                   </>
                 ) : (
                   <>
-                    <div className="w-11 h-11 rounded-2xl bg-white dark:bg-white/10 shadow-sm ring-1 ring-black/5 flex items-center justify-center mb-3">
-                      <Upload className="w-5 h-5 text-[#1d1d1f] dark:text-white" />
-                    </div>
-                    <p className="text-[15px] font-semibold text-[#1d1d1f] dark:text-white">
+                    <ToolIcon name="imageCompare" />
+                    <p className="text-[15px] font-semibold text-primary">
                       {side === "A"
                         ? isZh
                           ? "选择图 A（对比前）"
@@ -331,8 +330,8 @@ export default function ImageCompare() {
 
       {/* Mobile Top Strip */}
       {hasBoth && (
-        <div className="md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-[#1d1d1f] dark:text-white tabular-nums">
+        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
+          <span className="text-[12px] font-semibold text-primary tabular-nums">
             {Math.round(zoom * 100)}%
           </span>
           <div className="flex items-center gap-0.5">
@@ -377,9 +376,9 @@ export default function ImageCompare() {
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
       <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-        <aside className="hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
+        <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
           <div className="h-12 px-4 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between shrink-0">
-            <span className="text-[14px] font-semibold text-[#1d1d1f] dark:text-white truncate">
+            <span className="text-[14px] font-semibold text-primary truncate">
               {t("tools.imageCompare", isZh ? "图片对比" : "Image Compare")}
             </span>
             <div className="flex items-center gap-0.5 shrink-0">
@@ -425,9 +424,9 @@ export default function ImageCompare() {
                     key={side}
                     type="button"
                     onClick={() => ref.current?.click()}
-                    className="rounded-xl p-2.5 bg-[#f5f5f7] dark:bg-white/[0.06] hover:bg-black/[0.06] text-left space-y-1.5"
+                    className="rounded-xl p-2.5 bg-bg-subtle hover:bg-black/[0.06] text-left space-y-1.5"
                   >
-                    <div className="text-[11px] font-semibold text-[#1d1d1f] dark:text-white">
+                    <div className="text-[11px] font-semibold text-primary">
                       {side === "A" ? (isZh ? "图 A" : "Image A") : isZh ? "图 B" : "Image B"}
                     </div>
                     {slot ? (
@@ -467,8 +466,8 @@ export default function ImageCompare() {
                     className={cn(
                       "h-8 rounded-xl text-[12px] font-medium transition-colors",
                       mode === m.k
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                        ? "pk-selected"
+                        : "bg-bg-subtle text-secondary hover:text-primary"
                     )}
                   >
                     {isZh ? m.zh : m.en}
@@ -490,7 +489,7 @@ export default function ImageCompare() {
                   step={50}
                   value={flickerSpeed}
                   onChange={(e) => setFlickerSpeed(Number(e.target.value))}
-                  className="w-full h-1.5 accent-[#1d1d1f] dark:accent-white"
+                  className="w-full h-1.5 accent-lime-600"
                 />
               </div>
             )}
@@ -515,8 +514,8 @@ export default function ImageCompare() {
                     className={cn(
                       "h-8 rounded-xl text-[11.5px] font-medium transition-colors",
                       alignMode === a.k
-                        ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                        : "bg-[#f5f5f7] dark:bg-white/[0.06] text-secondary hover:text-primary"
+                        ? "pk-selected"
+                        : "bg-bg-subtle text-secondary hover:text-primary"
                     )}
                   >
                     {isZh ? a.zh : a.en}
@@ -535,7 +534,7 @@ export default function ImageCompare() {
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.25, +(z - 0.25).toFixed(2)))}
-                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center"
+                  className="h-8 flex-1 rounded-lg bg-bg-subtle flex items-center justify-center"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
                 </button>
@@ -545,14 +544,14 @@ export default function ImageCompare() {
                     setZoom(1);
                     setPanOffset({ x: 0, y: 0 });
                   }}
-                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] text-[11.5px] font-medium"
+                  className="h-8 flex-1 rounded-lg bg-bg-subtle text-[11.5px] font-medium"
                 >
                   100%
                 </button>
                 <button
                   type="button"
                   onClick={() => setZoom((z) => Math.min(5, +(z + 0.25).toFixed(2)))}
-                  className="h-8 flex-1 rounded-lg bg-[#f5f5f7] dark:bg-white/[0.06] flex items-center justify-center"
+                  className="h-8 flex-1 rounded-lg bg-bg-subtle flex items-center justify-center"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
                 </button>
@@ -565,7 +564,7 @@ export default function ImageCompare() {
               <button
                 type="button"
                 onClick={exportComparison}
-                className="w-full h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold flex items-center justify-center gap-2 hover:opacity-90"
               >
                 <Download className="w-4 h-4" />
                 <span>{isZh ? "导出并排对比图" : "Export Comparison PNG"}</span>
@@ -580,7 +579,7 @@ export default function ImageCompare() {
         ) : (
           <div
             ref={containerRef}
-            className="flex-1 min-h-0 relative overflow-hidden select-none touch-none bg-[#f5f5f7] dark:bg-[#121214]"
+            className="flex-1 min-h-0 relative overflow-hidden select-none touch-none pk-stage"
             onPointerDown={(e) => {
               const rect = containerRef.current?.getBoundingClientRect();
               if (!rect) return;
@@ -623,7 +622,7 @@ export default function ImageCompare() {
 
       {/* Mobile Fixed-Height Bottom Dock */}
       {hasBoth && (
-        <div className="md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
+        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
           <div className="flex items-center gap-1.5 h-9">
             {(
               [
@@ -639,8 +638,8 @@ export default function ImageCompare() {
                 className={cn(
                   "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
                   mode === m.k
-                    ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                    : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                    ? "pk-selected"
+                    : "bg-bg-subtle text-secondary"
                 )}
               >
                 {isZh ? m.zh : m.en}
@@ -651,7 +650,7 @@ export default function ImageCompare() {
             <button
               type="button"
               onClick={() => setMobileSheetOpen(true)}
-              className="h-10 px-3.5 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-[#1d1d1f] dark:text-white text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{isZh ? "换图/选项" : "Options"}</span>
@@ -659,7 +658,7 @@ export default function ImageCompare() {
             <button
               type="button"
               onClick={exportComparison}
-              className="flex-1 h-10 rounded-full bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f] text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
             >
               <Download className="w-4 h-4" />
               <span>{isZh ? "导出对比图" : "Export PNG"}</span>
@@ -675,7 +674,7 @@ export default function ImageCompare() {
           onClick={() => setMobileSheetOpen(false)}
         >
           <div
-            className="w-full rounded-t-3xl bg-white dark:bg-[#1c1c1e] text-[#1d1d1f] dark:text-white shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
+            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -692,14 +691,14 @@ export default function ImageCompare() {
               <button
                 type="button"
                 onClick={() => fileInputARef.current?.click()}
-                className="h-10 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[13px] font-medium"
+                className="h-10 rounded-xl bg-bg-subtle text-[13px] font-medium"
               >
                 {isZh ? "更换图 A" : "Replace A"}
               </button>
               <button
                 type="button"
                 onClick={() => fileInputBRef.current?.click()}
-                className="h-10 rounded-xl bg-[#f5f5f7] dark:bg-white/[0.08] text-[13px] font-medium"
+                className="h-10 rounded-xl bg-bg-subtle text-[13px] font-medium"
               >
                 {isZh ? "更换图 B" : "Replace B"}
               </button>
@@ -719,8 +718,8 @@ export default function ImageCompare() {
                   className={cn(
                     "h-9 rounded-xl text-[12px] font-medium",
                     alignMode === a.k
-                      ? "bg-[#1d1d1f] text-white dark:bg-white dark:text-[#1d1d1f]"
-                      : "bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary"
+                      ? "pk-selected"
+                      : "bg-bg-subtle text-secondary"
                   )}
                 >
                   {isZh ? a.zh : a.en}

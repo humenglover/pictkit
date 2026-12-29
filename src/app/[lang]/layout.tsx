@@ -1,8 +1,11 @@
 import "../globals.css";
+import "../pictkit.css";
+import type { Viewport } from "next";
+export const viewport:Viewport={width:"device-width",initialScale:1,viewportFit:"cover"};
 import { notFound } from "next/navigation";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { DocumentHeadAssets, AdSenseScript } from "@/components/layout/DocumentHeadScripts";
-import { SiteShell, type NavCategoryItem } from "@/components/layout/SiteShell";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { ALL_TOOLS } from "@/data/tools";
 import {
   LOCALES,
@@ -18,73 +21,6 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-const NAV_GROUPS: Array<{
-  column: 1 | 2;
-  id: string;
-  titleKey: "basicOps" | "filterAdjust" | "markInfo" | "combineConvert";
-  descKey: "basicOpsDesc" | "filterAdjustDesc" | "markInfoDesc" | "combineConvertDesc";
-  tools: Array<{ toolKey: string; path: string }>;
-}> = [
-  {
-    column: 1,
-    id: "basicOps",
-    titleKey: "basicOps",
-    descKey: "basicOpsDesc",
-    tools: [
-      { toolKey: "compressImage", path: "/compress-image" },
-      { toolKey: "resizeImage", path: "/resize-image" },
-      { toolKey: "transformImage", path: "/transform-image" },
-      { toolKey: "roundedBorder", path: "/rounded-border" },
-    ],
-  },
-  {
-    column: 2,
-    id: "filterAdjust",
-    titleKey: "filterAdjust",
-    descKey: "filterAdjustDesc",
-    tools: [
-      { toolKey: "colorPicker", path: "/color-picker" },
-      { toolKey: "paletteGenerator", path: "/palette-generator" },
-      { toolKey: "blurImage", path: "/blur-image" },
-      { toolKey: "adjustImage", path: "/color-adjust" },
-    ],
-  },
-  {
-    column: 2,
-    id: "markInfo",
-    titleKey: "markInfo",
-    descKey: "markInfoDesc",
-    tools: [
-      { toolKey: "annotateImage", path: "/annotate-image" },
-      { toolKey: "exifViewer", path: "/exif-viewer" },
-      { toolKey: "removeMetadata", path: "/remove-metadata" },
-      { toolKey: "addWatermark", path: "/watermark" },
-      { toolKey: "imageCompare", path: "/image-compare" },
-    ],
-  },
-  {
-    column: 1,
-    id: "combineConvert",
-    titleKey: "combineConvert",
-    descKey: "combineConvertDesc",
-    tools: [
-      { toolKey: "qrDecoder", path: "/qr-decoder" },
-      { toolKey: "qrGenerator", path: "/qr-generator" },
-      { toolKey: "collageMaker", path: "/collage-maker" },
-      { toolKey: "splitImage", path: "/split-image" },
-      { toolKey: "svgConverter", path: "/svg-converter" },
-      { toolKey: "faviconGenerator", path: "/favicon-generator" },
-    ],
-  },
-];
-
-const MOBILE_QUICK_KEYS = [
-  { toolKey: "annotateImage", path: "/annotate-image" },
-  { toolKey: "qrDecoder", path: "/qr-decoder" },
-  { toolKey: "exifViewer", path: "/exif-viewer" },
-  { toolKey: "colorPicker", path: "/color-picker" },
-];
-
 export default async function LangLayout({
   children,
   params,
@@ -99,26 +35,7 @@ export default async function LangLayout({
 
   const toolNames = dict.tools as Record<string, string>;
   const toolDescs = dict.desc as Record<string, string>;
-  const nav = dict.nav as Record<string, string>;
   const common = dict.common as any;
-
-  const categories: NavCategoryItem[] = NAV_GROUPS.map((group) => ({
-    column: group.column,
-    id: group.id,
-    title: nav[group.titleKey] || group.id,
-    desc: nav[group.descKey] || "",
-    tools: group.tools.map((t) => ({
-      toolKey: t.toolKey,
-      path: t.path,
-      name: toolNames[t.toolKey] || t.toolKey,
-    })),
-  }));
-
-  const mobileQuickStart = MOBILE_QUICK_KEYS.map((t) => ({
-    toolKey: t.toolKey,
-    path: t.path,
-    name: toolNames[t.toolKey] || t.toolKey,
-  }));
 
   const searchableTools = ALL_TOOLS.map((t) => ({
     toolKey: t.toolKey,
@@ -126,21 +43,8 @@ export default async function LangLayout({
     name: toolNames[t.toolKey] || t.toolKey,
     desc: toolDescs[t.toolKey] || "",
     tags: t.tags,
+    group: t.group,
   }));
-
-  const labels = {
-    tools: nav.tools || "Tools",
-    resources: nav.resources || "Resources",
-    about: nav.about || "About",
-    quickStart: nav.quickStart || "Quick Start",
-    allTools: nav.allTools || "All Tools",
-    language: common.language || "Language",
-    theme: nav.theme || "Theme",
-    darkMode: common.darkMode || "Dark Mode",
-    openMenuHint: nav.openMenuHint || "",
-    searchPlaceholder: dict.home.searchPlaceholder || "Search for a tool...",
-    noResults: (dict.home as any).noResults || (lang === "zh" ? "未找到匹配的工具" : "No matching tools found"),
-  };
 
   const cc = common.cookieConsent;
   const cookieLabels = {
@@ -167,10 +71,7 @@ export default async function LangLayout({
         <ThemeProvider>
           <SiteShell
             lang={lang}
-            categories={categories}
-            mobileQuickStart={mobileQuickStart}
             searchableTools={searchableTools}
-            labels={labels}
             cookieLabels={cookieLabels}
           >
             {children}
