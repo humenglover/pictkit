@@ -28,11 +28,14 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 .pk-site {
+  position: fixed;
+  inset: 0;
   display: flex;
-  height: 100dvh;
+  height: 100%;
   width: 100%;
   min-width: 0;
   flex-direction: column;
+  overflow: hidden;
   line-height: 1.5;
   background: var(--paper);
   color: var(--ink);
@@ -878,6 +881,11 @@ body {
     text-wrap: balance;
   }
   .pk-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 5px max(8px, env(safe-area-inset-right)) calc(6px + var(--safe))
@@ -885,6 +893,9 @@ body {
     min-height: calc(64px + var(--safe));
     background: var(--card);
     border-top: 1px solid var(--line);
+  }
+  .pk-site:has(.pk-dock) .pk-main {
+    padding-bottom: calc(74px + var(--safe));
   }
   .pk-dock > * {
     display: flex;
