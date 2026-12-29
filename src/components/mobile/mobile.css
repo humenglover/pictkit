@@ -36,41 +36,65 @@
   }
   .pk-site .pk-dock {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: 12px;
+    right: 12px;
+    bottom: max(10px, var(--safe));
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding-block: 6px max(8px, var(--safe));
-    background: var(--card);
+    align-items: center;
+    padding: 5px 6px;
+    min-height: 62px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border: 1px solid rgba(20, 56, 35, 0.08);
     z-index: 30;
-    box-shadow: 0 -8px 28px #2a543507;
+    box-shadow:
+      0 10px 30px rgba(18, 56, 35, 0.12),
+      0 1px 3px rgba(18, 56, 35, 0.06);
+  }
+  html.dark .pk-site .pk-dock {
+    background: rgba(26, 34, 30, 0.88);
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.42),
+      0 1px 2px rgba(0, 0, 0, 0.3);
   }
   .pk-dock > button {
     font-size: 11px;
-    gap: 1px;
-    min-height: 52px;
+    gap: 2px;
+    min-height: 50px;
   }
   .pk-site .pk-dock [aria-pressed='true'] i {
-    background: none;
-    color: var(--leaf);
+    background: rgba(209, 252, 84, 0.45);
+    color: var(--pine);
+  }
+  html.dark .pk-site .pk-dock [aria-pressed='true'] i {
+    background: rgba(209, 252, 84, 0.22);
+    color: var(--accent);
   }
   .pk-site .pk-dock [aria-pressed='true'] svg {
-    fill: #b6ed6b;
-    stroke: #1e5437;
-    stroke-width: 2.1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.15;
+  }
+  .pk-site .pk-dock .m-create {
+    min-height: 50px;
   }
   .pk-site .pk-dock .m-create i {
-    border-radius: 17px;
-    width: 52px;
+    border-radius: 50%;
+    width: 44px;
     height: 44px;
     background: var(--accent);
-    box-shadow: inset 0 0 0 1px #88b12712;
+    box-shadow:
+      0 4px 14px rgba(132, 190, 26, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
     color: var(--pine);
   }
   .pk-site .m-create i svg {
-    width: 28px;
-    height: 28px;
-    stroke-width: 2.1;
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.3;
   }
   .pk-site .pk-directory .pk-hero,
   .pk-directory > .pk-after,
@@ -89,10 +113,11 @@
     display: block;
   }
   .m-library-title {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--ink);
-    padding-top: 5px;
+    padding-top: 6px;
+    margin-bottom: 2px;
   }
   .m-cover {
     position: relative;
@@ -1397,9 +1422,11 @@ span.m-hint {
   .pk-home .pk-list .pk-tools {
     grid-template-columns: 1fr;
     gap: 0;
-    border-radius: 19px;
+    border-radius: 20px;
     overflow: hidden;
     background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 10px rgba(34, 62, 42, 0.04);
   }
   .pk-home .pk-list .pk-tile {
     background: none;
@@ -1411,8 +1438,8 @@ span.m-hint {
     content: '';
     position: absolute;
     top: 0;
-    right: 12px;
-    left: 82px;
+    right: 16px;
+    left: 86px;
     height: 1px;
     background: var(--line);
   }
@@ -1420,8 +1447,8 @@ span.m-hint {
     display: flex;
     align-items: center;
     gap: 14px;
-    min-height: 82px;
-    padding: 13px 48px 13px 14px;
+    min-height: 80px;
+    padding: 14px 52px 14px 16px;
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
@@ -1439,7 +1466,8 @@ span.m-hint {
     overflow: hidden;
   }
   .pk-home .pk-list .pk-tile h2 {
-    font-size: 16px;
+    font-size: 15.5px;
+    line-height: 1.3;
     color: var(--ink);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1450,21 +1478,23 @@ span.m-hint {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     font-size: 13px;
-    line-height: 1.4;
+    line-height: 1.38;
     overflow: hidden;
     white-space: normal;
     word-break: break-word;
-    margin-top: 2px;
+    margin-top: 3px;
   }
   .pk-home .pk-list .pk-pin svg {
     width: 19px;
     height: 19px;
   }
   .pk-home .pk-list .pk-pin {
-    right: 2px;
+    right: 6px;
+    width: 42px;
+    height: 42px;
   }
   .pk-home .pk-section-title {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .pk-home .pk-filter {
     position: sticky;
@@ -1472,12 +1502,18 @@ span.m-hint {
     background: var(--paper);
     z-index: 2;
     padding: 6px 0 8px;
+    margin: 10px 0 12px;
+    gap: 8px 10px;
   }
   .pk-home .pk-filter .pk-tabs {
-    gap: 1px;
+    gap: 18px;
+    justify-content: flex-start;
+    scrollbar-width: none;
   }
   .pk-home .pk-filter .pk-tabs button {
-    padding-inline: 4px;
+    padding-inline: 2px;
+    min-height: 38px;
+    flex: 0 0 auto;
   }
   .pk-home .pk-filter .pk-tabs button:first-child {
     padding-left: 0;
