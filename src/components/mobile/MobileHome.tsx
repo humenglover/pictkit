@@ -1,6 +1,5 @@
 'use client'
 import { useDirectory, destinations, type Entry } from '../layout/ToolContext'
-import { quickModes } from './photo'
 import { useStudio, onPhone } from './Studio'
 import { ToolIcon } from '../layout/ToolIcon'
 import { ChevronRight, ImagePlus, Play, ArrowUpRight, Trash2 } from 'lucide-react'
@@ -9,12 +8,12 @@ import Link from 'next/link'
 export function ContinueEdit() {
   const { lang } = useDirectory(),
     zh = lang === 'zh'
-  const { draft, resume, clear } = useStudio()
+  const { draft, resume, clear, thumb } = useStudio()
   if (!draft) return null
   return (
     <div className="m-resume">
       <button onClick={resume}>
-        <img src={draft.pic.thumb} alt="" />
+        <img src={thumb || draft.pic.thumb} alt="" />
         <span>
           <strong>{zh ? '继续编辑' : 'Resume editing'}</strong>
           <small>{draft.pic.file.name}</small>
@@ -51,7 +50,7 @@ export function MobileHome() {
       onClick: (e: React.MouseEvent) => {
         if (!onPhone() || !destinations.includes(t.path) || e.ctrlKey || e.metaKey || e.shiftKey) return
         e.preventDefault()
-        if (draft && quickModes[t.path]) source(t.path)
+        if (draft && t.path !== '/collage-maker') source(t.path)
         else pick(t.path)
       },
     }

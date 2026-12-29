@@ -8,6 +8,8 @@ import {
   Blend,
   LayoutGrid,
   ChevronLeft,
+  Keyboard,
+  X,
   Undo2,
   Redo2,
   Columns2,
@@ -37,14 +39,15 @@ import {
   defaults,
   rotate,
   cropTo,
-  encode,
-  boundScale,
+  currentFile,
   type Panel,
   type Tone,
   type Edits,
 } from './photo'
 import { SavePhoto } from './SavePhoto'
 import Stage from './Stage'
+import { Sheet } from './Sheet'
+import { PictKitLogo } from '../PictKitLogo'
 
 const tabs = [
   ['filters', '滤镜', 'Filters', Blend],
@@ -75,6 +78,7 @@ export default function Editor({
   const { pic, edits, cursor, panel } = draft,
     edit = edits[cursor]
   const { w, h } = extent(pic.image, edit)
+  const [keys, showKeys] = useState(false)
   const [saving, save] = useState(false),
     [expanded, expand] = useState(true),
     [compare, peek] = useState(false)
@@ -105,9 +109,57 @@ export default function Editor({
   function tab(id: Panel) {
     end()
     warn('')
-    expand(panel === id ? !expanded : true)
+    expand(
+      panel === id && matchMedia('(max-width:800px) and (orientation:portrait)').matches ? !expanded : true,
+    )
     if (id !== panel) onChange({ ...draft, panel: id })
   }
+  useEffect(() => {
+    if (keys) return
+    const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.altKey) return
+      const ctrl = e.metaKey || e.ctrlKey,
+        k = e.key.toLowerCase()
+      if (ctrl && k === 's') {
+        e.preventDefault()
+        if (!saving) {
+          end()
+          save(true)
+        }
+        return
+      }
+      if (saving) return
+      if ((e.target as HTMLElement)?.closest('input:not([type=range]),textarea,select,[contenteditable]'))
+        return
+      if (ctrl && (k === 'z' || k === 'y')) {
+        e.preventDefault()
+        if (e.repeat) return
+        if (k === 'y' || e.shiftKey) {
+          if (cursor < edits.length - 1) step(1)
+        } else if (cursor) step(-1)
+      } else if (!ctrl && k === '?') showKeys(true)
+      else if (!ctrl && /^[1-6]$/.test(k) && !e.repeat) {
+        e.preventDefault()
+        const id = tabs[Number(k) - 1][0]
+        if (id !== panel || !expanded) tab(id)
+      }
+    }
+    const blur = () => peek(false)
+    window.addEventListener('keydown', key)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('blur', blur)
+    }
+  })
+  useEffect(() => {
+    const desktop = matchMedia('(min-width:801px), (orientation:landscape) and (min-width:540px)')
+    const sync = () => {
+      if (desktop.matches) expand(true)
+    }
+    desktop.addEventListener('change', sync)
+    return () => desktop.removeEventListener('change', sync)
+  }, [])
   useEffect(() => {
     const active = panelRef.current?.querySelector('button[aria-pressed=true]')
     active?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -137,12 +189,7 @@ export default function Editor({
     if (busy) return
     wait(true)
     try {
-      // Preserve metadata for inspections of an untouched file.
-      const file =
-        cursor === 0 && edit === defaults
-          ? pic.file
-          : await encode(pic, edit, 'png', 100, Math.min(1, boundScale(w, h)))
-      send(path, [file])
+      send(path, [await currentFile(pic, edit)])
     } catch {
       warn(zh ? '无法打开，请尝试缩小图片。' : 'Could not open. Try a smaller picture.')
     } finally {
@@ -213,6 +260,10 @@ export default function Editor({
         <button aria-label={zh ? '返回并保留编辑' : 'Back and keep edit'} onClick={close}>
           <ChevronLeft />
         </button>
+        <div className="desk-file">
+          <PictKitLogo />
+          <span>{pic.file.name}</span>
+        </div>
         <div className="m-history">
           <button aria-label={zh ? '撤销' : 'Undo'} disabled={!cursor} onClick={() => step(-1)}>
             <Undo2 />
@@ -226,6 +277,15 @@ export default function Editor({
           </button>
         </div>
         <button
+          className="desk-keys"
+          title={zh ? '快捷键 (?)' : 'Keyboard shortcuts (?)'}
+          aria-label={zh ? '快捷键' : 'Keyboard shortcuts'}
+          onClick={() => showKeys(true)}
+        >
+          <Keyboard />
+        </button>
+        <button
+          aria-keyshortcuts="Control+S Meta+S"
           className="m-primary"
           onClick={() => {
             end()
@@ -285,7 +345,8 @@ export default function Editor({
           {expanded ? <ChevronDown /> : <ChevronUp />}
         </button>
         {expanded && (
-          <div className="m-options" key={panel}>
+          <div className="m-options" key={panel} data-panel={panel}>
+            <h2 className="desk-panel-title">{label}</h2>
             {panel === 'filters' && (
               <>
                 <div className="m-strip m-looks">
@@ -340,7 +401,14 @@ export default function Editor({
                     )
                   })}
                 </div>
-                {range(tone, tones[tone][idx], tone === 'fade' ? 0 : -100, 100)}
+                <div className="m-single-range">
+                  {range(tone, tones[tone][idx], tone === 'fade' ? 0 : -100, 100)}
+                </div>
+                <div className="desk-sliders">
+                  {(Object.keys(tones) as Tone[]).map((key) => (
+                    <div key={key}>{range(key, tones[key][idx], key === 'fade' ? 0 : -100, 100)}</div>
+                  ))}
+                </div>
               </>
             )}
             {panel === 'crop' && (
@@ -457,8 +525,14 @@ export default function Editor({
           </div>
         )}
         <nav className="m-nav" aria-label={zh ? '编辑工具' : 'Editing tools'}>
-          {tabs.map(([id, cn, en, Icon]) => (
-            <button key={id} aria-pressed={expanded && panel === id} onClick={() => tab(id)}>
+          {tabs.map(([id, cn, en, Icon], i) => (
+            <button
+              key={id}
+              title={(zh ? cn : en) + ' (' + (i + 1) + ')'}
+              aria-keyshortcuts={String(i + 1)}
+              aria-pressed={expanded && panel === id}
+              onClick={() => tab(id)}
+            >
               <i>
                 <Icon />
               </i>
@@ -467,6 +541,30 @@ export default function Editor({
           ))}
         </nav>
       </div>
+      {keys && (
+        <Sheet title={zh ? '快捷键' : 'Keyboard shortcuts'} close={() => showKeys(false)}>
+          <header className="m-title">
+            <strong>{zh ? '快捷键' : 'Keyboard shortcuts'}</strong>
+            <button aria-label={zh ? '关闭' : 'Close'} onClick={() => showKeys(false)}>
+              <X />
+            </button>
+          </header>
+          {[
+            [zh ? '切换编辑工具' : 'Switch tools', '1 – 6'],
+            [zh ? '撤销' : 'Undo', 'Ctrl / ⌘ + Z'],
+            [zh ? '重做' : 'Redo', 'Ctrl / ⌘ + Shift + Z'],
+            [zh ? '导出' : 'Export', 'Ctrl / ⌘ + S'],
+            [zh ? '缩放画布' : 'Zoom', '+ / −'],
+            [zh ? '适应画布' : 'Fit', '0'],
+            [zh ? '退出或关闭面板' : 'Back or close panel', 'Esc'],
+          ].map(([name, key]) => (
+            <div className="desk-key" key={key}>
+              <span>{name}</span>
+              <kbd>{key}</kbd>
+            </div>
+          ))}
+        </Sheet>
+      )}
       {saving && <SavePhoto pic={pic} edit={edit} close={() => save(false)} />}
     </>
   )

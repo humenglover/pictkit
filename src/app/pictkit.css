@@ -826,7 +826,7 @@ body {
     min-width: 150px;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .pk-top {
     background: var(--paper);
     border-bottom: 0;

@@ -4,6 +4,8 @@ import {
   isValidElement,
   cloneElement,
   useState,
+  useEffect,
+  type CSSProperties,
   useRef,
   type ReactNode,
   type ReactElement,
@@ -115,7 +117,7 @@ export function Modes({ children }: { children: ReactNode }) {
     <div
       className="op-modes"
       data-open={wide && more}
-      style={{ gridTemplateColumns: 'repeat(' + (wide ? (more ? 4 : 5) : list.length) + ',minmax(0,1fr))' }}
+      style={{ '--mode-count': wide ? (more ? 4 : 5) : list.length } as CSSProperties}
     >
       {visible.map((i) => {
         const b = list[i],
@@ -159,8 +161,16 @@ export function ToolDock({
     [fold, set] = useState(false)
   const start = useRef(0),
     swipe = useRef(0)
+  useEffect(() => {
+    const side = matchMedia('(min-width:540px) and (max-height:530px)')
+    const expand = () => {
+      if (side.matches) set(false)
+    }
+    side.addEventListener('change', expand)
+    return () => side.removeEventListener('change', expand)
+  }, [])
   return (
-    <div className="op-dock md:hidden">
+    <div className="op-dock md:hidden" data-settings={Boolean(children || controls || film)}>
       {(children || controls || film) && (
         <button
           className="m-pull"

@@ -134,7 +134,7 @@ export default function QrGenerator() {
   const inputCls =
     "w-full px-3 py-2.5 rounded-xl bg-bg-subtle text-[13px] text-primary placeholder:text-secondary/60 outline-none focus:ring-2 focus:ring-[#1d1d1f]/20 dark:focus:ring-white/25 transition-all";
 
-  const ContentForm = () => (
+  const renderContentForm = () => (
     <div className="space-y-2.5">
       {activeTab === "text" && (
         <div className="relative">
@@ -272,7 +272,7 @@ export default function QrGenerator() {
     </div>
   );
 
-  const StylePanel = () => (
+  const renderStylePanel = () => (
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2.5">
         <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer">
@@ -419,10 +419,10 @@ export default function QrGenerator() {
             })}
           </div>
 
-          <ContentForm />
+          {renderContentForm()}
 
           <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4">
-            <StylePanel />
+            {renderStylePanel()}
           </div>
         </div>
 
@@ -470,10 +470,10 @@ export default function QrGenerator() {
           </div>
         </ToolStatus>
 
-        <div className="flex-1 overflow-y-auto px-4 pt-6 pb-16 sm:pt-10 bg-bg-base">
+        <div className="op-qr-work flex-1 overflow-y-auto px-4 pt-6 pb-16 sm:pt-10 bg-bg-base">
           <div className="w-full max-w-2xl mx-auto space-y-6">
             {/* Mobile Inline Type + Input Form */}
-            <div className="md:hidden space-y-3">
+            <div className="op-qr-form md:hidden space-y-3">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
                 {tabs.map((tab) => {
                   const Icon = tab.icon;
@@ -496,44 +496,45 @@ export default function QrGenerator() {
                   );
                 })}
               </div>
-              <ContentForm />
+              {renderContentForm()}
             </div>
 
-            {/* Live QR Preview Card (Pixel-aligned max-w-2xl) */}
-            {generatedContent ? (
-              <div className="rounded-[24px] bg-bg-subtle p-6 sm:p-10 flex flex-col items-center justify-center text-center shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-                <div
-                  className="p-4 rounded-2xl shadow-sm ring-1 ring-black/[0.06]"
-                  style={{ backgroundColor: bgColor }}
-                >
-                  <QRCodeSVG
-                    id="qr-svg"
-                    value={generatedContent}
-                    size={220}
-                    fgColor={fgColor}
-                    bgColor={bgColor}
-                    level={level}
-                    includeMargin={false}
-                    className="block"
-                  />
+            <div className="op-qr-preview space-y-6">
+              {generatedContent ? (
+                <div className="rounded-[24px] bg-bg-subtle p-6 sm:p-10 flex flex-col items-center justify-center text-center shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+                  <div
+                    className="p-4 rounded-2xl shadow-sm ring-1 ring-black/[0.06]"
+                    style={{ backgroundColor: bgColor }}
+                  >
+                    <QRCodeSVG
+                      id="qr-svg"
+                      value={generatedContent}
+                      size={220}
+                      fgColor={fgColor}
+                      bgColor={bgColor}
+                      level={level}
+                      includeMargin={false}
+                      className="block"
+                    />
+                  </div>
+                  <div className="mt-4 text-[12px] text-secondary tabular-nums">
+                    {size} × {size} px · {isZh ? "容错" : "ECC"} {level}
+                  </div>
                 </div>
-                <div className="mt-4 text-[12px] text-secondary tabular-nums">
-                  {size} × {size} px · {isZh ? "容错" : "ECC"} {level}
+              ) : (
+                <div className="pk-extra-drop rounded-[24px] bg-bg-subtle shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center">
+                  <ToolIcon name="qrGenerator" />
+                  <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
+                    {t("pages.qrGenerator.empty.title", "输入内容实时生成二维码")}
+                  </div>
+                  <div className="text-[12.5px] text-secondary max-w-sm">
+                    {t("pages.qrGenerator.empty.desc", "支持网址、文本、Wi-Fi 与电子名片，本地生成高清 PNG / SVG")}
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="pk-extra-drop rounded-[24px] bg-bg-subtle shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] py-14 sm:py-16 px-6 flex flex-col items-center justify-center text-center">
-                <ToolIcon name="qrGenerator" />
-                <div className="text-[16px] font-semibold text-primary tracking-[-0.015em] mb-1">
-                  {t("pages.qrGenerator.empty.title", "输入内容实时生成二维码")}
-                </div>
-                <div className="text-[12.5px] text-secondary max-w-sm">
-                  {t("pages.qrGenerator.empty.desc", "支持网址、文本、Wi-Fi 与电子名片，本地生成高清 PNG / SVG")}
-                </div>
-              </div>
-            )}
+              )}
 
-            <ToolArticleBody toolKey="qrGenerator" />
+              <ToolArticleBody toolKey="qrGenerator" />
+            </div>
           </div>
         </div>
 
@@ -587,7 +588,7 @@ export default function QrGenerator() {
               <X className="w-4 h-4" />
             </button>
           </div>
-          <StylePanel />
+          {renderStylePanel()}
           {generatedContent && (
             <div className="grid grid-cols-4 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
               {(["PNG", "SVG", "JPG", "WEBP"] as const).map((fmt) => (

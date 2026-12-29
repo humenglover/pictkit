@@ -488,27 +488,22 @@ export default function RemoveMetadata() {
       {/* Mobile Fixed-Height Bottom Dock */}
       {activeFile && (
         <ToolDock
-          film={
-            <>
-              {files.length > 1 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                  {files.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => setActiveId(item.id)}
-                      className={cn(
-                        "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                        item.id === activeFile.id ? "border-lime-600" : "border-transparent opacity-70",
-                      )}
-                    >
-                      <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
-                    </div>
-                  ))}
+          film={files.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              {files.map((item) => (
+                <div
+                  key={item.id}
+                  onClick={() => setActiveId(item.id)}
+                  className={cn(
+                    "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                    item.id === activeFile.id ? "border-lime-600" : "border-transparent opacity-70",
+                  )}
+                >
+                  <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
                 </div>
-              )}
-            </>
-          }
-
+              ))}
+            </div>
+          )}
           actions={
             <>
               {files.length > 1 && (

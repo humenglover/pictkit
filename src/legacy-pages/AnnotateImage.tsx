@@ -1028,7 +1028,7 @@ export default function AnnotateImage() {
   const showMobileQuickPill = !!image && (tool !== "select" || hasSelection);
   const isTextActive = tool === "text" || activeToolType === "text";
 
-  const PropertyPanel = () => (
+  const renderPropertyPanel = () => (
     <div className="space-y-3.5">
       <div className="space-y-1.5">
         <span className="text-[11.5px] font-medium text-secondary">
@@ -1292,7 +1292,7 @@ export default function AnnotateImage() {
 
             {/* Properties */}
             <div className="border-t border-black/[0.06] dark:border-white/[0.08] pt-4">
-              <PropertyPanel />
+              {renderPropertyPanel()}
             </div>
 
             {/* Zoom Controls */}
@@ -1613,7 +1613,7 @@ export default function AnnotateImage() {
             </button>
           </div>
 
-          {mobileTab === "tools" && <PropertyPanel />}
+          {mobileTab === "tools" && renderPropertyPanel()}
 
           {mobileTab === "layers" && (
             <div className="space-y-1.5">

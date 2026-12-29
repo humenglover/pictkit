@@ -711,7 +711,7 @@ export default function SvgConverter() {
     </div>
   )
 
-  const ControlsContent = () => (
+  const renderControlsContent = () => (
     <div className="space-y-5">
       {/* Quick Sources */}
       <div className="grid grid-cols-3 gap-1.5">
@@ -922,7 +922,7 @@ export default function SvgConverter() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          <ControlsContent />
+          {renderControlsContent()}
         </div>
 
         {svgCode && (
@@ -1084,7 +1084,7 @@ export default function SvgConverter() {
               <X className="w-4 h-4" />
             </button>
           </div>
-          <ControlsContent />
+          {renderControlsContent()}
         </ToolSheet>
       )}
 

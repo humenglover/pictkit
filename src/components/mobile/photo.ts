@@ -198,3 +198,17 @@ export async function encode(pic: Picture, edit: Edits, format: string, quality:
     canvas.width = canvas.height = 1
   }
 }
+
+// Keep the original bytes (including EXIF) until the photo has been modified.
+export async function currentFile(pic: Picture, edit: Edits) {
+  if (edit === defaults) return pic.file
+  const { w, h } = extent(pic.image, edit)
+  return encode(pic, edit, 'png', 100, Math.min(1, boundScale(w, h)))
+}
+export function thumbnail(pic: Picture, edit: Edits) {
+  if (edit === defaults) return pic.thumb
+  const { w, h } = extent(pic.image, edit)
+  const canvas = document.createElement('canvas')
+  render(canvas, pic.image, edit, Math.min(1, 160 / Math.max(w, h)))
+  return canvas.toDataURL('image/png')
+}

@@ -29,7 +29,7 @@ import {
 } from '../layout/ToolContext'
 import { openGlobalSearch } from '../layout/GlobalSearch'
 import { MobileHome, ContinueEdit } from '../mobile/MobileHome'
-import { onPhone, useStudio } from '../mobile/Studio'
+import { onPhone, phoneQuery, useStudio } from '../mobile/Studio'
 import { ToolIcon } from '../layout/ToolIcon'
 const labels = [
   ['all', '全部工具', 'All tools'],
@@ -77,6 +77,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
   const [list, setList] = useState(false)
   const [position, slide] = useState(35)
   const [drag, setDrag] = useState(false)
+  const [over, highlight] = useState('')
   const [files, setFiles] = useState<FileList>()
   const [preview, show] = useState('')
   const [loading, setLoading] = useState(false)
@@ -96,7 +97,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
     .filter((t) => files?.length === 1 || !single.includes(t.path))
   useEffect(() => {
     try {
-      const media = matchMedia('(max-width:800px)')
+      const media = matchMedia(phoneQuery)
       const sync = () =>
         setList(
           media.matches
@@ -120,17 +121,50 @@ export function Toolbox({ children }: { children: ReactNode }) {
       if (!e.clipboardData?.files.length || document.querySelector('dialog[open]')) return
       choose(e.clipboardData.files)
     }
+    function shortcuts(e: KeyboardEvent) {
+      if (
+        e.isComposing ||
+        e.defaultPrevented ||
+        document.querySelector('dialog[open]') ||
+        (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]')
+      )
+        return
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'o') {
+        e.preventDefault()
+        picker.current?.click()
+      }
+    }
     window.addEventListener('paste', paste)
-    return () => window.removeEventListener('paste', paste)
+    window.addEventListener('keydown', shortcuts)
+    return () => {
+      window.removeEventListener('paste', paste)
+      window.removeEventListener('keydown', shortcuts)
+    }
   })
-  function choose(incoming: FileList | null) {
+  function choose(incoming: FileList | null, path?: string) {
     if (!incoming?.length) return
+    if (incoming.length > 50) {
+      warn(zh ? '一次最多处理 50 张图片。' : 'Select up to 50 photos.')
+      return
+    }
     if (Array.from(incoming).some((f) => !validPictures.split(',').includes(f.type))) {
       warn(zh ? '请选择 JPG、PNG 或 WebP 图片。' : 'Choose JPG, PNG or WebP images.')
       return
     }
     warn('')
-    if (onPhone()) {
+    if (
+      path &&
+      destinations.includes(path) &&
+      (!single.includes(path) || incoming.length === 1) &&
+      (path !== '/collage-maker' || (incoming.length >= 2 && incoming.length <= 25))
+    ) {
+      const transfer = new DataTransfer()
+      for (const file of Array.from(incoming)) transfer.items.add(file)
+      handoff(path, transfer.files)
+      router.push('/' + lang + path)
+      return
+    }
+    if (onPhone() || incoming.length === 1) {
       studio.open(incoming)
       return
     }
@@ -163,6 +197,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
         if (e.dataTransfer.types.includes('Files')) {
           e.preventDefault()
           setDrag(true)
+          highlight((e.target as Element).closest<HTMLElement>('[data-destination]')?.dataset.destination || '')
         }
       }}
       onDragLeave={(e) => {
@@ -171,26 +206,39 @@ export function Toolbox({ children }: { children: ReactNode }) {
       onDrop={(e) => {
         e.preventDefault()
         setDrag(false)
-        choose(e.dataTransfer.files)
+        choose(
+          e.dataTransfer.files,
+          (e.target as Element).closest<HTMLElement>('[data-destination]')?.dataset.destination,
+        )
       }}
     >
       {section === 'all' && <MobileHome />}
       {section === 'library' && <h2 className="m-library-title">{zh ? '全部工具' : 'All tools'}</h2>}
       {section === 'recent' && <ContinueEdit />}
+      {all && studio.draft && (
+        <div className="pk-desktop-draft">
+          <ContinueEdit />
+        </div>
+      )}
       {all ? (
         <section className="pk-hero">
           <div className="pk-hero-copy">
             <h1>{zh ? '图片处理工具箱' : 'Image toolbox'}</h1>
             <p className="pk-long">
               {zh
-                ? '压缩、裁剪、调色，常用图片工具随手可用。'
-                : 'Resize, crop, and edit photos in your browser.'}
+                ? '打开照片连续编辑，或直接把图片拖到下方工具。'
+                : 'Open a photo to edit, or drop it onto a tool below.'}
             </p>
             <p className="pk-short">{zh ? '压缩、裁剪与照片调色' : 'Resize, crop and edit'}</p>
             <div className="pk-start">
-              <button className="pk-cta" onClick={() => picker.current?.click()}>
+              <button
+                className="pk-cta"
+                aria-keyshortcuts="O"
+                title={zh ? '打开图片 (O)' : 'Open photo (O)'}
+                onClick={() => picker.current?.click()}
+              >
                 <ImagePlus />
-                {zh ? '选择图片' : 'Open image'}
+                {zh ? '打开图片' : 'Open photo'}
               </button>
               <button className="pk-sample" disabled={loading} onClick={sample}>
                 {loading ? <LoaderCircle /> : <Photo />}
@@ -265,6 +313,17 @@ export function Toolbox({ children }: { children: ReactNode }) {
               onClick={() => {
                 if (!all) visit(onPhone() ? 'library' : 'all')
                 change(key)
+                const row = document.getElementById('all-tools')
+                const main = row?.closest('main')
+                if (main && row && row.getBoundingClientRect().top <= main.getBoundingClientRect().top + 1) {
+                  const grid = row.nextElementSibling
+                  if (grid)
+                    main.scrollTop +=
+                      grid.getBoundingClientRect().top -
+                      main.getBoundingClientRect().top -
+                      row.offsetHeight -
+                      10
+                }
               }}
             >
               {zh ? cn : en}
@@ -298,10 +357,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
             onClick={() => {
               setList(!list)
               try {
-                localStorage.setItem(
-                  matchMedia('(max-width:800px)').matches ? 'pictkit:phone-view' : 'pictkit:view',
-                  list ? 'grid' : 'list',
-                )
+                localStorage.setItem(onPhone() ? 'pictkit:phone-view' : 'pictkit:view', list ? 'grid' : 'list')
               } catch {}
             }}
           >
@@ -311,7 +367,12 @@ export function Toolbox({ children }: { children: ReactNode }) {
       </div>
       <div className="pk-tools">
         {results.map(({ name, path, desc, toolKey }) => (
-          <div key={path} className="pk-tile">
+          <div
+            key={path}
+            className="pk-tile"
+            data-destination={destinations.includes(path) ? path : undefined}
+            data-over={drag && over === path}
+          >
             <Link
               prefetch={false}
               href={'/' + lang + path}
@@ -371,7 +432,13 @@ export function Toolbox({ children }: { children: ReactNode }) {
       {drag && (
         <div className="pk-drag">
           <ImagePlus />
-          {zh ? '松开以选择工具' : 'Drop to choose a tool'}
+          {over
+            ? zh
+              ? '松开以打开「' + tools.find((t) => t.path === over)?.name + '」'
+              : 'Drop into ' + tools.find((t) => t.path === over)?.name
+            : zh
+              ? '松开开始编辑，或拖到指定工具'
+              : 'Drop to edit, or drag onto a tool'}
         </div>
       )}
       <dialog

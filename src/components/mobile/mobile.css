@@ -7,7 +7,7 @@
 .pk-site .pk-menu-sections {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .pk-site.pk-home .pk-actions > .pk-lang,
   .pk-site.pk-home .pk-actions > button:not(.pk-menu-trigger, .pk-search-trigger) {
     display: none;
@@ -984,7 +984,7 @@ span.m-hint {
 }
 
 /* Tool-specific controls live in normal flow so they never cover the photo. */
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pk-work:has(.op-status) .pk-top {
     display: none;
   }
@@ -1412,7 +1412,7 @@ span.m-hint {
     display: none;
   }
 }
-@media (max-width: 800px) {
+@media (max-width: 800px), (pointer: coarse) and (max-height: 500px) {
   .pk-home:is([data-area='recent'], [data-area='saved']) .pk-filter {
     display: none;
   }

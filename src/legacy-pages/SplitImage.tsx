@@ -406,7 +406,7 @@ export default function SplitImage() {
     )
   }
 
-  const ControlsPanel = () => (
+  const renderControlsPanel = () => (
     <div className="space-y-5">
       {/* Presets */}
       <div className="space-y-2">
@@ -644,7 +644,7 @@ export default function SplitImage() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          <ControlsPanel />
+          {renderControlsPanel()}
         </div>
 
         {image && (
@@ -753,7 +753,7 @@ export default function SplitImage() {
               <X className="w-4 h-4" />
             </button>
           </div>
-          <ControlsPanel />
+          {renderControlsPanel()}
         </ToolSheet>
       )}
 

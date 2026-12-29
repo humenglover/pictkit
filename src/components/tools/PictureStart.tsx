@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, type ReactNode } from 'react'
-import { ImagePlus, ShieldCheck } from 'lucide-react'
+import { ImagePlus, ShieldCheck, ChevronRight } from 'lucide-react'
 import { useDirectory, takeFiles, samplePicture, single } from '../layout/ToolContext'
 import { useStudio, onPhone } from '../mobile/Studio'
 import { quickModes } from '../mobile/photo'
@@ -48,6 +48,16 @@ export function PictureStart({
   }
   return (
     <div className="pk-launch">
+      {!collage && studio.draft && (
+        <button type="button" className="pk-current-photo" onClick={() => studio.sendDraft(active.path)}>
+          <img src={studio.thumb || studio.draft.pic.thumb} alt="" />
+          <span>
+            <strong>{zh ? '使用当前作品' : 'Use current edit'}</strong>
+            <small>{studio.draft.pic.file.name}</small>
+          </span>
+          <ChevronRight size={18} />
+        </button>
+      )}
       <div
         className="pk-drop"
         data-drag={drag}

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Download, Share2, Link2, X } from 'lucide-react'
+import { Check, Copy, Download, Share2, Link2, X } from 'lucide-react'
 import { Sheet } from './Sheet'
 import { useDirectory } from '../layout/ToolContext'
 import { byteSize, boundScale, encode, extent, type Picture, type Edits } from './photo'
@@ -9,19 +9,44 @@ export function SavePhoto({ pic, edit, close }: { pic: Picture; edit: Edits; clo
   const zh = useDirectory().lang === 'zh'
   const { w, h } = extent(pic.image, edit)
   const max = boundScale(w, h)
-  const [width, setWidth] = useState(String(Math.floor(w * Math.min(1, max)) || 1))
+  const defaultScale = Math.min(1, max)
+  const [scale, setScale] = useState(defaultScale)
+  const [basename, rename] = useState(pic.file.name.replace(/\.[^.]+$/, '') + '-PictKit')
+  const cleanName =
+    basename
+      .trim()
+      .replace(/[\\/:*?"<>|]/g, '_')
+      .slice(0, 160) || 'PictKit'
+  function dimension(side: number, label: string) {
+    return (
+      <input
+        inputMode="numeric"
+        aria-label={label}
+        value={scale > 0 ? String(Math.max(1, Math.round(side * scale))) : ''}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setScale(Number(e.target.value.replace(/\D/g, '').slice(0, 5)) / side)}
+      />
+    )
+  }
   const [quality, qualityTo] = useState(92),
     [format, change] = useState(pic.file.type === 'image/png' || (edit.radius && !edit.border) ? 'png' : 'jpeg')
   const [message, notice] = useState(''),
     [done, saved] = useState(false)
-  const scale = Number(width) / w
   const allowed = scale > 0 && scale <= max
   const job = useMemo(() => ({ format, quality, scale }), [format, quality, scale])
   const [result, setResult] = useState<{ job: typeof job; file: File }>()
-  const file = result?.job === job ? result.file : undefined
+  const ext = format === 'jpeg' ? 'jpg' : format
+  const file = useMemo(
+    () =>
+      result?.job === job
+        ? new File([result.file], cleanName + '.' + ext, { type: result.file.type })
+        : undefined,
+    [result, job, cleanName, ext],
+  )
   useEffect(() => {
     let valid = true
     saved(false)
+    mark(false)
     notice('')
     if (!allowed) return
     const id = setTimeout(async () => {
@@ -37,6 +62,21 @@ export function SavePhoto({ pic, edit, close }: { pic: Picture; edit: Edits; clo
       clearTimeout(id)
     }
   }, [job, pic, edit, zh, allowed, format, quality, scale])
+  const [copied, mark] = useState(false)
+  async function copyPhoto() {
+    if (!file) return
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })])
+      mark(true)
+      setTimeout(() => mark(false), 1800)
+    } catch {
+      notice(
+        zh
+          ? '无法复制，请检查浏览器的剪贴板权限或下载图片。'
+          : 'Clipboard access unavailable. Download the image instead.',
+      )
+    }
+  }
   function download() {
     if (!file) return
     const url = URL.createObjectURL(file),
@@ -66,6 +106,18 @@ export function SavePhoto({ pic, edit, close }: { pic: Picture; edit: Edits; clo
         </button>
       </header>
       <div className="m-export">
+        <label className="export-name">
+          <input
+            type="text"
+            maxLength={160}
+            value={basename}
+            spellCheck={false}
+            aria-label={zh ? '文件名' : 'File name'}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => rename(e.target.value)}
+          />
+          <span>.{ext}</span>
+        </label>
         <div className="m-line">
           <strong>{zh ? '格式' : 'Format'}</strong>
           <output aria-live="polite">
@@ -94,40 +146,36 @@ export function SavePhoto({ pic, edit, close }: { pic: Picture; edit: Edits; clo
         )}
         <div className="m-line">
           <strong>{zh ? '尺寸' : 'Dimensions'}</strong>
-          <button onClick={() => setWidth(String(Math.floor(w * Math.min(1, max)) || 1))}>
+          <button onClick={() => setScale(defaultScale)}>
             {max < 1 ? (zh ? '最大' : 'Max') : zh ? '原尺寸' : 'Original'}
           </button>
         </div>
         <div className="m-resolution">
-          <input
-            inputMode="numeric"
-            aria-label={zh ? '宽度' : 'Width'}
-            value={width}
-            onChange={(e) => setWidth(e.target.value.replace(/\D/g, '').slice(0, 5))}
-          />
+          {dimension(w, zh ? '宽度' : 'Width')}
           <Link2 size={17} />
-          <output>{allowed ? Math.max(1, Math.round(h * scale)) : '—'}</output> px
+          {dimension(h, zh ? '高度' : 'Height')} px
         </div>
         <div className="m-pair">
           {[0.25, 0.5, 0.75, 1].map((s) => (
-            <button
-              key={s}
-              disabled={s > max}
-              aria-pressed={+width === Math.round(w * s)}
-              onClick={() => setWidth(String(Math.max(1, Math.round(w * s))))}
-            >
+            <button key={s} disabled={s > max} aria-pressed={scale === s} onClick={() => setScale(s)}>
               {s * 100}%
             </button>
           ))}
         </div>
         {(!allowed || max < 1) && (
           <p>
-            {zh ? '此设备导出宽度上限为 ' : 'Maximum export width is '}
-            {Math.floor(w * max)} px
+            {zh ? '为控制内存用量，当前图片最大导出尺寸为 ' : 'Maximum output for this photo is '}
+            {Math.floor(w * max)} × {Math.floor(h * max)} px
           </p>
         )}
         {message && <p role="alert">{message}</p>}
         <div className="m-pair m-save-row">
+          {format === 'png' && !!navigator.clipboard?.write && typeof ClipboardItem !== 'undefined' && (
+            <button disabled={!file} onClick={copyPhoto}>
+              {copied ? <Check /> : <Copy />}
+              {zh ? (copied ? '已复制' : '复制') : copied ? 'Copied' : 'Copy'}
+            </button>
+          )}
           {typeof navigator.canShare === 'function' && (!file || navigator.canShare({ files: [file] })) && (
             <button disabled={!file} onClick={share}>
               <Share2 />

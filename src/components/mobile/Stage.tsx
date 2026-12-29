@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent as Touch } from 'react'
 import ReactCrop from 'react-image-crop'
 import 'react-image-crop/dist/ReactCrop.css'
-import { Scan, Move } from 'lucide-react'
+import { Scan, Move, Minus, Plus } from 'lucide-react'
 import { useDirectory } from '../layout/ToolContext'
 import { defaults, extent, full, render, type Edits, type Picture, type Panel } from './photo'
 
@@ -39,9 +39,10 @@ export default function Stage({
     start = useRef<Point | null>(null)
   const crop = panel === 'crop' && expanded && !compare
   const text = !!edit.caption && panel === 'text' && expanded && !compare
-  const state = compare ? defaults : crop ? { ...edit, crop: full, border: 0, radius: 0, caption: '' } : edit
+  const state = crop ? { ...edit, crop: full, border: 0 } : compare ? defaults : edit
   const { w, h } = extent(pic.image, state)
-  const fit = Math.min((bounds.width - 24) / w, (bounds.height - 22) / h)
+  const pad = bounds.width > 490 ? 54 : 24
+  const fit = Math.min((bounds.width - pad) / w, (bounds.height - pad) / h)
   const width = Math.max(1, Math.floor(w * fit)),
     height = Math.max(1, Math.floor(h * fit))
   useLayoutEffect(() => {
@@ -58,6 +59,7 @@ export default function Stage({
   }, [crop, panel, pointers])
   useLayoutEffect(() => {
     const target = canvas.current!
+    const state = compare ? defaults : crop ? { ...edit, crop: full, border: 0, radius: 0, caption: '' } : edit
     const id = requestAnimationFrame(() =>
       render(target, pic.image, state, Math.min(1, Math.min(1500, Math.max(880, width * 2)) / Math.max(w, h))),
     )
@@ -67,6 +69,41 @@ export default function Stage({
     const zoom = Math.max(1, Math.min(6, z))
     set({ z: zoom, x: clamp(x, (width * (zoom - 1)) / 2), y: clamp(y, (height * (zoom - 1)) / 2) })
   }
+  useLayoutEffect(() => {
+    const el = ref.current!
+    if (crop || compare) return
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || matchMedia('(pointer:coarse)').matches) return
+      e.preventDefault()
+      const bounds = el.getBoundingClientRect()
+      const cx = e.clientX - bounds.left - bounds.width / 2,
+        cy = e.clientY - bounds.top - bounds.height / 2
+      const zoom = Math.max(1, Math.min(6, view.z * Math.exp(-e.deltaY * 0.002)))
+      pan(zoom, cx + ((view.x - cx) * zoom) / view.z, cy + ((view.y - cy) * zoom) / view.z)
+    }
+    const key = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.isComposing ||
+        (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]') ||
+        document.querySelector('dialog.m-sheet[open]')
+      )
+        return
+      if (e.key === '0') set(base)
+      else if (['+', '=', '-'].includes(e.key)) {
+        e.preventDefault()
+        pan(view.z * (e.key === '-' ? 0.8 : 1.25), view.x, view.y)
+      }
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    window.addEventListener('keydown', key)
+    return () => {
+      el.removeEventListener('wheel', wheel)
+      window.removeEventListener('keydown', key)
+    }
+  })
   function down(e: Touch<HTMLDivElement>) {
     if (crop || compare || e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -108,13 +145,23 @@ export default function Stage({
         update({ x: ((pos.x - r.left) * 100) / r.width, y: ((pos.y - r.top) * 100) / r.height })
     } else if (Date.now() - tap.current.time < 310 && distance(pos, tap.current.pos) < 36) {
       const r = e.currentTarget.getBoundingClientRect()
-      if (view.z === 1) toggle()
+      if (
+        view.z === 1 &&
+        e.pointerType !== 'mouse' &&
+        matchMedia('(max-width:699px) and (orientation:portrait)').matches
+      )
+        toggle()
       if (view.z > 1) set(base)
       else pan(2.5, (r.left + r.width / 2 - pos.x) * 1.5, (r.top + r.height / 2 - pos.y) * 1.5)
       tap.current.time = 0
     } else {
       tap.current = { time: Date.now(), pos }
-      if (view.z === 1) toggle()
+      if (
+        view.z === 1 &&
+        e.pointerType !== 'mouse' &&
+        matchMedia('(max-width:699px) and (orientation:portrait)').matches
+      )
+        toggle()
     }
   }
   const photo = <canvas ref={canvas} style={{ width, height }} aria-label={zh ? '图片预览' : 'Photo preview'} />
@@ -122,6 +169,7 @@ export default function Stage({
     <div ref={ref} className="m-stage">
       <div
         className="m-surface"
+        data-zoomed={view.z > 1}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -155,6 +203,27 @@ export default function Stage({
           </div>
         )}
       </div>
+      {!crop && !compare && (
+        <div className="desk-zoom">
+          <button
+            aria-label={zh ? '缩小' : 'Zoom out'}
+            disabled={view.z <= 1}
+            onClick={() => pan(view.z * 0.8, view.x, view.y)}
+          >
+            <Minus />
+          </button>
+          <button title={zh ? '适应画布 (0)' : 'Fit (0)'} onClick={() => set(base)}>
+            {Math.round(view.z * 100)}%
+          </button>
+          <button
+            aria-label={zh ? '放大' : 'Zoom in'}
+            disabled={view.z >= 6}
+            onClick={() => pan(view.z * 1.25, view.x, view.y)}
+          >
+            <Plus />
+          </button>
+        </div>
+      )}
       {compare ? (
         <span className="m-hint">{zh ? '原图' : 'Original'}</span>
       ) : view.z > 1 ? (

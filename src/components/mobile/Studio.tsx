@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Camera, Images, ImagePlus, X, ArrowUpRight, ChevronRight, Play, Layers, Plus } from 'lucide-react'
@@ -13,13 +13,24 @@ import {
 } from '../layout/ToolContext'
 import { ToolIcon } from '../layout/ToolIcon'
 import { Sheet } from './Sheet'
-import { decode, defaults, quickModes, type Edits, type Picture, type Panel } from './photo'
+import {
+  decode,
+  defaults,
+  quickModes,
+  currentFile,
+  thumbnail,
+  type Edits,
+  type Picture,
+  type Panel,
+} from './photo'
 import './mobile.css'
+import './workspace.css'
 const Editor = dynamic(() => import('./Editor'), {
   ssr: false,
   loading: () => <div className="m-spinner" role="status" />,
 })
-export const onPhone = () => matchMedia('(max-width:800px), (pointer:coarse) and (max-height:500px)').matches
+export const phoneQuery = '(max-width:800px), (pointer:coarse) and (max-height:500px)'
+export const onPhone = () => matchMedia(phoneQuery).matches
 export type Draft = { pic: Picture; edits: Edits[]; cursor: number; panel: Panel }
 type Layer = 'source' | 'edit' | 'replace' | 'batch' | 'delete' | 'error'
 type StudioContext = {
@@ -29,6 +40,8 @@ type StudioContext = {
   source: (path?: string) => void
   resume: () => void
   clear: () => void
+  sendDraft: (path: string) => void
+  thumb?: string
   draft?: Draft
 }
 const Context = createContext<StudioContext | null>(null)
@@ -53,6 +66,11 @@ export function Studio({ children }: { children: ReactNode }) {
     camera = useRef<HTMLInputElement>(null),
     many = useRef<HTMLInputElement>(null)
   const ticket = useRef(0)
+  const idleDraft = layer === 'edit' ? undefined : draft
+  const thumb = useMemo(
+    () => idleDraft && thumbnail(idleDraft.pic, idleDraft.edits[idleDraft.cursor]),
+    [idleDraft],
+  )
   const current = tools.find((t) => t.path === path)
   const title = current?.name || (zh ? '新建创作' : 'Start creating')
   function close() {
@@ -77,6 +95,20 @@ export function Studio({ children }: { children: ReactNode }) {
       window.addEventListener('popstate', transfer, { once: true })
       close()
     } else transfer()
+  }
+  async function sendDraft(url: string) {
+    if (!draft || busy) return
+    const id = ++ticket.current
+    wait(true)
+    try {
+      const photo = await currentFile(draft.pic, draft.edits[draft.cursor])
+      if (id === ticket.current) send(url, [photo])
+    } catch {
+      if (id === ticket.current)
+        fail(zh ? '无法打开当前作品，请换一张图片。' : 'Cannot open your edit. Try another photo.')
+    } finally {
+      if (id === ticket.current) wait(false)
+    }
   }
   async function start(files: File[], url = '') {
     if (!files.length) return
@@ -104,7 +136,7 @@ export function Studio({ children }: { children: ReactNode }) {
       if (id !== ticket.current) return
       const next = { pic, cursor: 0, edits: [defaults], panel: quickModes[url] || 'filters' }
       if (url) track(url)
-      if (draft && draft.cursor > 0) {
+      if (draft && draft.edits.length > 1) {
         stage(next)
         show('replace')
       } else {
@@ -170,6 +202,8 @@ export function Studio({ children }: { children: ReactNode }) {
         demo,
         source,
         draft,
+        thumb,
+        sendDraft,
         resume,
         open: (files, url) => start(Array.from(files), url),
         clear: () => show('delete'),
@@ -218,10 +252,20 @@ export function Studio({ children }: { children: ReactNode }) {
               {layer === 'error' && <p role="alert">{error}</p>}
               {layer === 'source' && (
                 <div className="m-sources">
-                  {draft && (!path || quickModes[path]) && (
-                    <button onClick={resume}>
-                      <img src={draft.pic.thumb} alt="" />
-                      {zh ? '继续编辑' : 'Resume editing'}
+                  {draft && path !== '/collage-maker' && (
+                    <button
+                      className="m-use-current"
+                      disabled={busy}
+                      onClick={() => (!path || quickModes[path] ? resume() : sendDraft(path))}
+                    >
+                      <img src={thumb} alt="" />
+                      {!path || quickModes[path]
+                        ? zh
+                          ? '继续编辑'
+                          : 'Resume editing'
+                        : zh
+                          ? '使用当前作品'
+                          : 'Use current edit'}
                       <ChevronRight />
                     </button>
                   )}
