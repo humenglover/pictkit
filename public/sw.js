@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pictkit-pwa-v1'
+const CACHE_NAME = 'pictkit-pwa-v2'
 const CORE_ASSETS = [
   '/',
   '/manifest.webmanifest',
