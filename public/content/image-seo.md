@@ -11,7 +11,7 @@ Nearly a century later, that same archival discipline goes by the name "image SE
 
 Almost everyone publishing on the web knows that `<img>` tags take an `alt` attribute, yet most sites still get it wrong in one of two ways. Either the attribute is left blank or filled with lazy placeholders like `"image 1"`, or it is stuffed with clumsy search phrases like `"free online image compressor best lossless photo compression tool"`. Keyword stuffing ruins the experience for screen-reader users and looks like spam to search engines.
 
-The best guide to writing honest Alt text is the Associated Press (AP) photo caption style. AP cutlines follow a strict first-sentence rule: describe plainly what is actually happening inside the frame—who, what, where—in concrete terms, without adjectives that flatter the photo or editorialize for the reader.
+The best guide to writing honest Alt text is the Associated Press (AP) photo caption style. AP cutlines follow a strict first-sentence rule: describe plainly what is actually happening inside the frame (who, what, where) in concrete terms, without adjectives that flatter the photo or editorialize for the reader.
 
 Applied to a webpage, the test is simple: imagine reading the page aloud over the phone to someone who cannot see the screen. Instead of writing `"WebP compression result"`, describe what the viewer actually sees:
 
@@ -23,7 +23,7 @@ Just as important is knowing when to stay silent. Purely decorative dividers, ba
 
 No museum archivist labels a glass-plate sleeve `untitled_04821_final_v2.jpg`. Yet most web servers are still full of camera defaults like `IMG_4821.JPG` or `Screenshot_20260312.png`.
 
-Google reads image URLs and filenames as a lightweight contextual clue. It is not the heaviest ranking factor on a page, but it is one of the cheapest habits to get right. Before uploading, rename files using lowercase words separated by hyphens that name the subject plainly—`webp-vs-jpeg-compression-comparison.webp` instead of `IMG_4821_FINAL_V2.png`. Avoid spaces, underscores, and random hashes. Clean filenames help crawlers parse what an image depicts, and six months later they make your own asset folder far easier to maintain.
+Google reads image URLs and filenames as a lightweight contextual clue. It is not the heaviest ranking factor on a page, but it is one of the cheapest habits to get right. Before uploading, rename files using lowercase words separated by hyphens that name the subject plainly, such as `webp-vs-jpeg-compression-comparison.webp` instead of `IMG_4821_FINAL_V2.png`. Avoid spaces, underscores, and random hashes. Clean filenames help crawlers parse what an image depicts, and six months later they make your own asset folder far easier to maintain.
 
 ## Formats, Dimensions, and LCP
 
@@ -31,13 +31,13 @@ Image SEO is never only about appearing in Google Images; it directly shapes how
 
 If a slot that renders at 800 pixels wide is served a 4000-pixel, 4.5MB uncompressed PNG, mobile visitors on a shaky connection stare at empty space for seconds. Search engines treat slow loading as a poor page experience for good reason.
 
-Three practical steps solve most of the problem. First, serve photographs in modern formats such as **WebP** or **AVIF**, which typically cut file weight by a third or more compared with traditional JPEG at comparable visual quality. Second, resize images to the maximum width the layout actually needs before publishing—running assets locally through PictKit's [image resizer](/en/resize-image) and [image compressor](/en/compress-image) takes seconds and shrinks multi-megabyte originals down to a few dozen or hundred kilobytes. Third, always include explicit `width` and `height` attributes on your `<img>` tags so the browser reserves the exact aspect ratio before the image arrives, preventing text from jumping downward mid-read (Cumulative Layout Shift, or CLS).
+Three practical steps solve most of the problem. First, serve photographs in modern formats such as **WebP** or **AVIF**, which typically cut file weight by a third or more compared with traditional JPEG at comparable visual quality. Second, resize images to the maximum width the layout actually needs before publishing. Running assets locally through PictKit's [image resizer](/en/resize-image) and [image compressor](/en/compress-image) takes seconds and shrinks multi-megabyte originals down to a few dozen or hundred kilobytes. Third, always include explicit `width` and `height` attributes on your `<img>` tags so the browser reserves the exact aspect ratio before the image arrives, preventing text from jumping downward mid-read (Cumulative Layout Shift, or CLS).
 
 ## Lazy Loading vs. the Eager Hero Image
 
 Adding `loading="lazy"` has become reflex for many front-end developers, and that reflex has created one of the most common self-inflicted LCP bugs on the web: lazy-loading the hero image at the top of the page.
 
-Normally, the browser's preload scanner spots the hero `<img>` as soon as it parses the HTML and starts fetching it immediately. Putting `loading="lazy"` on that above-the-fold image tells the browser to hold off until layout finishes and confirms the image is in view—delaying your LCP for no benefit.
+Normally, the browser's preload scanner spots the hero `<img>` as soon as it parses the HTML and starts fetching it immediately. Putting `loading="lazy"` on that above-the-fold image tells the browser to hold off until layout finishes and confirms the image is in view, delaying your LCP for no benefit.
 
 The split is straightforward. Keep `loading="lazy"` for body illustrations further down the page so they do not compete for initial bandwidth. For the primary above-the-fold hero image, omit lazy loading and add `fetchpriority="high"` to signal that the browser should fetch it ahead of secondary resources:
 
@@ -65,7 +65,7 @@ The split is straightforward. Keep `loading="lazy"` for body illustrations furth
 
 Once the individual image files and markup are clean, two site-level signals help search engines discover and classify them reliably.
 
-First, add **structured data**. On articles and product pages, populate the `image` property inside your JSON-LD `Article` or `Product` markup (and use `ImageObject` when you want to specify dimensions or licensing metadata). Place each image close to the paragraph that discusses it, and add a brief visible caption whenever context helps—search engines read surrounding text alongside the image itself.
+First, add **structured data**. On articles and product pages, populate the `image` property inside your JSON-LD `Article` or `Product` markup (and use `ImageObject` when you want to specify dimensions or licensing metadata). Place each image close to the paragraph that discusses it, and add a brief visible caption whenever context helps. Search engines read surrounding text alongside the image itself.
 
 ![Image search metadata and page structure example](/content/images/articles/image-seo-2.jpg)
 *Descriptive file names, surrounding copy, and structured metadata work together to make images discoverable in search.*
@@ -76,7 +76,7 @@ Second, consider an **image sitemap**. If your site hosts galleries, portfolios,
 
 You do not have to guess whether image optimization is paying off. A few weeks after publishing, open the Performance report in Google Search Console and switch the Search Type filter from "Web" to **"Image"** to inspect impressions, clicks, and the queries that surface your visuals. Pair that with a quick Lighthouse or DevTools check to confirm your hero image is the LCP element, loads eagerly, and arrives at a sensible byte size.
 
-Image SEO is not an algorithmic trick. When Dorothea Lange typed the place, year, and subject onto an FSA catalog card, she was making sure a future reader could still find one face inside a vast archive. Naming a file plainly, writing an honest Alt description, and delivering a crisp, lightweight image is the same quiet craft carried onto the web.
+Image SEO is not an algorithmic trick. When Dorothea Lange typed the place, year, and subject onto an FSA catalog card, she was making sure a future reader could still find one face inside a vast archive. Naming a file plainly, writing an honest Alt description, and delivering a crisp, lightweight image is the same practical craft carried onto the web.
 
 ## Further Reading
 
