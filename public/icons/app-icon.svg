@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-12 -12 124 124">
+  <rect x="-12" y="-12" width="124" height="124" fill="#fafbf5"/>
+  <g><defs>
+  <linearGradient id="top" x2="1" y2=".75"><stop stop-color="#20CE90"/><stop offset="1" stop-color="#00A37C"/></linearGradient>
+  <linearGradient id="hill" x2=".1" y2="1"><stop stop-color="#A0E635"/><stop offset="1" stop-color="#43C879"/></linearGradient>
+  <linearGradient id="ridgeColor" x2=".65" y2=".8"><stop stop-color="#1ACC83"/><stop offset="1" stop-color="#008262"/></linearGradient>
+</defs>
+<path id="frame" fill="url(#top)" d="M8 85V21A16 16 0 0 1 24 5H56A34 34 0 0 1 86 55L56 69H19Z"/>
+<path id="sky" fill="#F1FFF4" d="M24 56V27Q24 20 31 20H55A19 19 0 0 1 55 58H24Z"/>
+<circle id="sun" fill="#B5ED2E" cx="38.5" cy="34.5" r="8.5"/>
+<path id="foothill" fill="url(#hill)" d="M8 85V60L20.5 47.5Q25 43 29.5 47.5L46 64Z"/>
+<path id="ridge" fill="url(#ridgeColor)" d="M8 85C8 78 11 73 19 66L52 36Q59.5 29 67 36L86 55Q64 73 37 70Z"/>
+<path id="fold" fill="#054E42" d="M8 85C8 60 70 70 86 55A34 34 0 0 1 56 73H36L19 92C15 97 8 96 8 88Z"/></g>
+</svg>

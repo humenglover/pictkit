@@ -8,7 +8,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh</loc>
@@ -17,7 +17,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en"/>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/annotate-image</loc>
@@ -26,7 +26,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/annotate-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/annotate-image</loc>
@@ -35,7 +35,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/annotate-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/qr-decoder</loc>
@@ -44,7 +44,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/qr-decoder"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/qr-decoder</loc>
@@ -53,7 +53,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/qr-decoder"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/exif-viewer</loc>
@@ -62,7 +62,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/exif-viewer"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/exif-viewer</loc>
@@ -71,7 +71,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/exif-viewer"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/color-picker</loc>
@@ -80,7 +80,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/color-picker"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/color-picker</loc>
@@ -89,7 +89,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/color-picker"/>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/compress-image</loc>
@@ -98,7 +98,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/compress-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/compress-image</loc>
@@ -107,7 +107,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/compress-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/resize-image</loc>
@@ -116,7 +116,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resize-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/resize-image</loc>
@@ -125,7 +125,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/resize-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/transform-image</loc>
@@ -134,7 +134,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/transform-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/transform-image</loc>
@@ -143,7 +143,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/transform-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/watermark</loc>
@@ -152,7 +152,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/watermark"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/watermark</loc>
@@ -161,7 +161,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/watermark"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/rounded-border</loc>
@@ -170,7 +170,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/rounded-border"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/rounded-border</loc>
@@ -179,7 +179,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/rounded-border"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/remove-metadata</loc>
@@ -188,7 +188,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/remove-metadata"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/remove-metadata</loc>
@@ -197,7 +197,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/remove-metadata"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/qr-generator</loc>
@@ -206,7 +206,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/qr-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/qr-generator</loc>
@@ -215,7 +215,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/qr-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/svg-converter</loc>
@@ -224,7 +224,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/svg-converter"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/svg-converter</loc>
@@ -233,7 +233,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/svg-converter"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/favicon-generator</loc>
@@ -242,7 +242,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/favicon-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/favicon-generator</loc>
@@ -251,7 +251,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/favicon-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/collage-maker</loc>
@@ -260,7 +260,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/collage-maker"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/collage-maker</loc>
@@ -269,7 +269,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/collage-maker"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/split-image</loc>
@@ -278,7 +278,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/split-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/split-image</loc>
@@ -287,7 +287,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/split-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/blur-image</loc>
@@ -296,7 +296,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/blur-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/blur-image</loc>
@@ -305,7 +305,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/blur-image"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/color-adjust</loc>
@@ -314,7 +314,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/color-adjust"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/color-adjust</loc>
@@ -323,7 +323,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/color-adjust"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/palette-generator</loc>
@@ -332,7 +332,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/palette-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/palette-generator</loc>
@@ -341,7 +341,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/palette-generator"/>
     <changefreq>weekly</changefreq>
     <priority>0.75</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/image-compare</loc>
@@ -350,7 +350,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/image-compare"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/image-compare</loc>
@@ -359,7 +359,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/image-compare"/>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/resources</loc>
@@ -386,7 +386,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/about"/>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/about</loc>
@@ -395,7 +395,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/about"/>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/manual</loc>
@@ -404,7 +404,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/manual"/>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/manual</loc>
@@ -413,7 +413,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/manual"/>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/privacy</loc>
@@ -422,7 +422,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/privacy"/>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/privacy</loc>
@@ -431,7 +431,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/privacy"/>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/terms</loc>
@@ -440,7 +440,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/terms"/>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/zh/terms</loc>
@@ -449,7 +449,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://pictkit.com/en/terms"/>
     <changefreq>weekly</changefreq>
     <priority>0.3</priority>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://pictkit.com/en/resources/large-image-performance</loc>

@@ -31,7 +31,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(()=>{
-    document.querySelectorAll('meta[name="theme-color"]').forEach(tag=>tag.setAttribute('content',theme==='dark'?'#212b25':'#fafbf5'))
+    document.querySelectorAll('meta[name="theme-color"]').forEach(tag=>tag.setAttribute('content',theme==='dark'?'#111410':'#fafbf5'))
   },[theme])
   const toggle = () => {
     setTheme((prev) => {

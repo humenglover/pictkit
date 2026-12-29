@@ -27,6 +27,7 @@ import { PictKitLogo } from '@/components/PictKitLogo'
 import { GlobalSearch, openGlobalSearch } from './GlobalSearch'
 import { CookieConsentBar, type CookieConsentLabels } from './CookieConsentBar'
 import { NavigationProgress } from './NavigationProgress'
+import { PwaProvider, PwaInstallButton } from '../pwa/PwaSupport'
 import { ToolContext, forgetOtherFiles, type Area, type Entry } from './ToolContext'
 import type { Locale } from '@/lib/i18n'
 
@@ -138,7 +139,8 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
     </button>
   ))
   return (
-    <ToolContext.Provider
+    <PwaProvider>
+      <ToolContext.Provider
       value={{
         lang,
         tools,
@@ -254,6 +256,7 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
                 <ChevronRight />
               </Link>
             ))}
+            <PwaInstallButton lang={lang} onDone={() => menu.current?.close()} />
           </div>
         </dialog>
         <GlobalSearch
@@ -282,6 +285,7 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
           </nav>
         )}
       </div>
-    </ToolContext.Provider>
+      </ToolContext.Provider>
+    </PwaProvider>
   )
 }

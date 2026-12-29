@@ -1,3 +1,17 @@
+# PWA Service Worker & Web Manifest must always revalidate immediately
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/javascript; charset=utf-8
+  Service-Worker-Allowed: /
+
+/manifest.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/manifest+json; charset=utf-8
+
+/site.webmanifest
+  Cache-Control: public, max-age=0, must-revalidate
+  Content-Type: application/manifest+json; charset=utf-8
+
 # Immutable hashed build assets & static editorial images (1 year edge + browser)
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
