@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 import type { Locale } from '@/lib/i18n'
 import type { SearchableTool } from './GlobalSearch'
 export type Entry = SearchableTool & { group: string }
-export const areas = ['all', 'recent', 'saved'] as const
+export const areas = ['all', 'library', 'recent', 'saved'] as const
 export type Area = (typeof areas)[number]
 type Directory = {
   lang: Locale
@@ -11,6 +11,8 @@ type Directory = {
   active?: Entry
   saved: string[]
   recent: string[]
+  openMenu: (help: () => void) => void
+  track: (path: string) => void
   favorite: (path: string) => void
   clear: () => void
   section: Area

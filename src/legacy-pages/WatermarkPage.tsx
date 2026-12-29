@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
@@ -497,10 +498,14 @@ export default function WatermarkPage() {
 
       {/* Mobile Top Strip */}
       {selectedImg && (
-        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-primary truncate">
-            {selectedImg.w} × {selectedImg.h}
-          </span>
+        <ToolStatus
+          help={() => setHelpOpen(true)}
+          info={
+            <span className="text-[12px] font-semibold text-primary truncate">
+              {selectedImg.w} × {selectedImg.h}
+            </span>
+          }
+        >
           <div className="flex items-center gap-0.5">
             <button
               type="button"
@@ -523,15 +528,8 @@ export default function WatermarkPage() {
             >
               <Trash2 className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+        </ToolStatus>
       )}
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
@@ -887,95 +885,131 @@ export default function WatermarkPage() {
         {!selectedImg ? (
           emptyStage
         ) : (
-          <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 pk-stage overflow-hidden select-none">
+          <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 md:pb-6 pk-stage overflow-hidden select-none">
             <canvas
               ref={previewCanvasRef}
               aria-label={selectedImg.name}
               className="max-w-full max-h-full object-contain"
             />
 
-            {/* Mobile Solid Floating Control Bar */}
-            <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-              <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2">
-                {mobileTab === "content" && (
-                  <>
-                    <input
-                      type="text"
-                      value={cfg.text}
-                      onChange={(e) => setCfg((p) => ({ ...p, type: "text", text: e.target.value }))}
-                      placeholder={isZh ? "水印文字" : "Watermark text"}
-                      className="flex-1 bg-transparent text-[12.5px] outline-none min-w-0"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => logoInputRef.current?.click()}
-                      className="h-7 px-2.5 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[11px] font-medium shrink-0"
-                    >
-                      Logo
-                    </button>
-                  </>
-                )}
-                {mobileTab === "position" && (
-                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full">
-                    {(
-                      [
-                        { k: "bottomRight", zh: "右下" },
-                        { k: "bottomLeft", zh: "左下" },
-                        { k: "center", zh: "居中" },
-                        { k: "topRight", zh: "右上" },
-                        { k: "topLeft", zh: "左上" },
-                        { k: "tile", zh: "全屏平铺" },
-                      ] as const
-                    ).map((p) => (
-                      <button
-                        key={p.k}
-                        type="button"
-                        onClick={() =>
-                          setCfg((c) => ({
-                            ...c,
-                            position: p.k,
-                            rotation: p.k === "tile" ? -28 : 0,
-                          }))
-                        }
-                        className={cn(
-                          "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
-                          cfg.position === p.k
-                            ? "pk-selected"
-                            : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
-                        )}
-                      >
-                        {p.zh}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {mobileTab === "style" && (
-                  <>
-                    <span className="text-[11px] text-secondary shrink-0">{isZh ? "透明" : "Alpha"}</span>
-                    <input
-                      type="range"
-                      min={0.1}
-                      max={1}
-                      step={0.02}
-                      value={cfg.opacity}
-                      onChange={(e) => up("opacity", Number(e.target.value))}
-                      className="flex-1 h-1.5 accent-lime-600"
-                    />
-                    <span className="text-[11.5px] font-semibold tabular-nums w-9 text-right shrink-0">
-                      {Math.round(cfg.opacity * 100)}%
-                    </span>
-                  </>
-                )}
-              </div>
-            </div>
           </div>
         )}
       </div>
 
       {/* Mobile Fixed-Height Bottom Dock */}
       {selectedImg && (
-        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-          <div className="flex items-center gap-1.5 h-9">
+        <ToolDock
+          controls={
+            <>
+              <div className="op-tune">
+                <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2">
+                  {mobileTab === "content" && (
+                    <>
+                      <input
+                        type="text"
+                        value={cfg.text}
+                        onChange={(e) => setCfg((p) => ({ ...p, type: "text", text: e.target.value }))}
+                        placeholder={isZh ? "水印文字" : "Watermark text"}
+                        className="flex-1 bg-transparent text-[12.5px] outline-none min-w-0"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => logoInputRef.current?.click()}
+                        className="h-7 px-2.5 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[11px] font-medium shrink-0"
+                      >
+                        Logo
+                      </button>
+                    </>
+                  )}
+                  {mobileTab === "position" && (
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full">
+                      {(
+                        [
+                          { k: "bottomRight", zh: "右下" },
+                          { k: "bottomLeft", zh: "左下" },
+                          { k: "center", zh: "居中" },
+                          { k: "topRight", zh: "右上" },
+                          { k: "topLeft", zh: "左上" },
+                          { k: "tile", zh: "全屏平铺" },
+                        ] as const
+                      ).map((p) => (
+                        <button
+                          key={p.k}
+                          type="button"
+                          onClick={() =>
+                            setCfg((c) => ({
+                              ...c,
+                              position: p.k,
+                              rotation: p.k === "tile" ? -28 : 0,
+                            }))
+                          }
+                          className={cn(
+                            "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
+                            cfg.position === p.k
+                              ? "pk-selected"
+                              : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary",
+                          )}
+                        >
+                          {p.zh}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {mobileTab === "style" && (
+                    <>
+                      <span className="text-[11px] text-secondary shrink-0">{isZh ? "透明" : "Alpha"}</span>
+                      <input
+                        type="range"
+                        min={0.1}
+                        max={1}
+                        step={0.02}
+                        value={cfg.opacity}
+                        onChange={(e) => up("opacity", Number(e.target.value))}
+                        className="flex-1 h-1.5 accent-lime-600"
+                      />
+                      <span className="text-[11.5px] font-semibold tabular-nums w-9 text-right shrink-0">
+                        {Math.round(cfg.opacity * 100)}%
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+            </>
+          }
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(true)}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{isZh ? "细调" : "Tune"}</span>
+              </button>
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  disabled={isExporting}
+                  onClick={downloadAll}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>ZIP</span>
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={() => downloadOne(selectedImg)}
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <Download className="w-4 h-4" />
+                <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
+              </button>
+            </>
+          }
+        >
+          <Modes>
             {(
               [
                 { k: "content", zh: "内容", en: "Content" },
@@ -983,118 +1017,70 @@ export default function WatermarkPage() {
                 { k: "style", zh: "透明度", en: "Opacity" },
               ] as const
             ).map((tb) => (
-              <button
-                key={tb.k}
-                type="button"
-                onClick={() => setMobileTab(tb.k)}
-                className={cn(
-                  "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-                  mobileTab === tb.k
-                    ? "pk-selected"
-                    : "bg-bg-subtle text-secondary"
-                )}
-              >
+              <button key={tb.k} type="button" onClick={() => setMobileTab(tb.k)} aria-pressed={mobileTab === tb.k}>
                 {isZh ? tb.zh : tb.en}
               </button>
             ))}
-          </div>
-          <div className="flex items-center gap-2 h-11">
-            <button
-              type="button"
-              onClick={() => setMobileSheetOpen(true)}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{isZh ? "细调" : "Tune"}</span>
-            </button>
-            {images.length > 1 && (
-              <button
-                type="button"
-                disabled={isExporting}
-                onClick={downloadAll}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <Archive className="w-3.5 h-3.5" />
-                <span>ZIP</span>
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={() => downloadOne(selectedImg)}
-              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-            >
-              <Download className="w-4 h-4" />
-              <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
-            </button>
-          </div>
-        </div>
+          </Modes>
+        </ToolDock>
       )}
 
       {/* Mobile Detail Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">{isZh ? "水印细调" : "Watermark Settings"}</span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[12px]">
-                <span className="text-secondary">{isZh ? "字号" : "Size"}</span>
-                <span className="font-semibold tabular-nums">{cfg.fontSize}px</span>
-              </div>
-              <input
-                type="range"
-                min={14}
-                max={180}
-                value={cfg.fontSize}
-                onChange={(e) => up("fontSize", Number(e.target.value))}
-                className="w-full h-1.5 accent-lime-600"
-              />
-            </div>
-            <div className="space-y-1">
-              <div className="flex justify-between text-[12px]">
-                <span className="text-secondary">{isZh ? "旋转角度" : "Rotation"}</span>
-                <span className="font-semibold tabular-nums">{cfg.rotation}°</span>
-              </div>
-              <input
-                type="range"
-                min={-180}
-                max={180}
-                value={cfg.rotation}
-                onChange={(e) => up("rotation", Number(e.target.value))}
-                className="w-full h-1.5 accent-lime-600"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              {SWATCHES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => up("color", c)}
-                  style={{ backgroundColor: c }}
-                  className={cn(
-                    "w-7 h-7 rounded-full border border-black/15",
-                    cfg.color === c && "ring-2 ring-offset-1 ring-lime-600"
-                  )}
-                />
-              ))}
-            </div>
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">{isZh ? "水印细调" : "Watermark Settings"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-[12px]">
+              <span className="text-secondary">{isZh ? "字号" : "Size"}</span>
+              <span className="font-semibold tabular-nums">{cfg.fontSize}px</span>
+            </div>
+            <input
+              type="range"
+              min={14}
+              max={180}
+              value={cfg.fontSize}
+              onChange={(e) => up("fontSize", Number(e.target.value))}
+              className="w-full h-1.5 accent-lime-600"
+            />
+          </div>
+          <div className="space-y-1">
+            <div className="flex justify-between text-[12px]">
+              <span className="text-secondary">{isZh ? "旋转角度" : "Rotation"}</span>
+              <span className="font-semibold tabular-nums">{cfg.rotation}°</span>
+            </div>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              value={cfg.rotation}
+              onChange={(e) => up("rotation", Number(e.target.value))}
+              className="w-full h-1.5 accent-lime-600"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            {SWATCHES.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => up("color", c)}
+                style={{ backgroundColor: c }}
+                className={cn(
+                  "w-7 h-7 rounded-full border border-black/15",
+                  cfg.color === c && "ring-2 ring-offset-1 ring-lime-600",
+                )}
+              />
+            ))}
+          </div>
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="watermark" open={helpOpen} onClose={() => setHelpOpen(false)} />

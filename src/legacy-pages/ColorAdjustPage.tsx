@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
@@ -560,12 +561,16 @@ export default function ColorAdjustPage() {
 
       {/* Mobile Top Strip (h-11) */}
       {selectedImg && (
-      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
-          <span className="font-semibold text-primary truncate">
-            {selectedImg ? `${selectedImg.w} × ${selectedImg.h}` : ""}
-          </span>
-        </div>
+      <ToolStatus
+        help={() => setHelpOpen(true)}
+        info={
+          <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
+            <span className="font-semibold text-primary truncate">
+              {selectedImg ? `${selectedImg.w} × ${selectedImg.h}` : ""}
+            </span>
+          </div>
+        }
+      >
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
@@ -600,16 +605,8 @@ export default function ColorAdjustPage() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            aria-label={t("pages.convert.help")}
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
         </div>
-      </div>
+      </ToolStatus>
       )}
 
       {/* Main Content Area (LEFT macOS Inspector always visible on md+) */}
@@ -618,7 +615,7 @@ export default function ColorAdjustPage() {
         {!selectedImg ? (
           emptyStage
         ) : (
-        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 pb-16 md:pb-6 pk-stage overflow-hidden select-none">
+        <div className="flex-1 min-h-0 relative flex items-center justify-center p-4 md:pb-6 pk-stage overflow-hidden select-none">
           {/* Hold / Click to Compare Original Pill (solid opaque) */}
           <button
             type="button"
@@ -645,66 +642,6 @@ export default function ColorAdjustPage() {
             />
           )}
 
-          {/* Mobile Solid Floating Control Bar (60fps slider or 1-tap presets — 0px dock jitter!) */}
-          <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-            <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
-              {mobileControl === "preset" ? (
-                <>
-                  {PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => {
-                        draggingSliderRef.current = false;
-                        pushState({ ...DEFAULT_STATE, ...p.v }, p.id);
-                      }}
-                      className={cn(
-                        "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
-                        activePreset === p.id
-                          ? "pk-selected"
-                          : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
-                      )}
-                    >
-                      {isZh ? p.zh : p.en}
-                    </button>
-                  ))}
-                </>
-              ) : (
-                (() => {
-                  const meta = SLIDER_META[mobileControl];
-                  const val = cs[mobileControl];
-                  return (
-                    <>
-                      <span className="text-[11.5px] font-medium text-secondary shrink-0">
-                        {isZh ? meta.zh : meta.en}
-                      </span>
-                      <input
-                        type="range"
-                        min={meta.min}
-                        max={meta.max}
-                        step={1}
-                        value={val}
-                        onPointerDown={() => {
-                          draggingSliderRef.current = true;
-                          setHist((prev) => [...prev.slice(0, hi + 1), cs].slice(-40));
-                          setHi((prev) => Math.min(prev + 1, 39));
-                        }}
-                        onPointerUp={() => {
-                          draggingSliderRef.current = false;
-                        }}
-                        onChange={(e) => pushState({ ...cs, [mobileControl]: Number(e.target.value) }, null)}
-                        className="flex-1 h-1.5 accent-lime-600"
-                      />
-                      <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
-                        {val > 0 ? `+${val}` : val}
-                        {meta.unit}
-                      </span>
-                    </>
-                  );
-                })()
-              )}
-            </div>
-          </div>
         </div>
         )}
 
@@ -983,158 +920,202 @@ export default function ColorAdjustPage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {selectedImg && (
-      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-        {images.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {images.map((im) => (
-              <div
-                key={im.id}
-                onClick={() => setSelectedId(im.id)}
-                className={cn(
-                  "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                  im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70"
-                )}
-              >
-                <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+      <ToolDock
+        film={
+          <>
+            {images.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {images.map((im) => (
+                  <div
+                    key={im.id}
+                    onClick={() => setSelectedId(im.id)}
+                    className={cn(
+                      "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                      im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70",
+                    )}
+                  >
+                    <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-
-        {/* Row 1: 1-tap Parameter Chips (always h-9) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+            )}
+          </>
+        }
+        controls={
+          <>
+            <div className="op-tune">
+              <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+                {mobileControl === "preset" ? (
+                  <>
+                    {PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          draggingSliderRef.current = false
+                          pushState({ ...DEFAULT_STATE, ...p.v }, p.id)
+                        }}
+                        className={cn(
+                          "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
+                          activePreset === p.id
+                            ? "pk-selected"
+                            : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary",
+                        )}
+                      >
+                        {isZh ? p.zh : p.en}
+                      </button>
+                    ))}
+                  </>
+                ) : (
+                  (() => {
+                    const meta = SLIDER_META[mobileControl]
+                    const val = cs[mobileControl]
+                    return (
+                      <>
+                        <span className="text-[11.5px] font-medium text-secondary shrink-0">
+                          {isZh ? meta.zh : meta.en}
+                        </span>
+                        <input
+                          type="range"
+                          min={meta.min}
+                          max={meta.max}
+                          step={1}
+                          value={val}
+                          onPointerDown={() => {
+                            draggingSliderRef.current = true
+                            setHist((prev) => [...prev.slice(0, hi + 1), cs].slice(-40))
+                            setHi((prev) => Math.min(prev + 1, 39))
+                          }}
+                          onPointerUp={() => {
+                            draggingSliderRef.current = false
+                          }}
+                          onChange={(e) => pushState({ ...cs, [mobileControl]: Number(e.target.value) }, null)}
+                          className="flex-1 h-1.5 accent-lime-600"
+                        />
+                        <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
+                          {val > 0 ? `+${val}` : val}
+                          {meta.unit}
+                        </span>
+                      </>
+                    )
+                  })()
+                )}
+              </div>
+            </div>
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{activeFormatLabel}</span>
+            </button>
+            {images.length > 1 && (
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={downloadAll}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                <span>ZIP</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isExporting || !selectedImg}
+              onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
+            </button>
+          </>
+        }
+      >
+        <Modes>
           <button
             type="button"
             onClick={() => setMobileControl("preset")}
-            className={cn(
-              "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-              mobileControl === "preset"
-                ? "pk-selected"
-                : "bg-bg-subtle text-secondary"
-            )}
+            aria-pressed={mobileControl === "preset"}
           >
             {isZh ? "预设" : "Presets"}
           </button>
           {(Object.keys(SLIDER_META) as Exclude<MobileControl, "preset">[]).map((k) => {
-            const meta = SLIDER_META[k];
-            const modified = cs[k] !== 0;
+            const meta = SLIDER_META[k]
+            const modified = cs[k] !== 0
             return (
               <button
                 key={k}
                 type="button"
                 onClick={() => setMobileControl(k)}
-                className={cn(
-                  "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors flex items-center gap-1",
-                  mobileControl === k
-                    ? "pk-selected"
-                    : "bg-bg-subtle text-secondary"
-                )}
+                aria-pressed={mobileControl === k}
               >
                 <span>{isZh ? meta.zh : meta.en}</span>
                 {modified && (
                   <span
                     className={cn(
                       "w-1.5 h-1.5 rounded-full",
-                      mobileControl === k ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected"
+                      mobileControl === k ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected",
                     )}
                   />
                 )}
               </button>
-            );
+            )
           })}
-        </div>
-
-        {/* Row 2: Format + ZIP + Download (always h-11) */}
-        <div className="flex items-center gap-2 h-11">
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{activeFormatLabel}</span>
-          </button>
-          {images.length > 1 && (
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={downloadAll}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <Archive className="w-3.5 h-3.5" />
-              <span>ZIP</span>
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={isExporting || !selectedImg}
-            onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-          >
-            <Download className="w-4 h-4" />
-            <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
-          </button>
-        </div>
-      </div>
+        </Modes>
+      </ToolDock>
       )}
 
       {/* Mobile Export Format Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">
-                {isZh ? "导出设置" : "Export Settings"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {FORMATS.map((f) => (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => setFormat(f.key)}
-                  className={cn(
-                    "h-9 rounded-xl text-[12px] font-medium",
-                    format === f.key
-                      ? "pk-selected"
-                      : "bg-bg-subtle text-secondary"
-                  )}
-                >
-                  {isZh ? f.zh : f.en}
-                </button>
-              ))}
-            </div>
-            {!isLossless && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-secondary">{t("pages.convert.quality")}</span>
-                  <span className="font-semibold tabular-nums">{quality}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={20}
-                  max={100}
-                  value={quality}
-                  onChange={(e) => setQuality(Number(e.target.value))}
-                  className="w-full h-1.5 accent-lime-600"
-                />
-              </div>
-            )}
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">{isZh ? "导出设置" : "Export Settings"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {FORMATS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                onClick={() => setFormat(f.key)}
+                className={cn(
+                  "h-9 rounded-xl text-[12px] font-medium",
+                  format === f.key ? "pk-selected" : "bg-bg-subtle text-secondary",
+                )}
+              >
+                {isZh ? f.zh : f.en}
+              </button>
+            ))}
+          </div>
+          {!isLossless && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="text-secondary">{t("pages.convert.quality")}</span>
+                <span className="font-semibold tabular-nums">{quality}%</span>
+              </div>
+              <input
+                type="range"
+                min={20}
+                max={100}
+                value={quality}
+                onChange={(e) => setQuality(Number(e.target.value))}
+                className="w-full h-1.5 accent-lime-600"
+              />
+            </div>
+          )}
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="colorAdjust" open={helpOpen} onClose={() => setHelpOpen(false)} />

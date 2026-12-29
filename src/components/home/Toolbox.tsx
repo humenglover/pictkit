@@ -28,6 +28,8 @@ import {
   validPictures,
 } from '../layout/ToolContext'
 import { openGlobalSearch } from '../layout/GlobalSearch'
+import { MobileHome, ContinueEdit } from '../mobile/MobileHome'
+import { onPhone, useStudio } from '../mobile/Studio'
 import { ToolIcon } from '../layout/ToolIcon'
 const labels = [
   ['all', '全部工具', 'All tools'],
@@ -82,7 +84,8 @@ export function Toolbox({ children }: { children: ReactNode }) {
   const picker = useRef<HTMLInputElement>(null),
     modal = useRef<HTMLDialogElement>(null)
   const router = useRouter()
-  const all = section === 'all'
+  const studio = useStudio()
+  const all = section === 'all' || section === 'library'
   const order = section === 'recent' ? recent : saved
   const results = tools
     .filter((t) => (all ? group === 'all' || group === t.group : order.includes(t.path)))
@@ -93,7 +96,16 @@ export function Toolbox({ children }: { children: ReactNode }) {
     .filter((t) => files?.length === 1 || !single.includes(t.path))
   useEffect(() => {
     try {
-      setList(localStorage.getItem('pictkit:view') === 'list')
+      const media = matchMedia('(max-width:800px)')
+      const sync = () =>
+        setList(
+          media.matches
+            ? localStorage.getItem('pictkit:phone-view') !== 'grid'
+            : localStorage.getItem('pictkit:view') === 'list',
+        )
+      sync()
+      media.addEventListener('change', sync)
+      return () => media.removeEventListener('change', sync)
     } catch {}
   }, [])
   useEffect(() => {
@@ -118,6 +130,10 @@ export function Toolbox({ children }: { children: ReactNode }) {
       return
     }
     warn('')
+    if (onPhone()) {
+      studio.open(incoming)
+      return
+    }
     // Drop and paste events release their FileList when the event ends.
     const selection = new DataTransfer()
     for (const file of Array.from(incoming)) selection.items.add(file)
@@ -158,6 +174,9 @@ export function Toolbox({ children }: { children: ReactNode }) {
         choose(e.dataTransfer.files)
       }}
     >
+      {section === 'all' && <MobileHome />}
+      {section === 'library' && <h2 className="m-library-title">{zh ? '全部工具' : 'All tools'}</h2>}
+      {section === 'recent' && <ContinueEdit />}
       {all ? (
         <section className="pk-hero">
           <div className="pk-hero-copy">
@@ -244,7 +263,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
               key={key}
               aria-pressed={all && group === key}
               onClick={() => {
-                if (!all) visit('all')
+                if (!all) visit(onPhone() ? 'library' : 'all')
                 change(key)
               }}
             >
@@ -279,7 +298,10 @@ export function Toolbox({ children }: { children: ReactNode }) {
             onClick={() => {
               setList(!list)
               try {
-                localStorage.setItem('pictkit:view', list ? 'grid' : 'list')
+                localStorage.setItem(
+                  matchMedia('(max-width:800px)').matches ? 'pictkit:phone-view' : 'pictkit:view',
+                  list ? 'grid' : 'list',
+                )
               } catch {}
             }}
           >
@@ -290,7 +312,17 @@ export function Toolbox({ children }: { children: ReactNode }) {
       <div className="pk-tools">
         {results.map(({ name, path, desc, toolKey }) => (
           <div key={path} className="pk-tile">
-            <Link prefetch={false} href={'/' + lang + path} aria-label={name}>
+            <Link
+              prefetch={false}
+              href={'/' + lang + path}
+              aria-label={name}
+              onClick={(e) => {
+                if (onPhone() && destinations.includes(path) && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                  e.preventDefault()
+                  studio.source(path)
+                }
+              }}
+            >
               <ToolIcon name={toolKey} />
               <div>
                 <h2>
@@ -318,8 +350,8 @@ export function Toolbox({ children }: { children: ReactNode }) {
           <p>
             {section === 'recent'
               ? zh
-                ? '用过的工具会出现在这里，不会保留照片。'
-                : 'Tools you open will appear here. Photos are not saved.'
+                ? '最近打开的工具会出现在这里。'
+                : 'Your recent tools will appear here.'
               : zh
                 ? '点击工具旁的爱心，就能在这里快速找到它。'
                 : 'Tap a heart to save a tool here.'}
@@ -327,7 +359,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
           <button
             onClick={() => {
               change('all')
-              visit('all')
+              visit(onPhone() ? 'library' : 'all')
             }}
           >
             {zh ? '查看全部工具' : 'Browse tools'}

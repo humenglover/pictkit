@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
@@ -693,17 +694,19 @@ export default function BlurPage() {
 
       {/* Mobile Top Strip (h-11) */}
       {selectedImg && (
-      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
-          <span className="font-semibold text-primary shrink-0">
-            {activeModeLabel}
-          </span>
-          {selectedImg && (
-            <span className="truncate">
-              · {selectedImg.w} × {selectedImg.h}
-            </span>
-          )}
-        </div>
+      <ToolStatus
+        help={() => setHelpOpen(true)}
+        info={
+          <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
+            <span className="font-semibold text-primary shrink-0">{activeModeLabel}</span>
+            {selectedImg && (
+              <span className="truncate">
+                · {selectedImg.w} × {selectedImg.h}
+              </span>
+            )}
+          </div>
+        }
+      >
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
@@ -729,16 +732,8 @@ export default function BlurPage() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            aria-label={t("pages.blur.help")}
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
         </div>
-      </div>
+      </ToolStatus>
       )}
 
       {/* Main Content Area (LEFT macOS Inspector always visible on md+) */}
@@ -771,27 +766,6 @@ export default function BlurPage() {
             />
           )}
 
-          {/* Mobile Solid Floating Primary Slider (stays inside preview stage so dock never jitters) */}
-          <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[350px]">
-            <div className="h-10 px-3.5 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
-              <span className="text-[11.5px] font-medium text-secondary shrink-0">
-                {mobilePrimarySlider.label}
-              </span>
-              <input
-                type="range"
-                min={mobilePrimarySlider.min}
-                max={mobilePrimarySlider.max}
-                step={1}
-                value={mobilePrimarySlider.value}
-                onChange={(e) => mobilePrimarySlider.onChange(Number(e.target.value))}
-                className="flex-1 h-1.5 accent-lime-600 cursor-pointer"
-              />
-              <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
-                {mobilePrimarySlider.value}
-                {mobilePrimarySlider.unit}
-              </span>
-            </div>
-          </div>
         </div>
         )}
 
@@ -1149,198 +1123,248 @@ export default function BlurPage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter across all 7 modes!) */}
       {selectedImg && (
-      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-        {images.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {images.map((im) => (
-              <div
-                key={im.id}
-                onClick={() => setSelectedId(im.id)}
-                className={cn(
-                  "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                  im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70"
-                )}
-              >
-                <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+      <ToolDock
+        film={
+          <>
+            {images.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {images.map((im) => (
+                  <div
+                    key={im.id}
+                    onClick={() => setSelectedId(im.id)}
+                    className={cn(
+                      "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                      im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70",
+                    )}
+                  >
+                    <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
-
-        {/* Row 1: 7 Blur Modes (always h-9) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+            )}
+          </>
+        }
+        controls={
+          <>
+            <div className="op-tune">
+              <div className="h-10 px-3.5 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-3">
+                <span className="text-[11.5px] font-medium text-secondary shrink-0">
+                  {mobilePrimarySlider.label}
+                </span>
+                <input
+                  type="range"
+                  min={mobilePrimarySlider.min}
+                  max={mobilePrimarySlider.max}
+                  step={1}
+                  value={mobilePrimarySlider.value}
+                  onChange={(e) => mobilePrimarySlider.onChange(Number(e.target.value))}
+                  className="flex-1 h-1.5 accent-lime-600 cursor-pointer"
+                />
+                <span className="text-[12px] font-semibold tabular-nums text-primary w-10 text-right shrink-0">
+                  {mobilePrimarySlider.value}
+                  {mobilePrimarySlider.unit}
+                </span>
+              </div>
+            </div>
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{isZh ? "参数" : "Tune"}</span>
+            </button>
+            {images.length > 1 && (
+              <button
+                type="button"
+                disabled={isExporting}
+                onClick={downloadAll}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                <span>ZIP</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isProcessing || isExporting || !selectedImg}
+              onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
+            </button>
+          </>
+        }
+      >
+        <Modes>
           {BLUR_MODES.map((m) => (
             <button
               key={m.key}
               type="button"
               onClick={() => up("type", m.key)}
-              className={cn(
-                "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-                params.type === m.key
-                  ? "pk-selected"
-                  : "bg-bg-subtle text-secondary"
-              )}
+              aria-pressed={params.type === m.key}
             >
               {isZh ? m.shortZh : m.shortEn}
             </button>
           ))}
-        </div>
-
-        {/* Row 2: Params + ZIP + Download (always h-11) */}
-        <div className="flex items-center gap-2 h-11">
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{isZh ? "参数" : "Tune"}</span>
-          </button>
-          {images.length > 1 && (
-            <button
-              type="button"
-              disabled={isExporting}
-              onClick={downloadAll}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <Archive className="w-3.5 h-3.5" />
-              <span>ZIP</span>
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={isProcessing || isExporting || !selectedImg}
-            onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-          >
-            <Download className="w-4 h-4" />
-            <span>{isExporting ? (isZh ? "导出中..." : "Saving...") : isZh ? "下载" : "Download"}</span>
-          </button>
-        </div>
-      </div>
+        </Modes>
+      </ToolDock>
       )}
 
       {/* Mobile Secondary Parameters & Export Sheet (SOLID OPAQUE WHITE/DARK) */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">
-                {activeModeLabel} · {isZh ? "高级参数" : "Settings"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">
+              {activeModeLabel} · {isZh ? "高级参数" : "Settings"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
 
-            {params.type === "motion" && (
-              <SliderRow
-                label={t("pages.blur.angle")}
-                value={params.angle}
-                min={0}
-                max={360}
-                unit="°"
-                onChange={(v) => up("angle", v)}
-              />
-            )}
+          {params.type === "motion" && (
+            <SliderRow
+              label={t("pages.blur.angle")}
+              value={params.angle}
+              min={0}
+              max={360}
+              unit="°"
+              onChange={(v) => up("angle", v)}
+            />
+          )}
 
-            {params.type === "radial" && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                  {(["zoom", "spin"] as const).map((rt) => (
-                    <button
-                      key={rt}
-                      type="button"
-                      onClick={() => up("radialType", rt)}
-                      className={cn(
-                        "h-9 rounded-xl text-[12.5px] font-medium",
-                        params.radialType === rt
-                          ? "pk-selected"
-                          : "bg-bg-subtle text-secondary"
-                      )}
-                    >
-                      {t(`pages.blur.${rt}`)}
-                    </button>
-                  ))}
-                </div>
-                <SliderRow label={t("pages.blur.centerX")} value={params.centerX} min={0} max={100} unit="%" onChange={(v) => up("centerX", v)} />
-                <SliderRow label={t("pages.blur.centerY")} value={params.centerY} min={0} max={100} unit="%" onChange={(v) => up("centerY", v)} />
-              </div>
-            )}
-
-            {params.type === "surface" && (
-              <SliderRow
-                label={t("pages.blur.surfaceThreshold")}
-                value={params.surfaceThreshold}
-                min={5}
-                max={80}
-                unit=""
-                onChange={(v) => up("surfaceThreshold", v)}
-              />
-            )}
-
-            {params.type === "tiltShift" && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2">
-                  {(["linear", "radial"] as const).map((gt) => (
-                    <button
-                      key={gt}
-                      type="button"
-                      onClick={() => up("gradientType", gt)}
-                      className={cn(
-                        "h-9 rounded-xl text-[12.5px] font-medium",
-                        params.gradientType === gt
-                          ? "pk-selected"
-                          : "bg-bg-subtle text-secondary"
-                      )}
-                    >
-                      {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
-                    </button>
-                  ))}
-                </div>
-                <SliderRow label={isZh ? "焦点位置" : "Focus Pos"} value={params.focusPos} min={10} max={90} unit="%" onChange={(v) => up("focusPos", v)} />
-                <SliderRow label={isZh ? "清晰范围" : "Focus Width"} value={params.focusWidth} min={6} max={70} unit="%" onChange={(v) => up("focusWidth", v)} />
-                <SliderRow label={t("pages.blur.transition")} value={params.transition} min={5} max={45} unit="%" onChange={(v) => up("transition", v)} />
-              </div>
-            )}
-
-            <div className="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-              <div className="text-[12px] text-secondary">{isZh ? "导出格式" : "Export Format"}</div>
-              <div className="grid grid-cols-4 gap-1.5">
-                {FORMATS.map((f) => (
+          {params.type === "radial" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                {(["zoom", "spin"] as const).map((rt) => (
                   <button
-                    key={f.key}
+                    key={rt}
                     type="button"
-                    onClick={() => setFormat(f.key)}
+                    onClick={() => up("radialType", rt)}
                     className={cn(
-                      "h-9 rounded-xl text-[12px] font-medium",
-                      format === f.key
-                        ? "pk-selected"
-                        : "bg-bg-subtle text-secondary"
+                      "h-9 rounded-xl text-[12.5px] font-medium",
+                      params.radialType === rt ? "pk-selected" : "bg-bg-subtle text-secondary",
                     )}
                   >
-                    {isZh ? f.shortZh : f.shortEn}
+                    {t(`pages.blur.${rt}`)}
                   </button>
                 ))}
               </div>
-              {!isLossless && (
-                <div className="pt-2">
-                  <SliderRow label={t("pages.convert.quality")} value={quality} min={20} max={100} unit="%" onChange={setQuality} />
-                </div>
-              )}
+              <SliderRow
+                label={t("pages.blur.centerX")}
+                value={params.centerX}
+                min={0}
+                max={100}
+                unit="%"
+                onChange={(v) => up("centerX", v)}
+              />
+              <SliderRow
+                label={t("pages.blur.centerY")}
+                value={params.centerY}
+                min={0}
+                max={100}
+                unit="%"
+                onChange={(v) => up("centerY", v)}
+              />
             </div>
+          )}
+
+          {params.type === "surface" && (
+            <SliderRow
+              label={t("pages.blur.surfaceThreshold")}
+              value={params.surfaceThreshold}
+              min={5}
+              max={80}
+              unit=""
+              onChange={(v) => up("surfaceThreshold", v)}
+            />
+          )}
+
+          {params.type === "tiltShift" && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                {(["linear", "radial"] as const).map((gt) => (
+                  <button
+                    key={gt}
+                    type="button"
+                    onClick={() => up("gradientType", gt)}
+                    className={cn(
+                      "h-9 rounded-xl text-[12.5px] font-medium",
+                      params.gradientType === gt ? "pk-selected" : "bg-bg-subtle text-secondary",
+                    )}
+                  >
+                    {gt === "linear" ? (isZh ? "水平带状" : "Linear") : isZh ? "圆形焦点" : "Radial"}
+                  </button>
+                ))}
+              </div>
+              <SliderRow
+                label={isZh ? "焦点位置" : "Focus Pos"}
+                value={params.focusPos}
+                min={10}
+                max={90}
+                unit="%"
+                onChange={(v) => up("focusPos", v)}
+              />
+              <SliderRow
+                label={isZh ? "清晰范围" : "Focus Width"}
+                value={params.focusWidth}
+                min={6}
+                max={70}
+                unit="%"
+                onChange={(v) => up("focusWidth", v)}
+              />
+              <SliderRow
+                label={t("pages.blur.transition")}
+                value={params.transition}
+                min={5}
+                max={45}
+                unit="%"
+                onChange={(v) => up("transition", v)}
+              />
+            </div>
+          )}
+
+          <div className="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+            <div className="text-[12px] text-secondary">{isZh ? "导出格式" : "Export Format"}</div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {FORMATS.map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setFormat(f.key)}
+                  className={cn(
+                    "h-9 rounded-xl text-[12px] font-medium",
+                    format === f.key ? "pk-selected" : "bg-bg-subtle text-secondary",
+                  )}
+                >
+                  {isZh ? f.shortZh : f.shortEn}
+                </button>
+              ))}
+            </div>
+            {!isLossless && (
+              <div className="pt-2">
+                <SliderRow
+                  label={t("pages.convert.quality")}
+                  value={quality}
+                  min={20}
+                  max={100}
+                  unit="%"
+                  onChange={setQuality}
+                />
+              </div>
+            )}
           </div>
-        </div>
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="blur" open={helpOpen} onClose={() => setHelpOpen(false)} />

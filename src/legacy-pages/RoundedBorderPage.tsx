@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
@@ -760,19 +761,21 @@ export function RoundedBorderPage() {
 
       {/* Mobile Top Strip (h-11, only when image loaded) */}
       {selectedImg && (
-      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-        <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
-          <span className="font-semibold text-primary truncate">
-            {selectedResult
-              ? `${selectedResult.w} × ${selectedResult.h}`
-              : selectedImg
-                ? `${selectedImg.w} × ${selectedImg.h}`
-                : ""}
-          </span>
-          {selectedResult && (
-            <span className="shrink-0">· {fmtBytes(selectedResult.blob.size)}</span>
-          )}
-        </div>
+      <ToolStatus
+        help={() => setHelpOpen(true)}
+        info={
+          <div className="flex items-center gap-1.5 min-w-0 text-[12px] tabular-nums text-secondary">
+            <span className="font-semibold text-primary truncate">
+              {selectedResult
+                ? `${selectedResult.w} × ${selectedResult.h}`
+                : selectedImg
+                  ? `${selectedImg.w} × ${selectedImg.h}`
+                  : ""}
+            </span>
+            {selectedResult && <span className="shrink-0">· {fmtBytes(selectedResult.blob.size)}</span>}
+          </div>
+        }
+      >
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
@@ -798,16 +801,8 @@ export function RoundedBorderPage() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            aria-label={t("pages.roundedBorder.help")}
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
         </div>
-      </div>
+      </ToolStatus>
       )}
 
       {/* Main Content Area (LEFT macOS Inspector always visible on md+) */}
@@ -853,181 +848,6 @@ export function RoundedBorderPage() {
             />
           )}
 
-          {/* Mobile Solid Floating Contextual Control Bar (0px dock jitter!) */}
-          <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[calc(100%-24px)] max-w-[360px]">
-            <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
-              {mobileTab === "preset" && (
-                <>
-                  {STYLE_PRESETS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => applyPreset(p)}
-                      className={cn(
-                        "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
-                        activePreset === p.id
-                          ? "pk-selected"
-                          : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
-                      )}
-                    >
-                      {isZh ? p.nameZh : p.nameEn}
-                    </button>
-                  ))}
-                </>
-              )}
-
-              {mobileTab === "radius" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActivePreset(null);
-                      setCorners((c) => ({ ...c, circle: !c.circle }));
-                    }}
-                    className={cn(
-                      "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
-                      corners.circle
-                        ? "pk-selected"
-                        : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
-                    )}
-                  >
-                    {isZh ? "圆形" : "Circle"}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={Math.min(maxRadius, 300)}
-                    value={corners.circle ? Math.min(maxRadius, 300) : corners.unified}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      setActivePreset(null);
-                      setCorners((c) => ({
-                        ...c,
-                        circle: false,
-                        mode: "unified",
-                        unified: v,
-                        tl: v,
-                        tr: v,
-                        br: v,
-                        bl: v,
-                      }));
-                    }}
-                    className="flex-1 h-1.5 accent-lime-600"
-                  />
-                  <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
-                    {corners.circle ? "50%" : `${corners.unified}px`}
-                  </span>
-                </>
-              )}
-
-              {mobileTab === "border" && (
-                <>
-                  <input
-                    type="range"
-                    min={0}
-                    max={40}
-                    value={borderWidth}
-                    onChange={(e) => {
-                      setActivePreset(null);
-                      setBorderWidth(Number(e.target.value));
-                    }}
-                    className="flex-1 h-1.5 accent-lime-600"
-                  />
-                  <span className="text-[11.5px] font-semibold tabular-nums w-9 text-right shrink-0">
-                    {borderWidth}px
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {["#ffffff", "#1d1d1f", "#d1d1d6"].map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => {
-                          setActivePreset(null);
-                          setBorderColor(c);
-                        }}
-                        style={{ backgroundColor: c }}
-                        className={cn(
-                          "w-5 h-5 rounded-full border border-black/20",
-                          borderColor === c && "ring-2 ring-lime-600 ring-offset-1"
-                        )}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {mobileTab === "padding" && (
-                <>
-                  <input
-                    type="range"
-                    min={0}
-                    max={120}
-                    value={padding}
-                    onChange={(e) => {
-                      setActivePreset(null);
-                      setPadding(Number(e.target.value));
-                    }}
-                    className="flex-1 h-1.5 accent-lime-600"
-                  />
-                  <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
-                    {padding}px
-                  </span>
-                  <div className="flex items-center gap-1 shrink-0">
-                    {["#ffffff", "#f5f5f7", "#1d1d1f"].map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => {
-                          setActivePreset(null);
-                          setPadColor(c);
-                        }}
-                        style={{ backgroundColor: c }}
-                        className={cn(
-                          "w-5 h-5 rounded-full border border-black/20",
-                          padColor === c && "ring-2 ring-lime-600 ring-offset-1"
-                        )}
-                      />
-                    ))}
-                  </div>
-                </>
-              )}
-
-              {mobileTab === "shadow" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActivePreset(null);
-                      setShadow((s) => ({ ...s, enabled: !s.enabled }));
-                    }}
-                    className={cn(
-                      "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
-                      shadow.enabled
-                        ? "pk-selected"
-                        : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary"
-                    )}
-                  >
-                    {shadow.enabled ? (isZh ? "已开启" : "On") : isZh ? "已关闭" : "Off"}
-                  </button>
-                  <input
-                    type="range"
-                    min={0}
-                    max={64}
-                    disabled={!shadow.enabled}
-                    value={shadow.blur}
-                    onChange={(e) => {
-                      setActivePreset(null);
-                      setShadow((s) => ({ ...s, blur: Number(e.target.value) }));
-                    }}
-                    className="flex-1 h-1.5 accent-lime-600 disabled:opacity-40"
-                  />
-                  <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
-                    {shadow.blur}px
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
         </div>
         )}
 
@@ -1652,26 +1472,235 @@ export function RoundedBorderPage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter across all 5 tabs!) */}
       {selectedImg && (
-      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-        {images.length > 1 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-            {images.map((im) => (
-              <div
-                key={im.id}
-                onClick={() => setSelectedId(im.id)}
-                className={cn(
-                  "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                  im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70"
-                )}
-              >
-                <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+      <ToolDock
+        film={
+          <>
+            {images.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {images.map((im) => (
+                  <div
+                    key={im.id}
+                    onClick={() => setSelectedId(im.id)}
+                    className={cn(
+                      "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                      im.id === selectedImg?.id ? "border-lime-600" : "border-transparent opacity-70",
+                    )}
+                  >
+                    <img src={im.url} alt={im.name} className="w-full h-full object-cover" />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
+          </>
+        }
+        controls={
+          <>
+            <div className="op-tune">
+              <div className="h-11 px-3 rounded-full bg-bg-surface ring-1 ring-black/[0.12] dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-2 overflow-x-auto no-scrollbar">
+                {mobileTab === "preset" && (
+                  <>
+                    {STYLE_PRESETS.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => applyPreset(p)}
+                        className={cn(
+                          "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0 transition-colors",
+                          activePreset === p.id
+                            ? "pk-selected"
+                            : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary",
+                        )}
+                      >
+                        {isZh ? p.nameZh : p.nameEn}
+                      </button>
+                    ))}
+                  </>
+                )}
 
-        {/* Row 1: 5 Mode Tabs (always h-9) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+                {mobileTab === "radius" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePreset(null)
+                        setCorners((c) => ({ ...c, circle: !c.circle }))
+                      }}
+                      className={cn(
+                        "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
+                        corners.circle ? "pk-selected" : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary",
+                      )}
+                    >
+                      {isZh ? "圆形" : "Circle"}
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={Math.min(maxRadius, 300)}
+                      value={corners.circle ? Math.min(maxRadius, 300) : corners.unified}
+                      onChange={(e) => {
+                        const v = Number(e.target.value)
+                        setActivePreset(null)
+                        setCorners((c) => ({
+                          ...c,
+                          circle: false,
+                          mode: "unified",
+                          unified: v,
+                          tl: v,
+                          tr: v,
+                          br: v,
+                          bl: v,
+                        }))
+                      }}
+                      className="flex-1 h-1.5 accent-lime-600"
+                    />
+                    <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
+                      {corners.circle ? "50%" : `${corners.unified}px`}
+                    </span>
+                  </>
+                )}
+
+                {mobileTab === "border" && (
+                  <>
+                    <input
+                      type="range"
+                      min={0}
+                      max={40}
+                      value={borderWidth}
+                      onChange={(e) => {
+                        setActivePreset(null)
+                        setBorderWidth(Number(e.target.value))
+                      }}
+                      className="flex-1 h-1.5 accent-lime-600"
+                    />
+                    <span className="text-[11.5px] font-semibold tabular-nums w-9 text-right shrink-0">
+                      {borderWidth}px
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {["#ffffff", "#1d1d1f", "#d1d1d6"].map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            setActivePreset(null)
+                            setBorderColor(c)
+                          }}
+                          style={{ backgroundColor: c }}
+                          className={cn(
+                            "w-5 h-5 rounded-full border border-black/20",
+                            borderColor === c && "ring-2 ring-lime-600 ring-offset-1",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {mobileTab === "padding" && (
+                  <>
+                    <input
+                      type="range"
+                      min={0}
+                      max={120}
+                      value={padding}
+                      onChange={(e) => {
+                        setActivePreset(null)
+                        setPadding(Number(e.target.value))
+                      }}
+                      className="flex-1 h-1.5 accent-lime-600"
+                    />
+                    <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
+                      {padding}px
+                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {["#ffffff", "#f5f5f7", "#1d1d1f"].map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => {
+                            setActivePreset(null)
+                            setPadColor(c)
+                          }}
+                          style={{ backgroundColor: c }}
+                          className={cn(
+                            "w-5 h-5 rounded-full border border-black/20",
+                            padColor === c && "ring-2 ring-lime-600 ring-offset-1",
+                          )}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {mobileTab === "shadow" && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActivePreset(null)
+                        setShadow((s) => ({ ...s, enabled: !s.enabled }))
+                      }}
+                      className={cn(
+                        "h-7 px-2.5 rounded-full text-[11.5px] font-medium shrink-0",
+                        shadow.enabled ? "pk-selected" : "bg-black/[0.05] dark:bg-white/[0.08] text-secondary",
+                      )}
+                    >
+                      {shadow.enabled ? (isZh ? "已开启" : "On") : isZh ? "已关闭" : "Off"}
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={64}
+                      disabled={!shadow.enabled}
+                      value={shadow.blur}
+                      onChange={(e) => {
+                        setActivePreset(null)
+                        setShadow((s) => ({ ...s, blur: Number(e.target.value) }))
+                      }}
+                      className="flex-1 h-1.5 accent-lime-600 disabled:opacity-40"
+                    />
+                    <span className="text-[11.5px] font-semibold tabular-nums w-10 text-right shrink-0">
+                      {shadow.blur}px
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
+        }
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileFormatSheet(true)}
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{activeFormatLabel}</span>
+            </button>
+            {images.length > 1 && (
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={downloadAll}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Archive className="w-3.5 h-3.5" />
+                <span>ZIP</span>
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={isExporting || !selectedImg}
+              onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isZh ? "下载" : "Download"}</span>
+            </button>
+          </>
+        }
+      >
+        <Modes>
           {(
             [
               { k: "preset", zh: "预设", en: "Presets" },
@@ -1685,129 +1714,76 @@ export function RoundedBorderPage() {
               key={tab.k}
               type="button"
               onClick={() => setMobileTab(tab.k)}
-              className={cn(
-                "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-                mobileTab === tab.k
-                  ? "pk-selected"
-                  : "bg-bg-subtle text-secondary"
-              )}
+              aria-pressed={mobileTab === tab.k}
             >
               {isZh ? tab.zh : tab.en}
             </button>
           ))}
-        </div>
-
-        {/* Row 2: Format Pill + ZIP + Download (always h-11) */}
-        <div className="flex items-center gap-2 h-11">
-          <button
-            type="button"
-            onClick={() => setMobileFormatSheet(true)}
-            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{activeFormatLabel}</span>
-          </button>
-          {images.length > 1 && (
-            <button
-              type="button"
-              disabled={isProcessing}
-              onClick={downloadAll}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <Archive className="w-3.5 h-3.5" />
-              <span>ZIP</span>
-            </button>
-          )}
-          <button
-            type="button"
-            disabled={isProcessing || !selectedResult}
-            onClick={() => (selectedImg ? downloadOne(selectedImg) : undefined)}
-            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-          >
-            <Download className="w-4 h-4" />
-            <span>{isZh ? "下载" : "Download"}</span>
-          </button>
-        </div>
-      </div>
+        </Modes>
+      </ToolDock>
       )}
 
       {/* Mobile Export Format & Outer Bg Sheet */}
       {mobileFormatSheet && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/40 flex items-end"
-          onClick={() => setMobileFormatSheet(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">
-                {isZh ? "导出设置" : "Export Settings"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileFormatSheet(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-2">
-              <div className="text-[12px] text-secondary">
-                {isZh ? "输出格式" : "Format"}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {FORMATS.map((f) => (
-                  <button
-                    key={f.key}
-                    type="button"
-                    onClick={() => setFormat(f.key)}
-                    className={cn(
-                      "h-10 rounded-xl text-[13px] font-medium",
-                      format === f.key
-                        ? "pk-selected"
-                        : "bg-bg-subtle text-secondary"
-                    )}
-                  >
-                    {f.short}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="text-[12px] text-secondary">
-                {isZh ? "外画布背景" : "Outer Canvas"}
-              </div>
-              <div className="flex items-center gap-2">
+        <ToolSheet close={() => setMobileFormatSheet(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">{isZh ? "导出设置" : "Export Settings"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileFormatSheet(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-2">
+            <div className="text-[12px] text-secondary">{isZh ? "输出格式" : "Format"}</div>
+            <div className="grid grid-cols-3 gap-2">
+              {FORMATS.map((f) => (
                 <button
+                  key={f.key}
                   type="button"
-                  onClick={() => setBg("transparent")}
+                  onClick={() => setFormat(f.key)}
                   className={cn(
-                    "h-8 px-3 rounded-full text-[12px] font-medium border",
-                    bg === "transparent"
-                      ? "pk-selected border-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
-                      : "border-black/15 text-secondary"
+                    "h-10 rounded-xl text-[13px] font-medium",
+                    format === f.key ? "pk-selected" : "bg-bg-subtle text-secondary",
                   )}
                 >
-                  {isZh ? "透明" : "Transparent"}
+                  {f.short}
                 </button>
-                {["#ffffff", "#f5f5f7", "#1d1d1f"].map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setBg(c)}
-                    style={{ backgroundColor: c }}
-                    className={cn(
-                      "w-8 h-8 rounded-full border border-black/15",
-                      bg === c && "ring-2 ring-offset-2 ring-lime-600"
-                    )}
-                  />
-                ))}
-              </div>
+              ))}
             </div>
           </div>
-        </div>
+          <div className="space-y-2">
+            <div className="text-[12px] text-secondary">{isZh ? "外画布背景" : "Outer Canvas"}</div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setBg("transparent")}
+                className={cn(
+                  "h-8 px-3 rounded-full text-[12px] font-medium border",
+                  bg === "transparent"
+                    ? "pk-selected border-[#1d1d1f] dark:bg-white dark:text-[#1d1d1f]"
+                    : "border-black/15 text-secondary",
+                )}
+              >
+                {isZh ? "透明" : "Transparent"}
+              </button>
+              {["#ffffff", "#f5f5f7", "#1d1d1f"].map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setBg(c)}
+                  style={{ backgroundColor: c }}
+                  className={cn(
+                    "w-8 h-8 rounded-full border border-black/15",
+                    bg === c && "ring-2 ring-offset-2 ring-lime-600",
+                  )}
+                />
+              ))}
+            </div>
+          </div>
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="roundedBorder" open={helpOpen} onClose={() => setHelpOpen(false)} />

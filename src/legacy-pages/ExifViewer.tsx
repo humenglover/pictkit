@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useMemo } from "react";
@@ -277,13 +278,17 @@ export default function ExifViewer() {
 
       {/* Mobile Top Strip (h-11, only when file loaded) */}
       {activeFile && (
-        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <div className="flex items-center gap-2 min-w-0 text-[12px]">
-            <span className="font-semibold text-primary truncate">
-              {activeFile.file.name}
-            </span>
-            <span className="text-secondary shrink-0 tabular-nums">{totalTags} 项</span>
-          </div>
+        <ToolStatus
+          help={() => setHelpOpen(true)}
+          info={
+            <div className="flex items-center gap-2 min-w-0 text-[12px]">
+              <span className="font-semibold text-primary truncate">{activeFile.file.name}</span>
+              <span className="text-secondary shrink-0 tabular-nums">
+                {totalTags} {isZh ? "项" : "tags"}
+              </span>
+            </div>
+          }
+        >
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
@@ -301,16 +306,8 @@ export default function ExifViewer() {
             >
               <Trash2 className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-              aria-label={t("pages.convert.help")}
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+        </ToolStatus>
       )}
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
@@ -571,44 +568,42 @@ export default function ExifViewer() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {activeFile && (
-        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+        <ToolDock
+          actions={
+            <>
+              <button
+                type="button"
+                disabled={!totalTags}
+                onClick={exportCSV}
+                className="h-10 px-4 rounded-full bg-bg-subtle text-primary text-[13px] font-medium shrink-0 disabled:opacity-40"
+              >
+                CSV
+              </button>
+              <button
+                type="button"
+                disabled={!totalTags}
+                onClick={exportJSON}
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t("pages.exif.exportJson")}</span>
+              </button>
+            </>
+          }
+        >
+          <Modes>
             {TABS.map((tb) => (
               <button
                 key={tb.key}
                 type="button"
                 onClick={() => setActiveTab(tb.key)}
-                className={cn(
-                  "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-                  activeTab === tb.key
-                    ? "pk-selected"
-                    : "bg-bg-subtle text-secondary"
-                )}
+                aria-pressed={activeTab === tb.key}
               >
                 {isZh ? tb.zh : tb.en}
               </button>
             ))}
-          </div>
-          <div className="flex items-center gap-2 h-11">
-            <button
-              type="button"
-              disabled={!totalTags}
-              onClick={exportCSV}
-              className="h-10 px-4 rounded-full bg-bg-subtle text-primary text-[13px] font-medium shrink-0 disabled:opacity-40"
-            >
-              CSV
-            </button>
-            <button
-              type="button"
-              disabled={!totalTags}
-              onClick={exportJSON}
-              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t("pages.exif.exportJson")}</span>
-            </button>
-          </div>
-        </div>
+          </Modes>
+        </ToolDock>
       )}
 
       <ToolArticleDialog toolKey="exif" open={helpOpen} onClose={() => setHelpOpen(false)} />

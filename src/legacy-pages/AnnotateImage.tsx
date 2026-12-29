@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -1155,10 +1156,14 @@ export default function AnnotateImage() {
 
       {/* Mobile Top Strip (h-11, only when image loaded) */}
       {image && (
-        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <span className="text-[12px] font-semibold text-primary truncate max-w-[130px]">
-            {imageName || t("pages.annotateImage.title")}
-          </span>
+        <ToolStatus
+          help={() => setShowArticle(true)}
+          info={
+            <span className="text-[12px] font-semibold text-primary truncate max-w-[130px]">
+              {imageName || t("pages.annotateImage.title")}
+            </span>
+          }
+        >
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
@@ -1194,16 +1199,8 @@ export default function AnnotateImage() {
             >
               <X className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setShowArticle(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-              aria-label="Help"
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+        </ToolStatus>
       )}
 
       {/* Main 2-Column Layout (LEFT 296px macOS Inspector always visible on md+) */}
@@ -1459,79 +1456,6 @@ export default function AnnotateImage() {
             <canvas ref={canvasRef} className="block" />
           </div>
 
-          {/* Mobile Quick Floating Pill (Color + Size + 1-tap Delete — SOLID OPAQUE, zero dock jitter) */}
-          {showMobileQuickPill && (
-            <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2 px-3 py-1 rounded-full bg-bg-surface shadow-[0_4px_18px_rgba(0,0,0,0.14)] ring-1 ring-black/[0.08] dark:ring-white/[0.12]">
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-1.5 py-1.5">
-                {QUICK_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setConfig((p) => ({ ...p, color: c }))}
-                    className={cn(
-                      "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-shadow",
-                      config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-lime-600"
-                    )}
-                    style={{ backgroundColor: c }}
-                    aria-label={c}
-                  />
-                ))}
-              </div>
-
-              <div className="flex items-center gap-1 shrink-0 border-l border-black/[0.08] dark:border-white/[0.12] pl-2">
-                {isTextActive
-                  ? FONT_PRESETS.map((fs, idx) => (
-                      <button
-                        key={fs}
-                        type="button"
-                        onClick={() => setConfig((p) => ({ ...p, fontSize: fs }))}
-                        className={cn(
-                          "w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors",
-                          Math.abs(config.fontSize - fs) <= 6
-                            ? "pk-selected"
-                            : "text-secondary"
-                        )}
-                      >
-                        {(isZh ? ["小", "中", "大"] : ["S", "M", "L"])[idx]}
-                      </button>
-                    ))
-                  : STROKE_PRESETS.map((sw) => (
-                      <button
-                        key={sw}
-                        type="button"
-                        onClick={() => setConfig((p) => ({ ...p, strokeWidth: sw }))}
-                        className={cn(
-                          "w-6 h-6 rounded-full flex items-center justify-center transition-colors",
-                          config.strokeWidth === sw
-                            ? "pk-selected"
-                            : "bg-transparent hover:bg-black/5"
-                        )}
-                        aria-label={`${sw}px`}
-                      >
-                        <span
-                          className={cn(
-                            "rounded-full",
-                            config.strokeWidth === sw ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected"
-                          )}
-                          style={{ width: sw + 3, height: sw + 3 }}
-                        />
-                      </button>
-                    ))}
-
-                {hasSelection && (
-                  <button
-                    type="button"
-                    onClick={deleteSelected}
-                    className="w-7 h-7 ml-0.5 rounded-full bg-red/10 text-red flex items-center justify-center shrink-0"
-                    aria-label="Delete selected"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
           {!image && (
             <div className="absolute inset-0 z-10 overflow-y-auto px-4 pt-8 pb-16 sm:pt-12 bg-bg-base">
               <div className="w-full max-w-2xl mx-auto">
@@ -1545,169 +1469,223 @@ export default function AnnotateImage() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {image && (
-        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-          {/* Row 1: 1-tap Annotation Tools (always h-9) */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+        <ToolDock
+          controls={
+            <>
+              {showMobileQuickPill && (
+                <div className="op-tune">
+                  <div className="flex items-center gap-2 overflow-x-auto no-scrollbar px-1.5 py-1.5">
+                    {QUICK_COLORS.map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setConfig((p) => ({ ...p, color: c }))}
+                        className={cn(
+                          "w-5 h-5 rounded-full shrink-0 border border-black/15 transition-shadow",
+                          config.color.toLowerCase() === c && "ring-2 ring-offset-1 ring-lime-600",
+                        )}
+                        style={{ backgroundColor: c }}
+                        aria-label={c}
+                      />
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0 border-l border-black/[0.08] dark:border-white/[0.12] pl-2">
+                    {isTextActive
+                      ? FONT_PRESETS.map((fs, idx) => (
+                          <button
+                            key={fs}
+                            type="button"
+                            onClick={() => setConfig((p) => ({ ...p, fontSize: fs }))}
+                            className={cn(
+                              "w-6 h-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors",
+                              Math.abs(config.fontSize - fs) <= 6 ? "pk-selected" : "text-secondary",
+                            )}
+                          >
+                            {(isZh ? ["小", "中", "大"] : ["S", "M", "L"])[idx]}
+                          </button>
+                        ))
+                      : STROKE_PRESETS.map((sw) => (
+                          <button
+                            key={sw}
+                            type="button"
+                            onClick={() => setConfig((p) => ({ ...p, strokeWidth: sw }))}
+                            className={cn(
+                              "w-6 h-6 rounded-full flex items-center justify-center transition-colors",
+                              config.strokeWidth === sw ? "pk-selected" : "bg-transparent hover:bg-black/5",
+                            )}
+                            aria-label={`${sw}px`}
+                          >
+                            <span
+                              className={cn(
+                                "rounded-full",
+                                config.strokeWidth === sw ? "bg-white dark:bg-[#1d1d1f]" : "pk-selected",
+                              )}
+                              style={{ width: sw + 3, height: sw + 3 }}
+                            />
+                          </button>
+                        ))}
+
+                    {hasSelection && (
+                      <button
+                        type="button"
+                        onClick={deleteSelected}
+                        className="w-7 h-7 ml-0.5 rounded-full bg-red/10 text-red flex items-center justify-center shrink-0"
+                        aria-label="Delete selected"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </>
+          }
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileTab("tools")
+                  setMobileToolsOpen(true)
+                }}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <Palette className="w-3.5 h-3.5" />
+                <span>{t("pages.annotateImage.properties")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => exportImage("png", 1)}
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t("pages.annotateImage.exportImage")}</span>
+              </button>
+            </>
+          }
+        >
+          <Modes>
             {tools.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleTool(item.id)}
-                className={cn(
-                  "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 flex items-center gap-1.5 transition-colors",
-                  tool === item.id
-                    ? "pk-selected"
-                    : "bg-bg-subtle text-secondary"
-                )}
+                aria-pressed={tool === item.id}
               >
-                <item.icon size={13} />
+                <item.icon size={20} />
                 <span>{item.label}</span>
               </button>
             ))}
-          </div>
-
-          {/* Row 2: Style/Layers Sheet + Export (always h-11) */}
-          <div className="flex items-center gap-2 h-11">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileTab("tools");
-                setMobileToolsOpen(true);
-              }}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <Palette className="w-3.5 h-3.5" />
-              <span>{t("pages.annotateImage.properties")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => exportImage("png", 1)}
-              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t("pages.annotateImage.exportImage")}</span>
-            </button>
-          </div>
-        </div>
+          </Modes>
+        </ToolDock>
       )}
 
       {/* Mobile Properties & Layers Bottom Sheet (SOLID OPAQUE) */}
       {mobileToolsOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileToolsOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                {(
-                  [
-                    { id: "tools" as const, label: t("pages.annotateImage.properties") },
-                    { id: "layers" as const, label: `${t("pages.annotateImage.layers")} (${layers.length})` },
-                    { id: "download" as const, label: t("pages.annotateImage.downloadTab") },
-                  ]
-                ).map((tb) => (
-                  <button
-                    key={tb.id}
-                    type="button"
-                    onClick={() => setMobileTab(tb.id)}
-                    className={cn(
-                      "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
-                      mobileTab === tb.id
-                        ? "pk-selected"
-                        : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
-                    )}
+        <ToolSheet close={() => setMobileToolsOpen(false)}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              {[
+                { id: "tools" as const, label: t("pages.annotateImage.properties") },
+                { id: "layers" as const, label: `${t("pages.annotateImage.layers")} (${layers.length})` },
+                { id: "download" as const, label: t("pages.annotateImage.downloadTab") },
+              ].map((tb) => (
+                <button
+                  key={tb.id}
+                  type="button"
+                  onClick={() => setMobileTab(tb.id)}
+                  className={cn(
+                    "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
+                    mobileTab === tb.id ? "pk-selected" : "bg-[#f5f5f7] dark:bg-white/10 text-secondary",
+                  )}
+                >
+                  {tb.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileToolsOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {mobileTab === "tools" && <PropertyPanel />}
+
+          {mobileTab === "layers" && (
+            <div className="space-y-1.5">
+              {layers.length === 0 ? (
+                <p className="text-[12px] text-secondary text-center py-6">
+                  {t("pages.annotateImage.noAnnotations")}
+                </p>
+              ) : (
+                [...layers].reverse().map((l, i) => (
+                  <div
+                    key={l.id}
+                    onClick={() => {
+                      const fc = fabricRef.current
+                      if (!fc) return
+                      const obj = fc.getObjects().find((o: any) => o.id === l.id)
+                      if (obj) {
+                        setToolMode("select", true)
+                        fc.setActiveObject(obj)
+                        fc.requestRenderAll()
+                        setSelectedLayerId(l.id)
+                        setHasSelection(true)
+                        setMobileToolsOpen(false)
+                      }
+                    }}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer"
                   >
-                    {tb.label}
-                  </button>
-                ))}
-              </div>
+                    <span className="text-[11px] font-mono text-secondary w-5">{layers.length - i}</span>
+                    <span className="flex-1 text-[12.5px] font-medium truncate">{l.label || l.type}</span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        layerAction("delete", l.id)
+                      }}
+                      className="w-7 h-7 rounded-full flex items-center justify-center text-secondary hover:text-red"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {mobileTab === "download" && (
+            <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => setMobileToolsOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+                onClick={() => exportImage("png", 1)}
+                className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold"
               >
-                <X className="w-4 h-4" />
+                {t("pages.annotateImage.pngOriginal")}
               </button>
-            </div>
-
-            {mobileTab === "tools" && <PropertyPanel />}
-
-            {mobileTab === "layers" && (
-              <div className="space-y-1.5">
-                {layers.length === 0 ? (
-                  <p className="text-[12px] text-secondary text-center py-6">
-                    {t("pages.annotateImage.noAnnotations")}
-                  </p>
-                ) : (
-                  [...layers].reverse().map((l, i) => (
-                    <div
-                      key={l.id}
-                      onClick={() => {
-                        const fc = fabricRef.current;
-                        if (!fc) return;
-                        const obj = fc.getObjects().find((o: any) => o.id === l.id);
-                        if (obj) {
-                          setToolMode("select", true);
-                          fc.setActiveObject(obj);
-                          fc.requestRenderAll();
-                          setSelectedLayerId(l.id);
-                          setHasSelection(true);
-                          setMobileToolsOpen(false);
-                        }
-                      }}
-                      className="flex items-center gap-2 px-3 py-2 rounded-xl bg-bg-subtle cursor-pointer"
-                    >
-                      <span className="text-[11px] font-mono text-secondary w-5">{layers.length - i}</span>
-                      <span className="flex-1 text-[12.5px] font-medium truncate">{l.label || l.type}</span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          layerAction("delete", l.id);
-                        }}
-                        className="w-7 h-7 rounded-full flex items-center justify-center text-secondary hover:text-red"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  ))
-                )}
-              </div>
-            )}
-
-            {mobileTab === "download" && (
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => exportImage("png", 1)}
-                  className="w-full h-10 rounded-full pk-selected text-[13px] font-semibold"
+                  onClick={() => exportImage("png", 2)}
+                  className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
                 >
-                  {t("pages.annotateImage.pngOriginal")}
+                  PNG 2x
                 </button>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => exportImage("png", 2)}
-                    className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
-                  >
-                    PNG 2x
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => exportImage("jpg", 1, 0.92)}
-                    className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
-                  >
-                    JPG 92%
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => exportImage("jpg", 1, 0.92)}
+                  className="h-9 rounded-full bg-bg-subtle text-[12.5px] font-medium"
+                >
+                  JPG 92%
+                </button>
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          )}
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="annotateImage" />

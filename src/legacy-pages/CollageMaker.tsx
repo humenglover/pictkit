@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback } from 'react'
@@ -418,7 +419,8 @@ function getDefaultGrid(count: number): Rect[] {
 }
 
 export default function CollageMaker() {
-  const { t } = useTranslation()
+  const { t,i18n } = useTranslation()
+  const isZh=i18n.language.startsWith('zh')
   const [activeTab, setActiveTab] = useState<'layout' | 'style' | 'export'>('layout')
   const [mode, setMode] = useState<'grid' | 'long'>('grid')
   const [showArticle, setShowArticle] = useState(false)
@@ -794,7 +796,6 @@ export default function CollageMaker() {
 
   const currentLayouts = PREDEFINED_LAYOUTS[imageCount] || [getDefaultGrid(imageCount)]
   const activeRects = currentLayouts[layoutIndex] || currentLayouts[0]
-
 
   const [mobileSheet, setMobileSheet] = useState<'layout' | 'style' | 'export' | null>(null)
   const [desktopTab, setDesktopTab] = useState<'layout' | 'style' | 'export'>('layout')
@@ -1221,10 +1222,15 @@ export default function CollageMaker() {
       <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
         {/* Mobile Top Strip (when images loaded) */}
         {images.length > 0 && (
-          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-primary">
-              {images.length} 张 · {mode === 'grid' ? aspectRatio : t('pages.collage.longImage')}
-            </span>
+          <ToolStatus
+            help={() => setShowArticle(true)}
+            info={
+              <span className="text-[12.5px] font-semibold text-primary">
+                {images.length} {isZh ? '张' : 'photos'} ·{' '}
+                {mode === 'grid' ? aspectRatio : t('pages.collage.longImage')}
+              </span>
+            }
+          >
             <div className="flex items-center gap-0.5">
               <button
                 type="button"
@@ -1242,16 +1248,8 @@ export default function CollageMaker() {
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setShowArticle(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-                aria-label="Help"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
             </div>
-          </div>
+          </ToolStatus>
         )}
 
         {/* Canvas Workspace */}
@@ -1520,84 +1518,110 @@ export default function CollageMaker() {
 
         {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
         {images.length > 0 && (
-          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-            <div className="flex items-center gap-2 h-11">
-              <button
-                type="button"
-                onClick={() => setMobileSheet('layout')}
-                className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>{t('pages.collage.tabs.layout')}</span>
+          <ToolDock
+            controls={
+              <>
+                {mode === 'grid' && (
+                  <div className="op-tune">
+                    <span>{isZh ? '间距' : 'Gap'}</span>
+                    <input
+                      aria-label={isZh ? '间距' : 'Gap'}
+                      type="range"
+                      min="0"
+                      max="50"
+                      value={spacing}
+                      onChange={(e) => setSpacing(Number(e.target.value))}
+                    />
+                    <span>{spacing}px</span>
+                  </div>
+                )}
+              </>
+            }
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheet('layout')}
+                  className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>{t('pages.collage.tabs.layout')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheet('style')}
+                  className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
+                  <span>{t('pages.collage.tabs.style')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{t('pages.collage.download')}</span>
+                </button>
+              </>
+            }
+          >
+            <Modes>
+              <button aria-pressed={mode === 'grid'} onClick={() => setMode('grid')}>
+                {isZh ? '网格' : 'Grid'}
               </button>
-              <button
-                type="button"
-                onClick={() => setMobileSheet('style')}
-                className="h-10 px-3 rounded-full bg-bg-subtle text-primary text-[12.5px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <AlignVerticalJustifyCenter className="w-3.5 h-3.5" />
-                <span>{t('pages.collage.tabs.style')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownload}
-                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-              >
-                <Download className="w-4 h-4" />
-                <span>{t('pages.collage.download')}</span>
-              </button>
-            </div>
-          </div>
+              {(['vertical', 'horizontal'] as const).map((d) => (
+                <button
+                  key={d}
+                  aria-pressed={mode === 'long' && longDirection === d}
+                  onClick={() => {
+                    setMode('long')
+                    setLongDirection(d)
+                  }}
+                >
+                  {d === 'vertical' ? (isZh ? '竖向长图' : 'Vertical') : isZh ? '横向长图' : 'Horizontal'}
+                </button>
+              ))}
+            </Modes>
+          </ToolDock>
         )}
       </div>
 
       {/* Mobile Solid Opaque Bottom Sheet */}
       {mobileSheet && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheet(null)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[78dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                {(
-                  [
-                    { id: 'layout' as const, label: t('pages.collage.tabs.layout') },
-                    { id: 'style' as const, label: t('pages.collage.tabs.style') },
-                    { id: 'export' as const, label: t('pages.collage.tabs.export') },
-                  ]
-                ).map((tb) => (
-                  <button
-                    key={tb.id}
-                    type="button"
-                    onClick={() => setMobileSheet(tb.id)}
-                    className={cn(
-                      "h-7 px-3 rounded-full text-[12px] font-medium transition-colors",
-                      mobileSheet === tb.id
-                        ? "pk-selected"
-                        : "bg-[#f5f5f7] dark:bg-white/10 text-secondary"
-                    )}
-                  >
-                    {tb.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setMobileSheet(null)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
+        <ToolSheet close={() => setMobileSheet(null)}>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-1.5">
+              {[
+                { id: 'layout' as const, label: t('pages.collage.tabs.layout') },
+                { id: 'style' as const, label: t('pages.collage.tabs.style') },
+                { id: 'export' as const, label: t('pages.collage.tabs.export') },
+              ].map((tb) => (
+                <button
+                  key={tb.id}
+                  type="button"
+                  onClick={() => setMobileSheet(tb.id)}
+                  className={cn(
+                    'h-7 px-3 rounded-full text-[12px] font-medium transition-colors',
+                    mobileSheet === tb.id ? 'pk-selected' : 'bg-[#f5f5f7] dark:bg-white/10 text-secondary',
+                  )}
+                >
+                  {tb.label}
+                </button>
+              ))}
             </div>
-            {mobileSheet === 'layout' && renderLayoutContent()}
-            {mobileSheet === 'style' && renderStyleContent()}
-            {mobileSheet === 'export' && renderExportContent()}
+            <button
+              type="button"
+              onClick={() => setMobileSheet(null)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          {mobileSheet === 'layout' && renderLayoutContent()}
+          {mobileSheet === 'style' && renderStyleContent()}
+          {mobileSheet === 'export' && renderExportContent()}
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="collage" />

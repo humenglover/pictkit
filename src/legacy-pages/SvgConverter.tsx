@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolSheet, ToolStatus } from "@/components/mobile/ToolDock";
 
 import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useRef, useEffect, useMemo } from 'react'
@@ -50,21 +51,22 @@ export default function SvgConverter() {
   const isZh = i18n.language.startsWith("zh");
   const [showArticle, setShowArticle] = useState(false)
   const [mobileTab, setMobileTab] = useState<MobileTab>('canvas')
-  
+
   // App State
   const [svgCode, setSvgCode] = useState<string>('')
   const [originalSvg, setOriginalSvg] = useState<string>('') // Save original SVG
   const [viewMode, setViewMode] = useState<ViewMode>('split')
+  useEffect(()=>{if(matchMedia('(max-width:767px)').matches)setViewMode('preview')},[])
   const [zoom, setZoom] = useState<number>(150) // Default 150% for larger display
   const [bgMode, setBgMode] = useState<'grid' | 'light' | 'dark'>('grid')
   const [exportScale, setExportScale] = useState<number>(1)
   const [exportBg, setExportBg] = useState<string>('transparent')
-  
+
   // Loading States
   const [isLoading, setIsLoading] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
   const [isOptimizing, setIsOptimizing] = useState(false)
-  
+
   // History State
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number>(-1)
@@ -74,12 +76,12 @@ export default function SvgConverter() {
     if (history[historyIndex] === code) return
     let newHistory = history.slice(0, historyIndex + 1)
     newHistory.push(code)
-    
+
     // Limit history count
     if (newHistory.length > MAX_HISTORY) {
       newHistory = newHistory.slice(newHistory.length - MAX_HISTORY)
     }
-    
+
     setHistory(newHistory)
     setHistoryIndex(newHistory.length - 1)
   }
@@ -87,7 +89,7 @@ export default function SvgConverter() {
   const handleLoadNewSvg = (code: string) => {
     // Safely sanitize SVG
     const cleanCode = sanitizeSVG(code)
-    
+
     setSvgCode(cleanCode)
     setOriginalSvg(cleanCode) // Save original SVG
     setOptimizedCode('') // Reset optimization state
@@ -136,7 +138,7 @@ export default function SvgConverter() {
   useEffect(() => {
     const handleWheel = (e: WheelEvent) => {
       if (!svgCode) return
-      
+
       // Ctrl/Cmd + scroll wheel zoom
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
@@ -176,20 +178,20 @@ export default function SvgConverter() {
   }, [svgCode, zoom])
 
   const [_reactComponentName, _setReactComponentName] = useState<string>('SvgIcon')
-  
+
   // Optimization States
   const [optimizedCode, setOptimizedCode] = useState<string>('')
   const [optimizeMode, setOptimizeMode] = useState<'safe' | 'aggressive'>('safe')
-  
+
   // Library Modal State
   const [showLibrary, setShowLibrary] = useState(false)
   const [librarySearch, setLibrarySearch] = useState('')
   const [libraryLimit, setLibraryLimit] = useState(30)
-  
+
   // URL Prompt State
   const [showUrlPrompt, setShowUrlPrompt] = useState(false)
   const [urlInput, setUrlInput] = useState('')
-  
+
   // Ref
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -243,12 +245,12 @@ export default function SvgConverter() {
 
   const handleLoadFromURL = async () => {
     if (!urlInput) return
-    
+
     setIsLoading(true)
-    
+
     try {
       const result = await loadRemoteSVG(urlInput)
-      
+
       if (result.success && result.data) {
         handleLoadNewSvg(result.data)
         setShowUrlPrompt(false)
@@ -270,7 +272,7 @@ export default function SvgConverter() {
       const parser = new DOMParser()
       const doc = parser.parseFromString(code, 'image/svg+xml')
       const svgEl = doc.querySelector('svg')
-      
+
       if (!svgEl) return code
 
       // 1. Remove comments
@@ -317,7 +319,7 @@ export default function SvgConverter() {
       // 4. Process all elements
       const processElement = (el: Element) => {
         removeUselessAttrs(el)
-        
+
         // Optimize path d attribute
         if (el.tagName.toLowerCase() === 'path') {
           const d = el.getAttribute('d')
@@ -334,7 +336,7 @@ export default function SvgConverter() {
 
       // 5. Remove empty g tags
       if (mode === 'aggressive') {
-        const emptyGs = Array.from(doc.querySelectorAll('g')).filter(g => 
+        const emptyGs = Array.from(doc.querySelectorAll('g')).filter(g =>
           !g.hasAttributes() && g.children.length === 0
         )
         emptyGs.forEach(g => g.parentNode?.removeChild(g))
@@ -343,10 +345,10 @@ export default function SvgConverter() {
       // 6. Serialize and clean
       const serializer = new XMLSerializer()
       let optimized = serializer.serializeToString(doc)
-      
+
       // Remove redundant xmlns
       optimized = optimized.replace(/xmlns="http:\/\/www\.w3\.org\/1999\/xhtml"/g, '')
-      
+
       // Compress whitespace
       if (mode === 'aggressive') {
         optimized = optimized
@@ -365,19 +367,19 @@ export default function SvgConverter() {
 
   const handleOptimize = () => {
     if (!svgCode) return
-    
+
     setIsOptimizing(true)
-    
+
     try {
       const optimized = optimizeSVG(svgCode, optimizeMode)
       setOptimizedCode(optimized)
       setSvgCode(optimized)
       pushToHistory(optimized)
-      
+
       const originalLength = originalSvg.length || svgCode.length
       const savedBytes = originalLength - optimized.length
       const percentage = ((savedBytes / originalLength) * 100).toFixed(1)
-      
+
       if (savedBytes > 0) {
         toast.success(t('pages.svgConverter.optimize.optimizeSuccess', { bytes: savedBytes, percent: percentage }))
       } else {
@@ -447,7 +449,7 @@ export default function SvgConverter() {
         else if (type === 'rotate270') pathObj = pathObj.rotate(270, cx, cy)
         else if (type === 'flipH') pathObj = pathObj.translate(-cx, -cy).scale(-1, 1).translate(cx, cy)
         else if (type === 'flipV') pathObj = pathObj.translate(-cx, -cy).scale(1, -1).translate(cx, cy)
-        
+
         p.setAttribute('d', pathObj.round(4).toString())
       }
     })
@@ -455,16 +457,16 @@ export default function SvgConverter() {
     const serializer = new XMLSerializer()
     let newCode = serializer.serializeToString(doc)
     newCode = newCode.replace(/xmlns="http:\/\/www.w3.org\/1999\/xhtml"/g, '')
-    
+
     setSvgCode(newCode)
     pushToHistory(newCode)
   }
 
   const handleExportPNG = () => {
     if (!svgCode) return
-    
+
     setIsExporting(true)
-    
+
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')
     if (!ctx) {
@@ -472,24 +474,24 @@ export default function SvgConverter() {
       setIsExporting(false)
       return
     }
-    
+
     try {
       const parser = new DOMParser()
       const doc = parser.parseFromString(svgCode, 'image/svg+xml')
       const svgEl = doc.querySelector('svg')
-      
+
       if (!svgEl) {
         toast.error('Invalid SVG')
         setIsExporting(false)
         return
       }
-      
+
       // Use safe dimension retrieval
       const { width, height } = getSVGDimensions(svgEl as SVGSVGElement)
-      
+
       canvas.width = width * exportScale
       canvas.height = height * exportScale
-      
+
       // Settings background
       if (exportBg === 'white') {
         ctx.fillStyle = '#ffffff'
@@ -498,16 +500,16 @@ export default function SvgConverter() {
         ctx.fillStyle = '#000000'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
       }
-      
+
       const img = new Image()
       const uri = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svgCode)))}`
-      
+
       // Add timeout protection
       const timeout = setTimeout(() => {
         setIsExporting(false)
         toast.error('Export timeout')
       }, 30000)
-      
+
       img.onload = () => {
         clearTimeout(timeout)
         try {
@@ -523,13 +525,13 @@ export default function SvgConverter() {
           setIsExporting(false)
         }
       }
-      
+
       img.onerror = () => {
         clearTimeout(timeout)
         toast.error('Failed to load SVG for export')
         setIsExporting(false)
       }
-      
+
       img.src = uri
     } catch (e) {
       toast.error('Export failed')
@@ -540,7 +542,7 @@ export default function SvgConverter() {
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
   const renderTopToolbar = () => (
-    <div className="h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] bg-bg-base flex items-center justify-between gap-2">
+    <div className="h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] bg-bg-base hidden md:flex items-center justify-between gap-2">
       {/* View Mode Segmented Control */}
       <div className="flex items-center p-0.5 rounded-lg bg-bg-subtle shrink-0">
         {(
@@ -945,11 +947,31 @@ export default function SvgConverter() {
           isDragActive && "ring-2 ring-inset ring-[#1d1d1f]"
         )}
       >
-        {svgCode && renderTopToolbar()}
+        {svgCode && <ToolStatus help={() => setShowArticle(true)}>
+    <div className="flex items-center">
+      <button
+        type="button"
+        aria-label={isZh ? '撤销' : 'Undo'}
+        onClick={handleUndo}
+        disabled={historyIndex <= 0}
+      >
+        <Undo2 />
+      </button>
+      <button
+        type="button"
+        aria-label={isZh ? '重做' : 'Redo'}
+        onClick={handleRedo}
+        disabled={historyIndex >= history.length - 1}
+      >
+        <Redo2 />
+      </button>
+    </div>
+  </ToolStatus>}
+          {svgCode && renderTopToolbar()}
 
         <div className="flex-1 flex overflow-hidden relative min-h-0">
           {svgCode ? (
-            <div className="flex-1 flex w-full h-full min-h-0">
+            <div className="op-svg-work flex-1 flex w-full h-full min-h-0">
               {(viewMode === 'split' || viewMode === 'code') && (
                 <div
                   className={cn(
@@ -1016,52 +1038,54 @@ export default function SvgConverter() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {svgCode && (
-          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-            <div className="flex items-center gap-2 h-11">
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>{isZh ? '工具与优化' : 'Tools & optimization'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadSVG}
-                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-              >
-                <Upload size={15} className="rotate-180" />
-                <span>{t('pages.svgConverter.export.downloadSvg')}</span>
-              </button>
-            </div>
-          </div>
+          <ToolDock
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(true)}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>{isZh ? '工具与优化' : 'Tools & optimization'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadSVG}
+                  className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Upload size={15} className="rotate-180" />
+                  <span>{t('pages.svgConverter.export.downloadSvg')}</span>
+                </button>
+              </>
+            }
+          >
+            <Modes>
+              {(['preview', 'code', 'split'] as const).map((mode, i) => (
+                <button key={mode} aria-pressed={viewMode === mode} onClick={() => setViewMode(mode)}>
+                  {(isZh ? ['预览', '源码', '分屏'] : ['Preview', 'Code', 'Split'])[i]}
+                </button>
+              ))}
+            </Modes>
+          </ToolDock>
         )}
       </div>
 
       {/* Mobile Solid Opaque Controls Sheet */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">{t('tools.svgConverter', 'SVG 工具')}</span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ControlsContent />
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-semibold">{t('tools.svgConverter', 'SVG 工具')}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <ControlsContent />
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="svgConverter" />

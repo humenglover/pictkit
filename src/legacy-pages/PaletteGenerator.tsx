@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useEffect, useCallback, useMemo } from "react";
@@ -362,17 +363,21 @@ export default function PaletteGenerator() {
 
       {/* Mobile Top Strip (h-11) */}
       {imageUrl && (
-      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-        <div className="flex items-center gap-2 min-w-0">
-          <span
-            className="w-5 h-5 rounded-full border border-black/15 shrink-0"
-            style={{ backgroundColor: baseColorHex }}
-          />
-          <span className="text-[13px] font-mono font-semibold text-primary">
-            {baseColorHex}
-          </span>
-          <span className="text-[11px] text-secondary">· {palette.length} 色</span>
-        </div>
+      <ToolStatus
+        help={() => setHelpOpen(true)}
+        info={
+          <div className="flex items-center gap-2 min-w-0">
+            <span
+              className="w-5 h-5 rounded-full border border-black/15 shrink-0"
+              style={{ backgroundColor: baseColorHex }}
+            />
+            <span className="text-[13px] font-mono font-semibold text-primary">{baseColorHex}</span>
+            <span className="text-[11px] text-secondary">
+              · {palette.length} {isZh ? "色" : "colors"}
+            </span>
+          </div>
+        }
+      >
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
@@ -390,16 +395,8 @@ export default function PaletteGenerator() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            aria-label={t("pages.convert.help")}
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
         </div>
-      </div>
+      </ToolStatus>
       )}
 
       {/* Main Content (LEFT macOS Inspector always visible on md+) */}
@@ -701,9 +698,29 @@ export default function PaletteGenerator() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter!) */}
       {imageUrl && (
-      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-        {/* Row 1: 4 View Tabs (always h-9) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+      <ToolDock
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{isZh ? "数量/代码" : "Export"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={downloadPaletteCard}
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              <Download className="w-4 h-4" />
+              <span>{isZh ? "下载色卡" : "Download PNG"}</span>
+            </button>
+          </>
+        }
+      >
+        <Modes>
           {(
             [
               { k: "palette", zh: "色板", en: "Palette" },
@@ -712,103 +729,63 @@ export default function PaletteGenerator() {
               { k: "a11y", zh: "无障碍", en: "Contrast" },
             ] as const
           ).map((tab) => (
-            <button
-              key={tab.k}
-              type="button"
-              onClick={() => setViewTab(tab.k)}
-              className={cn(
-                "h-8 px-3.5 rounded-full text-[12.5px] font-medium shrink-0 transition-colors",
-                viewTab === tab.k
-                  ? "pk-selected"
-                  : "bg-bg-subtle text-secondary"
-              )}
-            >
+            <button key={tab.k} type="button" onClick={() => setViewTab(tab.k)} aria-pressed={viewTab === tab.k}>
               {isZh ? tab.zh : tab.en}
             </button>
           ))}
-        </div>
-
-        {/* Row 2: Export Code Sheet + Download Card PNG (always h-11) */}
-        <div className="flex items-center gap-2 h-11">
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{isZh ? "数量/代码" : "Export"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={downloadPaletteCard}
-            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-          >
-            <Download className="w-4 h-4" />
-            <span>{isZh ? "下载色卡" : "Download PNG"}</span>
-          </button>
-        </div>
-      </div>
+        </Modes>
+      </ToolDock>
       )}
 
       {/* Mobile Export & Count Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">
-                {isZh ? "色板设置与代码导出" : "Settings & Export"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="text-secondary">{isZh ? "提取数量" : "Colors"}</span>
-                <span className="font-semibold tabular-nums">{colorCount}</span>
-              </div>
-              <input
-                type="range"
-                min={3}
-                max={12}
-                value={colorCount}
-                onChange={(e) => setColorCount(Number(e.target.value))}
-                className="w-full h-1.5 accent-lime-600"
-              />
-            </div>
-            <div className="space-y-2">
-              {[
-                { id: "m-css", label: isZh ? "复制 CSS 变量" : "Copy CSS Variables", fn: exportCss },
-                { id: "m-tw", label: isZh ? "复制 Tailwind 配置" : "Copy Tailwind Config", fn: exportTailwind },
-                { id: "m-json", label: isZh ? "复制 JSON 数组" : "Copy JSON", fn: exportJson },
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => copyText(item.fn(), item.id)}
-                  className="w-full h-10 px-4 rounded-xl bg-bg-subtle text-[13px] font-medium flex items-center justify-between"
-                >
-                  <span>{item.label}</span>
-                  {copiedId === item.id ? (
-                    <Check className="w-4 h-4 text-emerald-600" />
-                  ) : (
-                    <Copy className="w-4 h-4 text-secondary" />
-                  )}
-                </button>
-              ))}
-            </div>
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">{isZh ? "色板设置与代码导出" : "Settings & Export"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[12px]">
+              <span className="text-secondary">{isZh ? "提取数量" : "Colors"}</span>
+              <span className="font-semibold tabular-nums">{colorCount}</span>
+            </div>
+            <input
+              type="range"
+              min={3}
+              max={12}
+              value={colorCount}
+              onChange={(e) => setColorCount(Number(e.target.value))}
+              className="w-full h-1.5 accent-lime-600"
+            />
+          </div>
+          <div className="space-y-2">
+            {[
+              { id: "m-css", label: isZh ? "复制 CSS 变量" : "Copy CSS Variables", fn: exportCss },
+              { id: "m-tw", label: isZh ? "复制 Tailwind 配置" : "Copy Tailwind Config", fn: exportTailwind },
+              { id: "m-json", label: isZh ? "复制 JSON 数组" : "Copy JSON", fn: exportJson },
+            ].map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => copyText(item.fn(), item.id)}
+                className="w-full h-10 px-4 rounded-xl bg-bg-subtle text-[13px] font-medium flex items-center justify-between"
+              >
+                <span>{item.label}</span>
+                {copiedId === item.id ? (
+                  <Check className="w-4 h-4 text-emerald-600" />
+                ) : (
+                  <Copy className="w-4 h-4 text-secondary" />
+                )}
+              </button>
+            ))}
+          </div>
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="paletteGenerator" open={helpOpen} onClose={() => setHelpOpen(false)} />

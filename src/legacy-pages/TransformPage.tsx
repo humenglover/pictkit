@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
@@ -17,7 +18,6 @@ import {
   RefreshCw,
   HelpCircle,
   SlidersHorizontal,
-  Check,
 } from "lucide-react";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { Cropper, type CropperRef } from "react-advanced-cropper";
@@ -537,10 +537,17 @@ export default function TransformPage() {
           {active ? (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Mobile Single Compact Status Strip */}
-              <div className="pk-status md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
-                <span className="text-[12.5px] text-secondary tabular-nums truncate">
-                  {active.w}×{active.h} → <span className="text-primary font-medium">{outW}×{outH}</span>
-                </span>
+              <ToolStatus
+                help={() => setShowArticle(true)}
+                info={
+                  <span className="text-[12.5px] text-secondary tabular-nums truncate">
+                    {active.w}×{active.h} →{" "}
+                    <span className="text-primary font-medium">
+                      {outW}×{outH}
+                    </span>
+                  </span>
+                }
+              >
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
@@ -566,16 +573,8 @@ export default function TransformPage() {
                   >
                     <Trash2 size={16} />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowArticle(true)}
-                    aria-label={t("pages.transform.help")}
-                    className="emil-press p-1.5 rounded-full text-secondary hover:text-primary"
-                  >
-                    <HelpCircle size={16} />
-                  </button>
                 </div>
-              </div>
+              </ToolStatus>
 
               {/* Interactive Cropper Canvas */}
               <div className="flex-1 min-h-0 relative overflow-hidden bg-[#f2f2f5] dark:bg-[#141416]">
@@ -599,135 +598,130 @@ export default function TransformPage() {
                 />
 
                 {/* Solid High-Contrast Floating Rotate/Flip Pill on Mobile */}
-                <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 p-1 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-0.5">
-                  <button
-                    type="button"
-                    onClick={() => cropperRef.current?.rotateImage(-90, { normalize: true })}
-                    aria-label={t("pages.transform.rotateLeft90")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
-                  >
-                    <RotateCcw size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cropperRef.current?.rotateImage(90, { normalize: true })}
-                    aria-label={t("pages.transform.rotateRight90")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
-                  >
-                    <RotateCw size={15} />
-                  </button>
-                  <div className="w-px h-4 bg-black/10 dark:bg-white/15 mx-0.5" />
-                  <button
-                    type="button"
-                    onClick={() => cropperRef.current?.flipImage(true, false)}
-                    aria-label={t("pages.transform.flipHorizontal")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
-                  >
-                    <FlipHorizontal size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => cropperRef.current?.flipImage(false, true)}
-                    aria-label={t("pages.transform.flipVertical")}
-                    className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
-                  >
-                    <FlipVertical size={15} />
-                  </button>
-                </div>
+
               </div>
 
               {/* ==========================================================
                   MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
-              <div className="pk-toolbar md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
-                {images.length > 1 && (
-                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
-                    {images.map((img, i) => (
-                      <div key={img.id} className="relative shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setActiveIdx(i)}
-                          className={cn(
-                            "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
-                            i === activeIdx
-                              ? "ring-2 ring-lime-600 opacity-100"
-                              : "opacity-50"
-                          )}
-                        >
-                          <img src={img.url} className="w-full h-full object-cover" alt="" />
-                        </button>
-                        {i === activeIdx && (
-                          <button
-                            type="button"
-                            onClick={() => removeImg(img.id)}
-                            aria-label={isZh ? "移除图片" : "Remove image"}
-                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
-                          >
-                            <X size={9} />
-                          </button>
-                        )}
+              <ToolDock
+                film={
+                  <>
+                    {images.length > 1 && (
+                      <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
+                        {images.map((img, i) => (
+                          <div key={img.id} className="relative shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setActiveIdx(i)}
+                              className={cn(
+                                "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
+                                i === activeIdx ? "ring-2 ring-lime-600 opacity-100" : "opacity-50",
+                              )}
+                            >
+                              <img src={img.url} className="w-full h-full object-cover" alt="" />
+                            </button>
+                            {i === activeIdx && (
+                              <button
+                                type="button"
+                                onClick={() => removeImg(img.id)}
+                                aria-label={isZh ? "移除图片" : "Remove image"}
+                                className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
+                              >
+                                <X size={9} />
+                              </button>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Row 1: Monochrome Aspect Ratio Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-                  {ASPECTS.map((a) => {
-                    const selected = aspect.key === a.key;
-                    return (
+                    )}
+                  </>
+                }
+                controls={
+                  <>
+                    <div className="op-tune">
                       <button
-                        key={a.key}
                         type="button"
-                        onClick={() => setAspect(a)}
-                        className={cn(
-                          "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
-                          selected
-                            ? "pk-selected"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
-                        )}
+                        onClick={() => cropperRef.current?.rotateImage(-90, { normalize: true })}
+                        aria-label={t("pages.transform.rotateLeft90")}
+                        className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
                       >
-                        {selected && <Check size={12} strokeWidth={2.5} />}
-                        <span>{a.labelKey.startsWith("pages.") ? t(a.labelKey) : a.labelKey}</span>
+                        <RotateCcw size={15} />
                       </button>
-                    );
-                  })}
-                </div>
-
-                {/* Row 2: Format Pill + ZIP + Ink Download */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileSheetOpen(true)}
-                    className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-                  >
-                    <SlidersHorizontal size={15} className="text-secondary" />
-                    <span>{activeFormatLabel}</span>
-                  </button>
-
-                  {images.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => cropperRef.current?.rotateImage(90, { normalize: true })}
+                        aria-label={t("pages.transform.rotateRight90")}
+                        className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                      >
+                        <RotateCw size={15} />
+                      </button>
+                      <div className="w-px h-4 bg-black/10 dark:bg-white/15 mx-0.5" />
+                      <button
+                        type="button"
+                        onClick={() => cropperRef.current?.flipImage(true, false)}
+                        aria-label={t("pages.transform.flipHorizontal")}
+                        className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                      >
+                        <FlipHorizontal size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => cropperRef.current?.flipImage(false, true)}
+                        aria-label={t("pages.transform.flipVertical")}
+                        className="emil-press w-9 h-8 rounded-full flex items-center justify-center text-primary hover:bg-black/5 dark:hover:bg-white/10"
+                      >
+                        <FlipVertical size={15} />
+                      </button>
+                    </div>
+                  </>
+                }
+                actions={
+                  <>
                     <button
                       type="button"
-                      onClick={doDownloadAll}
-                      disabled={processing}
+                      onClick={() => setMobileSheetOpen(true)}
                       className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                     >
-                      <Archive size={15} className="text-secondary" />
-                      <span>ZIP</span>
+                      <SlidersHorizontal size={15} className="text-secondary" />
+                      <span>{activeFormatLabel}</span>
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={doDownload}
-                    disabled={processing}
-                    className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
-                  >
-                    <Download size={16} />
-                    <span>{t("pages.compress.download")}</span>
-                  </button>
-                </div>
-              </div>
+                    {images.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={doDownloadAll}
+                        disabled={processing}
+                        className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                      >
+                        <Archive size={15} className="text-secondary" />
+                        <span>ZIP</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={doDownload}
+                      disabled={processing}
+                      className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
+                    >
+                      <Download size={16} />
+                      <span>{t("pages.compress.download")}</span>
+                    </button>
+                  </>
+                }
+              >
+                <Modes>
+                  {ASPECTS.map((a) => {
+                    const selected = aspect.key === a.key
+                    return (
+                      <button key={a.key} type="button" onClick={() => setAspect(a)} aria-pressed={selected}>
+                        <span>{a.labelKey.startsWith("pages.") ? t(a.labelKey) : a.labelKey}</span>
+                      </button>
+                    )
+                  })}
+                </Modes>
+              </ToolDock>
             </div>
           ) : (
             /* ==========================================================
@@ -745,28 +739,19 @@ export default function TransformPage() {
 
       {/* MOBILE BOTTOM SHEET — Output format on demand */}
       {mobileSheetOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-            onClick={() => setMobileSheetOpen(false)}
-          />
-          <div className="relative bg-bg-base rounded-t-[24px] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] space-y-5">
-            <div className="w-9 h-1 rounded-full bg-border-strong/50 mx-auto" />
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold text-primary">
-                {isZh ? "输出格式" : "Output Format"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="emil-press text-[13px] font-semibold text-primary"
-              >
-                {isZh ? "完成" : "Done"}
-              </button>
-            </div>
-            {formatSelector}
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold text-primary">{isZh ? "输出格式" : "Output Format"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="emil-press text-[13px] font-semibold text-primary"
+            >
+              {isZh ? "完成" : "Done"}
+            </button>
           </div>
-        </div>
+          {formatSelector}
+        </ToolSheet>
       )}
 
       {showArticle && (

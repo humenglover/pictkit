@@ -2,6 +2,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ImagePlus, ShieldCheck } from 'lucide-react'
 import { useDirectory, takeFiles, samplePicture, single } from '../layout/ToolContext'
+import { useStudio, onPhone } from '../mobile/Studio'
+import { quickModes } from '../mobile/photo'
 import { ToolIcon } from '../layout/ToolIcon'
 export function PictureStart({
   pick,
@@ -13,18 +15,28 @@ export function PictureStart({
   children?: ReactNode
 }) {
   const { lang, active } = useDirectory()
+  const studio = useStudio()
   const zh = lang === 'zh'
   const [busy, wait] = useState(false),
     [drag, setDrag] = useState(false),
     [error, notify] = useState('')
   useEffect(() => {
     if (!active) return
-    const incoming = takeFiles(active.path)
-    if (incoming) receive(incoming)
+    function load() {
+      const incoming = takeFiles(active!.path)
+      if (incoming) receive(incoming)
+    }
+    load()
+    window.addEventListener('pictkit:import', load)
+    return () => window.removeEventListener('pictkit:import', load)
   }, [active, receive])
   if (!active) return null
   const collage = active.toolKey === 'collageMaker'
   async function example() {
+    if (onPhone() && active && quickModes[active.path]) {
+      studio.demo(active.path)
+      return
+    }
     wait(true)
     try {
       receive(await samplePicture())
@@ -93,6 +105,11 @@ export function PictureStart({
           </p>
         )}
       </div>
+      {quickModes[active.path] && (
+        <button className="m-edit-link" onClick={() => studio.source(active.path)}>
+          {zh ? '进入多功能修图' : 'Open photo studio'}
+        </button>
+      )}
       <div className="pk-local">
         <ShieldCheck />
         {zh ? '图片仅在当前浏览器中处理' : 'Your images stay in this browser.'}

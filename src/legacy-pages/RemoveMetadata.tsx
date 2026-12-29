@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, ToolStatus } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
@@ -238,19 +239,17 @@ export default function RemoveMetadata() {
 
       {/* Mobile Top Strip (h-11) */}
       {activeFile && (
-        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-          <div className="flex items-center gap-2 min-w-0 text-[12px]">
-            <span className="font-semibold text-primary truncate">
-              {activeFile.file.name}
-            </span>
-            <span className="text-secondary shrink-0 tabular-nums">
-              {activeFile.status === "done"
-                ? isZh
-                  ? "已清理"
-                  : "Cleaned"
-                : `${exifEntries.length} EXIF`}
-            </span>
-          </div>
+        <ToolStatus
+          help={() => setHelpOpen(true)}
+          info={
+            <div className="flex items-center gap-2 min-w-0 text-[12px]">
+              <span className="font-semibold text-primary truncate">{activeFile.file.name}</span>
+              <span className="text-secondary shrink-0 tabular-nums">
+                {activeFile.status === "done" ? (isZh ? "已清理" : "Cleaned") : `${exifEntries.length} EXIF`}
+              </span>
+            </div>
+          }
+        >
           <div className="flex items-center gap-0.5 shrink-0">
             <button
               type="button"
@@ -268,16 +267,8 @@ export default function RemoveMetadata() {
             >
               <Trash2 className="w-4 h-4" />
             </button>
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-              aria-label={t("pages.convert.help")}
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+        </ToolStatus>
       )}
 
       {/* Main 2-Column Layout (LEFT Inspector always visible on md+) */}
@@ -496,58 +487,65 @@ export default function RemoveMetadata() {
 
       {/* Mobile Fixed-Height Bottom Dock */}
       {activeFile && (
-        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-          {files.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-              {files.map((item) => (
-                <div
-                  key={item.id}
-                  onClick={() => setActiveId(item.id)}
-                  className={cn(
-                    "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
-                    item.id === activeFile.id ? "border-lime-600" : "border-transparent opacity-70"
-                  )}
-                >
-                  <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
+        <ToolDock
+          film={
+            <>
+              {files.length > 1 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                  {files.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => setActiveId(item.id)}
+                      className={cn(
+                        "w-10 h-10 shrink-0 rounded-lg overflow-hidden border-2",
+                        item.id === activeFile.id ? "border-lime-600" : "border-transparent opacity-70",
+                      )}
+                    >
+                      <img src={item.preview} alt={item.file.name} className="w-full h-full object-cover" />
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-          <div className="flex items-center gap-2 h-11">
-            {files.length > 1 && (
+              )}
+            </>
+          }
+
+          actions={
+            <>
+              {files.length > 1 && (
+                <button
+                  type="button"
+                  disabled={isProcessingAll}
+                  onClick={downloadZip}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <Archive className="w-3.5 h-3.5" />
+                  <span>ZIP</span>
+                </button>
+              )}
               <button
                 type="button"
                 disabled={isProcessingAll}
-                onClick={downloadZip}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                onClick={() => (allDone ? downloadSingle(activeFile) : handleProcessAll())}
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
-                <Archive className="w-3.5 h-3.5" />
-                <span>ZIP</span>
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={isProcessingAll}
-              onClick={() => (allDone ? downloadSingle(activeFile) : handleProcessAll())}
-              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-            >
-              {allDone ? <Download className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
-              <span>
-                {isProcessingAll
-                  ? isZh
-                    ? "清理中..."
-                    : "Cleaning..."
-                  : allDone
+                {allDone ? <Download className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+                <span>
+                  {isProcessingAll
                     ? isZh
-                      ? "下载净化图片"
-                      : "Download Clean"
-                    : isZh
-                      ? "一键清除元数据"
-                      : "Strip Metadata"}
-              </span>
-            </button>
-          </div>
-        </div>
+                      ? "清理中..."
+                      : "Cleaning..."
+                    : allDone
+                      ? isZh
+                        ? "下载净化图片"
+                        : "Download Clean"
+                      : isZh
+                        ? "一键清除元数据"
+                        : "Strip Metadata"}
+                </span>
+              </button>
+            </>
+          }
+        ></ToolDock>
       )}
 
       <ToolArticleDialog toolKey="removeMetadata" open={helpOpen} onClose={() => setHelpOpen(false)} />

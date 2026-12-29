@@ -1,7 +1,8 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { ToolIcon } from "@/components/layout/ToolIcon";
-import { useState, useRef, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X, Info, Trash2, Image as ImageIcon, Link as LinkIcon, FileArchive, Settings, Eye } from 'lucide-react'
 import { useDropzone } from 'react-dropzone'
@@ -22,28 +23,22 @@ export default function FaviconGenerator() {
   const [showArticle, setShowArticle] = useState(false)
 
   const [image, setImage] = useState<string | null>(null)
-  
+
   // Crop state
   const [crop, setCrop] = useState<any>()
   const [completedCrop, setCompletedCrop] = useState<any>()
-  const imgRef = useRef<HTMLImageElement>(null)
 
   const [previewUrl, setPreviewUrl] = useState<string>('')
 
   // URL Fetch state
   const [urlInput, setUrlInput] = useState('')
   const [isFetching, setIsFetching] = useState(false)
-  
-  // Mobile layout state
-  const [mobileTab, setMobileTab] = useState<'edit' | 'preview'>('edit')
-  
+
   // Settings
   const [shape, setShape] = useState<ShapeType>('rounded')
   const [bgEffect, setBgEffect] = useState<BgEffectType>('transparent')
   const [bgColor, setBgColor] = useState('#ffffff')
   const [padding, setPadding] = useState(10) // 0-50%
-
-  const canvasRef = useRef<HTMLCanvasElement>(null)
 
   const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles && acceptedFiles[0]) {
@@ -69,11 +64,11 @@ export default function FaviconGenerator() {
 
       // using icon.horse which allows CORS and provides a high quality fallback
       const iconUrl = `https://icon.horse/icon/${hostname}`
-      
+
       const response = await fetch(iconUrl)
       if (!response.ok) throw new Error('Failed to fetch')
       const blob = await response.blob()
-      
+
       if (image) URL.revokeObjectURL(image)
       const url = URL.createObjectURL(blob)
       setImage(url)
@@ -173,13 +168,13 @@ export default function FaviconGenerator() {
 
     const pad = (padding / 100) * size
     const targetSize = size - pad * 2
-    
+
     // Auto-fit logic (center and scale to fit inside targetSize)
     let sourceX = 0, sourceY = 0, sourceW = img.width, sourceH = img.height
-    
-    if (completedCrop && completedCrop.width > 0 && completedCrop.height > 0 && imgRef.current) {
-      const scaleX = img.width / imgRef.current.width
-      const scaleY = img.height / imgRef.current.height
+
+    if (completedCrop && completedCrop.width > 0 && completedCrop.height > 0) {
+      const scaleX = img.naturalWidth / 100
+      const scaleY = img.naturalHeight / 100
       sourceX = completedCrop.x * scaleX
       sourceY = completedCrop.y * scaleY
       sourceW = completedCrop.width * scaleX
@@ -203,14 +198,30 @@ export default function FaviconGenerator() {
 
   // Update preview canvas
   useEffect(() => {
-    if (image && canvasRef.current) {
-      drawFavicon(256, canvasRef.current).then(() => {
-        setPreviewUrl(canvasRef.current!.toDataURL())
-      })
-    } else {
-      setPreviewUrl('')
-    }
+    let stale=false
+    if(image){
+      drawFavicon(256).then(blob=>{
+        if(stale||!blob)return
+        const reader=new FileReader()
+        reader.onload=()=>{if(!stale)setPreviewUrl(String(reader.result))}
+        reader.readAsDataURL(blob)
+      }).catch(()=>{if(!stale)setPreviewUrl('')})
+    }else setPreviewUrl('')
+    return ()=>{stale=true}
   }, [image, shape, bgEffect, bgColor, padding, completedCrop])
+
+  function packIcon(png:Blob,size:number) {
+    const header = new DataView(new ArrayBuffer(22))
+    header.setUint16(2,1,true)
+    header.setUint16(4,1,true)
+    header.setUint8(6,size%256)
+    header.setUint8(7,size%256)
+    header.setUint16(10,1,true)
+    header.setUint16(12,32,true)
+    header.setUint32(14,png.size,true)
+    header.setUint32(18,22,true)
+    return new Blob([header.buffer,png],{type:"image/x-icon"})
+  }
 
   const downloadFormat = async (format: DownloadFormat) => {
     if (!image) return
@@ -218,26 +229,25 @@ export default function FaviconGenerator() {
       const blob = await drawFavicon(512)
       if (blob) saveAs(blob, 'favicon-512x512.png')
     } else if (format === 'ICO') {
-      // Very basic ICO generation (just renaming a 256x256 PNG to .ico is widely supported in modern web, 
-      // but ideally we'd pack it. For simplicity we'll generate a high-res PNG named .ico)
-      const blob = await drawFavicon(256)
-      if (blob) saveAs(blob, 'favicon.ico')
-    } else if (format === 'SVG') {
-      // If original was SVG we could just download it, otherwise PNG is standard
-      const blob = await drawFavicon(512)
-      if (blob) saveAs(blob, 'favicon.png')
+      const blob=await drawFavicon(256)
+      if(blob)saveAs(packIcon(blob,256),'favicon.ico')
+    } else if(format==='SVG'){
+      const canvas=document.createElement('canvas')
+      await drawFavicon(512,canvas)
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><image width="512" height="512" href="'+canvas.toDataURL()+'"/></svg>'
+      saveAs(new Blob([svg],{type:'image/svg+xml'}),'favicon.svg')
     }
   }
 
   const downloadAll = async () => {
     if (!image) return
     const zip = new JSZip()
-    
+
     for (const size of sizes) {
       const blob = await drawFavicon(size)
       if (blob) {
         if (size === 64) {
-          zip.file('favicon.ico', blob) // Create an ICO fallback
+          zip.file('favicon.ico',packIcon(blob,size))
         }
         zip.file(`favicon-${size}x${size}.png`, blob)
       }
@@ -275,32 +285,28 @@ export default function FaviconGenerator() {
 
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false)
 
-  const SettingsPanel = () => (
+  const renderSettings = () => (
     <div className="space-y-5">
       {image && (
         <div className="rounded-2xl bg-bg-subtle p-3 flex flex-col items-center gap-3 overflow-hidden">
           <ReactCrop
             crop={crop}
-            onChange={(c) => setCrop(c)}
-            onComplete={(c) => setCompletedCrop(c)}
+            onChange={(_,c) => setCrop(c)}
+            onComplete={(_,c) => setCompletedCrop(c)}
             aspect={1}
             className="max-h-[220px]"
           >
             <img
-              ref={imgRef}
               src={image}
               alt="Crop"
               className="max-h-[220px] w-auto mx-auto pointer-events-none"
               crossOrigin="anonymous"
               onLoad={(e) => {
-                const { width, height } = e.currentTarget;
-                setCrop(
-                  centerCrop(
-                    makeAspectCrop({ unit: "%", width: 90 }, 1, width, height),
-                    width,
-                    height
-                  )
-                );
+                if(crop)return
+                const {naturalWidth:width,naturalHeight:height}=e.currentTarget
+                const initial=centerCrop(makeAspectCrop({unit:'%',width:Math.min(100,height/width*100)},1,width,height),width,height)
+                setCrop(initial)
+                setCompletedCrop(initial)
               }}
             />
           </ReactCrop>
@@ -393,7 +399,6 @@ export default function FaviconGenerator() {
   return (
     <div className="flex-1 flex flex-col md:flex-row min-h-0 min-w-0 bg-bg-base overflow-hidden w-full">
       {/* Hidden offscreen canvas always available for preview generation */}
-      <canvas ref={canvasRef} className="hidden" />
 
       {/* LEFT Desktop Apple macOS Inspector */}
       <aside className="pk-controls hidden md:flex w-[296px] lg:w-[312px] shrink-0 flex-col border-r border-black/[0.06] dark:border-white/[0.08] bg-bg-base">
@@ -424,7 +429,7 @@ export default function FaviconGenerator() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-4">
-          <SettingsPanel />
+          {renderSettings()}
         </div>
 
         {image && (
@@ -456,10 +461,7 @@ export default function FaviconGenerator() {
       {/* RIGHT Main Workspace */}
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {image && (
-          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-primary">
-              {t("tools.faviconGenerator", "Favicon 生成")}
-            </span>
+          <ToolStatus help={() => setShowArticle(true)}>
             <div className="flex items-center gap-0.5">
               <button
                 type="button"
@@ -469,16 +471,8 @@ export default function FaviconGenerator() {
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={() => setShowArticle(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary"
-                aria-label="Help"
-              >
-                <Info className="w-4 h-4" />
-              </button>
             </div>
-          </div>
+          </ToolStatus>
         )}
 
         {!image ? (
@@ -581,69 +575,69 @@ export default function FaviconGenerator() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {image && (
-          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-            <div className="flex items-center gap-2 h-11">
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span>{isZh ? "裁剪与样式" : "Crop & style"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={downloadAll}
-                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-              >
-                <FileArchive className="w-4 h-4" />
-                <span>{t("pages.faviconGenerator.download.all")}</span>
-              </button>
-            </div>
-          </div>
+          <ToolDock
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(true)}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span>{isZh ? '裁剪与样式' : 'Crop & style'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={downloadAll}
+                  className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <FileArchive className="w-4 h-4" />
+                  <span>{t('pages.faviconGenerator.download.all')}</span>
+                </button>
+              </>
+            }
+          >
+            <Modes>
+              {(['square', 'rounded', 'circle'] as const).map((s, i) => (
+                <button key={s} aria-pressed={shape === s} onClick={() => setShape(s)}>
+                  {(isZh ? ['方形', '圆角', '圆形'] : ['Square', 'Rounded', 'Circle'])[i]}
+                </button>
+              ))}
+            </Modes>
+          </ToolDock>
         )}
       </div>
 
       {/* Mobile Solid Opaque Settings Sheet */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">
-                {t("pages.faviconGenerator.settings.title")}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <SettingsPanel />
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-              {(["PNG", "ICO", "SVG"] as DownloadFormat[]).map((fmt) => (
-                <button
-                  key={fmt}
-                  type="button"
-                  onClick={() => {
-                    downloadFormat(fmt);
-                    setMobileSheetOpen(false);
-                  }}
-                  className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
-                >
-                  {isZh ? "下载" : "Download"} {fmt}
-                </button>
-              ))}
-            </div>
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-semibold">{t('pages.faviconGenerator.settings.title')}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          {renderSettings()}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+            {(['PNG', 'ICO', 'SVG'] as DownloadFormat[]).map((fmt) => (
+              <button
+                key={fmt}
+                type="button"
+                onClick={() => {
+                  downloadFormat(fmt)
+                  setMobileSheetOpen(false)
+                }}
+                className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
+              >
+                {isZh ? '下载' : 'Download'} {fmt}
+              </button>
+            ))}
+          </div>
+        </ToolSheet>
       )}
 
       <ToolArticleDialog

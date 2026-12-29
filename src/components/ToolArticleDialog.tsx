@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Sheet } from "./mobile/Sheet";
 import { X, ChevronRight, ChevronDown, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import Link from "next/link";
@@ -42,9 +43,12 @@ export function ToolArticleBody({
   const introDesc = t(`${baseKey}.introDesc`);
   const principle = t(`${baseKey}.principle`);
 
+  const [expanded,expand]=useState(false)
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
+    <>
+      {!inDialog&&<button className="m-help m-explain" aria-expanded={expanded} onClick={()=>expand(!expanded)}><Shield/>{lang==="zh"?"使用说明与常见问题":"Instructions and FAQ"}<ChevronDown/></button>}
     <div className={cn("pk-instructions w-full mx-auto space-y-10", inDialog ? "max-w-2xl" : "max-w-3xl")}>
       {/* 1. Overview Card */}
       <section className="rounded-[22px] bg-[#f5f5f7] dark:bg-white/[0.05] shadow-[inset_0_0_0_1px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)] p-6 sm:p-7">
@@ -185,51 +189,21 @@ export function ToolArticleBody({
         </section>
       )}
     </div>
+    </>
   );
 }
 
 export function ToolArticleDialog({ open, onClose, toolKey }: ToolArticleDialogProps) {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
   if (!open) return null;
-
+  const title=t('pages.'+toolKey+'.title')
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center sm:p-6 overflow-hidden">
-      <div
-        className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
-        onClick={onClose}
-      />
-
-      <div className="relative w-full sm:max-w-2xl max-h-[86dvh] sm:max-h-[84vh] bg-bg-base rounded-t-[24px] sm:rounded-[22px] shadow-[0_24px_60px_rgba(0,0,0,0.22)] flex flex-col overflow-hidden">
-        <div className="sm:hidden w-9 h-1 rounded-full bg-border-strong/50 mx-auto mt-2.5 shrink-0" />
-
-        <div className="flex items-center justify-between px-5 sm:px-6 py-3.5 border-b border-border-default/60 shrink-0">
-          <span className="text-[15px] font-semibold text-primary tracking-[-0.015em]">
-            {t(`pages.${toolKey}.title`)}
-          </span>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="emil-press w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/[0.08] text-secondary hover:text-primary flex items-center justify-center transition-colors"
-          >
-            <X size={16} />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 custom-scrollbar pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <ToolArticleBody toolKey={toolKey} inDialog />
-        </div>
-      </div>
-    </div>
-  );
+    <Sheet title={title} close={onClose}>
+      <header className="m-title"><strong>{title}</strong>
+        <button type="button" aria-label={t('common.close','Close')} onClick={onClose}><X/></button>
+      </header>
+      <ToolArticleBody toolKey={toolKey} inDialog />
+    </Sheet>
+  )
 }

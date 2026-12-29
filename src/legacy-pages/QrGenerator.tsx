@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useMemo } from "react";
@@ -454,10 +455,7 @@ export default function QrGenerator() {
       {/* RIGHT Main Preview Stage + Mobile Responsive Flow */}
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {/* Mobile Top Bar */}
-        <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-          <span className="text-[13px] font-semibold text-primary">
-            {isZh ? "二维码内容" : "QR content"}
-          </span>
+        <ToolStatus help={() => setShowArticle(true)}>
           <div className="flex items-center gap-0.5">
             {generatedContent && (
               <button
@@ -469,16 +467,8 @@ export default function QrGenerator() {
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setShowArticle(true)}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-              aria-label="Help"
-            >
-              <HelpCircle className="w-4 h-4" />
-            </button>
           </div>
-        </div>
+        </ToolStatus>
 
         <div className="flex-1 overflow-y-auto px-4 pt-6 pb-16 sm:pt-10 bg-bg-base">
           <div className="w-full max-w-2xl mx-auto space-y-6">
@@ -548,69 +538,74 @@ export default function QrGenerator() {
         </div>
 
         {/* Mobile Fixed-Height Bottom Dock */}
-        <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-          <div className="flex items-center gap-2 h-11">
-            <button
-              type="button"
-              onClick={() => setMobileSheetOpen(true)}
-              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{isZh ? "样式" : "Style"}</span>
-            </button>
-            <button
-              type="button"
-              disabled={!generatedContent}
-              onClick={() => downloadQR("PNG")}
-              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-            >
-              <Download className="w-4 h-4" />
-              <span>{t("pages.qrGenerator.preview.download")}</span>
-            </button>
-          </div>
-        </div>
+        <ToolDock
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => setMobileSheetOpen(true)}
+                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{isZh ? "样式" : "Style"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={!generatedContent}
+                onClick={() => downloadQR("PNG")}
+                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+              >
+                <Download className="w-4 h-4" />
+                <span>{t("pages.qrGenerator.preview.download")}</span>
+              </button>
+            </>
+          }
+        >
+          {generatedContent && (
+            <div className="op-size">
+              {[256, 512, 1024].map((s) => (
+                <button key={s} onClick={() => setSize(s)} aria-pressed={size === s}>
+                  {s} px
+                </button>
+              ))}
+              <button onClick={() => downloadQR("SVG")}>SVG ↓</button>
+            </div>
+          )}
+        </ToolDock>
       </div>
 
       {/* Mobile Solid Opaque Style & Format Sheet */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">{isZh ? "样式与导出格式" : "Style and export format"}</span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <StylePanel />
-            {generatedContent && (
-              <div className="grid grid-cols-4 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
-                {(["PNG", "SVG", "JPG", "WEBP"] as const).map((fmt) => (
-                  <button
-                    key={fmt}
-                    type="button"
-                    onClick={() => {
-                      downloadQR(fmt);
-                      setMobileSheetOpen(false);
-                    }}
-                    className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
-                  >
-                    {fmt}
-                  </button>
-                ))}
-              </div>
-            )}
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-semibold">{isZh ? "样式与导出格式" : "Style and export format"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <StylePanel />
+          {generatedContent && (
+            <div className="grid grid-cols-4 gap-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.08]">
+              {(["PNG", "SVG", "JPG", "WEBP"] as const).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => {
+                    downloadQR(fmt)
+                    setMobileSheetOpen(false)
+                  }}
+                  className="h-9 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] font-semibold"
+                >
+                  {fmt}
+                </button>
+              ))}
+            </div>
+          )}
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="qrGenerator" />

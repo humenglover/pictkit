@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
@@ -631,23 +632,25 @@ export default function ColorPicker() {
 
       {/* Mobile Top Strip (h-11) */}
       {imageUrl && (
-      <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-        <button
-          type="button"
-          onClick={() => copyText(currentColorHex, "m-top-hex")}
-          className="flex items-center gap-2 min-w-0"
-        >
-          <span
-            className="w-5 h-5 rounded-full border border-black/15 shrink-0"
-            style={{ backgroundColor: currentColorHex }}
-          />
-          <span className="text-[13px] font-mono font-semibold text-primary">
-            {currentColorHex}
-          </span>
-          <span className="text-[11px] text-secondary">
-            {copiedId === "m-top-hex" ? (isZh ? "已复制" : "Copied") : ""}
-          </span>
-        </button>
+      <ToolStatus
+        help={() => setHelpOpen(true)}
+        info={
+          <button
+            type="button"
+            onClick={() => copyText(currentColorHex, "m-top-hex")}
+            className="flex items-center gap-2 min-w-0"
+          >
+            <span
+              className="w-5 h-5 rounded-full border border-black/15 shrink-0"
+              style={{ backgroundColor: currentColorHex }}
+            />
+            <span className="text-[13px] font-mono font-semibold text-primary">{currentColorHex}</span>
+            <span className="text-[11px] text-secondary">
+              {copiedId === "m-top-hex" ? (isZh ? "已复制" : "Copied") : ""}
+            </span>
+          </button>
+        }
+      >
         <div className="flex items-center gap-0.5 shrink-0">
           <button
             type="button"
@@ -665,16 +668,8 @@ export default function ColorPicker() {
           >
             <Trash2 className="w-4 h-4" />
           </button>
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-            aria-label={t("pages.convert.help")}
-          >
-            <HelpCircle className="w-4 h-4" />
-          </button>
         </div>
-      </div>
+      </ToolStatus>
       )}
 
       {/* Main Content (LEFT macOS Inspector always visible on md+) */}
@@ -765,9 +760,35 @@ export default function ColorPicker() {
 
       {/* Mobile Fixed-Height Bottom Dock (0px jitter, px-1 prevents left ring clipping!) */}
       {imageUrl && (
-      <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-        {/* Row 1: Extracted Dominant Swatches (always h-9, px-1.5 so ring-2 never clips on left/right!) */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar h-9 px-1.5">
+      <ToolDock
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{isZh ? "色值与配色" : "Details"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => copyText(currentColorHex, "m-copy")}
+              className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+            >
+              {copiedId === "m-copy" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <span>
+                {copiedId === "m-copy"
+                  ? isZh
+                    ? "已复制色值"
+                    : "Copied"
+                  : `${isZh ? "复制" : "Copy"} ${currentColorHex}`}
+              </span>
+            </button>
+          </>
+        }
+      >
+        <div className="op-swatches">
           {(extractedColors.length ? extractedColors.map((c) => c.hex) : historyColors).map((hex) => (
             <button
               key={hex}
@@ -777,65 +798,29 @@ export default function ColorPicker() {
               aria-label={hex}
               className={cn(
                 "w-7 h-7 rounded-full shrink-0 border border-black/15 transition-transform",
-                currentColorHex === hex && "ring-2 ring-offset-1 ring-lime-600 scale-105"
+                currentColorHex === hex && "ring-2 ring-offset-1 ring-lime-600 scale-105",
               )}
             />
           ))}
         </div>
-
-        {/* Row 2: Details Sheet + Copy HEX (always h-11) */}
-        <div className="flex items-center gap-2 h-11">
-          <button
-            type="button"
-            onClick={() => setMobileSheetOpen(true)}
-            className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{isZh ? "色值与配色" : "Details"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => copyText(currentColorHex, "m-copy")}
-            className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-          >
-            {copiedId === "m-copy" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>
-              {copiedId === "m-copy"
-                ? isZh
-                  ? "已复制色值"
-                  : "Copied"
-                : `${isZh ? "复制" : "Copy"} ${currentColorHex}`}
-            </span>
-          </button>
-        </div>
-      </div>
+      </ToolDock>
       )}
 
       {/* Mobile Color Details Sheet (SOLID OPAQUE) */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[82dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold">
-                {isZh ? "色值与配色方案" : "Color Details"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            {inspectorDetails}
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold">{isZh ? "色值与配色方案" : "Color Details"}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          {inspectorDetails}
+        </ToolSheet>
       )}
 
       <ToolArticleDialog toolKey="colorPicker" open={helpOpen} onClose={() => setHelpOpen(false)} />

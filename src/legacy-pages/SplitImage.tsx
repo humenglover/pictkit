@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import React, { useState, useRef, useEffect, useCallback } from 'react'
@@ -49,13 +50,13 @@ export default function SplitImage() {
       reader.onload = (event) => {
         if (event.target?.result) {
           const dataUrl = event.target.result as string
-          
+
           if (image && image.startsWith('blob:')) {
             URL.revokeObjectURL(image)
           }
-          
+
           setImage(dataUrl)
-          
+
           const img = new Image()
           img.onload = () => {
             setOriginalSize({ w: img.width, h: img.height })
@@ -663,10 +664,14 @@ export default function SplitImage() {
       {/* RIGHT Main Workspace */}
       <div className="flex-1 flex flex-col relative bg-bg-base overflow-hidden min-h-0 min-w-0">
         {image && (
-          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-primary tabular-nums">
-              {activeRows}×{activeCols} · {totalParts} {isZh ? "张" : "tiles"}
-            </span>
+          <ToolStatus
+            help={() => setShowArticle(true)}
+            info={
+              <span className="text-[12.5px] font-semibold text-primary tabular-nums">
+                {activeRows}×{activeCols} · {totalParts} {isZh ? '张' : 'tiles'}
+              </span>
+            }
+          >
             <div className="flex items-center gap-0.5">
               <button
                 type="button"
@@ -684,90 +689,72 @@ export default function SplitImage() {
               >
                 <X className="w-4 h-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => setShowArticle(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary"
-                aria-label="Help"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
             </div>
-          </div>
+          </ToolStatus>
         )}
 
         {renderPreviewContent()}
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {image && (
-          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] space-y-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar h-9">
+          <ToolDock
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileSheetOpen(true)}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <LayoutGrid className="w-3.5 h-3.5" />
+                  <span>{isZh ? '参数' : 'Grid'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadAll}
+                  className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>{t('pages.split.downloadZip')}</span>
+                </button>
+              </>
+            }
+          >
+            <Modes>
               {[
                 { r: 3, c: 3, label: '3×3' },
                 { r: 2, c: 3, label: '2×3' },
                 { r: 1, c: 3, label: '1×3' },
                 { r: 2, c: 2, label: '2×2' },
-              ].map(p => (
+              ].map((p) => (
                 <button
                   key={p.label}
                   type="button"
                   onClick={() => applyPreset(p.r, p.c)}
-                  className={cn(
-                    "h-8 px-3 rounded-full text-[12px] font-medium shrink-0 transition-colors",
-                    mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits
-                      ? "pk-selected"
-                      : "bg-bg-subtle text-secondary"
-                  )}
+                  aria-pressed={mode === 'grid' && rows === p.r && cols === p.c && !hasCustomSplits}
                 >
                   {p.label}
                 </button>
               ))}
-            </div>
-            <div className="flex items-center gap-2 h-11">
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>{isZh ? "参数" : "Grid"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadAll}
-                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5"
-              >
-                <Download className="w-4 h-4" />
-                <span>{t('pages.split.downloadZip')}</span>
-              </button>
-            </div>
-          </div>
+            </Modes>
+          </ToolDock>
         )}
       </div>
 
       {/* Mobile Solid Opaque Settings Sheet */}
       {mobileSheetOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileSheetOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[80dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">{t('pages.split.splitOptions')}</span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <ControlsPanel />
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-semibold">{t('pages.split.splitOptions')}</span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
-        </div>
+          <ControlsPanel />
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="split" />

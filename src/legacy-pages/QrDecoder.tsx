@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { ToolIcon } from "@/components/layout/ToolIcon";
 import { useState, useCallback, useEffect, useRef } from "react";
@@ -469,14 +470,18 @@ export default function QrDecoder() {
       <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-bg-base">
         {/* Mobile Top Strip (h-11, when task loaded) */}
         {tasks.length > 0 && (
-          <div className="pk-status md:hidden h-11 shrink-0 px-3 border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between gap-2 bg-bg-base">
-            <span className="text-[12.5px] font-semibold text-primary truncate">
-              {activeTask?.result
-                ? t("pages.qrDecoder.decodeSuccess", "识别成功")
-                : activeTask?.error
-                ? t("pages.qrDecoder.decodeFailed", "识别失败")
-                : t("pages.qrDecoder.decoding", "识别中...")}
-            </span>
+          <ToolStatus
+            help={() => setShowArticle(true)}
+            info={
+              <span className="text-[12.5px] font-semibold text-primary truncate">
+                {activeTask?.result
+                  ? t("pages.qrDecoder.decodeSuccess", "识别成功")
+                  : activeTask?.error
+                    ? t("pages.qrDecoder.decodeFailed", "识别失败")
+                    : t("pages.qrDecoder.decoding", "识别中...")}
+              </span>
+            }
+          >
             <div className="flex items-center gap-0.5 shrink-0">
               <button
                 type="button"
@@ -494,16 +499,8 @@ export default function QrDecoder() {
               >
                 <X className="w-4 h-4" />
               </button>
-              <button
-                type="button"
-                onClick={() => setShowArticle(true)}
-                className="w-8 h-8 rounded-full flex items-center justify-center text-secondary hover:text-primary"
-                aria-label="Help"
-              >
-                <HelpCircle className="w-4 h-4" />
-              </button>
             </div>
-          </div>
+          </ToolStatus>
         )}
 
         {/* Empty State (Pixel-aligned max-w-2xl) */}
@@ -624,68 +621,60 @@ export default function QrDecoder() {
 
         {/* Mobile Fixed-Height Bottom Dock */}
         {tasks.length > 0 && (
-          <div className="pk-toolbar md:hidden shrink-0 border-t border-black/[0.08] dark:border-white/[0.08] bg-bg-base px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
-            <div className="flex items-center gap-2 h-11">
-              <button
-                type="button"
-                onClick={() => setMobileHistoryOpen(true)}
-                className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-              >
-                <History className="w-3.5 h-3.5" />
-                <span>{history.length}</span>
-              </button>
-              <button
-                type="button"
-                disabled={!activeTask?.result}
-                onClick={() => activeTask?.result && copyToClipboard(activeTask.result.content)}
-                className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
-              >
-                {copiedId === "current" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                <span>
-                  {copiedId === "current" ? t("common.copied", "已复制") : t("common.copy", "复制结果")}
-                </span>
-              </button>
-            </div>
-          </div>
+          <ToolDock
+            actions={
+              <>
+                <button
+                  type="button"
+                  onClick={() => setMobileHistoryOpen(true)}
+                  className="h-10 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                >
+                  <History className="w-3.5 h-3.5" />
+                  <span>{history.length}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={!activeTask?.result}
+                  onClick={() => activeTask?.result && copyToClipboard(activeTask.result.content)}
+                  className="flex-1 h-10 rounded-full pk-selected text-[13.5px] font-semibold flex items-center justify-center gap-1.5 disabled:opacity-40"
+                >
+                  {copiedId === "current" ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedId === "current" ? t("common.copied", "已复制") : t("common.copy", "复制结果")}</span>
+                </button>
+              </>
+            }
+          ></ToolDock>
         )}
       </div>
 
       {/* Mobile Solid Opaque History Bottom Sheet */}
       {mobileHistoryOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-50 bg-black/45 flex items-end"
-          onClick={() => setMobileHistoryOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-bg-surface text-primary shadow-[0_-8px_32px_rgba(0,0,0,0.2)] px-5 pt-4 pb-[max(20px,env(safe-area-inset-bottom))] space-y-4 max-h-[75dvh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[14px] font-semibold">
-                {t("pages.qrDecoder.history", "识别历史")} ({history.length})
-              </span>
-              <div className="flex items-center gap-1.5">
-                {history.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={clearHistory}
-                    className="h-8 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] text-secondary hover:text-red"
-                  >
-                    {isZh ? "清空" : "Clear"}
-                  </button>
-                )}
+        <ToolSheet close={() => setMobileHistoryOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[14px] font-semibold">
+              {t("pages.qrDecoder.history", "识别历史")} ({history.length})
+            </span>
+            <div className="flex items-center gap-1.5">
+              {history.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setMobileHistoryOpen(false)}
-                  className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+                  onClick={clearHistory}
+                  className="h-8 px-3 rounded-full bg-[#f5f5f7] dark:bg-white/10 text-[12px] text-secondary hover:text-red"
                 >
-                  <X className="w-4 h-4" />
+                  {isZh ? "清空" : "Clear"}
                 </button>
-              </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setMobileHistoryOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#f5f5f7] dark:bg-white/10 flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <HistoryList />
           </div>
-        </div>
+          <HistoryList />
+        </ToolSheet>
       )}
 
       <ToolArticleDialog open={showArticle} onClose={() => setShowArticle(false)} toolKey="qrDecoder" />

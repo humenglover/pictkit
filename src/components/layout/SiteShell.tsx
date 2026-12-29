@@ -15,6 +15,7 @@ import {
   History,
   Heart,
   LayoutGrid,
+  House,
   BookOpen,
   Info,
   ShieldCheck,
@@ -27,6 +28,7 @@ import { PictKitLogo } from '@/components/PictKitLogo'
 import { GlobalSearch, openGlobalSearch } from './GlobalSearch'
 import { CookieConsentBar, type CookieConsentLabels } from './CookieConsentBar'
 import { NavigationProgress } from './NavigationProgress'
+import { Studio, CreateButton } from '../mobile/Studio'
 import { PwaProvider, PwaInstallButton } from '../pwa/PwaSupport'
 import { ToolContext, forgetOtherFiles, type Area, type Entry } from './ToolContext'
 import type { Locale } from '@/lib/i18n'
@@ -62,6 +64,7 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
   const [recent, setRecent] = useState<string[]>([])
   const [section, setSection] = useState<Area>('all')
   const main = useRef<HTMLElement>(null)
+  const [toolHelp, setHelp] = useState<(() => void) | undefined>()
   const menu = useRef<HTMLDialogElement>(null)
   const other = zh ? 'en' : 'zh'
   const links = [
@@ -72,7 +75,8 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
     { slug: '/terms', label: zh ? '使用条款' : 'Terms', Icon: FileText },
   ]
   const views = [
-    { id: 'all', label: zh ? '工具' : 'Tools', Icon: LayoutGrid },
+    { id: 'all', label: zh ? '首页' : 'Home', Icon: House },
+    { id: 'library', label: zh ? '工具' : 'Tools', Icon: LayoutGrid },
     { id: 'recent', label: zh ? '最近' : 'Recent', Icon: History },
     { id: 'saved', label: zh ? '收藏' : 'Saved', Icon: Heart },
   ] as const
@@ -80,6 +84,11 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
     const next = saved.includes(path) ? saved.filter((s) => s !== path) : [path, ...saved]
     setSaved(next)
     save('saved', next)
+  }
+  function track(path: string) {
+    const list = [path, ...lookup('recent', tools).filter((p) => p !== path)].slice(0, 12)
+    save('recent', list)
+    setRecent(list)
   }
   function visit(id: Area) {
     setSection(id)
@@ -97,12 +106,11 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
   }, [tools])
   useEffect(() => {
     menu.current?.close()
+    setHelp(undefined)
     main.current?.scrollTo(0, 0)
     forgetOtherFiles(route)
     if (!active) return
-    const list = [route, ...lookup('recent', tools).filter((p) => p !== route)].slice(0, 12)
-    save('recent', list)
-    setRecent(list)
+    track(route)
   }, [route, active, tools])
   const title = active?.name || links.find((l) => route.startsWith(l.slug))?.label
   const switchLang = (
@@ -141,150 +149,173 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
   return (
     <PwaProvider>
       <ToolContext.Provider
-      value={{
-        lang,
-        tools,
-        active,
-        saved,
-        recent,
-        favorite,
-        clear: () => {
-          setRecent([])
-          save('recent', [])
-        },
-        section,
-        visit,
-      }}
-    >
-      <div
-        className={'pk-site ' + (active ? 'pk-work' : home ? 'pk-home' : 'pk-reading')}
-        data-tool={active?.toolKey}
+        value={{
+          lang,
+          tools,
+          active,
+          saved,
+          recent,
+          favorite,
+          openMenu: (action) => {
+            setHelp(() => action)
+            menu.current?.showModal()
+          },
+          track,
+          clear: () => {
+            setRecent([])
+            save('recent', [])
+          },
+          section,
+          visit,
+        }}
       >
-        <NavigationProgress />
-        <header className="pk-top">
-          <div className="pk-top-inner">
-            <Link className="pk-home-link" href={base} prefetch={false} onClick={() => setSection('all')}>
-              <PictKitLogo />
-            </Link>
-            {!home && (
-              <Link
-                className="pk-back"
-                href={route.startsWith('/resources/') ? base + '/resources' : base}
-                prefetch={false}
-              >
-                <ChevronLeft />
-                <strong>{title}</strong>
-              </Link>
-            )}
-            <nav className="pk-main-links">
-              <Link
-                prefetch={false}
-                href={base}
-                aria-current={home || active ? 'page' : undefined}
-                onClick={() => setSection('all')}
-              >
-                {zh ? '图片工具' : 'Tools'}
-              </Link>
-              {links.slice(0, 3).map((l) => (
-                <Link
-                  key={l.slug}
-                  href={base + l.slug}
-                  prefetch={false}
-                  aria-current={route.startsWith(l.slug) ? 'page' : undefined}
-                >
-                  {l.label}
+        <Studio>
+          <div
+            className={'pk-site ' + (active ? 'pk-work' : home ? 'pk-home' : 'pk-reading')}
+            data-area={home ? section : undefined}
+            data-tool={active?.toolKey}
+          >
+            <NavigationProgress />
+            <header className="pk-top">
+              <div className="pk-top-inner">
+                <Link className="pk-home-link" href={base} prefetch={false} onClick={() => setSection('all')}>
+                  <PictKitLogo />
                 </Link>
-              ))}
-            </nav>
-            <div className="pk-actions">
-              <button
-                className="pk-search-trigger"
-                onClick={openGlobalSearch}
-                aria-label={zh ? '搜索工具' : 'Search tools'}
-              >
-                <Search />
-                <span>{zh ? '搜索工具' : 'Search tools'}</span>
-                <kbd>Ctrl K</kbd>
-              </button>
-              {active && (
-                <button
-                  className="pk-action pk-pin"
-                  aria-label={zh ? '收藏工具' : 'Save tool'}
-                  aria-pressed={saved.includes(route)}
-                  onClick={() => favorite(route)}
-                >
-                  <Heart />
-                </button>
-              )}
-              {switchLang}
-              {changeTheme}
-              <button
-                className="pk-action pk-menu-trigger"
-                aria-label={zh ? '打开菜单' : 'Open menu'}
-                onClick={() => menu.current?.showModal()}
-              >
-                {active ? <Ellipsis /> : <Menu />}
-              </button>
-            </div>
-          </div>
-        </header>
-        <dialog
-          className="pk-modal pk-menu"
-          ref={menu}
-          onClick={(e) => {
-            if (e.target === menu.current) menu.current.close()
-          }}
-        >
-          <div>
-            <div className="pk-modal-head">
-              <PictKitLogo />
-              <button onClick={() => menu.current?.close()} aria-label={zh ? '关闭菜单' : 'Close menu'}>
-                <X />
-              </button>
-            </div>
-            <div className="pk-menu-settings">
-              {switchLang}
-              {changeTheme}
-            </div>
-            <div className="pk-menu-sections" onClick={() => menu.current?.close()}>
-              {sections}
-            </div>
-            {links.map(({ slug, label, Icon }) => (
-              <Link key={slug} prefetch={false} href={base + slug} onClick={() => menu.current?.close()}>
-                <Icon />
-                {label}
-                <ChevronRight />
-              </Link>
-            ))}
-            <PwaInstallButton lang={lang} onDone={() => menu.current?.close()} />
-          </div>
-        </dialog>
-        <GlobalSearch
-          lang={lang}
-          tools={tools}
-          placeholder={zh ? '搜索工具、格式或用途' : 'Search tools or formats'}
-          noResults={zh ? '没有匹配的工具，试试“裁剪”或“PNG”' : 'No matching tools. Try “crop” or “PNG”.'}
-        />
-        <CookieConsentBar lang={lang} labels={cookieLabels} />
-        <main ref={main} className="pk-main">
-          {children}
-        </main>
-        {!active && (
-          <nav className="pk-dock" aria-label={zh ? '主导航' : 'Navigation'}>
-            {sections}
-            <Link
-              prefetch={false}
-              href={base + '/resources'}
-              aria-current={route.startsWith('/resources') ? 'page' : undefined}
+                {!home && (
+                  <Link
+                    className="pk-back"
+                    href={route.startsWith('/resources/') ? base + '/resources' : base}
+                    prefetch={false}
+                  >
+                    <ChevronLeft />
+                    <strong>{title}</strong>
+                  </Link>
+                )}
+                <nav className="pk-main-links">
+                  <Link
+                    prefetch={false}
+                    href={base}
+                    aria-current={home || active ? 'page' : undefined}
+                    onClick={() => setSection('all')}
+                  >
+                    {zh ? '图片工具' : 'Tools'}
+                  </Link>
+                  {links.slice(0, 3).map((l) => (
+                    <Link
+                      key={l.slug}
+                      href={base + l.slug}
+                      prefetch={false}
+                      aria-current={route.startsWith(l.slug) ? 'page' : undefined}
+                    >
+                      {l.label}
+                    </Link>
+                  ))}
+                </nav>
+                <div className="pk-actions">
+                  <button
+                    className="pk-search-trigger"
+                    onClick={openGlobalSearch}
+                    aria-label={zh ? '搜索工具' : 'Search tools'}
+                  >
+                    <Search />
+                    <span>{zh ? '搜索工具' : 'Search tools'}</span>
+                    <kbd>Ctrl K</kbd>
+                  </button>
+                  {active && (
+                    <button
+                      className="pk-action pk-pin"
+                      aria-label={zh ? '收藏工具' : 'Save tool'}
+                      aria-pressed={saved.includes(route)}
+                      onClick={() => favorite(route)}
+                    >
+                      <Heart />
+                    </button>
+                  )}
+                  {switchLang}
+                  {changeTheme}
+                  <button
+                    className="pk-action pk-menu-trigger"
+                    aria-label={zh ? '打开菜单' : 'Open menu'}
+                    onClick={() => menu.current?.showModal()}
+                  >
+                    {active ? <Ellipsis /> : <Menu />}
+                  </button>
+                </div>
+              </div>
+            </header>
+            <dialog
+              className="pk-modal pk-menu"
+              ref={menu}
+              onClick={(e) => {
+                if (e.target === menu.current) menu.current.close()
+              }}
             >
-              <i>
-                <BookOpen />
-              </i>
-              {zh ? '指南' : 'Guides'}
-            </Link>
-          </nav>
-        )}
-      </div>
+              <div>
+                <div className="pk-modal-head">
+                  <PictKitLogo />
+                  <button onClick={() => menu.current?.close()} aria-label={zh ? '关闭菜单' : 'Close menu'}>
+                    <X />
+                  </button>
+                </div>
+                {active && toolHelp && (
+                  <button
+                    className="m-help"
+                    onClick={() => {
+                      menu.current?.close()
+                      toolHelp()
+                    }}
+                  >
+                    <Info />
+                    {zh ? '查看工具说明' : 'How to use this tool'}
+                    <ChevronRight />
+                  </button>
+                )}
+                <div className="pk-menu-settings">
+                  {active && (
+                    <button
+                      className="pk-action pk-pin"
+                      aria-label={zh ? '收藏工具' : 'Save tool'}
+                      aria-pressed={saved.includes(route)}
+                      onClick={() => favorite(route)}
+                    >
+                      <Heart />
+                    </button>
+                  )}
+                  {switchLang}
+                  {changeTheme}
+                </div>
+                <div className="pk-menu-sections" onClick={() => menu.current?.close()}>
+                  {sections}
+                </div>
+                {links.map(({ slug, label, Icon }) => (
+                  <Link key={slug} prefetch={false} href={base + slug} onClick={() => menu.current?.close()}>
+                    <Icon />
+                    {label}
+                    <ChevronRight />
+                  </Link>
+                ))}
+                <PwaInstallButton lang={lang} onDone={() => menu.current?.close()} />
+              </div>
+            </dialog>
+            <GlobalSearch
+              lang={lang}
+              tools={tools}
+              placeholder={zh ? '搜索工具、格式或用途' : 'Search tools or formats'}
+              noResults={zh ? '没有匹配的工具，试试“裁剪”或“PNG”' : 'No matching tools. Try “crop” or “PNG”.'}
+            />
+            <CookieConsentBar lang={lang} labels={cookieLabels} />
+            <main ref={main} className="pk-main">
+              {children}
+            </main>
+            {!active && (
+              <nav className="pk-dock" aria-label={zh ? '主导航' : 'Navigation'}>
+                {sections.slice(0, 2)}
+                <CreateButton />
+                {sections.slice(2)}
+              </nav>
+            )}
+          </div>
+        </Studio>
       </ToolContext.Provider>
     </PwaProvider>
   )

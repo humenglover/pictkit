@@ -1,4 +1,5 @@
 "use client";
+import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
@@ -16,7 +17,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronRight,
-  Check,
 } from "lucide-react";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { ImageCompareViewer } from "@/components/ImageCompareViewer";
@@ -1095,20 +1095,22 @@ export default function ResizePage() {
           {active ? (
             <div className="flex-1 flex flex-col min-h-0">
               {/* Mobile Top Status Strip (fixed height, zero shift) */}
-              <div className="pk-status md:hidden px-3 h-11 border-b border-border-default/60 flex items-center justify-between bg-bg-base shrink-0">
-                <div
-                  className={cn(
-                    "flex items-center gap-2 min-w-0 transition-opacity duration-150",
-                    isProc && "opacity-50"
-                  )}
-                >
-                  <span className="text-[12.5px] text-secondary tabular-nums truncate">
-                    {active.w}×{active.h} → {actualOut.ow}×{actualOut.oh}
-                  </span>
-                  <span className="text-[11.5px] font-semibold tabular-nums text-primary shrink-0">
-                    {scalePct}%
-                  </span>
-                </div>
+              <ToolStatus
+                help={() => setShowArticle(true)}
+                info={
+                  <div
+                    className={cn(
+                      "flex items-center gap-2 min-w-0 transition-opacity duration-150",
+                      isProc && "opacity-50",
+                    )}
+                  >
+                    <span className="text-[12.5px] text-secondary tabular-nums truncate">
+                      {active.w}×{active.h} → {actualOut.ow}×{actualOut.oh}
+                    </span>
+                    <span className="text-[11.5px] font-semibold tabular-nums text-primary shrink-0">{scalePct}%</span>
+                  </div>
+                }
+              >
                 <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
@@ -1126,16 +1128,8 @@ export default function ResizePage() {
                   >
                     <Trash2 size={16} />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowArticle(true)}
-                    aria-label={t("pages.resize.help")}
-                    className="emil-press p-1.5 rounded-full text-secondary hover:text-primary"
-                  >
-                    <HelpCircle size={16} />
-                  </button>
                 </div>
-              </div>
+              </ToolStatus>
 
               {/* Preview Compare Canvas + Inline Floating Controls on Mobile */}
               <div className="flex-1 min-h-0 w-full relative">
@@ -1164,195 +1158,192 @@ export default function ResizePage() {
                 />
 
                 {/* Solid high-contrast floating control bar on mobile — crisp & readable */}
-                {method === "percentage" && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
-                    {SPEED_PRESETS.map((v) => (
-                      <button
-                        key={v}
-                        type="button"
-                        onClick={() => handlePctPreset(v)}
-                        className={cn(
-                          "emil-press flex-1 shrink-0 h-7 px-2 rounded-full text-[12px] font-medium tabular-nums transition-colors",
-                          pct === v
-                            ? "pk-selected"
-                            : "text-[#3a3a3c] dark:text-white/80"
-                        )}
-                      >
-                        {v}%
-                      </button>
-                    ))}
-                  </div>
-                )}
 
-                {(method === "longEdge" || method === "shortEdge") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 p-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1 overflow-x-auto scrollbar-hide">
-                    {EDGE_PRESETS.map((px) => (
-                      <button
-                        key={px}
-                        type="button"
-                        onClick={() => setExactW(String(px))}
-                        className={cn(
-                          "emil-press shrink-0 h-7 px-2.5 rounded-full text-[12px] font-medium tabular-nums transition-colors",
-                          Number(exactW) === px
-                            ? "pk-selected"
-                            : "text-[#3a3a3c] dark:text-white/80"
-                        )}
-                      >
-                        {px}px
-                      </button>
-                    ))}
-                    <input
-                      type="number"
-                      min="1"
-                      value={exactW}
-                      onChange={(e) => setExactW(e.target.value)}
-                      placeholder="px"
-                      className="w-16 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
-                    />
-                  </div>
-                )}
-
-                {(method === "exact" || method === "fitInside" || method === "fill") && (
-                  <div className="md:hidden absolute bottom-3 left-3 right-3 z-20 px-2.5 py-1.5 rounded-full bg-bg-surface ring-1 ring-black/12 dark:ring-white/15 shadow-[0_4px_16px_rgba(0,0,0,0.14)] flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      min="1"
-                      max="10000"
-                      value={exactW}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setExactW(val);
-                        if (lockRatio && active) {
-                          setExactH(val ? String(Math.round((+val * active.h) / active.w)) : "");
-                        }
-                      }}
-                      placeholder={String(active.w)}
-                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
-                    />
-                    <span className="text-[#636366] dark:text-white/60 text-xs font-medium">×</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10000"
-                      value={exactH}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setExactH(val);
-                        if (lockRatio && active) {
-                          setExactW(val ? String(Math.round((+val * active.w) / active.h)) : "");
-                        }
-                      }}
-                      placeholder={String(active.h)}
-                      className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setLockRatio(!lockRatio)}
-                      className={cn(
-                        "emil-press w-8 h-8 rounded-full flex items-center justify-center shrink-0",
-                        lockRatio
-                          ? "pk-selected"
-                          : "bg-[#ececf0] dark:bg-white/12 text-[#3a3a3c] dark:text-white/80"
-                      )}
-                    >
-                      {lockRatio ? <Lock size={13} /> : <Unlock size={13} />}
-                    </button>
-                  </div>
-                )}
               </div>
 
               {/* ==========================================================
                   MOBILE CALM MONOCHROME DOCK — Fixed height, zero jitter
               ========================================================== */}
-              <div className="pk-toolbar md:hidden shrink-0 bg-bg-base border-t border-black/[0.06] dark:border-white/[0.08] px-3.5 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] space-y-2.5">
-                {images.length > 1 && (
-                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
-                    {images.map((img, i) => (
-                      <div key={img.id} className="relative shrink-0">
+              <ToolDock
+                film={
+                  <>
+                    {images.length > 1 && (
+                      <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide px-1 pt-1.5 pb-1">
+                        {images.map((img, i) => (
+                          <div key={img.id} className="relative shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setActiveIdx(i)}
+                              className={cn(
+                                "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
+                                i === activeIdx ? "ring-2 ring-lime-600 opacity-100" : "opacity-50",
+                              )}
+                            >
+                              <img src={img.url} className="w-full h-full object-cover" alt="" />
+                            </button>
+                            {i === activeIdx && (
+                              <button
+                                type="button"
+                                onClick={() => removeImg(img.id)}
+                                aria-label={isZh ? "移除图片" : "Remove image"}
+                                className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
+                              >
+                                <X size={9} />
+                              </button>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </>
+                }
+                controls={
+                  <>
+                    {method === "percentage" && (
+                      <div className="op-tune">
+                        {SPEED_PRESETS.map((v) => (
+                          <button
+                            key={v}
+                            type="button"
+                            onClick={() => handlePctPreset(v)}
+                            className={cn(
+                              "emil-press flex-1 shrink-0 h-7 px-2 rounded-full text-[12px] font-medium tabular-nums transition-colors",
+                              pct === v ? "pk-selected" : "text-[#3a3a3c] dark:text-white/80",
+                            )}
+                          >
+                            {v}%
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {(method === "longEdge" || method === "shortEdge") && (
+                      <div className="op-tune">
+                        {EDGE_PRESETS.map((px) => (
+                          <button
+                            key={px}
+                            type="button"
+                            onClick={() => setExactW(String(px))}
+                            className={cn(
+                              "emil-press shrink-0 h-7 px-2.5 rounded-full text-[12px] font-medium tabular-nums transition-colors",
+                              Number(exactW) === px ? "pk-selected" : "text-[#3a3a3c] dark:text-white/80",
+                            )}
+                          >
+                            {px}px
+                          </button>
+                        ))}
+                        <input
+                          type="number"
+                          min="1"
+                          value={exactW}
+                          onChange={(e) => setExactW(e.target.value)}
+                          placeholder="px"
+                          className="w-16 shrink-0 h-7 px-2.5 text-[12px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                        />
+                      </div>
+                    )}
+                    {(method === "exact" || method === "fitInside" || method === "fill") && (
+                      <div className="op-tune">
+                        <input
+                          type="number"
+                          min="1"
+                          max="10000"
+                          value={exactW}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            setExactW(val)
+                            if (lockRatio && active) {
+                              setExactH(val ? String(Math.round((+val * active.h) / active.w)) : "")
+                            }
+                          }}
+                          placeholder={String(active.w)}
+                          className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                        />
+                        <span className="text-[#636366] dark:text-white/60 text-xs font-medium">×</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="10000"
+                          value={exactH}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            setExactH(val)
+                            if (lockRatio && active) {
+                              setExactW(val ? String(Math.round((+val * active.w) / active.h)) : "")
+                            }
+                          }}
+                          placeholder={String(active.h)}
+                          className="w-0 flex-1 h-8 px-3 text-[13px] font-medium tabular-nums bg-[#ececf0] dark:bg-white/12 rounded-full text-primary placeholder:text-[#636366] dark:placeholder:text-white/50 focus:outline-none focus:ring-1 focus:ring-[#1d1d1f]"
+                        />
                         <button
                           type="button"
-                          onClick={() => setActiveIdx(i)}
+                          onClick={() => setLockRatio(!lockRatio)}
                           className={cn(
-                            "w-9 h-9 rounded-[9px] overflow-hidden block transition-opacity",
-                            i === activeIdx
-                              ? "ring-2 ring-lime-600 opacity-100"
-                              : "opacity-50"
+                            "emil-press w-8 h-8 rounded-full flex items-center justify-center shrink-0",
+                            lockRatio ? "pk-selected" : "bg-[#ececf0] dark:bg-white/12 text-[#3a3a3c] dark:text-white/80",
                           )}
                         >
-                          <img src={img.url} className="w-full h-full object-cover" alt="" />
+                          {lockRatio ? <Lock size={13} /> : <Unlock size={13} />}
                         </button>
-                        {i === activeIdx && (
-                          <button
-                            type="button"
-                            onClick={() => removeImg(img.id)}
-                            aria-label={isZh ? "移除图片" : "Remove image"}
-                            className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full pk-selected flex items-center justify-center shadow-sm"
-                          >
-                            <X size={9} />
-                          </button>
-                        )}
                       </div>
-                    ))}
-                  </div>
-                )}
-
-                {/* Row 1: Monochrome 1-tap Mode Chips */}
-                <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-hide">
-                  {METHODS.map((m) => {
-                    const selected = method === m.key;
-                    return (
-                      <button
-                        key={m.key}
-                        type="button"
-                        onClick={() => setMethod(m.key)}
-                        className={cn(
-                          "emil-press shrink-0 h-8 px-3 rounded-full text-[12.5px] font-medium inline-flex items-center gap-1 transition-colors duration-150",
-                          selected
-                            ? "pk-selected"
-                            : "bg-[#f5f5f7] dark:bg-white/[0.07] text-secondary"
-                        )}
-                      >
-                        {selected && <Check size={12} strokeWidth={2.5} />}
-                        <span>{t(m.labelKey)}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Row 2: Settings Pill + ZIP + Ink Download */}
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setMobileSheetOpen(true)}
-                    className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
-                  >
-                    <SlidersHorizontal size={15} className="text-secondary" />
-                    <span>{activeFormatLabel}</span>
-                  </button>
-
-                  {images.length > 1 && (
+                    )}
+                  </>
+                }
+                actions={
+                  <>
                     <button
                       type="button"
-                      onClick={downloadAll}
-                      disabled={isProc}
+                      onClick={() => setMobileSheetOpen(true)}
                       className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
                     >
-                      <Archive size={15} className="text-secondary" />
-                      <span>{queueProgress || "ZIP"}</span>
+                      <SlidersHorizontal size={15} className="text-secondary" />
+                      <span>{activeFormatLabel}</span>
                     </button>
-                  )}
 
-                  <button
-                    type="button"
-                    onClick={downloadOne}
-                    disabled={!hasValidResult}
-                    className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
-                  >
-                    <Download size={16} />
-                    <span>{t("pages.resize.download")}</span>
-                  </button>
-                </div>
-              </div>
+                    {images.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={downloadAll}
+                        disabled={isProc}
+                        className="emil-press h-11 px-3.5 rounded-full bg-bg-subtle text-primary text-[13px] font-medium flex items-center gap-1.5 shrink-0"
+                      >
+                        <Archive size={15} className="text-secondary" />
+                        <span>{queueProgress || "ZIP"}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={downloadOne}
+                      disabled={!hasValidResult}
+                      className="emil-press flex-1 h-11 rounded-full pk-selected disabled:opacity-35 text-white dark:text-[#1d1d1f] text-[13.5px] font-medium flex items-center justify-center gap-1.5"
+                    >
+                      <Download size={16} />
+                      <span>{t("pages.resize.download")}</span>
+                    </button>
+                  </>
+                }
+              >
+                <Modes>
+                  {METHODS.map((m) => {
+                    const selected = method === m.key
+                    return (
+                      <button key={m.key} type="button" onClick={() => setMethod(m.key)} aria-pressed={selected}>
+                        <span>
+                          {m.key === "exact"
+                            ? isZh
+                              ? "宽高"
+                              : "Pixels"
+                            : m.key === "percentage"
+                              ? isZh
+                                ? "比例"
+                                : "Scale"
+                              : t(m.labelKey)}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </Modes>
+              </ToolDock>
             </div>
           ) : (
             /* ==========================================================
@@ -1370,30 +1361,23 @@ export default function ResizePage() {
 
       {/* MOBILE BOTTOM SHEET — Presets, Format & Algorithm on demand */}
       {mobileSheetOpen && (
-        <div className="md:hidden fixed inset-0 z-50 flex flex-col justify-end">
-          <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-            onClick={() => setMobileSheetOpen(false)}
-          />
-          <div className="relative bg-bg-base rounded-t-[24px] px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-[0_-12px_40px_rgba(0,0,0,0.18)] space-y-5 max-h-[80vh] overflow-y-auto">
-            <div className="w-9 h-1 rounded-full bg-border-strong/50 mx-auto" />
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-semibold text-primary">
-                {isZh ? "预设与导出" : "Presets & Export"}
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileSheetOpen(false)}
-                className="emil-press text-[13px] font-semibold text-primary"
-              >
-                {isZh ? "完成" : "Done"}
-              </button>
-            </div>
-
-            {presetsContent}
-            <div className="border-t border-border-default/60 pt-4">{advancedContent}</div>
+        <ToolSheet close={() => setMobileSheetOpen(false)}>
+          <div className="flex items-center justify-between">
+            <span className="text-[15px] font-semibold text-primary">
+              {isZh ? "预设与导出" : "Presets & Export"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(false)}
+              className="emil-press text-[13px] font-semibold text-primary"
+            >
+              {isZh ? "完成" : "Done"}
+            </button>
           </div>
-        </div>
+
+          {presetsContent}
+          <div className="border-t border-border-default/60 pt-4">{advancedContent}</div>
+        </ToolSheet>
       )}
 
       {showArticle && (
