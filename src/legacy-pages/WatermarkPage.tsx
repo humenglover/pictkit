@@ -1,8 +1,9 @@
 "use client";
 import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
+import { useImageImport, photoBitmap, type ImageFile, type PhotoBitmap } from "@/components/tools/useImageImport";
 import { PictureStart } from "@/components/tools/PictureStart";
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Upload,
@@ -22,17 +23,6 @@ import { cn } from "@/utils";
 import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDialog";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-
-interface ImageFile {
-  id: string;
-  file: File;
-  url: string;
-  name: string;
-  w: number;
-  h: number;
-  size: number;
-  type: string;
-}
 
 type OutputFormat = "auto" | "image/png" | "image/jpeg" | "image/webp";
 type WmType = "text" | "image";
@@ -187,7 +177,7 @@ function drawWatermarkStamp(
 
 function paintWatermarkToCanvas(
   canvas: HTMLCanvasElement,
-  bmp: ImageBitmap,
+  bmp: PhotoBitmap,
   cfg: WmConfig,
   scale: number,
   logo?: HTMLImageElement | null,
@@ -246,7 +236,7 @@ async function renderFullRes(
   quality: number,
   logo?: HTMLImageElement | null
 ): Promise<{ blob: Blob; mime: string }> {
-  const bmp = await createImageBitmap(img.file);
+  const bmp = await photoBitmap(img.file);
   const targetMime =
     format === "auto"
       ? ["image/jpeg", "image/png", "image/webp"].includes(img.type)
@@ -283,7 +273,7 @@ export default function WatermarkPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
-  const previewBmpRef = useRef<{ id: string; bmp: ImageBitmap; scale: number } | null>(null);
+  const previewBmpRef = useRef<{ id: string; bmp: PhotoBitmap; scale: number } | null>(null);
   const logoImgRef = useRef<HTMLImageElement | null>(null);
   const imagesRef = useRef<ImageFile[]>([]);
 
@@ -306,40 +296,14 @@ export default function WatermarkPage() {
   const up = <K extends keyof WmConfig>(k: K, v: WmConfig[K]) =>
     setCfg((p) => ({ ...p, [k]: v }));
 
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const valid = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, MAX_FILES);
-    if (!valid.length) return;
-
-    valid.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const img = new window.Image();
-      img.onload = () => {
-        const item: ImageFile = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          file,
-          url,
-          name: file.name,
-          w: img.naturalWidth,
-          h: img.naturalHeight,
-          size: file.size,
-          type: file.type,
-        };
-        setImages((prev) => {
-          if (prev.length >= MAX_FILES) {
-            URL.revokeObjectURL(url);
-            return prev;
-          }
-          const next = [...prev, item];
-          if (prev.length === 0) setSelectedId(item.id);
-          return next;
-        });
-      };
-      img.onerror = () => URL.revokeObjectURL(url);
-      img.src = url;
+  const { importing, failed, addFiles } = useImageImport((items) => {
+    setSelectedId((id) => id ?? items[0].id);
+    setImages((prev) => {
+      const combined = [...prev, ...items];
+      combined.slice(MAX_FILES).forEach((item) => URL.revokeObjectURL(item.url));
+      return combined.slice(0, MAX_FILES);
     });
-  }, []);
+  });
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
@@ -394,7 +358,7 @@ export default function WatermarkPage() {
             resizeQuality: "high" as const,
           }
         : undefined;
-    createImageBitmap(selectedImg.file, opts)
+    photoBitmap(selectedImg.file, opts)
       .then((bmp) => {
         if (cancelled) {
           bmp.close();
@@ -464,7 +428,7 @@ export default function WatermarkPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
+        <PictureStart importing={importing} failed={failed} pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `文字水印 · Logo 水印 · 全屏斜向平铺 · 最多 ${MAX_FILES} 张`
               : `Text · Logo · Full-frame diagonal tiling · Up to ${MAX_FILES}`}</PictureStart>
       </div>

@@ -40,20 +40,6 @@ export const destinations = [
   '/collage-maker',
 ]
 export const single = ['/annotate-image', '/color-picker', '/palette-generator', '/split-image']
-// Hold local files only until the selected tool mounts, without storage or a network upload.
-let pending: { path: string; files: FileList } | undefined
-export function handoff(path: string, files: FileList) {
-  pending = { path, files }
-}
-export function takeFiles(path: string) {
-  if (pending?.path !== path) return
-  const files = pending.files
-  pending = undefined
-  return files
-}
-export function forgetOtherFiles(path: string) {
-  if (pending?.path !== path) pending = undefined
-}
 export async function samplePicture() {
   const res = await fetch('/images/alpine-lake.jpg')
   if (!res.ok) throw Error()

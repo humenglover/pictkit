@@ -1,6 +1,7 @@
 "use client";
 import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
+import { useImageImport, type ImageFile } from "@/components/tools/useImageImport";
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,17 +26,6 @@ import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-
-interface ImageFile {
-  id: string;
-  file: File;
-  url: string;
-  name: string;
-  w: number;
-  h: number;
-  size: number;
-  type: string;
-}
 
 interface CompressResult {
   id: string;
@@ -151,37 +141,7 @@ export default function CompressPage() {
     };
   }, []);
 
-  const addFiles = useCallback(async (files: FileList | File[]) => {
-    const arr = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, 50);
-    const newImgs = (
-      await Promise.all(
-        arr.map(async (f) => {
-          let url = "";
-          try {
-            url = URL.createObjectURL(f);
-            const bmp = await createImageBitmap(f);
-            const img: ImageFile = {
-              id: crypto.randomUUID(),
-              file: f,
-              url,
-              name: f.name,
-              w: bmp.width,
-              h: bmp.height,
-              size: f.size,
-              type: f.type,
-            };
-            bmp.close();
-            return img;
-          } catch {
-            if (url) URL.revokeObjectURL(url);
-            return null;
-          }
-        })
-      )
-    ).filter((img): img is ImageFile => img !== null);
-
+  const { importing, failed, addFiles } = useImageImport((newImgs) => {
     setImgs((prev) => {
       const all = [...prev, ...newImgs].slice(0, 50);
       const discarded = [...prev, ...newImgs].slice(50);
@@ -189,7 +149,7 @@ export default function CompressPage() {
       return all;
     });
     if (!imagesRef.current.length) setActiveIdx(0);
-  }, []);
+  });
 
   useEffect(() => {
     const h = (e: ClipboardEvent) => {
@@ -1140,7 +1100,7 @@ export default function CompressPage() {
             ========================================================== */
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
               <div className="w-full max-w-2xl mx-auto">
-                <PictureStart pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
+                <PictureStart importing={importing} failed={failed} pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
                 <ToolArticleBody toolKey="compress" />
               </div>
             </div>

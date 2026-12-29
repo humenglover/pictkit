@@ -40,7 +40,7 @@ export default function SplitImage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const acceptPictures = (files: FileList) => {
+  const acceptPictures = (files: FileList | File[]) => {
     if (files && files[0]) {
       const file = files[0]
       setFileSize(file.size)

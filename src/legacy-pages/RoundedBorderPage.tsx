@@ -1,8 +1,9 @@
 "use client";
 import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
+import { useImageImport, photoBitmap, type ImageFile, type PhotoBitmap } from "@/components/tools/useImageImport";
 import { PictureStart } from "@/components/tools/PictureStart";
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Upload,
@@ -20,17 +21,6 @@ import { ToolArticleDialog, ToolArticleBody } from "@/components/ToolArticleDial
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-
-interface ImageFile {
-  id: string;
-  file: File;
-  url: string;
-  name: string;
-  w: number;
-  h: number;
-  size: number;
-  type: string;
-}
 
 interface RoundedResult {
   id: string;
@@ -221,7 +211,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, mime: string, q?: number): Prom
 
 function paintRoundedToCanvas(
   canvas: HTMLCanvasElement,
-  bmp: ImageBitmap,
+  bmp: PhotoBitmap,
   corners: CornerState,
   borderWidth: number,
   borderColor: string,
@@ -376,7 +366,7 @@ async function renderImage(
   format: OutputFormat,
   quality: number
 ): Promise<RoundedResult> {
-  const bmp = await createImageBitmap(file);
+  const bmp = await photoBitmap(file);
   const canvas = document.createElement("canvas");
   const { w: cw, h: ch } = paintRoundedToCanvas(
     canvas,
@@ -458,7 +448,7 @@ export function RoundedBorderPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const previewCanvasRef = useRef<HTMLCanvasElement>(null);
-  const previewBmpRef = useRef<{ id: string; bmp: ImageBitmap; scale: number } | null>(null);
+  const previewBmpRef = useRef<{ id: string; bmp: PhotoBitmap; scale: number } | null>(null);
   const [bmpReadyKey, setBmpReadyKey] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
   const imagesRef = useRef<ImageFile[]>([]);
@@ -518,40 +508,14 @@ export function RoundedBorderPage() {
     setQuality(92);
   };
 
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const valid = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, MAX_FILES);
-    if (!valid.length) return;
-
-    valid.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const img = new window.Image();
-      img.onload = () => {
-        const item: ImageFile = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          file,
-          url,
-          name: file.name,
-          w: img.naturalWidth,
-          h: img.naturalHeight,
-          size: file.size,
-          type: file.type,
-        };
-        setImages((prev) => {
-          if (prev.length >= MAX_FILES) {
-            URL.revokeObjectURL(url);
-            return prev;
-          }
-          const next = [...prev, item];
-          if (prev.length === 0) setSelectedId(item.id);
-          return next;
-        });
-      };
-      img.onerror = () => URL.revokeObjectURL(url);
-      img.src = url;
+  const { importing, failed, addFiles } = useImageImport((items) => {
+    setSelectedId((id) => id ?? items[0].id);
+    setImages((prev) => {
+      const combined = [...prev, ...items];
+      combined.slice(MAX_FILES).forEach((item) => URL.revokeObjectURL(item.url));
+      return combined.slice(0, MAX_FILES);
     });
-  }, []);
+  });
 
   const removeImage = (id: string) => {
     setImages((prev) => {
@@ -596,7 +560,7 @@ export function RoundedBorderPage() {
       scale < 1
         ? { resizeWidth: Math.max(1, Math.round(selectedImg.w * scale)), resizeHeight: Math.max(1, Math.round(selectedImg.h * scale)), resizeQuality: "high" as const }
         : undefined;
-    createImageBitmap(selectedImg.file, opts)
+    photoBitmap(selectedImg.file, opts)
       .then((bmp) => {
         if (cancelled) {
           bmp.close();
@@ -731,7 +695,7 @@ export function RoundedBorderPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
+        <PictureStart importing={importing} failed={failed} pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `圆角 · 圆形头像 · 拍立得相框 · 立体阴影 · 最多 ${MAX_FILES} 张`
               : `Rounded corners · Circle avatar · Frames · Drop shadows · Up to ${MAX_FILES}`}</PictureStart>
       </div>

@@ -1,16 +1,18 @@
 'use client'
-import { createContext, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useEffect,
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { Camera, Images, ImagePlus, X, ArrowUpRight, ChevronRight, Play, Layers, Plus } from 'lucide-react'
-import {
-  useDirectory,
-  samplePicture,
-  validPictures,
-  handoff,
-  destinations,
-  single,
-} from '../layout/ToolContext'
+import { useDirectory, samplePicture, validPictures, destinations, single } from '../layout/ToolContext'
 import { ToolIcon } from '../layout/ToolIcon'
 import { Sheet } from './Sheet'
 import {
@@ -33,7 +35,11 @@ export const phoneQuery = '(max-width:800px), (pointer:coarse) and (max-height:5
 export const onPhone = () => matchMedia(phoneQuery).matches
 export type Draft = { pic: Picture; edits: Edits[]; cursor: number; panel: Panel }
 type Layer = 'source' | 'edit' | 'replace' | 'batch' | 'delete' | 'error'
+type Selection = { path: string; files: File[] }
 type StudioContext = {
+  incoming?: Selection
+  received: (selection: Selection) => void
+  send: (path: string, files: File[]) => void
   open: (files: FileList, path?: string) => void
   pick: (url?: string) => void
   demo: (path?: string) => void
@@ -46,15 +52,22 @@ type StudioContext = {
 }
 const Context = createContext<StudioContext | null>(null)
 export const useStudio = () => useContext(Context)!
-const list = (files: File[]) => {
-  const d = new DataTransfer()
-  for (const f of files) d.items.add(f)
-  return d.files
-}
 export function Studio({ children }: { children: ReactNode }) {
   const { lang, tools, track, active } = useDirectory(),
     zh = lang === 'zh',
     router = useRouter()
+  const [incoming, deliver] = useState<Selection>()
+  const received = useCallback(
+    (selection: Selection) => deliver((current) => (current === selection ? undefined : current)),
+    [],
+  )
+  useEffect(() => {
+    // Drop an unclaimed selection if the user backs out during a slow import.
+    const cancel = () =>
+      deliver((current) => (current && location.pathname !== '/' + lang + current.path ? undefined : current))
+    window.addEventListener('popstate', cancel)
+    return () => window.removeEventListener('popstate', cancel)
+  }, [lang])
   const [draft, setDraft] = useState<Draft>(),
     [pending, stage] = useState<Draft>()
   const [layer, show] = useState<Layer>(),
@@ -87,9 +100,8 @@ export function Studio({ children }: { children: ReactNode }) {
   }
   function send(url: string, files: File[]) {
     const transfer = () => {
-      handoff(url, list(files))
-      if (active?.path === url) window.dispatchEvent(new Event('pictkit:import'))
-      else router.push('/' + lang + url)
+      if (active?.path !== url) history.pushState({}, '', '/' + lang + url)
+      deliver({ path: url, files })
     }
     if (layer) {
       window.addEventListener('popstate', transfer, { once: true })
@@ -198,6 +210,9 @@ export function Studio({ children }: { children: ReactNode }) {
   return (
     <Context.Provider
       value={{
+        incoming,
+        received,
+        send,
         pick,
         demo,
         source,

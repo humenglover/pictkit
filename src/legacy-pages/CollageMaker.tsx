@@ -489,7 +489,7 @@ export default function CollageMaker() {
     return () => ro.disconnect()
   }, [computeCanvasSize])
 
-  const acceptPictures = (files: FileList) => {
+  const acceptPictures = (files: FileList | File[]) => {
     if (files) {
       const newImages = Array.from(files).map(file => URL.createObjectURL(file))
       setImages(prev => {

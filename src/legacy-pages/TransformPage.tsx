@@ -1,6 +1,7 @@
 "use client";
 import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
+import { useImageImport, photoBitmap, type ImageFile } from "@/components/tools/useImageImport";
 import { PictureStart } from "@/components/tools/PictureStart";
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,17 +26,6 @@ import "react-advanced-cropper/dist/style.css";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-
-interface ImageFile {
-  id: string;
-  file: File;
-  url: string;
-  name: string;
-  w: number;
-  h: number;
-  size: number;
-  type: string;
-}
 
 type OutputFormat = "auto" | "image/jpeg" | "image/png" | "image/webp";
 
@@ -122,37 +112,7 @@ export default function TransformPage() {
     else setCropSize(null);
   }, [active?.id]);
 
-  const addFiles = useCallback(async (files: FileList | File[]) => {
-    const arr = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, 50);
-    const newImgs = (
-      await Promise.all(
-        arr.map(async (f) => {
-          let url = "";
-          try {
-            url = URL.createObjectURL(f);
-            const b = await createImageBitmap(f);
-            const img: ImageFile = {
-              id: crypto.randomUUID(),
-              file: f,
-              url,
-              name: f.name,
-              w: b.width,
-              h: b.height,
-              size: f.size,
-              type: f.type,
-            };
-            b.close();
-            return img;
-          } catch {
-            if (url) URL.revokeObjectURL(url);
-            return null;
-          }
-        })
-      )
-    ).filter((x): x is ImageFile => x !== null);
-
+  const { importing, failed, addFiles } = useImageImport((newImgs) => {
     setImgs((p) => {
       const all = [...p, ...newImgs].slice(0, 50);
       const dead = [...p, ...newImgs].slice(50);
@@ -160,7 +120,7 @@ export default function TransformPage() {
       return all;
     });
     if (!imagesRef.current.length) setActiveIdx(0);
-  }, []);
+  });
 
   useEffect(() => {
     const h = (e: ClipboardEvent) => {
@@ -216,7 +176,7 @@ export default function TransformPage() {
           zip.file(`${img.name.replace(/\.[^.]+$/, "")}_transformed.${getExt(format, img.type)}`, blob);
           continue;
         }
-        const bmp = await createImageBitmap(img.file);
+        const bmp = await photoBitmap(img.file);
         const rad = (rotDeg * Math.PI) / 180;
         const swap = Math.abs(rotDeg % 180) === 90;
         const c = document.createElement("canvas");
@@ -729,7 +689,7 @@ export default function TransformPage() {
             ========================================================== */
             <div className="flex-1 overflow-y-auto custom-scrollbar px-4 pt-8 pb-16 sm:pt-12">
               <div className="w-full max-w-2xl mx-auto">
-                <PictureStart pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
+                <PictureStart importing={importing} failed={failed} pick={()=>fileRef.current?.click()} receive={addFiles}></PictureStart>
                 <ToolArticleBody toolKey="transform" />
               </div>
             </div>

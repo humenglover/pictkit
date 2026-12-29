@@ -1,7 +1,7 @@
 'use client'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ImagePlus, ShieldCheck, ChevronRight } from 'lucide-react'
-import { useDirectory, takeFiles, samplePicture, single } from '../layout/ToolContext'
+import { useDirectory, samplePicture, single } from '../layout/ToolContext'
 import { useStudio, onPhone } from '../mobile/Studio'
 import { quickModes } from '../mobile/photo'
 import { ToolIcon } from '../layout/ToolIcon'
@@ -9,9 +9,13 @@ export function PictureStart({
   pick,
   receive,
   children,
+  importing,
+  failed,
 }: {
+  importing?: boolean
+  failed?: boolean
   pick: () => void
-  receive: (files: FileList) => void
+  receive: (files: FileList | File[]) => void
   children?: ReactNode
 }) {
   const { lang, active } = useDirectory()
@@ -20,17 +24,25 @@ export function PictureStart({
   const [busy, wait] = useState(false),
     [drag, setDrag] = useState(false),
     [error, notify] = useState('')
+  const { incoming, received } = studio
+  const receiveRef = useRef(receive)
+  receiveRef.current = receive
   useEffect(() => {
-    if (!active) return
-    function load() {
-      const incoming = takeFiles(active!.path)
-      if (incoming) receive(incoming)
+    if (!incoming || incoming.path !== active?.path) return
+    // Only a committed tool instance may take the selection, including in Strict Mode.
+    let live = true
+    queueMicrotask(() => {
+      if (!live) return
+      received(incoming)
+      receiveRef.current(incoming.files)
+    })
+    return () => {
+      live = false
     }
-    load()
-    window.addEventListener('pictkit:import', load)
-    return () => window.removeEventListener('pictkit:import', load)
-  }, [active, receive])
+  }, [incoming, active?.path, received])
   if (!active) return null
+  if (importing || incoming?.path === active.path)
+    return <div className="m-spinner" role="status" aria-label={zh ? '正在打开图片' : 'Opening image'} />
   const collage = active.toolKey === 'collageMaker'
   async function example() {
     if (onPhone() && active && quickModes[active.path]) {
@@ -108,6 +120,13 @@ export function PictureStart({
             <img src="/images/alpine-lake.webp" alt="" width="38" height="26" />
             {zh ? '试用示例图' : 'Try a sample'}
           </button>
+        )}
+        {failed && (
+          <p className="pk-error" role="alert">
+            {zh
+              ? '无法读取这张图片，请检查文件或换用 JPG、PNG、WebP 图片。'
+              : 'Could not read this file. Try a JPG, PNG or WebP image.'}
+          </p>
         )}
         {error && (
           <p role="alert" className="pk-error">

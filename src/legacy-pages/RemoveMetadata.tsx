@@ -2,6 +2,7 @@
 import { ToolDock, ToolStatus } from "@/components/mobile/ToolDock";
 
 import { PictureStart } from "@/components/tools/PictureStart";
+import { photoBitmap } from "@/components/tools/useImageImport";
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -95,7 +96,7 @@ export default function RemoveMetadata() {
   const stripOne = async (item: FileItem): Promise<FileItem> => {
     if (item.status === "done" && item.clearedBlob) return item;
     try {
-      const bmp = await createImageBitmap(item.file, { imageOrientation: "from-image" });
+      const bmp = await photoBitmap(item.file, { imageOrientation: "from-image" });
       const canvas = document.createElement("canvas");
       canvas.width = bmp.width;
       canvas.height = bmp.height;

@@ -30,7 +30,8 @@ import { CookieConsentBar, type CookieConsentLabels } from './CookieConsentBar'
 import { NavigationProgress } from './NavigationProgress'
 import { Studio, CreateButton } from '../mobile/Studio'
 import { PwaProvider, PwaInstallButton } from '../pwa/PwaSupport'
-import { ToolContext, forgetOtherFiles, type Area, type Entry } from './ToolContext'
+import { Workspace } from '../tools/LocalWorkspace'
+import { ToolContext, type Area, type Entry } from './ToolContext'
 import type { Locale } from '@/lib/i18n'
 
 interface Props {
@@ -108,7 +109,6 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
     menu.current?.close()
     setHelp(undefined)
     main.current?.scrollTo(0, 0)
-    forgetOtherFiles(route)
     if (!active) return
     track(route)
   }, [route, active, tools])
@@ -305,7 +305,7 @@ export function SiteShell({ lang, searchableTools: tools, cookieLabels, children
             />
             <CookieConsentBar lang={lang} labels={cookieLabels} />
             <main ref={main} className="pk-main">
-              {children}
+              <Workspace>{children}</Workspace>
             </main>
             {!active && (
               <nav className="pk-dock" aria-label={zh ? '主导航' : 'Navigation'}>

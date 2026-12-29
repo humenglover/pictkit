@@ -1,8 +1,9 @@
 "use client";
 import { ToolDock, Modes, ToolStatus, ToolSheet } from "@/components/mobile/ToolDock";
 
+import { useImageImport, photoBitmap, type ImageFile } from "@/components/tools/useImageImport";
 import { PictureStart } from "@/components/tools/PictureStart";
-import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Upload,
@@ -22,17 +23,6 @@ import { useThrottledEffect } from "@/hooks/useThrottledEffect";
 import { cn } from "@/utils";
 import { saveAs } from "file-saver";
 import JSZip from "jszip";
-
-interface ImageFile {
-  id: string;
-  file: File;
-  url: string;
-  name: string;
-  w: number;
-  h: number;
-  size: number;
-  type: string;
-}
 
 interface BlurResult {
   id: string;
@@ -368,7 +358,7 @@ async function renderBlur(
   quality: number,
   maxEdge?: number
 ): Promise<BlurResult> {
-  const bmp = await createImageBitmap(img.file);
+  const bmp = await photoBitmap(img.file);
   let w = bmp.width;
   let h = bmp.height;
   let scale = 1;
@@ -480,40 +470,14 @@ export default function BlurPage() {
   const up = <K extends keyof BlurParams>(k: K, v: BlurParams[K]) =>
     setParams((p) => ({ ...p, [k]: v }));
 
-  const addFiles = useCallback((files: FileList | File[]) => {
-    const valid = Array.from(files)
-      .filter((f) => f.type.startsWith("image/"))
-      .slice(0, MAX_FILES);
-    if (!valid.length) return;
-
-    valid.forEach((file) => {
-      const url = URL.createObjectURL(file);
-      const img = new window.Image();
-      img.onload = () => {
-        const item: ImageFile = {
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-          file,
-          url,
-          name: file.name,
-          w: img.naturalWidth,
-          h: img.naturalHeight,
-          size: file.size,
-          type: file.type,
-        };
-        setImages((prev) => {
-          if (prev.length >= MAX_FILES) {
-            URL.revokeObjectURL(url);
-            return prev;
-          }
-          const next = [...prev, item];
-          if (prev.length === 0) setSelectedId(item.id);
-          return next;
-        });
-      };
-      img.onerror = () => URL.revokeObjectURL(url);
-      img.src = url;
+  const { importing, failed, addFiles } = useImageImport((items) => {
+    setSelectedId((id) => id ?? items[0].id);
+    setImages((prev) => {
+      const combined = [...prev, ...items];
+      combined.slice(MAX_FILES).forEach((item) => URL.revokeObjectURL(item.url));
+      return combined.slice(0, MAX_FILES);
     });
-  }, []);
+  });
 
   const removeImage = (id: string) => {
     setImages((prev) => {
@@ -666,7 +630,7 @@ export default function BlurPage() {
   const emptyStage = (
     <div className="flex flex-col flex-1 w-full min-h-0 overflow-y-auto bg-bg-base">
       <div className="w-full max-w-2xl mx-auto px-4 pt-8 pb-6 sm:pt-12">
-        <PictureStart pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
+        <PictureStart importing={importing} failed={failed} pick={()=>fileInputRef.current?.click()} receive={addFiles}>{isZh
               ? `高斯 · 马赛克 · 移轴景深 · 运动 · 径向 · 最多 ${MAX_FILES} 张`
               : `Gaussian · Mosaic · Tilt-Shift · Motion · Radial · Up to ${MAX_FILES}`}</PictureStart>
       </div>

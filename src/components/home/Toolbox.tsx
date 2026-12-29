@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import {
   Heart,
   History,
@@ -19,14 +18,7 @@ import {
   Search,
   ArrowUpRight,
 } from 'lucide-react'
-import {
-  destinations,
-  handoff,
-  samplePicture,
-  single,
-  useDirectory,
-  validPictures,
-} from '../layout/ToolContext'
+import { destinations, samplePicture, single, useDirectory, validPictures } from '../layout/ToolContext'
 import { openGlobalSearch } from '../layout/GlobalSearch'
 import { MobileHome, ContinueEdit } from '../mobile/MobileHome'
 import { onPhone, phoneQuery, useStudio } from '../mobile/Studio'
@@ -78,13 +70,12 @@ export function Toolbox({ children }: { children: ReactNode }) {
   const [position, slide] = useState(35)
   const [drag, setDrag] = useState(false)
   const [over, highlight] = useState('')
-  const [files, setFiles] = useState<FileList>()
+  const [files, setFiles] = useState<File[]>()
   const [preview, show] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, warn] = useState('')
   const picker = useRef<HTMLInputElement>(null),
     modal = useRef<HTMLDialogElement>(null)
-  const router = useRouter()
   const studio = useStudio()
   const all = section === 'all' || section === 'library'
   const order = section === 'recent' ? recent : saved
@@ -158,10 +149,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
       (!single.includes(path) || incoming.length === 1) &&
       (path !== '/collage-maker' || (incoming.length >= 2 && incoming.length <= 25))
     ) {
-      const transfer = new DataTransfer()
-      for (const file of Array.from(incoming)) transfer.items.add(file)
-      handoff(path, transfer.files)
-      router.push('/' + lang + path)
+      studio.send(path, Array.from(incoming))
       return
     }
     if (onPhone() || incoming.length === 1) {
@@ -169,9 +157,7 @@ export function Toolbox({ children }: { children: ReactNode }) {
       return
     }
     // Drop and paste events release their FileList when the event ends.
-    const selection = new DataTransfer()
-    for (const file of Array.from(incoming)) selection.items.add(file)
-    setFiles(selection.files)
+    setFiles(Array.from(incoming))
   }
   async function sample() {
     setLoading(true)
@@ -185,9 +171,8 @@ export function Toolbox({ children }: { children: ReactNode }) {
   }
   function go(path: string) {
     if (!files) return
-    handoff(path, files)
     modal.current?.close()
-    router.push('/' + lang + path)
+    studio.send(path, files)
   }
   const toggleLabel = list ? (zh ? '网格视图' : 'Grid view') : zh ? '列表视图' : 'List view'
   return (
